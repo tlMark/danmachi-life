@@ -1,0 +1,451 @@
+diff --git a/events.js b/events.js
+index 565d7a2..eeca597 100644
+--- a/events.js
++++ b/events.js
+@@ -400,10 +400,10 @@ const EVENTS = [
+     { id: 'floor_boss_upper', w: 24, cool: 4, maxTimes: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [15, 55], job: ['adventurer'], flags: ['falna'], min: { level: 1 } }, text: '상층의 터주급 몬스터 토벌 의뢰가 길드 게시판에 붙었다.', choices: [
+         { label: '파티를 모집해 정면으로 토벌한다', chance: { p: .6, stat: 'power', per: .004, ok: { text: '파티와 호흡을 맞춰 토벌에 성공했다.', fx: { power: 6, feat: 1, valis: 1500 } }, fail: { text: '반격에 밀려 후퇴했다.', fx: { hp: -18, valis: -300 } } } },
+         { label: '후방 지원 역할을 맡는다', text: '무리하지 않고 파티를 도와 보수를 나눠 받았다.', fx: { power: 2, bond: 2, valis: 500 } }] },
+-    { id: 'mid_floor_expedition', w: 22, cool: 5, maxTimes: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [18, 55], job: ['adventurer'], flags: ['falna'], min: { level: 2 } }, text: '중층 탐사대가 신규 단원을 모집한다. 보수와 위험이 모두 크다.', choices: [
++    { id: 'mid_floor_expedition', w: 22, cool: 5, maxTimes: 3, cond: { dungeonReach: true, floorReach: { min: 13 }, canEnterDungeon: true, age: [18, 55], job: ['adventurer'], flags: ['falna'], min: { level: 2 } }, text: '중층 탐사대가 신규 단원을 모집한다. 보수와 위험이 모두 크다.', choices: [
+         { label: '탐사대의 선봉을 맡는다', chance: { p: .5, stat: 'power', per: .003, ok: { text: '미지의 구역을 개척하고 이름이 알려졌다.', fx: { power: 10, feat: 2, valis: 3000 } }, fail: { text: '기습을 받아 큰 부상을 입고 귀환했다.', fx: { hp: -28, valis: -500 } } } },
+         { label: '후위에서 안전하게 따라간다', text: '위험은 피했지만 얻은 것도 많지 않았다.', fx: { power: 3, valis: 800 } }] },
+-    { id: 'deep_floor_survey', w: 20, cool: 5, maxTimes: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [20, 55], job: ['adventurer'], flags: ['falna'], min: { level: 3 } }, text: '하층 조사 의뢰가 길드에서 상급 모험자에게만 전달되었다.', choices: [
++    { id: 'deep_floor_survey', w: 20, cool: 5, maxTimes: 3, cond: { dungeonReach: true, floorReach: { min: 13 }, canEnterDungeon: true, age: [20, 55], job: ['adventurer'], flags: ['falna'], min: { level: 3 } }, text: '하층 조사 의뢰가 길드에서 상급 모험자에게만 전달되었다.', choices: [
+         { label: '조사대를 이끌고 심부로 향한다', chance: { p: .45, stat: 'power', per: .0025, ok: { text: '위협을 돌파하고 귀중한 정보를 가져왔다.', fx: { power: 14, feat: 3, valis: 6000 } }, fail: { text: '퇴로가 막혀 간신히 탈출했다.', fx: { hp: -35, valis: -800 } } } },
+         { label: '정찰 임무만 수행한다', text: '위험을 줄이고 확실한 성과만 챙겼다.', fx: { power: 4, valis: 1500 } }] },
+     { id: 'floor_lord_hunt', w: 18, cool: 6, maxTimes: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [20, 58], job: ['adventurer'], flags: ['falna'], min: { level: 4 } }, text: '계층 주인급 몬스터의 출현이 확인되었다. 각 파벌이 연합 토벌대를 꾸리고 있다.', choices: [
+diff --git a/script.js b/script.js
+index cb55159..d105bec 100644
+--- a/script.js
++++ b/script.js
+@@ -455,6 +455,7 @@ function match(c = {}, event) {
+     if (c.canEnterDungeon === true && !canEnterDungeon(S)) return false;             // 2-i 정의 = canUseFalna
+     // F1D4A P4(F-A, D-WORLD §3.5): 키 존재로 검사하고 값은 정확히 true 만 인정한다('true'·1·false·null 등은 거짓). event 가 없으면 비밀 분기만 거짓.
+     if (Object.prototype.hasOwnProperty.call(c, 'dungeonReach')) { if (c.dungeonReach !== true) return false; if (!dungeonReach(event)) return false; }
++    if (Object.prototype.hasOwnProperty.call(c, 'floorReach')) { if (!floorReachOk(c.floorReach, event)) return false; }   // F1D4A N3-b(J1): 키 존재로 검사. 사건·선택지 두 경로 공통 분기
+     if (c.min) for (const k in c.min) if (S[k] < c.min[k]) return false;
+     if (c.max) for (const k in c.max) if (S[k] > c.max[k]) return false;
+     return true;
+@@ -464,6 +465,7 @@ const MATCH_KEYS = ['job', 'age', 'cage', 'notRace', 'familia', 'familiaIn', 're
+     'hasPartner', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole', 'canEnterDungeon', 'min', 'max'];
+ MATCH_KEYS.push('atSiteOf', 'inRecruitAreaOf');   // P3: 조직 시설·모집 지역 키(D-INSTITUTION §2). dungeonReach 는 P4
+ MATCH_KEYS.push('dungeonReach');                   // P4(F-A): 사건 조건 전용. 선택지 조건 허용 목록(CHOICE_COND_KEYS)에는 넣지 않는다
++MATCH_KEYS.push('floorReach');                     // F1D4A N3-b(J2): 층 자격 조건(D-N3B r3 §2·§2a)
+ // ── F1D4A P4(F-A): 던전 접근 묶음 조건(D-WORLD §3.5, D-REGION §8.0.1 — 사용자 결정 게임 규칙). 판정 전용: S 쓰기 0·난수 0. ──
+ // dungeonReach(e) = reachO1() || reachSecret(e). O1 = 현재 위치(S.location)만 본다(거주지·출생지 무관, 비밀 경로 상태를 읽지 않음).
+ // 비밀 분기는 유효한 접근 객체(S.dungeonAccess)가 있을 때만 참이다. 접근 객체를 만드는 경로(메렌 비밀 통로 행동)는 미구현이므로 실제 생애에서는 항상 거짓.
+@@ -545,6 +547,7 @@ function dungeonReach(e) { return reachO1() || reachSecret(e); }
+ // E-1.1 선택지 조건 허용 키(설계 목록 그대로). 관계 키(hasPartner·relative·noRelative)는 보조 함수가 S 를 정규화(쓰기)할 수 있어 제외.
+ const CHOICE_COND_KEYS = ['job', 'age', 'cage', 'origin', 'race', 'notRace', 'flags', 'noFlags', 'falnaState', 'hasFamilia', 'familiaIn', 'familia', 'familiaRole',
+     'canEnterDungeon', 'noItem', 'min', 'max', 'residenceIn', 'locationIn', 'employerIn', 'hasEmployer', 'atSiteOf', 'inRecruitAreaOf'];
++CHOICE_COND_KEYS.push('floorReach');   // F1D4A N3-b(J2, N3-12 (가)): 선택지 조건 입장. N3-b 데이터는 사건 조건에만 쓴다
+ // choiceMatch(c, e): 선택지 조건에만 쓰는 판정. match() 에 ① 형식 검사 ② 허용 키 ③ min/max 유한값 요구를 더한다. 상태 변경·난수·연표 0(EN-8).
+ //   허용 목록 안이지만 아직 match() 가 판정하지 않는 키는 판정할 수 없으므로 숨김(fail-closed). P3 부터 atSiteOf·inRecruitAreaOf 는 판정 키.
+ //   P2 보완(ChatGPT 1차 재검수): 조건은 배열이 아닌 일반 객체여야 한다. min/max 가 있으면 비어 있지 않은 일반 객체이고,
+@@ -586,6 +589,7 @@ function choiceCondNormalize(c) {
+     if (!n) return null;
+     for (const k of Object.keys(n)) if (!CHOICE_COND_KEYS.includes(k) || !MATCH_KEYS.includes(k)) return null;
+     for (const k of ['atSiteOf', 'inRecruitAreaOf']) if (k in n && !(typeof n[k] === 'string' && n[k].length > 0)) return null;   // P3 보완: 조직 id 는 비어 있지 않은 문자열(아니면 형식 오류)
++    if ('floorReach' in n) { const f = choiceSnapshot(n.floorReach); if (!f) return null; n.floorReach = f; }   // F1D4A N3-b(J3): 원본 참조 대신 자체 속성 스냅숏을 match 에 넘긴다
+     for (const lim of ['min', 'max']) {
+         if (!(lim in n)) continue;
+         const m = choiceSnapshot(n[lim]), ks = m ? Object.keys(m) : [];
+@@ -1481,7 +1485,7 @@ function startLife() {
+     S.pendingRelocationOffer = null; S.dungeonAccess = null;   // F1D4A P4: 이주 제안 표시 없음·던전 비밀 접근 상태 없음(D-WORLD WD-1)
+     S.devAbilities = Object.freeze([]); S.devAbilityHistory = [];   // F1D4A D-DEVABIL: 새 생애는 이전 생애의 습득 상태를 승계하지 않는다
+     S.deepestFloor = 0;   // F1D4A N3-a(D-N3 r2 §2): 생애 최고 도달 층. 0 = 기록 없음. 이전 생애 값을 승계하지 않는다(RF-14)
+-    eventCondMalformedSeen.clear();   // F1D4A D-LUCK 엔진 경계: 생애당 1회 진단 집합 초기화(S 밖)
++    eventCondMalformedSeen.clear(); floorCondDiagSeen.clear();   // F1D4A D-LUCK 엔진 경계·N3-b(J5): 생애당 1회 진단 집합 초기화(S 밖)
+     $('log').innerHTML = ''; $('choices').innerHTML = '';
+     switchScreen('screen-play');
+     apply((MODS.origins[origin.id] || {}).fx);
+@@ -2006,6 +2010,33 @@ function recordReachFloor(r) {
+     }
+ }
+ 
++// ── F1D4A N3-b: 층 자격 조건 판정(D-N3B r3 §2 F1a~F1f·F2·F2a·F2b, §2a J1~J5, 사용자 결정 2026-11-29 N3-6·N3-12·N3-13) ──
++// match() 의 floorReach 분기(J1)에서만 불린다. 사건 경로(eventCondSnapshot 의 null 프로토타입 스냅숏)와 선택지 경로(choiceCondNormalize 스냅숏)를 같은 규칙으로 다시 검사한다(J4).
++// 판정 전용: S 쓰기 0·난수 0·화면/연표 0(F3). getter 를 호출하지 않는다(F1d). 예외는 밖으로 던지지 않고 거짓(F1f).
++// deepestFloor 는 이 함수 안에서만 읽는다 — floorReach 가 없는 조건에서는 읽지도 진단하지도 않는다(F2a).
++// 진단: S 밖 floorDiagLog, 생애당 (종류, 사건 id) 1회(F2b·J5). 중복 방지 집합은 S 밖이며 startLife 에서 비운다.
++const floorCondDiagSeen = new Set();
++function floorCondDiag(kind, event) {
++    try { const key = kind + ':' + (event && event.id); if (floorCondDiagSeen.has(key)) return; floorCondDiagSeen.add(key); floorDiag(kind, { condEventId: (event && event.id) ?? null }); } catch (_) {}
++}
++function floorReachOk(v, event) {
++    let need;
++    try {
++        if (!choiceIsPlainObj(v) || Object.getOwnPropertySymbols(v).length) { floorCondDiag('floor_reach_cond_malformed', event); return false; }   // F1a·F1b
++        const names = Object.getOwnPropertyNames(v);
++        if (names.length !== 1 || names[0] !== 'min') { floorCondDiag('floor_reach_cond_malformed', event); return false; }                 // F1b·F1c
++        const d = Object.getOwnPropertyDescriptor(v, 'min');
++        if (!d || !d.enumerable || !('value' in d) || !(Number.isSafeInteger(d.value) && d.value >= 1)) { floorCondDiag('floor_reach_cond_malformed', event); return false; }   // F1d·F1e
++        need = d.value;
++    } catch (e) { floorCondDiag('floor_reach_cond_malformed', event); return false; }                                                      // F1f
++    try {
++        const dd = Object.getOwnPropertyDescriptor(S, 'deepestFloor');
++        const have = dd && ('value' in dd) ? dd.value : undefined;
++        if (!(Number.isSafeInteger(have) && have >= 0)) { floorCondDiag('deepest_floor_invalid_at_cond', event); return false; }             // F2
++        return have >= need;                                                                                                                   // FR-가
++    } catch (e) { floorCondDiag('deepest_floor_invalid_at_cond', event); return false; }
++}
++
+ $('btn-start').addEventListener('click', () => {
+     switchScreen('screen-loading');
+     setTimeout(startLife, 1500);
+diff --git a/tests/engine_p2_test.js b/tests/engine_p2_test.js
+index e5c9dca..fcc33aa 100644
+--- a/tests/engine_p2_test.js
++++ b/tests/engine_p2_test.js
+@@ -112,7 +112,7 @@ test('E-1.1 허용 키: 관계 키·목록 밖 키·아직 판정하지 않는 
+   for (const k of ['hasPartner', 'relative', 'noRelative', '__unknown', 'atSiteOf', 'inRecruitAreaOf'])
+     check('E1-1 ' + k + ' → 숨김', T.G(`choiceMatch({ ${JSON.stringify(k)}: ${k === 'hasPartner' ? 'false' : "['x']"} })`) === false);
+   check('E1-2 빈 조건 → match 와 같음(보임)', T.G('choiceMatch({})') === true);
+-  check('E1-3 허용 키 목록 = 설계 E-1.1 표', T.G('CHOICE_COND_KEYS.join()') === 'job,age,cage,origin,race,notRace,flags,noFlags,falnaState,hasFamilia,familiaIn,familia,familiaRole,canEnterDungeon,noItem,min,max,residenceIn,locationIn,employerIn,hasEmployer,atSiteOf,inRecruitAreaOf');
++  check('E1-3 허용 키 목록 = 설계 E-1.1 표', T.G('CHOICE_COND_KEYS.join()') === 'job,age,cage,origin,race,notRace,flags,noFlags,falnaState,hasFamilia,familiaIn,familia,familiaRole,canEnterDungeon,noItem,min,max,residenceIn,locationIn,employerIn,hasEmployer,atSiteOf,inRecruitAreaOf,floorReach');   // F1D4A N3-b(의도적 시험 변경, N3-12 (가)): floorReach 를 끝에 추가
+ });
+ test('EN-8 visibleChoices·choiceMatch 순수성: S 깊은 비교 동일, 난수 0, 연표 0, 진단 0', () => {
+   for (const seed of [1, 777, 20261104]) {
+@@ -139,6 +139,7 @@ test('EN-12 조건 키·값 정적 검사', () => {
+   for (const k of ['notRace', 'familia', 'familiaIn', 'residenceIn', 'locationIn', 'employerIn', 'origin', 'race', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole']) SHAPE[k] = strArr;
+   SHAPE.atSiteOf = SHAPE.inRecruitAreaOf = v => typeof v === 'string' && v.length > 0;   // F1D4A P3(의도적 시험 변경): 조직 id 문자열 키 추가(D-INSTITUTION §3)
+   SHAPE.dungeonReach = v => v === true;   // F1D4A P4(의도적 시험 변경): 값은 정확히 true(D-WORLD §3.5 r3.11, DR-T6)
++  SHAPE.floorReach = v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && Number.isSafeInteger(v.min) && v.min >= 1;   // F1D4A N3-b(의도적 시험 변경): { min: 안전한 정수 ≥ 1 }(D-N3B r3 §2 FR-가)
+   check('EN-12 형식 표가 MATCH_KEYS 전체를 덮음', MK.every(k => SHAPE[k]) && Object.keys(SHAPE).length === MK.length);
+   const badKey = [], badVal = []; let nEv = 0, nCh = 0;
+   for (const e of T.G('EVENTS')) {
+diff --git a/tests/n3a_test.js b/tests/n3a_test.js
+index 812d9e2..a2b9d0c 100644
+--- a/tests/n3a_test.js
++++ b/tests/n3a_test.js
+@@ -271,10 +271,14 @@ test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선
+   let B; try { B = baselineEvents(); } catch (e) { check('RF-17a 기준선 읽기(git 이력 필요)', false, String(e.message)); return; }
+   const T = makeCtx(); const EV = T.G('EVENTS'), A = T.G('EVENT_AREA');
+   check('RF-17a 사건 수·순서 같음', EV.length === B.EVENTS.length && EV.every((e, i) => e.id === B.EVENTS[i].id));
+-  check('RF-17a 사건 cond 전부 같음', JSON.stringify(EV.map(e => e.cond)) === JSON.stringify(B.EVENTS.map(e => e.cond)));
++  // F1D4A N3-b(의도적 시험 변경, 사용자 결정 N3-T2 T-1 2026-11-29): 대상 2건의 사건 cond 는 floorReach { min: 13 } 하나만 더해졌다. 그 키만, 그 값일 때만 빼고 비교한다.
++  const N3B_T1 = ['mid_floor_expedition', 'deep_floor_survey'];
++  const condNoN3b = e => { if (!N3B_T1.includes(e.id)) return e.cond; const c = { ...e.cond }; if (JSON.stringify(c.floorReach) === '{"min":13}') delete c.floorReach; return c; };
++  check('RF-17a 사건 cond 전부 같음(N3-b 대상 2건의 floorReach {min:13} 제외)', JSON.stringify(EV.map(condNoN3b)) === JSON.stringify(B.EVENTS.map(e => e.cond)));
++  check('RF-17a N3-b: floorReach 는 대상 2건에만, 값 {min:13}', EV.filter(e => e.cond && 'floorReach' in e.cond).map(e => e.id).join() === N3B_T1.join() && N3B_T1.every(id => JSON.stringify(EV.find(e => e.id === id).cond.floorReach) === '{"min":13}'));
+   check('RF-17a 선택지 cond 전부 같음', JSON.stringify(EV.map(e => e.choices.map(c => c.cond))) === JSON.stringify(B.EVENTS.map(e => e.choices.map(c => c.cond))));
+   check('RF-17a EVENT_AREA 같음', JSON.stringify(A) === JSON.stringify(B.EVENT_AREA));
+-  const strip = list => JSON.stringify(list, (k, v) => k === 'reachFloor' ? undefined : v);
++  const strip = list => JSON.stringify(list, (k, v) => k === 'reachFloor' ? undefined : (k === 'floorReach' && JSON.stringify(v) === '{"min":13}') ? undefined : v);   // N3-b: 대상 조건 키도 제외(위 RF-17a 에서 위치·값 확인)
+   check('RF-17a reachFloor 를 뺀 EVENTS 전체 같음(확률·효과·문구 불변)', strip(EV) === strip(B.EVENTS));
+   check('RF-17a free_supporter_route 는 surface · reachFloor 없음', JSON.stringify(A.free_supporter_route) === '["surface"]' && !JSON.stringify(EV.find(e => e.id === 'free_supporter_route')).includes('reachFloor'));
+ });
+diff --git a/tests/n3b_test.js b/tests/n3b_test.js
+new file mode 100644
+index 0000000..a27ce26
+--- /dev/null
++++ b/tests/n3b_test.js
+@@ -0,0 +1,256 @@
++// F1D4A N3-b — 층 자격 조건 floorReach 시험(D-N3B r3 §2·§2a·§3a·§6·§6a, 사용자 결정 2026-11-29 N3-6·T2·12·13·11).
++// 표기: [합성] 상태·데이터 주입, [정적] 소스·데이터 검사, [변이] 격리 사본 소스 치환(lib_f1_ctx patch). 실제 생애 결과는 p1_verify·48k 에서 따로 보고한다.
++// 사용: node tests/n3b_test.js — 실패 1건 이상이면 종료 코드 1.
++const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
++const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
++const R = makeReporter(); const { check, test } = R;
++const T1 = ['mid_floor_expedition', 'deep_floor_survey'];
++const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',
++  'daedalus_orb', 'floor_boss_upper', 'mid_floor_expedition', 'deep_floor_survey', 'floor_lord_hunt', 'legend_clash', 'supporter_route'];
++const fam = (T, id) => T.G('gachaData').familias.find(f => f.id === id);
++// [합성] 상태: 직업·팔나·소속 역할·deepestFloor. 공통: 오라리오 · 나이 25 · Lv 5 · power 60
++function mk(T, { job = 'adventurer', falna = 'active', familia = 'loki', role = 'member', d = 0, level = 5, loc = 'orario' } = {}) {
++  T.G('startLife()'); const s = T.S(); setAge(s, 25); s.job = job; s.level = level; s.power = 60; s.hp = 100;
++  s.flags = s.flags.filter(f => f !== 'falna'); s.familia = null; s.familiaHistory = []; s.falnaHistory = [];
++  if (falna === 'active') { s.familia = fam(T, familia); s.familiaHistory = [{ id: 1, familiaId: familia, label: s.familia.label, joinedAt: 15, leftAt: null, leftReason: null, role, falnaAt: 15 }]; s.nextMembershipId = 2; s.flags.push('falna'); }
++  if (falna === 'sealed') s.falnaHistory = [{ familiaId: 'loki', from: 15, to: 20 }];
++  s.falnaState = T.G('deriveFalnaState()'); s.falnaHolder = T.G('deriveFalnaHolder()');
++  s.location = { regionId: loc, since: 0 }; s.deepestFloor = d;
++  return s;
++}
++// 사건 경로: nextYear 후보 필터와 같은 함수 순서(eventCondSnapshot → match). 선택지 경로: choiceMatch / choiceVerdict.
++const evPath = (T, condSrc) => T.G(`(() => { const e = { id: '__n3b', cond: ${condSrc} }; const cs = eventCondSnapshot(e.cond); return cs.ok && match(cs.snap, e); })()`);
++const chPath = (T, condSrc) => T.G(`choiceMatch(${condSrc})`);
++const chVerdict = (T, condSrc) => T.G(`choiceVerdict({ label: 'x', text: 'x', cond: ${condSrc} }, { id: '__n3b' }).ok`);
++const diag = T => T.G('floorDiagLog.map(x => x.kind + ":" + x.condEventId)');
++
++// ═════════ RF-9 두 경로 같은 판정 ═════════
++test('RF-9 [합성] { floorReach: { min: 13 } } 사건 경로·선택지 경로(choiceMatch·choiceVerdict) × deepestFloor 12·13·14', () => {
++  for (const [d, want] of [[12, false], [13, true], [14, true], [0, false], [18, true]]) {
++    const T = makeCtx(); mk(T, { d });
++    const r = [evPath(T, '{ floorReach: { min: 13 } }'), chPath(T, '{ floorReach: { min: 13 } }'), chVerdict(T, '{ floorReach: { min: 13 } }')];
++    check(`RF-9 d=${d} → ${want} (사건·선택지·verdict)`, r.every(x => x === want), r);
++  }
++});
++
++// ═════════ RF-9b 데이터 차이 = 대상 2건의 floorReach 만 ═════════
++test('RF-9b [정적] e6f8a51(N3-a) 대비: 대상 2건 사건 cond 는 floorReach {min:13} 추가뿐, 그 밖 EVENTS·EVENT_AREA·선택지 바이트 동일', () => {
++  let B; try {
++    const txt = execFileSync('git', ['show', 'e6f8a51:events.js'], { cwd: GAME_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
++    const dataTxt = execFileSync('git', ['show', 'e6f8a51:data.js'], { cwd: GAME_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
++    const c = { console }; vm.createContext(c); vm.runInContext(dataTxt, c); vm.runInContext(txt + '\n;globalThis.__E = EVENTS; globalThis.__A = EVENT_AREA;', c); B = { E: c.__E, A: c.__A };
++  } catch (e) { check('RF-9b 기준 읽기(git 이력 필요)', false, String(e.message)); return; }
++  const T = makeCtx(); const EV = T.G('EVENTS');
++  const diffIds = EV.filter((e, i) => JSON.stringify(e) !== JSON.stringify(B.E[i])).map(e => e.id);
++  check('RF-9b 달라진 사건 = 대상 2건', diffIds.join() === T1.join(), diffIds);
++  check('RF-9b 대상 2건: floorReach 를 빼면 동일 · 키 순서 외 다른 차이 0', T1.every(id => { const a = EV.find(e => e.id === id), b = B.E.find(e => e.id === id); const c = { ...a.cond }; delete c.floorReach;
++    return JSON.stringify({ ...a, cond: undefined }) === JSON.stringify({ ...b, cond: undefined }) && JSON.stringify(Object.keys(c).sort().map(k => [k, c[k]])) === JSON.stringify(Object.keys(b.cond).sort().map(k => [k, b.cond[k]])); }));
++  check('RF-9b EVENT_AREA 동일', JSON.stringify(T.G('EVENT_AREA')) === JSON.stringify(B.A));
++});
++
++// ═════════ RF-9c 비정상 값 · 특수 객체(M-1) ═════════
++test('RF-9c [합성] floorReachOk 직접 + 두 경로: 비정상·특수 객체 fail-closed · getter 호출 0 · 예외 0', () => {
++  const T = makeCtx(); mk(T, { d: 13 });
++  const ok = src => { let r, err = null; try { r = T.G(`floorReachOk(${src}, { id: '__n3b' })`); } catch (e) { err = String(e.message); } return { r, err }; };
++  const nullProto = "Object.assign(Object.create(null), { min: 13 })";
++  check('RF-9c ① null 프로토타입 직접 → 참(F1a 허용)', ok(nullProto).r === true);
++  check('RF-9c ① null 프로토타입 원본 · 사건 경로 → 거짓(LUCK-20 기존 형식 경계) · 진단 event_cond_malformed', T.G(`(() => { const e = { id: '__n3bnp', cond: { floorReach: ${nullProto} } }; const cs = eventCondSnapshot(e.cond); return cs.ok; })()`) === false);
++  check('RF-9c ① null 프로토타입 원본 · 선택지 경로 → 스냅숏 뒤 참', chPath(T, `{ floorReach: ${nullProto} }`) === true);
++  T.G('var __gc = 0');
++  const cases = [
++    ['② 상속 min 만', "Object.create({ min: 13 })"],
++    ['③ min getter', "Object.defineProperty({}, 'min', { get() { __gc++; return 13; }, enumerable: true })"],
++    ['④ 비열거 자체 추가 키', "Object.defineProperty({ min: 13 }, 'x', { value: 1, enumerable: false })"],
++    ['⑤ 서술자 조회 예외(Proxy)', "new Proxy({ min: 13 }, { getOwnPropertyDescriptor() { throw new Error('gopd'); } })"],
++    ['⑤b 프로토타입 조회 예외(Proxy)', "new Proxy({ min: 13 }, { getPrototypeOf() { throw new Error('gpo'); } })"],
++    ['⑥ 숫자', '13'], ['⑥ 배열', '[13]'], ['⑥ null', 'null'], ['⑥ {min:0}', '{ min: 0 }'], ['⑥ {min:1.5}', '{ min: 1.5 }'], ["⑥ {min:'13'}", "{ min: '13' }"],
++    ['⑥ {min:13,max:20}', '{ min: 13, max: 20 }'], ['⑥ Symbol 키 추가', "Object.assign({ min: 13 }, { [Symbol('s')]: 1 })"], ['⑥ 빈 객체', '{}'], ['⑥ 2^53', '{ min: 2 ** 53 }'],
++    ['⑥ 클래스 인스턴스', '(() => { class F { constructor() { this.min = 13; } } return new F(); })()'],
++  ];
++  for (const [label, src] of cases) {
++    const d = ok(src); const ev = (() => { try { return evPath(T, `{ floorReach: ${src} }`); } catch (e) { return 'throw'; } })(); const ch = (() => { try { return chPath(T, `{ floorReach: ${src} }`); } catch (e) { return 'throw'; } })();
++    check(`RF-9c ${label} → 직접·사건·선택지 모두 거짓 · 예외 0`, d.err === null && d.r === false && ev === false && ch === false, { d, ev, ch });
++  }
++  check('RF-9c ③ getter 호출 0', T.G('__gc') === 0, T.G('__gc'));
++  const before = snap(T.S()); ok('{ min: 0 }'); check('RF-9c S 쓰기 0', snap(T.S()) === before);
++});
++
++// ═════════ RF-9d F2a 범위 한정 · F2b 진단 ═════════
++test('RF-9d [합성] floorReach 없는 조건은 deepestFloor 를 읽지 않음 · 있을 때만 상태 검사 · 진단 생애당 (종류, 사건) 1회', () => {
++  const T = makeCtx(); mk(T, { d: 13 });
++  T.G("var __dr = 0; Object.defineProperty(S, 'deepestFloor', { get() { __dr++; return 13; }, configurable: true, enumerable: true })");
++  const evs = T.G('EVENTS').filter(e => !T1.includes(e.id));
++  for (const e of evs) T.G(`(() => { const e = EVENTS.find(x => x.id === ${JSON.stringify(e.id)}); const cs = eventCondSnapshot(e.cond); if (cs.ok) match(cs.snap, e); })()`);
++  check(`RF-9d ① 비대상 사건 ${evs.length}건 판정 → deepestFloor 읽기 0 · 층 진단 0`, T.G('__dr') === 0 && T.G('floorDiagLog.length') === 0, { reads: T.G('__dr'), diag: diag(T) });
++  T.G("delete S.deepestFloor; S.deepestFloor = 'bad'");
++  const r1 = evPath(T, '{ floorReach: { min: 13 } }'), r2 = evPath(T, '{ floorReach: { min: 13 } }'), r3 = chPath(T, '{ floorReach: { min: 13 } }');
++  check('RF-9d ② floorReach 있음 + deepestFloor 비정상 → 거짓 · 진단 1(같은 사건 반복·선택지 경로 포함)', !r1 && !r2 && !r3 && JSON.stringify(diag(T)) === '["deepest_floor_invalid_at_cond:__n3b","deepest_floor_invalid_at_cond:null"]', diag(T));
++  T.G("S.deepestFloor = 13"); evPath(T, '{ floorReach: { min: 0 } }'); evPath(T, '{ floorReach: { min: 0 } }');
++  check('RF-9d ③ 형식 오류 진단도 (종류, 사건) 1회', diag(T).filter(x => x.startsWith('floor_reach_cond_malformed:__n3b')).length === 1, diag(T));
++  T.G('startLife()'); mk(T, { d: 'bad' }); evPath(T, '{ floorReach: { min: 13 } }');
++  check('RF-9d ④ 새 생애에서 중복 방지 집합 초기화(다시 1회 기록)', diag(T).filter(x => x === 'deepest_floor_invalid_at_cond:__n3b').length === 2, diag(T));
++});
++
++// ═════════ RF-9m 경로별 계측(M-5) ═════════
++// 계측 래퍼: 원래 함수를 그대로 호출하고 반환값을 그대로 돌려준다. 기록은 S 밖 배열 push 만(난수·S 쓰기 0).
++const PROBE = `var __pr = [], __path = null, __cond = null;
++var __ecs = eventCondSnapshot; eventCondSnapshot = function (c) { const r = __ecs.apply(this, arguments); if (c === __cond) __pr.push({ p: 'P0', path: __path, orig: c.floorReach, got: r && r.ok ? r.snap.floorReach : null }); return r; };
++var __ccn = choiceCondNormalize; choiceCondNormalize = function (c) { const r = __ccn.apply(this, arguments); if (c === __cond) __pr.push({ p: 'P1', path: __path, orig: c.floorReach, got: r ? r.floorReach : null }); return r; };
++var __mt = match; match = function (c, e) { const r = __mt.apply(this, arguments); if (__cond && c && Object.prototype.hasOwnProperty.call(c, 'floorReach') && (e ? e.id === '__n3b' : __path === 'choice')) __pr.push({ p: 'P2', path: __path, fr: c.floorReach, r }); return r; };
++var __fro = floorReachOk; floorReachOk = function (v, e) { const r = __fro.apply(this, arguments); if (__cond && (e ? e.id === '__n3b' : __path === 'choice')) __pr.push({ p: 'P3', path: __path, v, r }); return r; };`;
++function runPaths(T, d) {
++  mk(T, { d });
++  // 사건 경로: 실제 nextYear 후보 필터를 쓴다(합성 사건 __n3b, w 0 — 추첨 결과와 무관하게 필터가 조건을 판정한다)
++  T.G(`__cond = { age: [0, 200], floorReach: { min: 13 } }; if (!EVENTS.some(e => e.id === '__n3b')) EVENTS.push({ id: '__n3b', w: 0, cond: __cond, text: '합성', choices: [{ label: 'x', text: 'x', fx: {} }] }); else EVENTS.find(e => e.id === '__n3b').cond = __cond;`);
++  T.G("__path = 'event'; S.pendingFollowup = null; $('choices').innerHTML = ''; try { nextYear(); } catch (e) {}");
++  T.G("__path = 'choice'; var __chr = choiceMatch(__cond);");
++  const pr = T.G('__pr.splice(0)'); const orig = T.G('__cond.floorReach');
++  return { pr, orig, ch: T.G('__chr') };
++}
++function classify({ pr, orig }) {
++  const v = new Set();
++  for (const path of ['event', 'choice']) {
++    const P = k => pr.filter(x => x.path === path && x.p === k);
++    const src = P(path === 'event' ? 'P0' : 'P1')[0];
++    const p2 = P('P2')[0], p3 = P('P3')[0];
++    if (src && src.got === orig) v.add('R1-생성누락:' + path);
++    if (src && src.got && src.got !== orig && p2 && p2.fr === orig) v.add('R2-전달누락:' + path);
++    if (p2 && p2.fr !== orig && p3 && p3.v !== p2.fr) v.add('R3-분기인수:' + path);
++    if (path === 'choice' && src && src.got === null) v.add('정규화거부:choice');
++    if (!p3 && p2) v.add('P3없음:' + path);
++  }
++  return [...v].sort();
++}
++const MUT = {
++  m0: [],
++  m1: [['script.js', "CHOICE_COND_KEYS.push('floorReach');", '']],
++  m2: [['script.js', "    if ('floorReach' in n) { const f = choiceSnapshot(n.floorReach); if (!f) return null; n.floorReach = f; }", '']],
++  m3: [['script.js', 'try { const n = choiceCondNormalize(c); return n !== null && match(n, e); }', 'try { const n = choiceCondNormalize(c); return n !== null && match(c, e); }']],
++  m4: [['script.js', "    if (Object.prototype.hasOwnProperty.call(c, 'floorReach')) { if (!floorReachOk(c.floorReach, event)) return false; }", '']],
++  m5: [['script.js', 'function floorReachOk(v, event) {\n    let need;', 'function floorReachOk(v, event) {\n    try { return S.deepestFloor >= v.min; } catch (e) { return false; }\n    let need;']],
++  m6: [['script.js', 'return match(cs.snap, e) && visibleChoices(e).length > 0;', 'return match(e.cond, e) && visibleChoices(e).length > 0;']],
++};
++test('RF-9m [변이·계측] P0~P3 경로별 계측으로 m1~m6 이 깨는 계약을 구분 · m0 위반 0', () => {
++  const res = {};
++  for (const [id, patch] of Object.entries(MUT)) {
++    const out = {};
++    for (const d of [12, 13]) { const T = makeCtx({ patch }); T.G(PROBE); const r = runPaths(T, d); out['d' + d] = { cls: classify(r), ev: (r.pr.find(x => x.path === 'event' && x.p === 'P2') || {}).r, ch: r.ch }; }
++    // J4 직접 검사: 비정상 원본(getter)을 floorReachOk 에 넣는다
++    { const T = makeCtx({ patch }); mk(T, { d: 13 }); T.G('var __gc2 = 0'); out.j4 = T.G("floorReachOk(Object.defineProperty({}, 'min', { get() { __gc2++; return 1; }, enumerable: true }), { id: '__n3b' })"); out.j4getter = T.G('__gc2'); }
++    res[id] = out;
++  }
++  const J = x => JSON.stringify(x);
++  check('RF-9m0 원본: 위반 0 · d12 두 경로 거짓 · d13 두 경로 참 · J4 거짓', res.m0.d12.cls.length === 0 && res.m0.d13.cls.length === 0 && res.m0.d12.ev === false && res.m0.d12.ch === false && res.m0.d13.ev === true && res.m0.d13.ch === true && res.m0.j4 === false && res.m0.j4getter === 0, res.m0);
++  check('RF-9m1 J2(선택지 키 미등록): d13 사건 참 · 선택지 거짓(판정 갈림) · 정규화 거부만', res.m1.d13.ev === true && res.m1.d13.ch === false && J(res.m1.d13.cls) === J(['정규화거부:choice']), res.m1);
++  check('RF-9m2 J3 생성 누락: 판정 결과는 원본과 같음 · 계측 R1(선택지)만', res.m2.d13.ev === true && res.m2.d13.ch === true && res.m2.d12.ch === false && J(res.m2.d13.cls) === J(['R1-생성누락:choice']), res.m2);
++  check('RF-9m3 J3 전달 누락: 판정 결과는 같음 · 계측 R2(선택지)만', res.m3.d13.ch === true && res.m3.d12.ch === false && J(res.m3.d13.cls) === J(['R2-전달누락:choice']), res.m3);
++  check('RF-9m4 J1 분기 누락: d12 에서도 두 경로 참 · P3 없음', res.m4.d12.ev === true && res.m4.d12.ch === true && J(res.m4.d12.cls) === J(['P3없음:choice', 'P3없음:event']), res.m4);
++  check('RF-9m5 J4 검사 누락: 계측 위반 0(경로 정상) · 비정상 원본 직접 입력이 참 · getter 호출', J(res.m5.d13.cls) === '[]' && res.m5.j4 === true && res.m5.j4getter > 0, res.m5);
++  check('RF-9m6 사건 경로 스냅숏 우회: 판정 결과는 같음 · 계측 R2(사건)만', res.m6.d13.ev === true && res.m6.d12.ev === false && J(res.m6.d13.cls) === J(['R2-전달누락:event']), res.m6);
++});
++test('RF-9m-NI [합성] 계측 래퍼 비간섭: 반환값·판정·nextYear 진행(S·난수)이 계측 없는 문맥과 같음', () => {
++  const A = makeCtx({ seed: 4242 }), B = makeCtx({ seed: 4242 }); B.G(PROBE);
++  const conds = ['{ floorReach: { min: 13 } }', '{ floorReach: { min: 1 } }', '{ floorReach: { min: 0 } }', '{ age: [0, 200] }', '{ floorReach: 13 }'];
++  const out = []; for (const d of [0, 12, 13, 30]) for (const c of conds) { mk(A, { d }); mk(B, { d }); B.G(`__cond = null`); out.push([evPath(A, c) === evPath(B, c), chPath(A, c) === chPath(B, c)]); }
++  check('RF-9m-NI 판정 결과 동일(조건 5 × 상태 4 × 두 경로)', out.every(x => x[0] && x[1]));
++  // 같은 시드로 같은 절차를 밟아 nextYear 를 5회 진행: S 전체·난수 호출 수 동일(B 는 계측 대상 사건 활성)
++  for (const T of [A, B]) { mk(T, { d: 13 }); }
++  B.G(`__cond = { age: [0, 200], floorReach: { min: 13 } }`);
++  const ca0 = A.calls(), cb0 = B.calls();
++  for (let i = 0; i < 5; i++) for (const T of [A, B]) T.G("S.pendingFollowup = null; $('choices').innerHTML = ''; try { nextYear(); } catch (e) {}");
++  check('RF-9m-NI nextYear 5회 뒤 S 동일 · 난수 호출 수 동일', snap(A.S()) === snap(B.S()) && A.calls() - ca0 === B.calls() - cb0, [A.calls() - ca0, B.calls() - cb0]);
++  { const T = makeCtx(); mk(T, { d: 13 }); const raw = T.G('(() => { const c = { floorReach: { min: 13 } }; const r = eventCondSnapshot(c); return r; })()');
++    T.G(PROBE); const wr = T.G('(() => { const c = { floorReach: { min: 13 } }; return eventCondSnapshot(c); })()');
++    check('RF-9m-NI 래퍼는 원래 반환 객체를 그대로 돌려줌(형태 동일)', JSON.stringify(raw) === JSON.stringify(wr) && T.G('(() => { const c = { floorReach: { min: 13 } }; const r1 = __ecs(c); return typeof r1.ok; })()') === 'boolean'); }
++});
++
++// ═════════ RF-19 선언 데이터 스키마(M-6) ═════════
++function rf19(roots, sources, ctxProto) {
++  const v = []; const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
++  const ALLOWED = /^EVENTS\[(\d+)\]\.cond\.floorReach$/;
++  const found = [];
++  const walk = (val, p, seen) => { if (!val || (typeof val !== 'object' && typeof val !== 'function') || seen.has(val)) return; seen.add(val);
++    for (const k of Reflect.ownKeys(val)) { if (typeof k !== 'string') continue; const d = Object.getOwnPropertyDescriptor(val, k); const kp = Array.isArray(val) && /^\d+$/.test(k) ? `${p}[${k}]` : `${p}.${k}`; if (k === 'floorReach') found.push([kp, d]); if (d && 'value' in d) walk(d.value, kp, seen); } };
++  for (const [name, val] of Object.entries(roots)) walk(val, name, new Set());
++  const hit = [];
++  for (const [p, d] of found) {
++    const m = ALLOWED.exec(p); if (!m) { v.push('위치 ' + p); continue; }
++    const e = roots.EVENTS[+m[1]]; hit.push(e.id);
++    if (!T1.includes(e.id)) v.push('비대상 ' + e.id);
++    if (!(Array.isArray(roots.EVENT_AREA[e.id]) && roots.EVENT_AREA[e.id].includes('dungeon'))) v.push('비 dungeon ' + e.id);
++    const x = d && d.value;
++    const okShape = d && 'value' in d && d.enumerable && x && typeof x === 'object' && Object.getPrototypeOf(x) === ctxProto && Object.getOwnPropertySymbols(x).length === 0
++      && JSON.stringify(Object.getOwnPropertyNames(x)) === '["min"]' && (() => { const md = Object.getOwnPropertyDescriptor(x, 'min'); return md.enumerable && 'value' in md && md.value === 13; })();
++    if (!okShape) v.push('형식·값 ' + e.id);
++  }
++  if (JSON.stringify(hit.sort()) !== JSON.stringify([...T1].sort())) v.push('대상 누락 ' + JSON.stringify(hit));
++  for (const [file, text] of Object.entries(sources)) {
++    text.split('\n').forEach((l, i) => { if (!l.includes('floorReach')) return;
++      const okLine = file === 'script.js' && (/F1D4A N3-b/.test(l) || /^\s*\/\/ /.test(l) || /floorReachOk\(|floorCondDiag|floor_reach_cond_malformed/.test(l));
++      if (!okLine) v.push(`소스 ${file}@${i + 1}`); });
++  }
++  return v;
++}
++const SRC = ['script.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js'];
++const srcs = () => Object.fromEntries(SRC.map(f => [f, fs.readFileSync(path.join(GAME_ROOT, f), 'utf8')]));
++test('RF-19 [정적] 선언 데이터(로드 직후 EVENTS·EVENT_AREA·다른 루트)와 소스 문자열: 위반 0, 변이 검출', () => {
++  const T = makeCtx(); const proto = T.G('Object.getPrototypeOf({})');
++  const roots = () => ({ EVENTS: T.G('EVENTS'), EVENT_AREA: T.G('EVENT_AREA'), MODS: T.G('MODS'), gachaData: T.G('gachaData'), FAMILIA_BIAS: T.G('FAMILIA_BIAS'), FOLLOWUP_KINDS: T.G('FOLLOWUP_KINDS') });
++  check('RF-19 실제 선언 데이터 위반 0', rf19(roots(), srcs(), proto).length === 0, rf19(roots(), srcs(), proto));
++  const mut = (label, code, srcEdit) => { const M = makeCtx(); M.G(code || ''); const p2 = M.G('Object.getPrototypeOf({})');
++    const r = { EVENTS: M.G('EVENTS'), EVENT_AREA: M.G('EVENT_AREA'), MODS: M.G('MODS'), gachaData: M.G('gachaData'), FAMILIA_BIAS: M.G('FAMILIA_BIAS'), FOLLOWUP_KINDS: M.G('FOLLOWUP_KINDS') };
++    const s = srcs(); if (srcEdit) srcEdit(s); check('RF-19 변이 ' + label + ' → 검출', rf19(r, s, p2).length > 0, rf19(r, s, p2)); };
++  mut('선택지 cond 에 floorReach', "EVENTS.find(e => e.id === 'dive1').choices[0].cond = { floorReach: { min: 1 } }");
++  mut('비대상 사건 cond', "EVENTS.find(e => e.id === 'routine').cond.floorReach = { min: 13 }");
++  mut('비 dungeon 사건 cond', "EVENTS.find(e => e.id === 'free_supporter_route').cond.floorReach = { min: 13 }");
++  mut('값 문자열', "EVENTS.find(e => e.id === 'mid_floor_expedition').cond.floorReach = { min: '13' }");
++  mut('값 다름(14)', "EVENTS.find(e => e.id === 'deep_floor_survey').cond.floorReach = { min: 14 }");
++  mut('추가 키', "EVENTS.find(e => e.id === 'deep_floor_survey').cond.floorReach = { min: 13, max: 20 }");
++  mut('접근자', "Object.defineProperty(EVENTS.find(e => e.id === 'deep_floor_survey').cond, 'floorReach', { get() { return { min: 13 }; }, enumerable: true })");
++  mut('대상 누락', "delete EVENTS.find(e => e.id === 'deep_floor_survey').cond.floorReach");
++  mut('gachaData 하위', "gachaData.items[0].floorReach = 1");
++  mut('fx 안', "EVENTS.find(e => e.id === 'dive1').choices[0].fx.floorReach = { min: 1 }");
++  mut('소스: core 에 floorReach 문자열', null, s => { s['core/items.js'] += '\nconst __x = { floorReach: 1 };\n'; });
++});
++
++// ═════════ RF-20 AND 독립 판정 ═════════
++test('RF-20 [합성] 대상 2건: 다른 조건 모두 참일 때 deepestFloor 0 거짓 · 13 참 / 다른 조건 하나라도 거짓이면 13 이어도 거짓', () => {
++  const m = (T, id) => T.G(`(() => { const e = EVENTS.find(x => x.id === '${id}'); const cs = eventCondSnapshot(e.cond); return cs.ok && match(cs.snap, e); })()`);
++  for (const id of T1) {
++    const T = makeCtx();
++    mk(T, { d: 0 }); const a0 = m(T, id); mk(T, { d: 13 }); const a13 = m(T, id);
++    check(`RF-20 ${id} d0 거짓 · d13 참`, a0 === false && a13 === true, [a0, a13]);
++    for (const [label, st] of [['직업 farmer', { job: 'farmer' }], ['팔나 none', { falna: 'none' }], ['위치 melen', { loc: 'melen' }], ['레벨 1', { level: 1 }], ['팔나 sealed', { falna: 'sealed' }]]) {
++      mk(T, { d: 13, ...st }); check(`RF-20 ${id} ${label} + d13 → 거짓`, m(T, id) === false);
++    }
++  }
++});
++
++// ═════════ RF-21 노출 차단 조합(M-4) ═════════
++test('RF-21 [합성] 상태 조합 C1~C8 × deepestFloor 0·13: 17건 노출, D-2 는 C4 만, deepestFloor 13 이 노출을 늘리는 경우는 대상 2건(C8)뿐', () => {
++  const T = makeCtx();
++  const hit = () => DUN17.filter(id => T.G(`(() => { const e = EVENTS.find(x => x.id === '${id}'); const cs = eventCondSnapshot(e.cond); return cs.ok && match(cs.snap, e); })()`));
++  const C = [
++    ['C1 비모험자(farmer) + 팔나 active(member)', { job: 'farmer' }, []],
++    ['C2 모험자 + 팔나 none', { falna: 'none' }, []],
++    ['C3 모험자 + 팔나 sealed', { falna: 'sealed' }, []],
++    ['C4 서포터 + 팔나 active + member', { job: 'supporter' }, ['supporter_route']],
++    ['C5 서포터 + 팔나 active + 비member(protected)', { job: 'supporter', familia: 'demeter', role: 'protected' }, []],
++    ['C6 서포터 + 팔나 none', { job: 'supporter', falna: 'none' }, []],
++    ['C7 서포터 + 팔나 sealed', { job: 'supporter', falna: 'sealed' }, []],
++  ];
++  for (const [label, st, want] of C) for (const d of [0, 13]) { mk(T, { d, ...st }); const h = hit();
++    check(`RF-21 ${label} · d${d} → ${want.join(',') || '0건'}`, JSON.stringify(h) === JSON.stringify(want), h); }
++  mk(T, { d: 0 }); const h0 = hit(); mk(T, { d: 13 }); const h13 = hit();
++  check('RF-21 C8 모험자 + active + member: d0 → d13 에서 늘어난 사건 = 대상 2건 · 줄어든 사건 0 · supporter_route 0', JSON.stringify(h13.filter(x => !h0.includes(x)).sort()) === JSON.stringify([...T1].sort()) && h0.every(x => h13.includes(x)) && !h13.includes('supporter_route'), { h0, h13 });
++});
++
++// ═════════ RF-22 판정 전용 ═════════
++test('RF-22 [합성] 조건 판정 전후 S 깊은 비교 차이 0 · 난수 호출 0 · 화면 변경 0', () => {
++  const T = makeCtx(); mk(T, { d: 13 }); const b = snap(T.S()), c0 = T.calls(), dom = T.dom();
++  for (const src of ['{ floorReach: { min: 13 } }', '{ floorReach: { min: 99 } }', '{ floorReach: { min: 0 } }']) { evPath(T, src); chPath(T, src); chVerdict(T, src); }
++  for (const id of T1) T.G(`(() => { const e = EVENTS.find(x => x.id === '${id}'); const cs = eventCondSnapshot(e.cond); return match(cs.snap, e); })()`);
++  check('RF-22', snap(T.S()) === b && T.calls() === c0 && T.dom() === dom, { calls: T.calls() - c0 });
++});
++
++R.finish('n3b_test');
+diff --git a/tests/p1_verify.sh b/tests/p1_verify.sh
+index 7319e6c..e10b95c 100755
+--- a/tests/p1_verify.sh
++++ b/tests/p1_verify.sh
+@@ -23,12 +23,13 @@ fi
+ # 10_feat_p5_test = P5 D-FEAT 시험(FD-1·3·5·6). BLOCKED 항목은 통과로 세지 않고 로그에 따로 남는다.
+ # 10_fsr_g1_test = F1D4A G1-가 free_supporter_route 지상 재설계 시험(D-FSR §4 FSR-T1~T4). 추가 항목.
+ # 10_n3a_test = F1D4A N3-a 던전 도달 층 기록 시험(D-N3 r2 §9 RF-1~RF-17, 정적 검사 S1~S7). 추가 항목이며 기존 항목은 바꾸지 않는다.
++# 10_n3b_test = F1D4A N3-b 층 자격 조건 시험(D-N3B r3 §6·§6a RF-9~RF-22·RF-9m). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_p4_test = F1D4A P4 시험(F-A dungeonReach · F-A2 이주 선택 · HS-1 · 규칙 D, D-REGION §8.5.5). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 05·06 = F1 역사적 기준(logs/v178_f1, 보존·불변) 대조. 05m·06m = 현재 main 기준선(logs/baseline_main_f63c851) 대조. 서로 섞지 않고 각각 판정한다.
+ # 05g·06g = G1 기준선(logs/baseline_main_605fdf4, P4 + G1-가, 사용자 승인 2026-11-28) 대조. 05·06·05m·06m·05p·06p 는 재정의하지 않으며 05g·06g 는 별도로 독립 판정한다.
+ # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
+ vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 07_verify_run_selftest \
+-    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test \
++    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test \
+     11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation \
+     20_browser_file 21_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
+ syntax() { local bad=0; for f in *.js core/*.js tests/*.js tests/lib/*.js; do node --check "$f" || { echo "FAIL $f"; bad=1; }; done; return $bad; }
+@@ -79,7 +80,7 @@ g1cmp() {   # G1 기준선(605fdf4) 로그와의 바이트 비교(증빙: 양쪽
+     done
+     return $bad
+ }
+-regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test; do run 10_$t node tests/$t.js; done; }
++regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test; do run 10_$t node tests/$t.js; done; }
+ mut3() { run 12_jobsince_mutation node tests/jobsince_mutation.js; run 13_recruit_2bb_mutation node tests/recruit_2bb_mutation.js; run 14_d3_wiring_mutation node tests/d3_wiring_mutation.js; }
+ rngtests() { run 30_rng_sites_test node tests/rng_sites_test.js; run 31_rng_timer_test node tests/rng_timer_test.js lives=20; }
+ run 01_syntax syntax
+diff --git a/tests/rng_sites_test.js b/tests/rng_sites_test.js
+index 134e95b..dbc3d7d 100644
+--- a/tests/rng_sites_test.js
++++ b/tests/rng_sites_test.js
+@@ -110,13 +110,15 @@ const src = sites.filter(s => s.area === 'source');
+ //   819f8e8 줄 → 이번 줄: 389→390, 1277→1391, 1386→1502, 1543→1659, 1630→1746, 1662→1778 / 호출 771→853, 1347~1349→1462~1464, 1388→1504, 1557→1673
+ // F1D4A N3-a(의도적 시험 변경, 2026-11-29): startLife 초기화 1줄·chooseBody 기록 호출 1줄 삽입으로 줄만 밀렸다(지점 수·분류·난수 소비 불변).
+ //   605fdf4 줄 → 이번 줄: 1502→1503, 1659→1660, 1746→1747, 1778→1779, 1866→1868 / 호출 1504→1505, 1673→1674
++// F1D4A N3-b(의도적 시험 변경, 2026-11-29): match 분기·키 등록 2줄·choiceCondNormalize 스냅숏 1줄 삽입(줄 461~595)으로 줄만 밀렸다(지점 수·분류·난수 소비 불변).
++//   e6f8a51 줄 → 이번 줄: 1391→1395, 1503→1507, 1660→1664, 1747→1751, 1779→1783, 1868→1872 / 호출 853→857, 1391→1395, 1462~1464→1466~1468, 1505→1509, 1674→1678
+ //   원래 단언: script.js 직접 7곳, Math.random 20곳, 하네스 driverChoose 1곳, 지점 합계 31(게임 30 + 하네스 1).
+-const EXPECT_DIRECT = { 'script.js': { 6: '(wrapper)', 390: '(shared)', 1391: 'R4', 1503: 'R4', 1660: 'R5', 1747: 'R2', 1779: 'R3', 1868: 'R2-relocate' }, 'core/growth.js': { 102: 'R4' },
++const EXPECT_DIRECT = { 'script.js': { 6: '(wrapper)', 390: '(shared)', 1395: 'R4', 1507: 'R4', 1664: 'R5', 1751: 'R2', 1783: 'R3', 1872: 'R2-relocate' }, 'core/growth.js': { 102: 'R4' },
+     'core/relations.js': { 89: '(shared)', 113: 'R4', 150: 'R4', 153: 'R4', 174: 'R4', 186: 'R4', 187: 'R4', 196: 'R4', 207: 'R4', 253: 'R4', 257: 'R4', 271: 'R4' } };
+-const EXPECT_CALL = { 'script.js': { 853: 'R4', 1391: 'R4', 1462: 'R4', 1463: 'R4', 1464: 'R4', 1505: 'R4', 1674: 'R1' }, 'core/relations.js': { 115: 'R4', 154: 'R4', 194: 'R4' } };
++const EXPECT_CALL = { 'script.js': { 857: 'R4', 1395: 'R4', 1466: 'R4', 1467: 'R4', 1468: 'R4', 1509: 'R4', 1678: 'R1' }, 'core/relations.js': { 115: 'R4', 154: 'R4', 194: 'R4' } };
+ const asTable = kind => { const o = {}; for (const s of src.filter(x => x.kind === kind)) { (o[s.file] = o[s.file] || {})[s.line] = s.cls; } return o; };
+ check('지점 표: Math.random 표현 21곳의 (파일, 줄, 분류)가 설계 §4.1.1 표와 같음', eq(asTable('direct'), EXPECT_DIRECT), JSON.stringify(asTable('direct')));
+-check('지점 표: 공유·래퍼 함수 호출 10곳의 (파일, 줄, 분류)가 설계 표와 같음(R1 은 nextYear 1674 한 곳 — F1 885)', eq(asTable('call'), EXPECT_CALL), JSON.stringify(asTable('call')));
++check('지점 표: 공유·래퍼 함수 호출 10곳의 (파일, 줄, 분류)가 설계 표와 같음(R1 은 nextYear 1678 한 곳 — F1 885)', eq(asTable('call'), EXPECT_CALL), JSON.stringify(asTable('call')));
+ {   // 독립 정적 검색: 주석을 뺀 줄에서 Math.random 을 센다
+     let n = 0; texts.forEach(t => t.split('\n').forEach(l => { const code = l.replace(/\/\/.*$/, ''); n += (code.match(/Math\.random/g) || []).length; }));
+     check('지점 표: 항목 수 = 독립 정적 검색 결과 수(Math.random 21)', n === 21 && src.filter(s => s.kind === 'direct').length === 21, 'grep=' + n);
