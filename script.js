@@ -455,6 +455,7 @@ function match(c = {}, event) {
     if (c.canEnterDungeon === true && !canEnterDungeon(S)) return false;             // 2-i 정의 = canUseFalna
     // F1D4A P4(F-A, D-WORLD §3.5): 키 존재로 검사하고 값은 정확히 true 만 인정한다('true'·1·false·null 등은 거짓). event 가 없으면 비밀 분기만 거짓.
     if (Object.prototype.hasOwnProperty.call(c, 'dungeonReach')) { if (c.dungeonReach !== true) return false; if (!dungeonReach(event)) return false; }
+    if (Object.prototype.hasOwnProperty.call(c, 'floorReach')) { if (!floorReachOk(c.floorReach, event)) return false; }   // F1D4A N3-b(J1): 키 존재로 검사. 사건·선택지 두 경로 공통 분기
     if (c.min) for (const k in c.min) if (S[k] < c.min[k]) return false;
     if (c.max) for (const k in c.max) if (S[k] > c.max[k]) return false;
     return true;
@@ -464,6 +465,7 @@ const MATCH_KEYS = ['job', 'age', 'cage', 'notRace', 'familia', 'familiaIn', 're
     'hasPartner', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole', 'canEnterDungeon', 'min', 'max'];
 MATCH_KEYS.push('atSiteOf', 'inRecruitAreaOf');   // P3: 조직 시설·모집 지역 키(D-INSTITUTION §2). dungeonReach 는 P4
 MATCH_KEYS.push('dungeonReach');                   // P4(F-A): 사건 조건 전용. 선택지 조건 허용 목록(CHOICE_COND_KEYS)에는 넣지 않는다
+MATCH_KEYS.push('floorReach');                     // F1D4A N3-b(J2): 층 자격 조건(D-N3B r3 §2·§2a)
 // ── F1D4A P4(F-A): 던전 접근 묶음 조건(D-WORLD §3.5, D-REGION §8.0.1 — 사용자 결정 게임 규칙). 판정 전용: S 쓰기 0·난수 0. ──
 // dungeonReach(e) = reachO1() || reachSecret(e). O1 = 현재 위치(S.location)만 본다(거주지·출생지 무관, 비밀 경로 상태를 읽지 않음).
 // 비밀 분기는 유효한 접근 객체(S.dungeonAccess)가 있을 때만 참이다. 접근 객체를 만드는 경로(메렌 비밀 통로 행동)는 미구현이므로 실제 생애에서는 항상 거짓.
@@ -545,6 +547,7 @@ function dungeonReach(e) { return reachO1() || reachSecret(e); }
 // E-1.1 선택지 조건 허용 키(설계 목록 그대로). 관계 키(hasPartner·relative·noRelative)는 보조 함수가 S 를 정규화(쓰기)할 수 있어 제외.
 const CHOICE_COND_KEYS = ['job', 'age', 'cage', 'origin', 'race', 'notRace', 'flags', 'noFlags', 'falnaState', 'hasFamilia', 'familiaIn', 'familia', 'familiaRole',
     'canEnterDungeon', 'noItem', 'min', 'max', 'residenceIn', 'locationIn', 'employerIn', 'hasEmployer', 'atSiteOf', 'inRecruitAreaOf'];
+CHOICE_COND_KEYS.push('floorReach');   // F1D4A N3-b(J2, N3-12 (가)): 선택지 조건 입장. N3-b 데이터는 사건 조건에만 쓴다
 // choiceMatch(c, e): 선택지 조건에만 쓰는 판정. match() 에 ① 형식 검사 ② 허용 키 ③ min/max 유한값 요구를 더한다. 상태 변경·난수·연표 0(EN-8).
 //   허용 목록 안이지만 아직 match() 가 판정하지 않는 키는 판정할 수 없으므로 숨김(fail-closed). P3 부터 atSiteOf·inRecruitAreaOf 는 판정 키.
 //   P2 보완(ChatGPT 1차 재검수): 조건은 배열이 아닌 일반 객체여야 한다. min/max 가 있으면 비어 있지 않은 일반 객체이고,
@@ -586,6 +589,7 @@ function choiceCondNormalize(c) {
     if (!n) return null;
     for (const k of Object.keys(n)) if (!CHOICE_COND_KEYS.includes(k) || !MATCH_KEYS.includes(k)) return null;
     for (const k of ['atSiteOf', 'inRecruitAreaOf']) if (k in n && !(typeof n[k] === 'string' && n[k].length > 0)) return null;   // P3 보완: 조직 id 는 비어 있지 않은 문자열(아니면 형식 오류)
+    if ('floorReach' in n) { const f = choiceSnapshot(n.floorReach); if (!f) return null; n.floorReach = f; }   // F1D4A N3-b(J3): 원본 참조 대신 자체 속성 스냅숏을 match 에 넘긴다
     for (const lim of ['min', 'max']) {
         if (!(lim in n)) continue;
         const m = choiceSnapshot(n[lim]), ks = m ? Object.keys(m) : [];
@@ -1481,7 +1485,7 @@ function startLife() {
     S.pendingRelocationOffer = null; S.dungeonAccess = null;   // F1D4A P4: 이주 제안 표시 없음·던전 비밀 접근 상태 없음(D-WORLD WD-1)
     S.devAbilities = Object.freeze([]); S.devAbilityHistory = [];   // F1D4A D-DEVABIL: 새 생애는 이전 생애의 습득 상태를 승계하지 않는다
     S.deepestFloor = 0;   // F1D4A N3-a(D-N3 r2 §2): 생애 최고 도달 층. 0 = 기록 없음. 이전 생애 값을 승계하지 않는다(RF-14)
-    eventCondMalformedSeen.clear();   // F1D4A D-LUCK 엔진 경계: 생애당 1회 진단 집합 초기화(S 밖)
+    eventCondMalformedSeen.clear(); floorCondDiagSeen.clear();   // F1D4A D-LUCK 엔진 경계·N3-b(J5): 생애당 1회 진단 집합 초기화(S 밖)
     $('log').innerHTML = ''; $('choices').innerHTML = '';
     switchScreen('screen-play');
     apply((MODS.origins[origin.id] || {}).fx);
@@ -2004,6 +2008,33 @@ function recordReachFloor(r) {
     } catch (e) {
         try { floorDiag('reach_floor_exception', { message: String(e && e.message) }); } catch (_) {}   // C5
     }
+}
+
+// ── F1D4A N3-b: 층 자격 조건 판정(D-N3B r3 §2 F1a~F1f·F2·F2a·F2b, §2a J1~J5, 사용자 결정 2026-11-29 N3-6·N3-12·N3-13) ──
+// match() 의 floorReach 분기(J1)에서만 불린다. 사건 경로(eventCondSnapshot 의 null 프로토타입 스냅숏)와 선택지 경로(choiceCondNormalize 스냅숏)를 같은 규칙으로 다시 검사한다(J4).
+// 판정 전용: S 쓰기 0·난수 0·화면/연표 0(F3). getter 를 호출하지 않는다(F1d). 예외는 밖으로 던지지 않고 거짓(F1f).
+// deepestFloor 는 이 함수 안에서만 읽는다 — floorReach 가 없는 조건에서는 읽지도 진단하지도 않는다(F2a).
+// 진단: S 밖 floorDiagLog, 생애당 (종류, 사건 id) 1회(F2b·J5). 중복 방지 집합은 S 밖이며 startLife 에서 비운다.
+const floorCondDiagSeen = new Set();
+function floorCondDiag(kind, event) {
+    try { const key = kind + ':' + (event && event.id); if (floorCondDiagSeen.has(key)) return; floorCondDiagSeen.add(key); floorDiag(kind, { condEventId: (event && event.id) ?? null }); } catch (_) {}
+}
+function floorReachOk(v, event) {
+    let need;
+    try {
+        if (!choiceIsPlainObj(v) || Object.getOwnPropertySymbols(v).length) { floorCondDiag('floor_reach_cond_malformed', event); return false; }   // F1a·F1b
+        const names = Object.getOwnPropertyNames(v);
+        if (names.length !== 1 || names[0] !== 'min') { floorCondDiag('floor_reach_cond_malformed', event); return false; }                 // F1b·F1c
+        const d = Object.getOwnPropertyDescriptor(v, 'min');
+        if (!d || !d.enumerable || !('value' in d) || !(Number.isSafeInteger(d.value) && d.value >= 1)) { floorCondDiag('floor_reach_cond_malformed', event); return false; }   // F1d·F1e
+        need = d.value;
+    } catch (e) { floorCondDiag('floor_reach_cond_malformed', event); return false; }                                                      // F1f
+    try {
+        const dd = Object.getOwnPropertyDescriptor(S, 'deepestFloor');
+        const have = dd && ('value' in dd) ? dd.value : undefined;
+        if (!(Number.isSafeInteger(have) && have >= 0)) { floorCondDiag('deepest_floor_invalid_at_cond', event); return false; }             // F2
+        return have >= need;                                                                                                                   // FR-가
+    } catch (e) { floorCondDiag('deepest_floor_invalid_at_cond', event); return false; }
 }
 
 $('btn-start').addEventListener('click', () => {

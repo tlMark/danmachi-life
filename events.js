@@ -400,10 +400,10 @@ const EVENTS = [
     { id: 'floor_boss_upper', w: 24, cool: 4, maxTimes: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [15, 55], job: ['adventurer'], flags: ['falna'], min: { level: 1 } }, text: '상층의 터주급 몬스터 토벌 의뢰가 길드 게시판에 붙었다.', choices: [
         { label: '파티를 모집해 정면으로 토벌한다', chance: { p: .6, stat: 'power', per: .004, ok: { text: '파티와 호흡을 맞춰 토벌에 성공했다.', fx: { power: 6, feat: 1, valis: 1500 } }, fail: { text: '반격에 밀려 후퇴했다.', fx: { hp: -18, valis: -300 } } } },
         { label: '후방 지원 역할을 맡는다', text: '무리하지 않고 파티를 도와 보수를 나눠 받았다.', fx: { power: 2, bond: 2, valis: 500 } }] },
-    { id: 'mid_floor_expedition', w: 22, cool: 5, maxTimes: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [18, 55], job: ['adventurer'], flags: ['falna'], min: { level: 2 } }, text: '중층 탐사대가 신규 단원을 모집한다. 보수와 위험이 모두 크다.', choices: [
+    { id: 'mid_floor_expedition', w: 22, cool: 5, maxTimes: 3, cond: { dungeonReach: true, floorReach: { min: 13 }, canEnterDungeon: true, age: [18, 55], job: ['adventurer'], flags: ['falna'], min: { level: 2 } }, text: '중층 탐사대가 신규 단원을 모집한다. 보수와 위험이 모두 크다.', choices: [
         { label: '탐사대의 선봉을 맡는다', chance: { p: .5, stat: 'power', per: .003, ok: { text: '미지의 구역을 개척하고 이름이 알려졌다.', fx: { power: 10, feat: 2, valis: 3000 } }, fail: { text: '기습을 받아 큰 부상을 입고 귀환했다.', fx: { hp: -28, valis: -500 } } } },
         { label: '후위에서 안전하게 따라간다', text: '위험은 피했지만 얻은 것도 많지 않았다.', fx: { power: 3, valis: 800 } }] },
-    { id: 'deep_floor_survey', w: 20, cool: 5, maxTimes: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [20, 55], job: ['adventurer'], flags: ['falna'], min: { level: 3 } }, text: '하층 조사 의뢰가 길드에서 상급 모험자에게만 전달되었다.', choices: [
+    { id: 'deep_floor_survey', w: 20, cool: 5, maxTimes: 3, cond: { dungeonReach: true, floorReach: { min: 13 }, canEnterDungeon: true, age: [20, 55], job: ['adventurer'], flags: ['falna'], min: { level: 3 } }, text: '하층 조사 의뢰가 길드에서 상급 모험자에게만 전달되었다.', choices: [
         { label: '조사대를 이끌고 심부로 향한다', chance: { p: .45, stat: 'power', per: .0025, ok: { text: '위협을 돌파하고 귀중한 정보를 가져왔다.', fx: { power: 14, feat: 3, valis: 6000 } }, fail: { text: '퇴로가 막혀 간신히 탈출했다.', fx: { hp: -35, valis: -800 } } } },
         { label: '정찰 임무만 수행한다', text: '위험을 줄이고 확실한 성과만 챙겼다.', fx: { power: 4, valis: 1500 } }] },
     { id: 'floor_lord_hunt', w: 18, cool: 6, maxTimes: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [20, 58], job: ['adventurer'], flags: ['falna'], min: { level: 4 } }, text: '계층 주인급 몬스터의 출현이 확인되었다. 각 파벌이 연합 토벌대를 꾸리고 있다.', choices: [

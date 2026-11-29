@@ -271,10 +271,14 @@ test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선�
   let B; try { B = baselineEvents(); } catch (e) { check('RF-17a 기준선 읽기(git 이력 필요)', false, String(e.message)); return; }
   const T = makeCtx(); const EV = T.G('EVENTS'), A = T.G('EVENT_AREA');
   check('RF-17a 사건 수·순서 같음', EV.length === B.EVENTS.length && EV.every((e, i) => e.id === B.EVENTS[i].id));
-  check('RF-17a 사건 cond 전부 같음', JSON.stringify(EV.map(e => e.cond)) === JSON.stringify(B.EVENTS.map(e => e.cond)));
+  // F1D4A N3-b(의도적 시험 변경, 사용자 결정 N3-T2 T-1 2026-11-29): 대상 2건의 사건 cond 는 floorReach { min: 13 } 하나만 더해졌다. 그 키만, 그 값일 때만 빼고 비교한다.
+  const N3B_T1 = ['mid_floor_expedition', 'deep_floor_survey'];
+  const condNoN3b = e => { if (!N3B_T1.includes(e.id)) return e.cond; const c = { ...e.cond }; if (JSON.stringify(c.floorReach) === '{"min":13}') delete c.floorReach; return c; };
+  check('RF-17a 사건 cond 전부 같음(N3-b 대상 2건의 floorReach {min:13} 제외)', JSON.stringify(EV.map(condNoN3b)) === JSON.stringify(B.EVENTS.map(e => e.cond)));
+  check('RF-17a N3-b: floorReach 는 대상 2건에만, 값 {min:13}', EV.filter(e => e.cond && 'floorReach' in e.cond).map(e => e.id).join() === N3B_T1.join() && N3B_T1.every(id => JSON.stringify(EV.find(e => e.id === id).cond.floorReach) === '{"min":13}'));
   check('RF-17a 선택지 cond 전부 같음', JSON.stringify(EV.map(e => e.choices.map(c => c.cond))) === JSON.stringify(B.EVENTS.map(e => e.choices.map(c => c.cond))));
   check('RF-17a EVENT_AREA 같음', JSON.stringify(A) === JSON.stringify(B.EVENT_AREA));
-  const strip = list => JSON.stringify(list, (k, v) => k === 'reachFloor' ? undefined : v);
+  const strip = list => JSON.stringify(list, (k, v) => k === 'reachFloor' ? undefined : (k === 'floorReach' && JSON.stringify(v) === '{"min":13}') ? undefined : v);   // N3-b: 대상 조건 키도 제외(위 RF-17a 에서 위치·값 확인)
   check('RF-17a reachFloor 를 뺀 EVENTS 전체 같음(확률·효과·문구 불변)', strip(EV) === strip(B.EVENTS));
   check('RF-17a free_supporter_route 는 surface · reachFloor 없음', JSON.stringify(A.free_supporter_route) === '["surface"]' && !JSON.stringify(EV.find(e => e.id === 'free_supporter_route')).includes('reachFloor'));
 });

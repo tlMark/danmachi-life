@@ -112,7 +112,7 @@ test('E-1.1 허용 키: 관계 키·목록 밖 키·아직 판정하지 않는 �
   for (const k of ['hasPartner', 'relative', 'noRelative', '__unknown', 'atSiteOf', 'inRecruitAreaOf'])
     check('E1-1 ' + k + ' → 숨김', T.G(`choiceMatch({ ${JSON.stringify(k)}: ${k === 'hasPartner' ? 'false' : "['x']"} })`) === false);
   check('E1-2 빈 조건 → match 와 같음(보임)', T.G('choiceMatch({})') === true);
-  check('E1-3 허용 키 목록 = 설계 E-1.1 표', T.G('CHOICE_COND_KEYS.join()') === 'job,age,cage,origin,race,notRace,flags,noFlags,falnaState,hasFamilia,familiaIn,familia,familiaRole,canEnterDungeon,noItem,min,max,residenceIn,locationIn,employerIn,hasEmployer,atSiteOf,inRecruitAreaOf');
+  check('E1-3 허용 키 목록 = 설계 E-1.1 표', T.G('CHOICE_COND_KEYS.join()') === 'job,age,cage,origin,race,notRace,flags,noFlags,falnaState,hasFamilia,familiaIn,familia,familiaRole,canEnterDungeon,noItem,min,max,residenceIn,locationIn,employerIn,hasEmployer,atSiteOf,inRecruitAreaOf,floorReach');   // F1D4A N3-b(의도적 시험 변경, N3-12 (가)): floorReach 를 끝에 추가
 });
 test('EN-8 visibleChoices·choiceMatch 순수성: S 깊은 비교 동일, 난수 0, 연표 0, 진단 0', () => {
   for (const seed of [1, 777, 20261104]) {
@@ -139,6 +139,7 @@ test('EN-12 조건 키·값 정적 검사', () => {
   for (const k of ['notRace', 'familia', 'familiaIn', 'residenceIn', 'locationIn', 'employerIn', 'origin', 'race', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole']) SHAPE[k] = strArr;
   SHAPE.atSiteOf = SHAPE.inRecruitAreaOf = v => typeof v === 'string' && v.length > 0;   // F1D4A P3(의도적 시험 변경): 조직 id 문자열 키 추가(D-INSTITUTION §3)
   SHAPE.dungeonReach = v => v === true;   // F1D4A P4(의도적 시험 변경): 값은 정확히 true(D-WORLD §3.5 r3.11, DR-T6)
+  SHAPE.floorReach = v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && Number.isSafeInteger(v.min) && v.min >= 1;   // F1D4A N3-b(의도적 시험 변경): { min: 안전한 정수 ≥ 1 }(D-N3B r3 §2 FR-가)
   check('EN-12 형식 표가 MATCH_KEYS 전체를 덮음', MK.every(k => SHAPE[k]) && Object.keys(SHAPE).length === MK.length);
   const badKey = [], badVal = []; let nEv = 0, nCh = 0;
   for (const e of T.G('EVENTS')) {
