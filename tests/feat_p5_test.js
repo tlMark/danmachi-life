@@ -300,7 +300,10 @@ test('FD-6 위업 지급 표 정적 전후 대조', () => {
   for (const [k, fx] of Object.entries(CHANGED_BEFORE)) {
     const [, id, i] = k.match(/^(\w+)\[(\d+)\]$/); const cur = ev.find(e => e.id === id).choices[+i];
     const want = { ...fx }; delete want.feat;
-    check(`FD-6d ${k} feat 외 효과 그대로·feat 키 없음·라벨 그대로·cond 없음`, J(cur.fx) === J(want) && !('feat' in cur.fx) && !('cond' in cur), cur.fx);
+    // F1D4A N3-a(의도적 시험 변경, 사용자 결정 N3-5 V-가 2026-11-29): 승인된 층 기록 키 하나만 그 값일 때 비교에서 뺀다. 다른 키·다른 값이 생기면 그대로 실패한다.
+    const N3A_REACH = { 'encounter_goliath[1]': 17 }; const curFx = { ...cur.fx };
+    if (k in N3A_REACH && curFx.reachFloor === N3A_REACH[k]) delete curFx.reachFloor;
+    check(`FD-6d ${k} feat 외 효과 그대로·feat 키 없음·라벨 그대로·cond 없음`, J(curFx) === J(want) && !('feat' in cur.fx) && !('cond' in cur), cur.fx);
   }
   // DF-3: 아이템 정의(data.js)는 바꾸지 않음 — grimoire 의 fx.feat 는 획득 즉시 소비 표지(core/items.js acquire)이며 적용되지 않는다
   check('FD-6e grimoire 아이템 정의 그대로(data.js 무변경)', J(T.G("gachaData.items.find(x => x.id === 'grimoire')")) === J({ id: 'grimoire', label: '그리므와르', type: 'consumable', desc: '읽는 것만으로 마법을 각성시켜 주는 초희귀 마도서.', fx: { feat: 5, flags: ['magic_user'] }, maxUses: 1 }));
