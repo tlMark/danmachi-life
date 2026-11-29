@@ -1,0 +1,68 @@
+# N3-a 변이 시험: 저장소 사본에 변이 1개씩 넣고 tests/n3a_test.js(F1_GAME_ROOT=사본)를 실행. 기대: 각 변이 FAIL(검출)
+== M1_record_before_death: RESULT: FAIL 73/83 (n3a_test)
+FAIL RF-4 reachFloor=0 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"},{"kind":"reach_floor_malformed","eventI
+FAIL RF-4 reachFloor=-1 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"},{"kind":"reach_floor_malformed","event
+FAIL RF-4 reachFloor=1.5 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"},{"kind":"reach_floor_malformed","even
+FAIL RF-4 reachFloor=NaN — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"},{"kind":"reach_floor_malformed","even
+FAIL RF-4 reachFloor='5' — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"},{"kind":"reach_floor_malformed","even
+FAIL RF-4 reachFloor=2^53 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"},{"kind":"reach_floor_malformed","eve
+FAIL RF-4 reachFloor=null — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"},{"kind":"reach_floor_malformed","eve
+FAIL RF-5 — {"cause":"합성 결과","d":5}
+FAIL RF-6 — {"cause":"합성 결과 끝내 상처를 이겨 내지 못했다."}
+FAIL RF-6b — {"cause":"합성 결과 끝내 상처를 이겨 내지 못했다.","items":["dual_potion"],"uses":{"dual_potion":0}}
+== M2_no_catch: RESULT: FAIL 80/83 (n3a_test)
+FAIL RF-13a 진단 실패 → 예외 0 · deepestFloor 불변 · 다음 해로 — "diag boom"
+FAIL RF-13b 결과 객체 읽기 예외 → 예외 0 · 진단 reach_floor_exception — "gopd boom"
+FAIL RF-13c 기록 실패 뒤에도 이주 제안 → relocate 후속 선택 표시(C6) — {"err":"diag boom","p":null}
+== M3_no_init: RESULT: FAIL 37/83 (n3a_test)
+FAIL RF-12a 위반 0 — ["S7-assign script.js@1483"]
+FAIL S4 ok.fx.reachFloor + fail.fx.die(다른 갈래) → 위반 0(허용) — ["S7-assign script.js@1483"]
+FAIL RF-1 — {"cause":""}
+FAIL RF-2 reachFloor 없음 → 0·진단 0
+FAIL RF-15b 기록 문맥과 비기록 문맥의 S 차이 = deepestFloor 만(가족·연애·파밀리아·직업·팔나·거주·위치 �
+FAIL RF-3
+FAIL RF-4 reachFloor=0 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"}]
+FAIL RF-4 reachFloor=-1 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"}]
+FAIL RF-4 reachFloor=1.5 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"}]
+FAIL RF-4 reachFloor=NaN — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"}]
+FAIL RF-4 reachFloor='5' — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"}]
+FAIL RF-4 reachFloor=2^53 — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"}]
+FAIL RF-4 reachFloor=null — [{"kind":"reach_floor_malformed","eventId":"__n3","reason":"reach_value"}]
+FAIL RF-4 접근자 reachFloor → getter 호출 0 · 진단 reach_accessor
+FAIL RF-5 — {"cause":"합성 결과"}
+FAIL RF-6 — {"cause":"합성 결과 끝내 상처를 이겨 내지 못했다."}
+FAIL RF-6b — {"cause":"합성 결과 끝내 상처를 이겨 내지 못했다.","items":["dual_potion"],"uses":{"dual_potion":0}}
+FAIL RF-7 — {"hp":40,"cause":"","uses":{}}
+FAIL RF-7b 구조 포션 발동(사용 횟수 소비) · 기록 13 — {"hp":60,"uses":{},"items":[]}
+FAIL RF-8
+FAIL RF-8b dive1[0] → 1 — {"cause":""}
+FAIL RF-8b guild_advisor[1] ok → 13 — {"cause":""}
+FAIL RF-8b guild_advisor[1] fail → 13 — {"cause":""}
+FAIL RF-8b encounter_goliath[0] ok → 18 — {"cause":""}
+FAIL RF-8b encounter_goliath[0] fail → 17 — {"cause":""}
+FAIL RF-8b encounter_goliath[1] → 17 — {"cause":""}
+FAIL RF-13a 진단 실패 → 예외 0 · deepestFloor 불변 · 다음 해로 — null
+FAIL RF-13b 결과 객체 읽기 예외 → 예외 0 · 진단 reach_floor_exception — null
+FAIL RF-14a 전제 18
+FAIL RF-14a 새 생애 0
+FAIL RF-15a 연애 시작 — {"err":null}
+FAIL RF-15a 자녀 — {"err":null}
+FAIL RF-15a 결별 — {"err":null}
+FAIL RF-15a 입단(roll) — {"err":null}
+FAIL RF-15a 입단 뒤 탈퇴(dropFamilia) — {"err":null}
+FAIL RF-15a 전직 retired — {"err":null}
+FAIL RF-15a 전직 supporter — {"err":null}
+FAIL RF-15a 팔나 봉인(sealByGodReturn) — {"err":null}
+FAIL RF-15a 팔나 재수여(completeConversion) — {"err":null}
+FAIL RF-15a 거주 이동 — {"err":null}
+FAIL RF-15a 위치 이동 — {"err":null}
+FAIL RF-15a 연례 수입 apply — {"err":null}
+FAIL RF-15a 출생 계열 fx(종족) — {"err":null}
+FAIL RF-16a 전제: 기록 18 · relocate 대기 — {"p":{"seq":1,"kind":"relocate","phase":"awaiting_choice","sourceEventId":"__n3j","cont
+FAIL RF-16a 원래 예외 재전파 · 18 유지 · 보고 ok — {"err":"n3 injected","rep":"ok"}
+FAIL RF-16b 18 로 복원 · rollback ok — {"rep":{"rollback":"ok","input":"normal","bundles":{"values":{"status":"ok","bad":[]},"array:fa
+== M4_assign_not_max: RESULT: FAIL 82/83 (n3a_test)
+FAIL RF-3
+== M5_extra_data: RESULT: FAIL 81/83 (n3a_test)
+FAIL RF-12b 기록 데이터 = V-가 6개 경로·값(1·13·13·18·17·17) — {"dive1[0].fx":2,"guild_advisor[1].chance.ok.fx":13,"guild_
+FAIL RF-8b dive1[0] → 1 — {"d":2,"cause":""}
