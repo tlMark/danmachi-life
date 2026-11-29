@@ -26,9 +26,10 @@ fi
 # 10_n3b_test = F1D4A N3-b 층 자격 조건 시험(D-N3B r3 §6·§6a RF-9~RF-22·RF-9m). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_p4_test = F1D4A P4 시험(F-A dungeonReach · F-A2 이주 선택 · HS-1 · 규칙 D, D-REGION §8.5.5). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 05·06 = F1 역사적 기준(logs/v178_f1, 보존·불변) 대조. 05m·06m = 현재 main 기준선(logs/baseline_main_f63c851) 대조. 서로 섞지 않고 각각 판정한다.
+# 05n·06n = N3-b 기준선(logs/baseline_main_2a11d7f, N3-a + N3-b, 사용자 승인 2026-11-29) 대조. 현재 판정에 쓰는 필수 비교다. 05g·06g 는 이제 역사적 비교다(재정의하지 않음).
 # 05g·06g = G1 기준선(logs/baseline_main_605fdf4, P4 + G1-가, 사용자 승인 2026-11-28) 대조. 05·06·05m·06m·05p·06p 는 재정의하지 않으며 05g·06g 는 별도로 독립 판정한다.
 # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
-vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 07_verify_run_selftest \
+vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 07_verify_run_selftest \
     10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test \
     11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation \
     20_browser_file 21_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
@@ -69,6 +70,18 @@ p5cmp() {   # P5 기준선(3859123) 로그와의 바이트 비교(증빙: 양쪽
     return $bad
 }
 G1B=logs/baseline_main_605fdf4
+N3B=logs/baseline_main_2a11d7f
+n3bcmp() {   # N3-b 기준선(2a11d7f) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). g1cmp 와 같은 방식, 별개 판정
+    local bad=0
+    for s in 20261104 777; do
+        local n=02; [ "$s" = 777 ] && n=03
+        echo "seed $s"
+        echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
+        echo "  N3-b 기준  $(sha256sum < "$N3B/tr_$s.log" | cut -d' ' -f1)  (저장소) $N3B/tr_$s.log"
+        if cmp "$L/${n}_tr_$s.log" "$N3B/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
+    done
+    return $bad
+}
 g1cmp() {   # G1 기준선(605fdf4) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). f1cmp·maincmp·p5cmp 와 별개
     local bad=0
     for s in 20261104 777; do
@@ -97,6 +110,7 @@ run 05_f1_byte_compare f1cmp
 run 05m_main_byte_compare maincmp
 run 05p_p5_byte_compare p5cmp
 run 05g_g1_byte_compare g1cmp
+run 05n_n3b_byte_compare n3bcmp
 vr_bg regress9 regress9
 vr_bg f1_mutation run 11_f1_mutation node tests/f1_mutation.js
 vr_bg mut3 mut3
@@ -112,5 +126,6 @@ run 06m_digest10_strict_main node tests/digest10_strict.js "$L/04_digest10.json"
 run 06p_digest10_strict_p5 node tests/digest10_strict.js "$L/04_digest10.json" "$P5B/digest10.json" 'P5 3859123 기준'
 # 같은 04 실행 결과를 G1 기준선(605fdf4)과 엄격 대조(판정 규칙은 06·06m·06p 와 같고 기준 파일만 다름)
 run 06g_digest10_strict_g1 node tests/digest10_strict.js "$L/04_digest10.json" "$G1B/digest10.json" 'G1 605fdf4 기준'
+run 06n_digest10_strict_n3b node tests/digest10_strict.js "$L/04_digest10.json" "$N3B/digest10.json" 'N3-b 2a11d7f 기준'
 vr_finish
 exit $?
