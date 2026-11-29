@@ -1,0 +1,17 @@
+--- a/DEV_REPORT_v1.7.8-n3a.md (r0)	2026-11-29 06:40:41.258523891 +0000
++++ DEV_REPORT_v1.7.8-n3a.md	2026-11-29 06:40:41.333000407 +0000
+@@ -119,7 +119,7 @@
+ 
+ | 시험 | 결과 |
+ |---|---|
+-| p1_verify 2회차(`logs/v178_n3a/p1_verify_r2/`) | 39항목 중 33 exit 0. 실패는 역사적 비교 6항목(05·05m·05p·06·06m·06p)뿐이다(VERIFY_BASELINE_POLICY 계약대로) |
++| p1_verify 2회차(`logs/v178_n3a/p1_verify_r2/`) | **(r1 정정, 1차 QA 2026-11-29)** 기준은 `status/`·`logs/99_done.log` 다.<br>- 등록 항목 37개, 기록 실패 0건<br>- exit 0: 31개, exit 1: 6개<br>- 실패는 역사적 비교 6항목뿐이다: `05_f1_byte_compare`, `05m_main_byte_compare`, `05p_p5_byte_compare`, `06_digest10_strict`, `06m_digest10_strict_main`, `06p_digest10_strict_p5`(VERIFY_BASELINE_POLICY 계약대로)<br>- G1 비교 05g·06g 는 통과<br>~~39항목 중 33 exit 0~~ (원래 문장. `logs/` 의 파일 수(`04_digest10.json`·`99_done.log` 포함)를 항목 수로 잘못 셌다) |
+ | p1_verify 포함 항목 | 단위 시험 13종, 변이 시험 4종(11~14), Chromium file:// · inline, rng_sites 139/139, rng_timer, RNG 3환경 대조 40~42(physical·off·cal_newborn, node = file = inline, UNKNOWN 0) |
+ | p1_verify 밖 단위 시험 | engine_p2 639/639 · region_p3 167/167 · eventcond 56/56 · devabil 133/133 · n2_rollback 191/191 |
+ | 측정 사본 | ⑫ fails 0 · ⑫-neg 57/57 · 고장 주입 51/51 |
+@@ -169,4 +169,4 @@
+ - 구조 포션은 `hp = max(hp, 0) + 회복량` 으로 회복한다(script.js `tryRescue`). 포션이 한 번이라도 쓰이면 반드시 hp > 0 이다.
+ - 그래서 설계 r2 §3.3 B6 의 "구조 포션이 발동했는데도 사망" 경우는 **현행 코드에서 일어나지 않는다.** B6 는 쓸 수 있는 소모품이 없을 때만 생긴다.
+ - RF-6b 는 이 경우(사용 횟수 소진)로 시험했다.
+-- 설계 문서 정정은 다음 설계 판에서 반영할 것을 제안한다(이번에는 문서를 바꾸지 않음).
++- (r1 추가) 설계 정정은 `docs/f1d4a/D-N3_DUNGEON_FLOOR_r3.md` §3.3 B6 에 반영했다(1차 QA 2026-11-29 요청). 시험 코드는 바꾸지 않았다.
