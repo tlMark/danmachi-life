@@ -358,3 +358,27 @@ meas_fault 세 갈래
 - ChatGPT 1차 QA(Windows 4회차, 2026-11-29): **1차 통과**. 차단·수정 지적 0.
   - §10.5 제한 항목은 미실행으로 유지한다.
 - 사용자 결정(2026-11-29): main 병합 진행. 병합 방식은 fast-forward 다. 대상은 572f45b ~ 이 기록 커밋, 13개 커밋이다.
+
+---
+
+## 12. 5회차(2026-11-29, 새 기준선 2a11d7f)
+
+- 실행: run 46262983008(커밋 57ec4b1, push 조건), windows-latest, Node v22.23.4, crlf=false·true 두 구성. 결론은 **success**.
+- 워크플로 변경(5회차 한정):
+  - 비교 기준선을 G1(605fdf4)에서 `logs/baseline_main_2a11d7f` 로 교체했다. 이유: N3-b 의 의도적 결과 변경 때문에 G1 과는 다름이 예상된다.
+  - 단위 시험에 n3a_test·n3b_test 를 추가했다.
+  - 게임·시험 코드는 바꾸지 않았다.
+
+| 단계 | crlf=false | crlf=true |
+|---|---|---|
+| A tr_20261104 · tr_777 | 기준선 2a11d7f 와 바이트 동일 | 같음 |
+| A digest10 · strict(10/10) | exit 0 | exit 0 |
+| B 단위 시험 20종(n3a·n3b 포함) | 전부 exit 0 | 전부 exit 0 |
+| C Chromium file:// · inline | exit 0 · exit 0 | exit 0 · exit 0 |
+| D ast_check · ast_neg · meas_fault · meas_noninterf | 전부 exit 0 | 전부 exit 0 |
+| E CR 포함 텍스트 파일 | 0 / 1583 | 0 / 1583 |
+| E SHA 묶음 | ca2199a4…408a | ca2199a4…408a |
+| E git status 변경 | `?? node_modules/` 1건(playwright 설치물, 추적 파일 변경 0) | 같음 |
+
+- Linux 대조: 57ec4b1 의 깨끗한 git archive 에서 e_check.js 로 계산한 SHA 묶음도 **ca2199a44520415f5ca1c291d517bad1e7af63ec08667dadf95a3c9ef6c4408a** 다. Windows 두 구성과 같다.
+- 여전히 미실행: 다른 Node 버전의 Windows, Windows 실제 브라우저 수동 플레이.
