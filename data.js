@@ -57,7 +57,7 @@ const gachaData = {
         { id: "luck", ko: "행운", kanji: "幸運", rarity: "very_rare", weight: null, eligibility: null, source: { name: "검증 대기(본편 3권 에필로그~4권 1장, 위치·원문 미확인)", effect: "정성적 서술만, 원작 수치 미확인" } }
     ],
     talents: [
-        { id: "none", label: "무재능", weight: 400, desc: "신탁(팔나)을 받아도 어떤 마법이나 스킬도 발현되지 않는 지극히 평범한 그릇." },
+        { id: "none", label: "무재능", weight: 400, desc: "팔나를 받아도 타고난 마법이나 스킬이 발현되지 않는 평범한 그릇. 다만 마도서 같은 계기로 뒤늦게 마법을 얻는 길은 남아 있다." },
         { id: "dev_ability_hunter", label: "발전 어빌리티: 사냥꾼/내성", weight: 180, desc: "오랜 전투 경험을 통해 독에 저항하거나 몬스터의 약점을 찌르는 기술을 터득했습니다." },
         { id: "dev_ability_craft", label: "발전 어빌리티: 단야/조합", weight: 120, desc: "전투보다는 무기를 벼려내거나 포션을 제조하는 생산직의 재능을 개화했습니다." },
         { id: "basic_magic", label: "일반 마법", weight: 100, desc: "긴 영창을 외워야 하지만, 확실한 위력을 보장하는 정통파 마법을 습득했습니다." },

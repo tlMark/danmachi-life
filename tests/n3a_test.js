@@ -261,6 +261,14 @@ test('RF-16c [정적] 후속 선택 경로에서 기록 함수·chooseBody 호�
 });
 
 // ═════════ RF-17 노출 차단 ═════════
+// N3C·A3·A4(사용자 승인 2026-11-29, DECISION_LOG v28): 결과 불변 문구 변경 3값. 비교 전에 이 3값만 이전 문구로 되돌리고, 새 값은 따로 정확히 검사한다(의도적 시험 변경).
+const TXT_N3C_A34 = [
+  ['dive1', null, 'text', '처음으로 던전 상층에 내려갔다.', '던전 상층으로 탐색을 나섰다.'],
+  ['legend_clash', 1, 'label', '후방에서 부상자를 구한다', '쏟아지는 공격 속에서 부상자를 구해 낸다'],
+  ['legend_clash', 1, 'text', '많은 이를 살렸고 그 일은 오래 기억되었다.', '전장 한복판을 오가며 부상자들을 끌어냈다. 많은 이가 살았고, 그 일은 오래 기억되었다.']];
+const txtTarget = (list, id, ci) => { const e = list.find(x => x.id === id); return e && (ci === null ? e : e.choices[ci]); };
+function revertTxtN3cA34(list) { const c = JSON.parse(JSON.stringify(list)); for (const [id, ci, k, oldV, newV] of TXT_N3C_A34) { const t = txtTarget(c, id, ci); if (t && t[k] === newV) t[k] = oldV; } return c; }
+const txtN3cA34Ok = list => TXT_N3C_A34.every(([id, ci, k, , newV]) => { const t = txtTarget(list, id, ci); return !!t && t[k] === newV; });
 function baselineEvents() {
   const txt = execFileSync('git', ['show', '605fdf4:events.js'], { cwd: GAME_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
   const dataTxt = execFileSync('git', ['show', '605fdf4:data.js'], { cwd: GAME_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -279,7 +287,8 @@ test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선�
   check('RF-17a 선택지 cond 전부 같음', JSON.stringify(EV.map(e => e.choices.map(c => c.cond))) === JSON.stringify(B.EVENTS.map(e => e.choices.map(c => c.cond))));
   check('RF-17a EVENT_AREA 같음', JSON.stringify(A) === JSON.stringify(B.EVENT_AREA));
   const strip = list => JSON.stringify(list, (k, v) => k === 'reachFloor' ? undefined : (k === 'floorReach' && JSON.stringify(v) === '{"min":13}') ? undefined : v);   // N3-b: 대상 조건 키도 제외(위 RF-17a 에서 위치·값 확인)
-  check('RF-17a reachFloor 를 뺀 EVENTS 전체 같음(확률·효과·문구 불변)', strip(EV) === strip(B.EVENTS));
+  check('RF-17a reachFloor 와 승인된 문구 3값(N3C·A3·A4)을 뺀 EVENTS 전체 같음(확률·효과·그 밖 문구 불변)', strip(revertTxtN3cA34(EV)) === strip(B.EVENTS));
+  check('RF-17a 승인된 문구 3값이 정확히 새 값(N3C W-가 · A3 가)', txtN3cA34Ok(EV));
   check('RF-17a free_supporter_route 는 surface · reachFloor 없음', JSON.stringify(A.free_supporter_route) === '["surface"]' && !JSON.stringify(EV.find(e => e.id === 'free_supporter_route')).includes('reachFloor'));
 });
 test('RF-17c [합성] 상태 조합별 17건 후보 판정: 일반 16건은 팔나·모험자 없으면 거짓 · supporter_route 는 D-2 조건일 때만', () => {

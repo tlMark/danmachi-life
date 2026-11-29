@@ -1,0 +1,59 @@
+// F1D4A N3C · A3 · A4 — 결과 불변 문구 변경 3값 시험(D-N3C r2 §5 N3C-1·2, D-A34 r1 §4 A34-1·2, 사용자 승인 2026-11-29 DECISION_LOG v28).
+// 표기: [정적] 데이터 검사. 실제 생애 결과의 불변(N3C-3·4, A34-3·4)은 p1_verify 05n·06n 과 48k SHA 대조에서 따로 보고한다.
+// 사용: node tests/a34_text_test.js — 실패 1건 이상이면 종료 코드 1.
+const vm = require('vm'), { execFileSync } = require('child_process');
+const { makeCtx, makeReporter, GAME_ROOT } = require('./lib_f1_ctx.js');
+const R = makeReporter(); const { check, test } = R;
+const BASE = '2a11d7f';   // 직전 결과 기준선(logs/baseline_main_2a11d7f)의 게임 파일
+const J = v => JSON.stringify(v);
+const NEW = {
+  dive1: '던전 상층으로 탐색을 나섰다.',
+  lcLabel: '쏟아지는 공격 속에서 부상자를 구해 낸다',
+  lcText: '전장 한복판을 오가며 부상자들을 끌어냈다. 많은 이가 살았고, 그 일은 오래 기억되었다.',
+  none: '팔나를 받아도 타고난 마법이나 스킬이 발현되지 않는 평범한 그릇. 다만 마도서 같은 계기로 뒤늦게 마법을 얻는 길은 남아 있다.' };
+const OLD = {
+  dive1: '처음으로 던전 상층에 내려갔다.',
+  lcLabel: '후방에서 부상자를 구한다',
+  lcText: '많은 이를 살렸고 그 일은 오래 기억되었다.',
+  none: '신탁(팔나)을 받아도 어떤 마법이나 스킬도 발현되지 않는 지극히 평범한 그릇.' };
+
+function base() {
+  const ev = execFileSync('git', ['show', BASE + ':events.js'], { cwd: GAME_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const da = execFileSync('git', ['show', BASE + ':data.js'], { cwd: GAME_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
+  const c = { console }; vm.createContext(c); vm.runInContext(da, c); vm.runInContext(ev + '\n;globalThis.__E = EVENTS; globalThis.__A = EVENT_AREA; globalThis.__G = gachaData;', c);
+  return { E: JSON.parse(J(c.__E)), A: JSON.parse(J(c.__A)), G: JSON.parse(J(c.__G)) };
+}
+
+test('A34-T1 [정적] 새 값 3+1개가 승인 문구와 정확히 같음', () => {
+  const T = makeCtx(); const EV = T.G('EVENTS'), G = T.G('gachaData');
+  const d1 = EV.find(e => e.id === 'dive1'), lc = EV.find(e => e.id === 'legend_clash'), none = G.talents.find(t => t.id === 'none');
+  check('A34-T1a dive1.text = N3C W-가', d1.text === NEW.dive1, d1.text);
+  check('A34-T1b legend_clash[1].label = A3 가', lc.choices[1].label === NEW.lcLabel, lc.choices[1].label);
+  check('A34-T1c legend_clash[1].text = A3 가', lc.choices[1].text === NEW.lcText, lc.choices[1].text);
+  check('A34-T1d talents.none.desc = A4 가', none.desc === NEW.none, none.desc);
+  check('A34-T1e 이전 문구 흔적 0(EVENTS·gachaData 직렬화)', ![OLD.dive1, OLD.lcLabel, OLD.lcText, OLD.none].some(s => (J(EV) + J(G)).includes(s)));
+});
+
+test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices 수·fx·chance·w·once·EVENT_AREA·label·weight·id 불변)', () => {
+  let B; try { B = base(); } catch (e) { check('A34-T2 기준 읽기(git 이력 필요 — 못 읽으면 통과로 치지 않음)', false, String(e.message)); return; }
+  const T = makeCtx(); const EV = JSON.parse(J(T.G('EVENTS'))), G = JSON.parse(J(T.G('gachaData'))), A = JSON.parse(J(T.G('EVENT_AREA')));
+  // 4값을 이전 문구로 되돌리면 기준과 같아야 한다
+  const ev = JSON.parse(J(EV)); const d1 = ev.find(e => e.id === 'dive1'), lc = ev.find(e => e.id === 'legend_clash');
+  d1.text = OLD.dive1; lc.choices[1].label = OLD.lcLabel; lc.choices[1].text = OLD.lcText;
+  const g = JSON.parse(J(G)); g.talents.find(t => t.id === 'none').desc = OLD.none;
+  check('A34-T2a EVENTS: 3값을 되돌리면 기준과 바이트 같음', J(ev) === J(B.E));
+  check('A34-T2b gachaData: desc 1값을 되돌리면 기준과 바이트 같음', J(g) === J(B.G));
+  check('A34-T2c EVENT_AREA 같음', J(A) === J(B.A));
+  // 달라진 위치가 정확히 4곳(되돌림 전)
+  const diffEv = EV.map((e, i) => J(e) !== J(B.E[i]) ? e.id : null).filter(Boolean);
+  check('A34-T2d 달라진 사건 = dive1 · legend_clash', diffEv.join() === 'dive1,legend_clash', diffEv);
+  const lcN = EV.find(e => e.id === 'legend_clash'), lcB = B.E.find(e => e.id === 'legend_clash');
+  check('A34-T2e legend_clash[0]·사건 문구·조건 그대로', J(lcN.choices[0]) === J(lcB.choices[0]) && lcN.text === lcB.text && J(lcN.cond) === J(lcB.cond));
+  check('A34-T2f legend_clash[1].fx 그대로 {power:6, feat:1, bond:6}', J(lcN.choices[1].fx) === '{"power":6,"feat":1,"bond":6}' && J(lcN.choices[1].fx) === J(lcB.choices[1].fx));
+  const d1N = EV.find(e => e.id === 'dive1'), d1B = B.E.find(e => e.id === 'dive1');
+  check('A34-T2g dive1 cond·choices(reachFloor 1 포함)·w·once 그대로', J(d1N.cond) === J(d1B.cond) && J(d1N.choices) === J(d1B.choices) && d1N.w === d1B.w && d1N.once === d1B.once);
+  const nN = G.talents.find(t => t.id === 'none'), nB = B.G.talents.find(t => t.id === 'none');
+  check('A34-T2h 무재능 label·weight·id 그대로', nN.label === nB.label && nN.weight === nB.weight && nN.id === nB.id && nN.label === '무재능' && nN.weight === 400);
+});
+
+R.finish('a34_text_test');

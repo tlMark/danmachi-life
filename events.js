@@ -131,7 +131,7 @@ const EVENTS = [
     { id: 'latejoin', w: 12, once: true, cond: { cage: [20, 35], hasFamilia: false, flags: ['supporter'] }, text: '오랜 서포터 생활 끝에 받아 주겠다는 신이 나타났다.', choices: [
         { label: '손을 잡는다', text: '늦었지만 새 출발을 했다.', fx: { recruit: { route: 'scout' } } },
         { label: '지금의 삶이 낫다고 거절한다', text: '안정된 일상을 택했다.', fx: { bond: 3 } }] },
-    { id: 'dive1', w: 60, once: true, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], age: [15, 40], job: ['adventurer'] }, text: '처음으로 던전 상층에 내려갔다.', choices: [
+    { id: 'dive1', w: 60, once: true, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], age: [15, 40], job: ['adventurer'] }, text: '던전 상층으로 탐색을 나섰다.', choices: [
         { label: '1층만 신중하게 돈다', text: '고블린 몇 마리를 잡고 무사히 돌아왔다.', fx: { power: 6, valis: 400, reachFloor: 1 } },
         { label: '욕심내서 더 깊이 내려간다', chance: { p: .55, stat: 'power', per: .004, ok: { text: '큰 수확을 안고 살아 돌아왔다.', fx: { power: 14, valis: 1200, feat: 1 } }, fail: { text: '몬스터 무리에 둘러싸여 간신히 도망쳤다.', fx: { hp: -60 } } } }] },
     { id: 'routine', w: 25, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], age: [16, 50], job: ['adventurer'] }, text: '평소처럼 던전에 들어갈 채비를 했다.', choices: [
@@ -411,5 +411,5 @@ const EVENTS = [
         { label: '보급과 퇴로 확보에 전념한다', text: '묵묵히 뒤를 받치며 토벌을 성공으로 이끌었다.', fx: { power: 5, bond: 3, valis: 2000 } }] },
     { id: 'legend_clash', w: 16, cool: 6, maxTimes: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [20, 60], job: ['adventurer'], flags: ['falna'], min: { level: 5 } }, text: '전설로만 전해지던 규격 외 몬스터가 모습을 드러냈다. 이름 있는 모험자들이 하나둘 모여든다.', choices: [
         { label: '최전선에서 맞선다', chance: { p: .4, stat: 'power', per: .0015, ok: { text: '모두의 힘으로 전설을 쓰러뜨렸다.', fx: { power: 24, feat: 5, valis: 15000, bond: 5 } }, fail: { text: '압도적인 힘 앞에 중상을 입고 후퇴했다.', fx: { hp: -45 } } } },
-        { label: '후방에서 부상자를 구한다', text: '많은 이를 살렸고 그 일은 오래 기억되었다.', fx: { power: 6, feat: 1, bond: 6 } }] }
+        { label: '쏟아지는 공격 속에서 부상자를 구해 낸다', text: '전장 한복판을 오가며 부상자들을 끌어냈다. 많은 이가 살았고, 그 일은 오래 기억되었다.', fx: { power: 6, feat: 1, bond: 6 } }] }
 ];
