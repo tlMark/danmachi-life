@@ -1480,6 +1480,7 @@ function startLife() {
     S.statusResumeAge = null; S.patronAbsence = null;   // F1D4A N2: RA-1 형식(null 또는 안전한 정수), N2-6 (가) 부재 없음
     S.pendingRelocationOffer = null; S.dungeonAccess = null;   // F1D4A P4: 이주 제안 표시 없음·던전 비밀 접근 상태 없음(D-WORLD WD-1)
     S.devAbilities = Object.freeze([]); S.devAbilityHistory = [];   // F1D4A D-DEVABIL: 새 생애는 이전 생애의 습득 상태를 승계하지 않는다
+    S.deepestFloor = 0;   // F1D4A N3-a(D-N3 r2 §2): 생애 최고 도달 층. 0 = 기록 없음. 이전 생애 값을 승계하지 않는다(RF-14)
     eventCondMalformedSeen.clear();   // F1D4A D-LUCK 엔진 경계: 생애당 1회 진단 집합 초기화(S 밖)
     $('log').innerHTML = ''; $('choices').innerHTML = '';
     switchScreen('screen-play');
@@ -1796,6 +1797,7 @@ function chooseBody(ch) {
         S.cause = (r.fx && r.fx.hp <= -20) ? r.text + ' 끝내 상처를 이겨 내지 못했다.' : '쌓인 피로와 세월 탓에 몸이 끝내 버티지 못했다.'; 
         return endLife(); 
     }
+    recordReachFloor(r);   // F1D4A N3-a(N3-1 (가)·N3-2 (가)): 두 사망 판정을 통과한 생존 경로에서만 기록. 예외를 밖으로 던지지 않는다(C5·C6). 난수 0
     
     // F1D4A P4(F-A2, D-REGION §8.5.3): 입단 성공 표시를 'relocate' 후속 선택으로 바꾼다. 사망 경로는 위에서 이미 반환했으므로 여기 오지 않는다.
     //   다른 후속 선택이 이미 보류 중이면(중첩 금지) 진단 relocation_offer_conflict 를 남기고 제안을 버린다. 표시는 어느 쪽이든 지운다.
@@ -1972,6 +1974,36 @@ function endLife() {
     $('result-content').innerText = lines.join('\n');
     switchScreen('screen-result');
     window.scrollTo(0, 0);
+}
+
+// ── F1D4A N3-a: 던전 도달 층 기록(D-N3 r2 §3.5 C1~C8, 사용자 결정 2026-11-29 N3-1·N3-2·N3-5·N3-7·N3-8·N3-R) ──
+// chooseBody 의 두 사망 판정(fx.die → endLife, S.hp <= 0 → endLife)을 통과한 뒤에만 불린다(사망 결과는 구조적으로 오지 않음).
+// 읽는 값: 결과 객체 r 의 own 데이터 속성 fx.reachFloor, S.deepestFloor 뿐(C1). 접근자는 호출하지 않는다(C8).
+// 쓰기: n > d 일 때 S.deepestFloor = n 한 번(C4·C7). 그 밖의 S 쓰기·난수·화면/연표 출력 0(N3-8 (가)).
+// 예외: 본문 전체를 막고 밖으로 던지지 않는다. 진단 실패도 삼킨다(C5). 그래서 이주 제안·후속 선택·'다음 해로'가 언제나 이어진다(C6).
+// 롤백: deepestFloor 는 RBX_VALUE_FIELDS 한 곳에 등록돼 있다(N3-R). 후속 선택 효과는 reachFloor 를 쓰지 않는다(N3-7, 정적 검사 S5b·S7).
+const floorDiagLog = [];   // 층 기록 전용 진단(S 밖). lifeDigest·RNG 에 관여하지 않으며 복원 대상이 아니다.
+function floorDiag(kind, extra) { try { floorDiagLog.push({ kind, eventId: (S && S.currentEventId) ?? null, ...(extra || {}) }); } catch (_) {} }
+function recordReachFloor(r) {
+    try {
+        if (!r || typeof r !== 'object') return;
+        const fxd = Object.getOwnPropertyDescriptor(r, 'fx');
+        if (!fxd) return;                                                                    // C2: 효과 없음
+        if (!('value' in fxd)) { floorDiag('reach_floor_malformed', { reason: 'fx_accessor' }); return; }   // C8
+        const fx = fxd.value;
+        if (!fx || typeof fx !== 'object') return;                                           // C2
+        const nd = Object.getOwnPropertyDescriptor(fx, 'reachFloor');
+        if (!nd) return;                                                                     // C2: 기록 데이터 없음 → 진단 0
+        if (!('value' in nd)) { floorDiag('reach_floor_malformed', { reason: 'reach_accessor' }); return; }   // C8
+        const n = nd.value;
+        if (!(Number.isSafeInteger(n) && n >= 1)) { floorDiag('reach_floor_malformed', { reason: 'reach_value' }); return; }   // C3
+        const dd = Object.getOwnPropertyDescriptor(S, 'deepestFloor');
+        const d = dd && ('value' in dd) ? dd.value : undefined;
+        if (!(Number.isSafeInteger(d) && d >= 0)) { floorDiag('reach_floor_malformed', { reason: 'deepest_value' }); return; }   // C3
+        if (n > d) S.deepestFloor = n;                                                       // C4·C7: 단조 증가, 대입 한 번
+    } catch (e) {
+        try { floorDiag('reach_floor_exception', { message: String(e && e.message) }); } catch (_) {}   // C5
+    }
 }
 
 $('btn-start').addEventListener('click', () => {
