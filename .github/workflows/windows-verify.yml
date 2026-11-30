@@ -38,15 +38,15 @@ jobs:
           mkdir -p wout
           S=wout/summary.txt; : > $S
           echo "node $(node --version) · $(uname -a) · crlf=${{ matrix.crlf }} · $(date -u +%FT%TZ)" | tee -a $S
-          BL=logs/baseline_main_2a11d7f   # 5회차(2026-11-29): N3-b 새 기준선. G1(605fdf4) 은 N3-b 의도적 결과 변경으로 다름이 예상되어 교체
+          BL=logs/v178_n4c/linux_ref_f316550   # 6회차(2026-11-30): 같은 커밋(f316550, P-8 + N4-4c)의 Linux node v22 결과와 대조(플랫폼 호환성). 결과 기준선 아님
           step() { n=$1; shift; "$@" > "wout/$n.log" 2>&1; rc=$?; echo "exit=$rc" >> "wout/$n.log"; echo "$n exit=$rc" | tee -a $S; if [ $rc -ne 0 ]; then echo "----- $n 실패 로그(FAIL 줄·끝 25줄) -----"; grep -a -E '^FAIL|RESULT|Error|error' "wout/$n.log" | head -40; tail -25 "wout/$n.log"; echo "----- 끝 -----"; fi; }
           for s in 20261104 777; do
             SIM_SEED=$s node test_runner.js > wout/tr_$s.log 2>&1; printf 'exit=%s\n' $? >> wout/tr_$s.log
-            if cmp -s wout/tr_$s.log $BL/tr_$s.log; then echo "A tr_$s: 기준선 2a11d7f 와 바이트 동일" | tee -a $S; else echo "A tr_$s: 다름 ($(grep '^lifeDigest' wout/tr_$s.log | tr -d '\r'))" | tee -a $S; fi
+            if cmp -s wout/tr_$s.log $BL/tr_$s.log; then echo "A tr_$s: Linux 참조(f316550)와 바이트 동일" | tee -a $S; else echo "A tr_$s: 다름 ($(grep '^lifeDigest' wout/tr_$s.log | tr -d '\r'))" | tee -a $S; fi
           done
           step A_digest10 node logs/v178_f1/tools/digest10.js "$(pwd)" wout/digest10.json
-          step A_digest10_strict node tests/digest10_strict.js wout/digest10.json $BL/digest10.json "N3-b 2a11d7f 기준"
-          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test; do step B_$t node tests/$t.js; done
+          step A_digest10_strict node tests/digest10_strict.js wout/digest10.json $BL/digest10.json "Linux 참조 f316550"
+          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test; do step B_$t node tests/$t.js; done
           step C_browser_file node tests/browser_test.js 24
           BROWSER_LOAD=inline step C_browser_inline node tests/browser_test.js 24
           step D_ast_check node measure/ast_check.js
