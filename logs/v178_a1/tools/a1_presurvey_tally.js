@@ -6,7 +6,7 @@ const [DIR, REF, OUT] = process.argv.slice(2);
 const SEEDS = ['20261104', '777', '314159', '8675309'], MODES = ['physical', 'calendar', 'off', 'newborn_parent_familia'];
 const line = (o, k) => { const m = o.match(new RegExp('^' + k + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : null; };
 const ni = []; let lives = 0, shown = 0, lifeWithCd = 0;
-const by = { falna: 0, nofalna: 0 }, ageB = {}, hpVis = { 19: 0, 26: 0, 31: 0 }, hpN = 0, hpInf = 0;
+const by = { falna: 0, nofalna: 0 }, ageB = {}, hpVis = { 19: 0, 26: 0, 31: 0 }; let hpN = 0, hpInf = 0;
 const lv = {}, featLt = {}, jobs = {};
 let gate1 = 0, gate1Falna = 0, endBlocked = 0, endBlockedL1 = 0, endFalna = 0, endFalnaL1 = 0;
 const stat = { power: [], agi: [] };
