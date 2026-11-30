@@ -76,7 +76,8 @@ function restoreRollbackSnapshot(rb) {
 const RBX_VALUE_FIELDS = ['familia', 'familiaAt', 'falnaAt', 'statusResumeAge', 'nextMembershipId', 'falnaState', 'falnaHolder',
     'conversionPending', 'residence', 'partnerId', 'patronAbsence', 'deepestFloor'];
 RBX_VALUE_FIELDS.push('pendingRelocationOffer', 'dungeonAccess');
-RBX_VALUE_FIELDS.push('falnaOfferPending');   // F1D4A P-8(D-P8 r1 P8-B): 팔나 수여 대기 표지(값·참조 복원)   // F1D4A P4: 새 최상위 필드(값·참조 복원)   // 값·참조(불변 교체 계약) 복원
+RBX_VALUE_FIELDS.push('falnaOfferPending');
+RBX_VALUE_FIELDS.push('temperament');   // F1D4A N4-4c: 기질(값 · 참조 복원)   // F1D4A P-8(D-P8 r1 P8-B): 팔나 수여 대기 표지(값·참조 복원)   // F1D4A P4: 새 최상위 필드(값·참조 복원)   // 값·참조(불변 교체 계약) 복원
 // falnaHistory·falnaTransitions 는 push 만 하지만(RBT-1 계약) 원소 속성까지 되돌린다(QA RB-2C: 10종을 같은 L2·L3 계약으로 맞춤)
 const RBX_ARRAYS = { familiaHistory: 'own', falnaHistory: 'own', falnaTransitions: 'own', aspirationHistory: 'own',
     residenceHistory: 'own', locationHistory: 'own', items: 'prim', itemsConsumed: 'prim', relations: 'own+', levelHistory: 'own' };
@@ -1077,6 +1078,33 @@ function recordChildhood(age) {
     if (!rec) return;
     say(`<b>${rec.stage}</b> · ${rec.text}`, 'growth', age);
 }
+// ── F1D4A N4-4c(D-N4 r1, 사용자 결정 2026-11-30): 기질 · 재능의 징후. 모두 표시·기록만 한다(능력치·성장·판정·레벨업 공식 불변). 문구는 게임 고유 ──
+const TEMPERAMENTS = Object.freeze({ curious: '호기심 많은', active: '활발한', gentle: '다정한', tenacious: '끈기 있는' });
+function applyTemperament(id) {
+    if (!Object.prototype.hasOwnProperty.call(TEMPERAMENTS, id) || S.temperament) { followupDiag('temperament_invalid', { id: String(id), has: !!S.temperament }); return false; }
+    S.temperament = Object.freeze({ id, at: S.age });
+    say(`이 무렵부터 어른들은 아이를 <b>${TEMPERAMENTS[id]}</b> 아이라고 불렀다.`, 'trait', S.age);   // 0~2세 성장 기록(growth)과 구분되는 종류
+    return true;
+}
+// 재능의 징후(N4C-4): 선택지 없는 기록 한 줄. 나이(달력 3~11)와 문구 변형은 lineageSeed 파생 값으로 고른다(주 난수 소비 0).
+const TALENT_SIGNS = Object.freeze({
+    none: ['남들과 다를 것 없이 뛰놀고 넘어지며 자랐다.', '특별한 재주는 없었지만, 맡은 일은 끝까지 해내는 아이였다.'],
+    dev_ability_hunter: ['동네 개들이 이상하리만치 잘 따랐다.', '숲에 들어가면 짐승이 지나간 길을 금세 알아보았다.'],
+    dev_ability_craft: ['망가진 장난감을 붙들고 하루 종일 만지작거렸다.', '대장간 앞을 지날 때마다 걸음을 멈추고 불꽃을 구경했다.'],
+    basic_magic: ['옛이야기 속 주문을 따라 외우는 것을 좋아했다.', '한 번 들은 긴 노랫말을 틀리지 않고 외웠다.'],
+    curse: ['밤마다 알 수 없는 꿈에 시달려 자주 울었다.', '아이가 화를 내면 주변이 이상하게 조용해진다는 말을 들었다.'],
+    chantless: ['말보다 손이 먼저 나가는 아이였다.', '두 가지 일을 한꺼번에 하면서도 실수가 없었다.'],
+    rare_skill: ['어른들도 놀랄 만큼 위험을 먼저 알아챘다.', '한 번 본 상대의 버릇을 금방 따라 했다.'],
+    liaris: ['한 번 마음먹은 것은 절대로 포기하지 않았다.', '이야기 속 영웅의 흉내를 매일같이 냈다.'] });
+function talentSignAge() { return 3 + (GameCore.Lineage.fnv(S.lineageSeed >>> 0, 'talentSign:age') % 9); }   // 3~11, 주 난수 0
+function recordTalentSign(age) {
+    const id = S.talent && S.talent.id, list = TALENT_SIGNS[id];
+    if (!list || age !== talentSignAge()) return false;
+    const text = list[age < 6 ? 0 : 1];
+    say(`<b>재능의 징후</b> · ${text}`, 'trait', age);   // 0~2세 성장 기록(growth)과 구분되는 종류
+    S.talentSignAt = age;
+    return true;
+}
 
 function renderStats() {
     const ageLabel = S.phase + 2 <= S.age ? `${S.age}<small> (체감 ${S.phase})</small>` : S.age;
@@ -1084,6 +1112,7 @@ function renderStats() {
         .map(([n, v]) => `<div>${n}<b>${v}</b></div>`).join('');
     $('abil').innerHTML = hasFalna() ? ABIL.map(([k, n]) => `<div>${n}<b>${S.abil[k]} ${rankOf(S.abil[k])}</b></div>`).join('') : '';
     $('familia').textContent = `종족: ${GameCore.Lineage.raceLabel(S)} · 직업: ${JOB_LABELS[S.job] || S.job}${(S.aspiration && S.aspiration.kind === 'adventurer' && !hasFalna()) ? '(모험자 지망 · 팔나 전)' : ''} · 소속: ${S.familia ? S.familia.label : '없음'}${S.employer ? ' · 고용처: ' + S.employer.label : ''}`;
+    if (S.temperament && TEMPERAMENTS[S.temperament.id]) $('familia').textContent += ` · 기질: ${TEMPERAMENTS[S.temperament.id]}`;   // F1D4A N4-4c: 표시만
     const invStr = (S.items || []).map(id => GameCore.Items.label(S, id)).join(', ');
     if($('inventory')) $('inventory').textContent = invStr ? `소지품: ${invStr}` : '소지품: 없음';
     if ($('relations')) $('relations').textContent = describeRelations();
@@ -1334,6 +1363,7 @@ function applyEffects(fx, token) {
     if (fx.residence) moveResidence(fx.residence, fx.residenceReason || 'event');
     if (fx.location) moveLocation(fx.location, fx.locationReason || 'event');   // F1D4A P2(E-3): 현재 위치(거주지와 자동 동기화하지 않음)
     if (fx.service) recordService(fx.service);
+    if (fx.temperament) applyTemperament(fx.temperament);   // F1D4A N4-4c: 표시·기록만(능력치·성장·판정 불변)
     if (fx.falnaAccept) applyFalnaChoice('accept');    // F1D4A P-8(P8-B): 결정 카드 "받는다"
     if (fx.falnaDecline) applyFalnaChoice('decline');  // F1D4A P-8(P8-B): 결정 카드 "아직 받지 않는다"
     if (fx.falnaRequest) applyFalnaChoice('request');  // F1D4A P-8(P8-C): "팔나를 청한다"
@@ -1538,6 +1568,8 @@ function startLife() {
           // F1D4A P2(E-3): 출생 시 현재 위치 = 출생지. 거주지와 따로 만든다. 난수 0. lifeDigest 입력 아님.
           location: { regionId: origin.id, since: 0 }, locationHistory: [{ seq: 1, regionId: origin.id, from: 0, to: null, reason: 'birth', eventId: null }] };   // 2a: 비활성 데이터 모델(동작 연결 없음)
     S.statusResumeAge = null; S.patronAbsence = null;   // F1D4A N2: RA-1 형식(null 또는 안전한 정수), N2-6 (가) 부재 없음
+    S.talentSignAt = null;   // F1D4A N4-4c: 재능의 징후 기록 나이(기록 전용)
+    S.temperament = null;   // F1D4A N4-4c: 기질 없음(유아기 결정 사건에서 정해진다). 이전 생애 값을 승계하지 않는다
     S.falnaOfferPending = null;   // F1D4A P-8(P8-B): 팔나 수여 대기 표지 없음. 이전 생애 값을 승계하지 않는다
     S.pendingRelocationOffer = null; S.dungeonAccess = null;   // F1D4A P4: 이주 제안 표시 없음·던전 비밀 접근 상태 없음(D-WORLD WD-1)
     S.devAbilities = Object.freeze([]); S.devAbilityHistory = [];   // F1D4A D-DEVABIL: 새 생애는 이전 생애의 습득 상태를 승계하지 않는다
@@ -1712,6 +1744,7 @@ function nextYear() {
         const aging = GameCore.Aging.advanceYear(S, MODS);
         handleRelationEvents(GameCore.Relations.advanceYear(S, MODS));
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
+        if (S.age >= 3 && S.age <= 11) recordTalentSign(S.age);   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음)
         markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
         yearlyActivity();
         if (S.phase > 60) S.hp -= aging.rate;
@@ -2026,6 +2059,7 @@ function endLife() {
         `소속: ${S.familia ? S.familia.label : '없음'}${S.employer ? ' (고용처: ' + S.employer.label + ')' : ''}`,
         `직업: ${JOB_LABELS[S.job] || S.job}`,
         `재능: ${S.talent.label}`,
+        ...(S.temperament && TEMPERAMENTS[S.temperament.id] ? [`기질: ${TEMPERAMENTS[S.temperament.id]} 아이였다`] : []),   // F1D4A N4-4c: 표시만
         ''
     ];
     lines.push(`최고 레벨: ${(S.maxLevel || 0) >= 1 ? 'Lv.' + S.maxLevel : '팔나 없음'}${(S.maxLevel || 0) >= 1 && !hasFalna() ? ' (생애 말 팔나 봉인)' : ''}`);

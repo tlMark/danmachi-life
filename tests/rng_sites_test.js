@@ -115,12 +115,14 @@ const src = sites.filter(s => s.area === 'source');
 //   원래 단언: script.js 직접 7곳, Math.random 20곳, 하네스 driverChoose 1곳, 지점 합계 31(게임 30 + 하네스 1).
 // F1D4A P-8(사용자 결정 2026-11-30, P8-A 가) 의도적 시험 변경: rollFamiliaBody 의 팔나 30% 추첨(Math.random() < 0.3, 직접 R4 1곳)을 없앴다 → 직접 21 → 20 · 전체 33 → 32.
 //   줄 이동(P-8 추가 줄): 직접 390→391, 1507→1564, 1664→1722, 1751→1813, 1783→1845, 1872→1934 / 호출 857→859, 1395→1401(rnd), 1466~1468→1522~1524, 1509→1566, 1678→1738
-const EXPECT_DIRECT = { 'script.js': { 6: '(wrapper)', 391: '(shared)', 1564: 'R4', 1722: 'R5', 1813: 'R2', 1845: 'R3', 1934: 'R2-relocate' }, 'core/growth.js': { 102: 'R4' },
+// F1D4A N4-4c(사용자 결정 2026-11-30) 의도적 시험 변경: 난수 지점 수는 그대로(기질·재능의 징후는 새 Math.random 0), 줄만 이동.
+//   직접 391→392, 1564→1596, 1722→1755, 1813→1846, 1845→1878, 1934→1967 / 호출 859→860, 1401→1431, 1522~1524→1552~1554, 1566→1598, 1738→1771
+const EXPECT_DIRECT = { 'script.js': { 6: '(wrapper)', 392: '(shared)', 1596: 'R4', 1755: 'R5', 1846: 'R2', 1878: 'R3', 1967: 'R2-relocate' }, 'core/growth.js': { 102: 'R4' },
     'core/relations.js': { 89: '(shared)', 113: 'R4', 150: 'R4', 153: 'R4', 174: 'R4', 186: 'R4', 187: 'R4', 196: 'R4', 207: 'R4', 253: 'R4', 257: 'R4', 271: 'R4' } };
-const EXPECT_CALL = { 'script.js': { 859: 'R4', 1401: 'R4', 1522: 'R4', 1523: 'R4', 1524: 'R4', 1566: 'R4', 1738: 'R1' }, 'core/relations.js': { 115: 'R4', 154: 'R4', 194: 'R4' } };
+const EXPECT_CALL = { 'script.js': { 860: 'R4', 1431: 'R4', 1552: 'R4', 1553: 'R4', 1554: 'R4', 1598: 'R4', 1771: 'R1' }, 'core/relations.js': { 115: 'R4', 154: 'R4', 194: 'R4' } };
 const asTable = kind => { const o = {}; for (const s of src.filter(x => x.kind === kind)) { (o[s.file] = o[s.file] || {})[s.line] = s.cls; } return o; };
 check('지점 표: Math.random 표현 20곳(P-8 로 21→20)의 (파일, 줄, 분류)가 설계 §4.1.1 표와 같음', eq(asTable('direct'), EXPECT_DIRECT), JSON.stringify(asTable('direct')));
-check('지점 표: 공유·래퍼 함수 호출 10곳의 (파일, 줄, 분류)가 설계 표와 같음(R1 은 nextYear 1738 한 곳 — F1 885)', eq(asTable('call'), EXPECT_CALL), JSON.stringify(asTable('call')));
+check('지점 표: 공유·래퍼 함수 호출 10곳의 (파일, 줄, 분류)가 설계 표와 같음(R1 은 nextYear 1771 한 곳 — F1 885)', eq(asTable('call'), EXPECT_CALL), JSON.stringify(asTable('call')));
 {   // 독립 정적 검색: 주석을 뺀 줄에서 Math.random 을 센다
     let n = 0; texts.forEach(t => t.split('\n').forEach(l => { const code = l.replace(/\/\/.*$/, ''); n += (code.match(/Math\.random/g) || []).length; }));
     check('지점 표: 항목 수 = 독립 정적 검색 결과 수(Math.random 20)', n === 20 && src.filter(s => s.kind === 'direct').length === 20, 'grep=' + n);

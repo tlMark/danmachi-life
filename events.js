@@ -99,6 +99,7 @@ const EVENT_AREA = {
     small_injury: ['surface'], book_discovery: ['surface'], charity_work: ['surface'], travel_offer: ['surface'],
     community_role: ['surface'], parent_wellbeing: ['surface'], sibling_visit: ['surface'], sibling_rivalry: ['surface'],
     child_growing: ['surface'], family_empty_home: ['surface'],
+    temperament: ['surface'],   // F1D4A N4-4c(D-N4 r1, 사용자 결정 2026-11-30): 유아기 기질 결정. 던전 활동 없음
     falna_offer: ['surface'], falna_request: ['surface']   // F1D4A P-8(D-P8 r1, 사용자 결정 2026-11-30): 팔나 수여 결정 카드 · 다시 청하기. 던전 활동 없음
 };
 // 부모가 파밀리아 소속일 때 자녀의 이후 파밀리아 추첨에서 그 파밀리아에 곱하는 가중치(임의 밸런스 값).
@@ -416,6 +417,13 @@ const EVENTS = [
     { id: 'legend_clash', w: 16, cool: 6, maxTimes: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [20, 60], job: ['adventurer'], flags: ['falna'], min: { level: 5 } }, text: '전설로만 전해지던 규격 외 몬스터가 모습을 드러냈다. 이름 있는 모험자들이 하나둘 모여든다.', choices: [
         { label: '최전선에서 맞선다', chance: { p: .4, stat: 'power', per: .0015, ok: { text: '모두의 힘으로 전설을 쓰러뜨렸다.', fx: { power: 24, feat: 5, valis: 15000, bond: 5 } }, fail: { text: '압도적인 힘 앞에 중상을 입고 후퇴했다.', fx: { hp: -45 } } } },
         { label: '쏟아지는 공격 속에서 부상자를 구해 낸다', text: '전장 한복판을 오가며 부상자들을 끌어냈다. 많은 이가 살았고, 그 일은 오래 기억되었다.', fx: { power: 6, feat: 1, bond: 6 } }] },
+    // F1D4A N4-4c(D-N4 r1 N4C-1~5 가, 사용자 결정 2026-11-30): 육체 나이 2~4세에 한 번, 아이가 무엇에 먼저 마음을 빼앗기는지로 기질(4종)이 정해진다.
+    //   기질은 표시·기록만 한다(N4C-3 가: 능력치·성장·판정에 영향 없음). 문구는 게임 고유. 자동 진행은 선택지 균등 무작위(N4C-5 가).
+    { id: 'temperament', w: 1000, once: true, cond: { age: [2, 4] }, text: '아이가 집 밖 세상에 눈을 뜨기 시작했다. 무엇에 가장 먼저 마음을 빼앗길까.', choices: [
+        { label: '처음 보는 것마다 손을 뻗어 만져 본다', text: '무엇이든 만져 보고 들여다보며 하루를 보냈다.', fx: { temperament: 'curious' } },
+        { label: '골목을 쉬지 않고 뛰어다닌다', text: '해가 질 때까지 골목을 뛰어다니다 곯아떨어졌다.', fx: { temperament: 'active' } },
+        { label: '혼자 있는 아이에게 장난감을 내민다', text: '처음 본 아이와 장난감을 나누며 금세 친해졌다.', fx: { temperament: 'gentle' } },
+        { label: '안 되는 일도 될 때까지 붙잡고 있는다', text: '쌓다 무너진 돌탑을 몇 번이고 다시 쌓았다.', fx: { temperament: 'tenacious' } }] },
     // F1D4A P-8(D-P8 r1 P8-B · P8-C · P8-D, 사용자 결정 2026-11-30). 문구·규칙은 게임 고유(원작 대응: "팔나를 받으면 정식 단원" 은 추론).
     //   falna_offer: system 사건 — 추첨하지 않고, 수여 대기 표지(S.falnaOfferPending)가 있을 때만 nextYear 가 표시한다. autoChoice 0 = 자동 진행은 "받는다"(난수 0).
     { id: 'falna_offer', system: true, autoChoice: 0, w: 0, text: '주신이 등에 팔나를 새겨 주겠다고 했다. 받으면 정식 권속이 되어 스테이터스가 새겨진다.', choices: [

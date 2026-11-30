@@ -263,7 +263,8 @@ test('RF-16c [정적] 후속 선택 경로에서 기록 함수·chooseBody 호�
 // ═════════ RF-17 노출 차단 ═════════
 // N3C·A3·A4(사용자 승인 2026-11-29, DECISION_LOG v28): 결과 불변 문구 변경 3값. 비교 전에 이 3값만 이전 문구로 되돌리고, 새 값은 따로 정확히 검사한다(의도적 시험 변경).
 const { a1Ok, stripA1 } = require('./lib_a1_approved.js');
-const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
+const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');
+const { n4cOk, stripN4C, stripN4CArea } = require('./lib_n4c_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
 const TXT_N3C_A34 = [
   ['dive1', null, 'text', '처음으로 던전 상층에 내려갔다.', '던전 상층으로 탐색을 나섰다.'],
   ['legend_clash', 1, 'label', '후방에서 부상자를 구한다', '쏟아지는 공격 속에서 부상자를 구해 낸다'],
@@ -282,7 +283,9 @@ test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선�
   // F1D4A P-8(2026-11-30) 의도적 시험 변경: 승인된 새 사건 2건(falna_offer · falna_request)과 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_p8_approved.js)
   const T = makeCtx(); const EV0 = T.G('EVENTS'), A0 = T.G('EVENT_AREA');
   check('RF-17a 승인된 P-8 사건 2건이 정확히 승인 값(맨 끝)', p8Ok(EV0, A0));
-  const EV = stripP8(EV0), A = stripP8Area(A0);
+  // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 승인된 새 사건 temperament 와 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_n4c_approved.js)
+  check('RF-17a 승인된 N4-4c 사건이 정확히 승인 값', n4cOk(EV0, A0));
+  const EV = stripN4C(stripP8(EV0)), A = stripN4CArea(stripP8Area(A0));
   check('RF-17a 사건 수·순서 같음', EV.length === B.EVENTS.length && EV.every((e, i) => e.id === B.EVENTS[i].id));
   // F1D4A N3-b(의도적 시험 변경, 사용자 결정 N3-T2 T-1 2026-11-29): 대상 2건의 사건 cond 는 floorReach { min: 13 } 하나만 더해졌다. 그 키만, 그 값일 때만 빼고 비교한다.
   const N3B_T1 = ['mid_floor_expedition', 'deep_floor_survey'];

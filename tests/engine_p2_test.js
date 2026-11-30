@@ -96,7 +96,8 @@ test('E-2 match 두 번째 인자: 지금은 판정에 쓰지 않음(인자 1개
   const T = makeCtx(); life(T, 25); let same = true;
   for (const e of T.G('EVENTS')) { T.G('__e = EVENTS.find(x => x.id === ' + JSON.stringify(e.id) + ')'); if (T.G('match(__e.cond)') !== T.G('match(__e.cond, __e)')) same = false; }
   // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83
-  check('E2-3 83개 사건 모두 같음', same && T.G('EVENTS').length === 83);
+  // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
+  check('E2-3 84개 사건 모두 같음', same && T.G('EVENTS').length === 84);
 });
 
 // ── E-1.1 choiceMatch · visibleChoices ─────────────────────────────────────────
@@ -563,7 +564,7 @@ const scanOf = T => scanEvents(T.G('EVENTS'), T.G('Object.prototype'));
 const scanOk = r => r.proxies.length === 0 && r.accessors.length === 0 && r.nonPlainChoices.length === 0 && r.nonArrayChoices.length === 0;
 test('P2 보완 4 F-14a: 실제 로드된 EVENTS(events.js) 전체 — Proxy 0 · 접근자 0 · 모든 선택지가 일반 객체', () => {
   const T = makeCtx(); const r = scanOf(T);
-  check('PF-14a 실제 EVENTS 83개(P-8 2건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 83 && T.G('EVENTS.length') === 83 && r.choices > 0 && scanOk(r), r);
+  check('PF-14a 실제 EVENTS 84개(P-8 2건 · N4-4c 1건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 84 && T.G('EVENTS.length') === 84 && r.choices > 0 && scanOk(r), r);
 });
 test('P2 보완 4 F-14b: EVENTS 안에 Proxy 가 있으면 검사 실패 · 검사 중 trap 호출 0', () => {
   const inject = [['사건 cond 에 Proxy', "EVENTS[3].cond = new Proxy({}, __rec)"], ['선택지 cond 에 Proxy', "EVENTS[5].choices[0].cond = new Proxy({}, __rec)"],

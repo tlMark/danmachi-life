@@ -447,7 +447,8 @@ test('§8 완전성', () => {
   const unimpl = [...keys].filter(k => !src.includes('c.' + k));
   check('§8 이벤트 조건 키가 match() 에 구현됨', unimpl.length === 0, unimpl);
   // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83(falna_offer · falna_request)
-  check('§8 EVENT_AREA 83개 전수(P-8 2건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 83, T.G('EVENTS').length);
+  // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
+  check('§8 EVENT_AREA 84개 전수(P-8 2건 · N4-4c 1건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 84, T.G('EVENTS').length);
 });
 
 // ───────── §3f R1~R7 (r1 'roll' ↔ 2-i 'rebind') ─────────
