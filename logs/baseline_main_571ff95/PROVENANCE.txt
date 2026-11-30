@@ -1,0 +1,15 @@
+A1 기준선 — 571ff95 (F1D4A P5 A1 · A1-연령 · A2, 사용자 승인 2026-11-30 "기준선·main 승인합니다!")
+기준 커밋: 571ff95 (A1 구현 커밋). 이후 커밋은 시험·도구·문서·기록·p1_verify 항목만 바꾸므로 이 기준의 tr·digest 결과에 영향이 없다(게임 파일 script.js·events.js·data.js·core/*·index.html·style.css 는 571ff95 와 같다).
+포함된 의도적 변경: A1(city_disaster [2] 팔나판 · [3] 비팔나판 — p .6 · power .002 · ok bond 5(+feat 1 팔나판) · fail hp −18 · 선택지 조건 육체 나이 16~80 · min.hp 19). 그 전 기준선(2a11d7f) 이후의 결과 불변 변경 N3C · A3 · A4(문구)도 포함.
+기존 기준선 logs/v178_f1 · logs/baseline_main_f63c851 · logs/baseline_main_3859123 · logs/baseline_main_605fdf4 · logs/baseline_main_2a11d7f 는 이 기준과 별개이며 삭제·덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive 571ff95 | tar -x" 로 꺼낸 깨끗한 사본에서 실행.
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, 모두 exit=0·completed=3000·inv=true·exc=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 같은 커밋의 다른 깨끗한 사본에서 MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js <사본> <출력> 로 만든 32개 산출물 해시와 16구성 lifeDigest
+  tr·digest10 실행 시각: 2026-11-30T03:17:10Z ~ 03:28:53Z
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical(SIM_HP_REGEN_MODE=physical) · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.4, Linux 6.18.44-fc-v880, Ubuntu 24.04.5 LTS, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님. Windows·다른 Node 판 미실행.
+재현 확인: tr 두 로그는 A1 p1_verify 02·03(logs/v178_a1/p1_verify/logs)과 바이트 동일. digest10 10구성은 같은 p1_verify 04 와 lifeDigest·rngCallDigest 동일(10/10, digest10_strict PASS). 48k 출력 16구성 lifeDigest 는 A1 48k 분석 사본 실행 B 와 16/16 동일.
+사용처: tests/p1_verify.sh 의 05a_a1_byte_compare(로그 바이트 비교), 06a_digest10_strict_a1(digest 엄격 대조). 05n·06n 이하 기존 항목은 재정의하지 않는다(역사적 비교).
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).
