@@ -382,3 +382,26 @@ meas_fault 세 갈래
 
 - Linux 대조: 57ec4b1 의 깨끗한 git archive 에서 e_check.js 로 계산한 SHA 묶음도 **ca2199a44520415f5ca1c291d517bad1e7af63ec08667dadf95a3c9ef6c4408a** 다. Windows 두 구성과 같다.
 - 여전히 미실행: 다른 Node 버전의 Windows, Windows 실제 브라우저 수동 플레이.
+
+---
+
+## 13. 6회차(2026-11-30, P-8 + N4-4c 커밋 f316550)
+
+- 실행: run 46389789339(커밋 a6e7dd1, push 조건), windows-latest, Node v22.23.4, crlf=false · true. 결론은 **success**.
+- 워크플로 변경(6회차)
+  - 비교 대상을 `logs/v178_n4c/linux_ref_f316550` 로 바꿨다. 이는 같은 게임 커밋을 Linux node v22 에서 돌린 tr 두 시드 · digest10 이다.
+  - 목적은 플랫폼 호환성 확인이며, 결과 기준선이 아니다(P-8 · N4-4c 기준선은 승인 전).
+  - 단위 시험에 a34_text · a1_city · p8 · n4c 를 추가했다. 게임 · 시험 코드는 바꾸지 않았다.
+
+| 단계 | crlf=false | crlf=true |
+|---|---|---|
+| A tr 두 시드 | Linux 참조와 바이트 동일 | 같음 |
+| A digest10 · strict(10/10) | exit 0 | exit 0 |
+| B 단위 시험 24종 | 전부 exit 0 | 전부 exit 0 |
+| C Chromium file:// · inline | exit 0 · 0 | exit 0 · 0 |
+| D 측정 사본 4종 | 전부 exit 0 | 전부 exit 0 |
+| E CR 포함 텍스트 | 0 / 2313 | 0 / 2313 |
+| E SHA 묶음 | 4471c5a8…c0ef | 4471c5a8…c0ef |
+
+- Linux 대조: a6e7dd1 의 깨끗한 archive 에서 계산한 SHA 묶음도 **4471c5a82a0c03b2f5a99e524921ff0ed6f097bd3b169905c9b68594e74ac0ef** 다(일치).
+- 미실행: Windows 실제 브라우저 수동 플레이 · Windows 의 다른 Node 판.
