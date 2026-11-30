@@ -825,7 +825,7 @@ function leaveFamilia() {
     const from = S.falnaState, fromFamiliaId = S.familia.id;
     if (from === 'active' && !falnaTransitionAllowed(from, 'unbound')) return rejectFalnaTransition('unbound', 'forbidden');
     endPatronAbsenceForTransition('leaveFamilia');   // A3 S5(게임 흐름 미연결, Q5)
-    closeMembership('left'); S.familia = null; S.falnaAt = null; S.familiaAt = null;
+    closeMembership('left'); S.familia = null; S.falnaAt = null; S.familiaAt = null; S.falnaOfferPending = null;   // F1D4A P-8 QA r1 실행 시험 4: 소속이 끝나면 수여 대기 표지도 바로 지운다(오래된 표지 방지)
     if (from === 'active') S.statusResumeAge = null;   // RA-3
     const to = deriveFalnaState();
     if (to !== from || S.falnaHolder != null) {
@@ -841,7 +841,7 @@ function sealByGodReturn() {
     if (S.falnaState !== 'active' || !S.familia) return rejectFalnaTransition('sealed', 'not_active_member');
     const fromFamiliaId = S.familia.id, holderFrom = S.falnaHolder;
     endPatronAbsenceForTransition('sealByGodReturn');   // A3 S2
-    closeMembership('god_returned'); S.familia = null; S.falnaAt = null; S.familiaAt = null;
+    closeMembership('god_returned'); S.familia = null; S.falnaAt = null; S.familiaAt = null; S.falnaOfferPending = null;   // F1D4A P-8 QA r1 실행 시험 4: 소속이 끝나면 수여 대기 표지도 바로 지운다(오래된 표지 방지)
     S.flags = S.flags.filter(f => f !== 'falna');
     pushFalnaTransition({ from: 'active', to: 'sealed', holderFrom, holderTo: null, cause: 'god_returned', eventId: S.currentEventId ?? null, fromFamiliaId });
     S.falnaState = 'sealed'; S.falnaHolder = null; S.conversionPending = { since: S.age, fromFamiliaId, reason: 'god_returned' };
@@ -1100,6 +1100,7 @@ function talentSignAge() { return 3 + (GameCore.Lineage.fnv(S.lineageSeed >>> 0,
 function recordTalentSign(age) {
     const id = S.talent && S.talent.id, list = TALENT_SIGNS[id];
     if (!list || age !== talentSignAge()) return false;
+    if (S.talentSignAt != null) return false;   // QA r1 수정 2: 같은 생애에서 두 번 남기지 않는다(같은 나이 재호출 방어)
     const text = list[age < 6 ? 0 : 1];
     say(`<b>재능의 징후</b> · ${text}`, 'trait', age);   // 0~2세 성장 기록(growth)과 구분되는 종류
     S.talentSignAt = age;
@@ -1353,7 +1354,7 @@ function applyEffects(fx, token) {
     if (Array.isArray(fx.clearFlags)) S.flags = S.flags.filter(f => !fx.clearFlags.includes(f));
     if (Array.isArray(fx.clearFlags) && fx.clearFlags.includes('adventurer') && S.job === 'adventurer') setJob('retired');
     if (fx.dropFamilia) { if (S.familia) { endPatronAbsenceForTransition('dropFamilia'); if (hasFalna()) S.statusResumeAge = null; }   // A3 S4·RA-3
-        closeMembership('left'); S.familia = null; S.falnaAt = null; S.familiaAt = null; if (S.job === 'adventurer' || S.job === 'supporter') setJob('retired'); }
+        closeMembership('left'); S.familia = null; S.falnaAt = null; S.familiaAt = null; S.falnaOfferPending = null; if (S.job === 'adventurer' || S.job === 'supporter') setJob('retired'); }
     // 신의 파밀리아 전용 추첨(조직 고용은 fx.organization). 2-i: 'roll' 은 호출 시점 상태로 모드 결정, 'rebind' 는 legacy_rebind(Q16).
     if (fx.familia === 'roll' || fx.familia === 'rebind') rollFamilia(undefined, rollModeFor(fx.familia));
     if (fx.recruit) applyRecruit(fx.recruit);   // 2b-b: 지원→심사→결과(일반) / 직접 스카웃
@@ -1433,6 +1434,7 @@ function rollFamiliaBody(forcedId, mode) {
     // 판정 로직은 바꾸지 않았다. 조직 고용은 S.employer 로만 기록되며 소속 이력에 들어가지 않는다.
     { const mem = S.familiaHistory[S.familiaHistory.length - 1]; if (mem) mem.role = (S.falnaAt != null || hasFalna()) ? 'member' : 'protected'; }
     apply(m.fx);
+    if (S.falnaOfferPending && S.falnaOfferPending.familiaId !== S.familia.id) S.falnaOfferPending = null;   // QA r1: 새 소속과 다른 옛 표지는 지운다
     markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
     noteFamiliaJoined(S.familia.id, mode === undefined ? 'roll' : mode);   // F1D4A P4(F-A2): 입단 성공 끝(P1·P2). newborn_control 은 함수 안에서 제외
 }

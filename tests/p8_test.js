@@ -136,4 +136,13 @@ test('P8-T10 [합성] 자동 진행: 드라이버는 기본 선택 [받는다] �
   check('P8-T10 kind event_default · 버튼 [받는다] · 난수 0', pick && pick.kind === 'event_default' && pick.button.textContent === '신에게 팔나를 받는다' && T.calls() === c0, pick && pick.kind);
 });
 
+
+test('P8-T11 [합성] QA r1: 소속이 끝나거나 다른 파밀리아에 입단하면 옛 수여 대기 표지가 바로 지워진다', () => {
+  { const T = makeCtx(); const s = joined(T, 'loki', 30); T.G('apply({ dropFamilia: true })');
+    check('P8-T11a 탈퇴(dropFamilia) 직후 대기 표지 null', s.falnaOfferPending === null, s.falnaOfferPending); }
+  { const T = makeCtx(); const s = joined(T, 'loki', 30); T.G('apply({ dropFamilia: true })'); T.G("rollFamilia('hestia')");
+    check('P8-T11b 탈퇴 후 헤스티아 입단 → 대기 표지는 헤스티아(로키 아님)', s.falnaOfferPending && s.falnaOfferPending.familiaId === 'hestia', s.falnaOfferPending); }
+  { const T = makeCtx(); const s = joined(T, 'loki', 30); s.falnaOfferPending = { familiaId: 'loki', at: 30 }; s.familia = null; T.G("rollFamilia('freya')");
+    check('P8-T11c 옛 표지(loki)가 남은 채 다른 입단 경로 → 새 소속 기준으로 바뀜', s.falnaOfferPending && s.falnaOfferPending.familiaId === 'freya', s.falnaOfferPending); }
+});
 R.finish('p8_test');

@@ -76,4 +76,43 @@ test('N4C-T7 [정적] 기질 · 재능의 징후는 성장 · 판정 · 레벨�
   check('N4C-T7c 롤백 대상 등록 · 새 생애 초기화', T.G("RBX_VALUE_FIELDS.includes('temperament')") === true && /S\.temperament = null/.test(T.G('startLife.toString()')));
 });
 
+
+// ── QA r1 수정 2: 자연 생애 경로(startLife → 실제 nextYear 반복). 버튼은 시뮬레이터와 같은 공용 드라이버(tests/lib/driver_core.js)로 고른다 ──
+function driverFrom() {
+  const vm = require('vm'), fs = require('fs'), path = require('path');
+  const ctx = { Math }; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, 'lib', 'driver_core.js'), 'utf8') + '\n;globalThis.__dc = driverChoose;', ctx);
+  return ctx.__dc;
+}
+test('N4C-T8 [실제 진행] 자연 생애: 재능의 징후는 지정 나이에 정확히 1회 · talentSignAt 일치 · 3~11세 밖 0 · 재시작 초기화', () => {
+  const dc = driverFrom(); let lives = 0, signed = 0, bad = [];
+  for (let seed = 1; seed <= 40; seed++) {
+    const T = makeCtx({ seed }); T.G('startLife()'); const s = () => T.S();
+    let guard = 0;
+    while (!s().cause && s().age <= 12 && guard++ < 400) {
+      const usable = T.buttons().filter(b => typeof b.onclick === 'function');
+      if (!usable.length) break;
+      const pick = dc(usable, s().pendingFollowup); if (!pick || !pick.button) break; pick.button.onclick();
+    }
+    lives++;
+    const lines = s().logHistory.filter(x => x.type === 'note' && /재능의 징후/.test(x.text));
+    const want = T.G('talentSignAge()');
+    if (s().age >= want) {
+      signed++;
+      if (lines.length !== 1) bad.push({ seed, n: lines.length });
+      else if (lines[0].age !== want || s().talentSignAt !== want) bad.push({ seed, lineAge: lines[0].age, at: s().talentSignAt, want });
+    } else if (lines.length !== 0) bad.push({ seed, early: lines.length });
+    if (lines.some(x => x.age < 3 || x.age > 11)) bad.push({ seed, outside: lines.map(x => x.age) });
+    T.G('startLife()');
+    if (!(s().talentSignAt === null && s().temperament === null)) bad.push({ seed, reset: [s().talentSignAt, s().temperament] });
+  }
+  check(`N4C-T8 실제 진행 ${lives}생애(지정 나이까지 산 ${signed}생애) 위반 0`, bad.length === 0 && signed > 0, bad.slice(0, 5));
+});
+test('N4C-T9 [합성] 같은 나이 재호출: 두 번째는 기록하지 않음(talentSignAt 확인)', () => {
+  const T = makeCtx(); const s = child(T, 0); const age = T.G('talentSignAge()'); s.age = age;
+  const r1 = T.G(`recordTalentSign(${age})`), r2 = T.G(`recordTalentSign(${age})`);
+  const n = s.logHistory.filter(x => /재능의 징후/.test(x.text)).length;
+  check('N4C-T9 첫 호출 true · 두 번째 false · 기록 1줄', r1 === true && r2 === false && n === 1, { r1, r2, n });
+});
+
 R.finish('n4c_test');
