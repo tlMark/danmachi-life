@@ -1,0 +1,15 @@
+P-8 + N4-4c 기준선 — 8f94cc0 (사용자 승인 2026-11-30 "P-8과 N4-4c 결과를 새 기준선으로 인정", DECISION_LOG v33)
+기준 커밋: 8f94cc0 (P-8 abb0de2 + N4-4c f316550 + ChatGPT 1차 QA r1 수정). 이후 커밋은 시험·문서·기록·p1_verify 항목만 바꾼다(게임 파일 script.js·events.js·data.js·core/*·index.html·style.css 는 8f94cc0 과 같다).
+포함된 의도적 변경: P-8(팔나 수령 규칙: 30% 추첨 제거 · 수여 시점 결정 카드 · 재요청 사건 · 자동은 받는다), N4-4c(2~4세 기질 결정 · 재능의 징후 기록). QA r1 수정(재능의 징후 중복 방지 · 옛 수여 대기 표지 즉시 제거)은 결과 불변이다(아래 재현 확인).
+기존 기준선 logs/v178_f1 · baseline_main_f63c851 · 3859123 · 605fdf4 · 2a11d7f · 571ff95 는 별개이며 삭제·덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive 8f94cc0 | tar -x" 로 꺼낸 깨끗한 사본에서 실행.
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, 모두 exit=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 같은 커밋의 다른 깨끗한 사본에서 MAX_PARALLEL=3 node logs/v178_f1/tools/run48k.js 로 만든 32개 산출물 해시와 16구성 lifeDigest
+  실행 시각: tr·digest10 2026-11-30T11:07:30Z ~ 11:22:10Z, 48k ~ 11:36:36Z
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.4, Linux 6.18.44-fc-v880, Ubuntu 24.04.5 LTS, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님.
+재현 확인: tr 두 로그 = f316550 Linux 참조(logs/v178_n4c/linux_ref_f316550) 바이트 동일. digest10 = 같은 참조 10/10(digest10_strict PASS). 48k 32개 산출물 SHA = f316550 깨끗한 사본 48k 32/32 동일. 같은 게임 결과가 Windows 6회차(crlf false·true)와 Node v20·v24·v26 에서 바이트 동일로 확인되었다(f316550 기준).
+사용처: tests/p1_verify.sh 의 05b_p8n4c_byte_compare(로그 바이트 비교), 06b_digest10_strict_p8n4c(digest 엄격 대조). 05a·06a 이하 기존 항목은 재정의하지 않는다(역사적 비교).
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).
