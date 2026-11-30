@@ -51,3 +51,26 @@
 | macOS, ARM(linux-arm64 등) | 미실행 |
 | 다른 판의 RNG 3환경 대조(p1_verify 40~42)·변이 시험(11~14)·48k | 미실행(A 의 digest10 10구성이 결과 동일성을 대신 확인) |
 | `SHASUMS256.txt` GPG 서명 확인 | 미실행 |
+
+---
+
+## 3. 2차 실행(2026-11-30, P-8 + N4-4c 커밋 f316550)
+
+- 대상: 작업 브랜치 a6e7dd1(게임 파일은 f316550 과 같음).
+- 비교 대상: `logs/v178_n4c/linux_ref_f316550`. 같은 커밋을 Linux node v22.23.4 로 돌린 tr 두 시드 · digest10 이다(플랫폼 · 런타임 호환성 확인용, 결과 기준선 아님).
+- 도구: `logs/v178_nodecompat/tools/run_node_compat_v2.sh`
+  - v1 과 같고, 비교 대상(BL)과 단위 시험 목록만 환경 변수로 바꿀 수 있다.
+  - 단위 시험 24종: n3a · n3b · a34 · a1 · p8 · n4c 추가.
+- Node 바이너리: 1차와 같은 공식 linux-x64 tar.xz. SHA-256 이 `node_binaries_SHA256.txt` 와 같은 것을 다시 확인했다.
+- 로그: `logs/v178_nodecompat/run_2026-11-30_f316550/<판>/`
+
+| 검사 | v20.20.2 | v24.22.3 | v26.13.1 |
+|---|---|---|---|
+| A 두 시드 × 3000 — Linux v22 참조와 바이트 | 동일 · 동일 | 동일 · 동일 | 동일 · 동일 |
+| A digest10 엄격 대조 | exit 0(10/10) | exit 0 | exit 0 |
+| B 단위 시험 24종 | 전부 exit 0 | 전부 exit 0 | 전부 exit 0 |
+| C Chromium file:// · inline | exit 0 · 0 | exit 0 · 0 | exit 0 · 0 |
+| D 측정 사본 4종 | 전부 exit 0 | 전부 exit 0 | 전부 exit 0 |
+| 단계 합계 | 32/32 exit 0 | 32/32 | 32/32 |
+
+- 결론: P-8 · N4-4c 를 넣은 뒤에도 **게임 결과는 Node 판 4개(v20 · v22 · v24 · v26)에서 바이트 단위로 같다.**
