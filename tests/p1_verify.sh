@@ -26,6 +26,7 @@ fi
 # 10_n3b_test = F1D4A N3-b 층 자격 조건 시험(D-N3B r3 §6·§6a RF-9~RF-22·RF-9m). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_a34_text_test = N3C·A3·A4 결과 불변 문구 변경 3+1값 정적 시험(D-N3C r2 §5 · D-A34 r1 §4, 사용자 승인 2026-11-29). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_a1_city_test = P5 A1·A1-연령·A2 city_disaster [2]·[3] 시험(D-A1 r1 §5, 사용자 결정 2026-11-30). 추가 항목이며 기존 항목은 바꾸지 않는다.
+# 24_a1_browser_file · 25_a1_browser_inline = P5 A1 city_disaster 화면 표시 Chromium 시험(합성 표시, 실제 생애 결과 아님. 사용자 결정 2026-11-30 A1-S 의 A1-8). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 22_a34_browser_file · 23_a34_browser_inline = N3C·A3·A4 화면 표시 Chromium 시험(합성 표시, 실제 생애 결과 아님. 사용자 승인 2026-11-30 등록). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_p4_test = F1D4A P4 시험(F-A dungeonReach · F-A2 이주 선택 · HS-1 · 규칙 D, D-REGION §8.5.5). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 05·06 = F1 역사적 기준(logs/v178_f1, 보존·불변) 대조. 05m·06m = 현재 main 기준선(logs/baseline_main_f63c851) 대조. 서로 섞지 않고 각각 판정한다.
@@ -35,7 +36,7 @@ fi
 vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 07_verify_run_selftest \
     10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test \
     11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation \
-    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
+    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
 syntax() { local bad=0; for f in *.js core/*.js tests/*.js tests/lib/*.js; do node --check "$f" || { echo "FAIL $f"; bad=1; }; done; return $bad; }
 f1cmp() {   # F1 기록 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과)
     local bad=0
@@ -123,6 +124,8 @@ run 20_browser_file node tests/browser_test.js 24
 run 21_browser_inline env BROWSER_LOAD=inline node tests/browser_test.js 24
 run 22_a34_browser_file node tests/a34_browser_test.js
 run 23_a34_browser_inline env BROWSER_LOAD=inline node tests/a34_browser_test.js
+run 24_a1_browser_file node tests/a1_browser_test.js
+run 25_a1_browser_inline env BROWSER_LOAD=inline node tests/a1_browser_test.js
 # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
 run 06_digest10_strict node tests/digest10_strict.js "$L/04_digest10.json" logs/v178_f1/digest10_vs_s3.json
 # 같은 04 실행 결과를 현재 main 기준선(f63c851)과 엄격 대조(판정 규칙은 06 과 같고 기준 파일만 다름)
