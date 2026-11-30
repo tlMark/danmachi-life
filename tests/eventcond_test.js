@@ -13,9 +13,10 @@ const fdiag = (T, kind) => T.G('followupDiagLog').filter(d => d.event === kind);
 test('LK-11a 실제 EVENTS 81개 전부 형식 통과(제외 0) · 구조 동일 · 같은 realm · null 조건 0 · id 유일', () => {
   const T = makeCtx(); const n = T.G('EVENTS.length');
   const res = T.G('EVENTS.map(e => { const r = eventCondSnapshot(e.cond); return { id: e.id, ok: r.ok, reason: r.reason || null, und: e.cond === undefined, nul: e.cond === null }; })');
-  check('LK-11a 81개 · 전부 ok', n === 81 && res.every(r => r.ok), res.filter(r => !r.ok));
+  // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83
+  check('LK-11a 83개 · 전부 ok', n === 83 && res.every(r => r.ok), res.filter(r => !r.ok));
   check('LK-11b null 조건 0', res.filter(r => r.nul).length === 0);
-  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 81);
+  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 83);
   const same = T.G(`EVENTS.every(e => { const c = e.cond, sn = eventCondSnapshot(c).snap; if (c === undefined) return Object.keys(sn).length === 0 && Object.getPrototypeOf(sn) === null;
     const ks = Object.keys(c); if (Object.getPrototypeOf(sn) !== null || Object.keys(sn).join() !== ks.join()) return false;
     return ks.every(k => { const a = c[k], b = sn[k]; if (Array.isArray(a)) return Array.isArray(b) && b !== a && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
@@ -131,7 +132,10 @@ test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);
   const showCalls = code.split('\n').filter(l => /\bshowEvent\(/.test(l) && !/function showEvent/.test(l));
-  check('LUCK-19a showEvent 호출은 nextYear 의 후보 경로 1곳뿐', showCalls.length === 1 && /return showEvent\(e\)/.test(showCalls[0]), showCalls);
+  // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: nextYear 의 P-8 결정 카드 표시 2곳(showEvent(falnaOfferEvent()))을 허용한다. 그 사건은 조건이 없는 system 사건이라 조건 스냅숏 경로를 우회하지 않는다(아래 LUCK-19a2)
+  const showOther = showCalls.filter(l => !/showEvent\(falnaOfferEvent\(\)\)/.test(l));
+  check('LUCK-19a showEvent 호출은 nextYear 의 후보 경로 1곳 + P-8 결정 카드 2곳뿐', showOther.length === 1 && /return showEvent\(e\)/.test(showOther[0]) && showCalls.length === 3, showCalls);
+  check('LUCK-19a2 falna_offer 는 cond 없는 system 사건', (() => { const T = makeCtx(); const e = T.G("EVENTS.find(x => x.id === 'falna_offer')"); return !!e && e.system === true && !('cond' in e); })());
   const ny = code.slice(code.indexOf('function nextYear'), code.indexOf('function nextYear') + 6000);
   const iPick = ny.indexOf('getRandomItemByWeight([...pool'), iRe = ny.indexOf('eventCondSnapByCand.get(e)'), iShow = ny.indexOf('return showEvent(e)');
   check('LUCK-19b 순서: ⑩ 후보 추첨 → ⑫ 스냅숏 재검사 → showEvent', iPick > 0 && iRe > iPick && iShow > iRe);

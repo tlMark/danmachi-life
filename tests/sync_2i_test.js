@@ -235,6 +235,10 @@ test('N1', () => {
   const order = []; const oc = T.ctx.convertExp; T.ctx.convertExp = function () { order.push('convertExp:' + T.G('syncDepth')); return oc.apply(this, arguments); };
   const os = T.ctx.syncAtScopeEnd; T.ctx.syncAtScopeEnd = function (tok) { order.push('sync:' + tok.kind + ':' + tok.outermost); return os.apply(this, arguments); };
   runChoice(T, synthEvent('n1', { familia: 'roll' }));
+  // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 입단 직후에는 수여 대기 표지만 생기고 전이 0. 결정 카드 "받는다"(falna_offer [0])에서 수여 1건
+  check('N1(P-8) 입단 직후 전이 0 · 수여 대기 표지(loki)', s.falnaTransitions.length === 0 && s.falnaOfferPending && s.falnaOfferPending.familiaId === 'loki', { t: s.falnaTransitions, p: s.falnaOfferPending });
+  order.length = 0;
+  const fo = T.G("EVENTS.find(e => e.id === 'falna_offer')"); runChoice(T, fo, fo.choices[0]);
   const t = lastT(s);
   check('N1 전이 정확히 1건 none→active grant', s.falnaTransitions.length === 1 && t.from === 'none' && t.to === 'active' && t.cause === 'grant' && t.scopeKind === 'apply', s.falnaTransitions);
   const outerSyncIdx = order.indexOf('sync:apply:true');
@@ -330,7 +334,8 @@ test('N8j-1', () => {
 test('N8j-2/N8m', () => {
   const T = makeCtx(HERE); const s = setActiveMember(T, 'loki', { job: 'supporter' });
   injectOrgAfterDrop(T);
-  const order = []; const oc = T.ctx.checkFalna; T.ctx.checkFalna = function () { const r = oc.apply(this, arguments); order.push('checkFalna:transitions=' + T.S().falnaTransitions.length); return r; };
+  // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: nextYear 의 자동 경로는 checkFalna() 대신 markFalnaDue()(같은 'checkFalna' 동기화 범위)를 부른다. 관찰 대상만 바꿨다
+  const order = []; const oc = T.ctx.markFalnaDue; T.ctx.markFalnaDue = function () { const r = oc.apply(this, arguments); order.push('checkFalna:transitions=' + T.S().falnaTransitions.length); return r; };
   const om = T.ctx.match; let latejoinMatch = null; T.ctx.match = function (c) { const r = om.apply(this, arguments); if (!order.includes('match')) order.push('match'); if (c && c.cage && c.cage[0] === 20 && c.flags && c.flags[0] === 'supporter') latejoinMatch = r; return r; };
   T.G('nextYear()');
   check('N8m 복구(413행 checkFalna 범위)가 후보 판정(match)보다 먼저', order[0] === 'checkFalna:transitions=1' && order.indexOf('match') > 0, order.slice(0, 3));
@@ -441,7 +446,8 @@ test('§8 완전성', () => {
   const src = T.G('match.toString()'); const keys = new Set(); for (const e of T.G('EVENTS')) Object.keys(e.cond || {}).forEach(k => keys.add(k));
   const unimpl = [...keys].filter(k => !src.includes('c.' + k));
   check('§8 이벤트 조건 키가 match() 에 구현됨', unimpl.length === 0, unimpl);
-  check('§8 EVENT_AREA 81개 전수', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 81, T.G('EVENTS').length);
+  // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83(falna_offer · falna_request)
+  check('§8 EVENT_AREA 83개 전수(P-8 2건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 83, T.G('EVENTS').length);
 });
 
 // ───────── §3f R1~R7 (r1 'roll' ↔ 2-i 'rebind') ─────────

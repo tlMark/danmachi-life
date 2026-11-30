@@ -75,7 +75,8 @@ function restoreRollbackSnapshot(rb) {
 // 스냅숏은 S 를 바꾸지 않고 난수를 쓰지 않는다. 결과 보고는 S 밖(lastRollbackReport·followupDiagLog)에만 남긴다.
 const RBX_VALUE_FIELDS = ['familia', 'familiaAt', 'falnaAt', 'statusResumeAge', 'nextMembershipId', 'falnaState', 'falnaHolder',
     'conversionPending', 'residence', 'partnerId', 'patronAbsence', 'deepestFloor'];
-RBX_VALUE_FIELDS.push('pendingRelocationOffer', 'dungeonAccess');   // F1D4A P4: 새 최상위 필드(값·참조 복원)   // 값·참조(불변 교체 계약) 복원
+RBX_VALUE_FIELDS.push('pendingRelocationOffer', 'dungeonAccess');
+RBX_VALUE_FIELDS.push('falnaOfferPending');   // F1D4A P-8(D-P8 r1 P8-B): 팔나 수여 대기 표지(값·참조 복원)   // F1D4A P4: 새 최상위 필드(값·참조 복원)   // 값·참조(불변 교체 계약) 복원
 // falnaHistory·falnaTransitions 는 push 만 하지만(RBT-1 계약) 원소 속성까지 되돌린다(QA RB-2C: 10종을 같은 L2·L3 계약으로 맞춤)
 const RBX_ARRAYS = { familiaHistory: 'own', falnaHistory: 'own', falnaTransitions: 'own', aspirationHistory: 'own',
     residenceHistory: 'own', locationHistory: 'own', items: 'prim', itemsConsumed: 'prim', relations: 'own+', levelHistory: 'own' };
@@ -749,6 +750,7 @@ function openScopeBaseline(token, fx) {
 }
 function classifyFalnaCause(b, to, kind, fx) {
     if (kind === 'checkFalna') return to === 'active' ? 'grant' : 'unclassified';
+    if (fx && typeof fx === 'object' && (fx.falnaAccept || fx.falnaRequest) && to === 'active') return 'grant';   // F1D4A P-8: 결정 카드로 받은 팔나도 수여(grant)로 분류(기록 전용)
     if (b.state === 'none' && to === 'active') return 'grant';
     const f = fx && typeof fx === 'object' ? fx : {};
     const dropped = !!f.dropFamilia, clearsFalna = Array.isArray(f.clearFlags) && f.clearFlags.includes('falna');
@@ -1332,6 +1334,9 @@ function applyEffects(fx, token) {
     if (fx.residence) moveResidence(fx.residence, fx.residenceReason || 'event');
     if (fx.location) moveLocation(fx.location, fx.locationReason || 'event');   // F1D4A P2(E-3): 현재 위치(거주지와 자동 동기화하지 않음)
     if (fx.service) recordService(fx.service);
+    if (fx.falnaAccept) applyFalnaChoice('accept');    // F1D4A P-8(P8-B): 결정 카드 "받는다"
+    if (fx.falnaDecline) applyFalnaChoice('decline');  // F1D4A P-8(P8-B): 결정 카드 "아직 받지 않는다"
+    if (fx.falnaRequest) applyFalnaChoice('request');  // F1D4A P-8(P8-C): "팔나를 청한다"
     syncAtScopeEnd(token, fx);   // v1.7.8-2i 동기화 지점: ⑨ 직후·convertExp 직전(가장 바깥 범위만 기록)
     convertExp(); recompute(); renderStats();
 }
@@ -1392,18 +1397,38 @@ function rollFamiliaBody(forcedId, mode) {
     const m = MODS.familias[S.familia.id] || {};
     if (m.adv && !hasFalna()) setAspiration('adventurer', 'familia_join');
     say(`소속이 정해졌다: ${S.familia.label} — ${S.familia.desc}`, 'result');
-    S.falnaAt = (m.adv || Math.random() < 0.3) ? Math.max(S.age, rnd(m.falna || DEFAULT_FALNA)) : null;   // 팔나 수령은 달력 나이 기준
+    // F1D4A P-8(P8-A 가, 사용자 결정 2026-11-30): 모든 파밀리아 입단에서 팔나 예정 나이를 정한다(이전: adv 가 아니면 30% 추첨). 실제 수여는 P8-B 결정 카드에서 사용자가 고른다
+    S.falnaAt = Math.max(S.age, rnd(m.falna || DEFAULT_FALNA));   // 팔나 수령 예정은 달력 나이 기준
     // 2a-role(기록만): 팔나를 받을 예정이거나 이미 보유한 소속 = member(정식 팔나 단원), 팔나가 없는 소속 = protected(보호·거주 대상).
     // 판정 로직은 바꾸지 않았다. 조직 고용은 S.employer 로만 기록되며 소속 이력에 들어가지 않는다.
     { const mem = S.familiaHistory[S.familiaHistory.length - 1]; if (mem) mem.role = (S.falnaAt != null || hasFalna()) ? 'member' : 'protected'; }
     apply(m.fx);
-    checkFalna();
+    markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
     noteFamiliaJoined(S.familia.id, mode === undefined ? 'roll' : mode);   // F1D4A P4(F-A2): 입단 성공 끝(P1·P2). newborn_control 은 함수 안에서 제외
 }
 
 function checkFalna() {
     if (haltedEntry('checkFalna')) return;   // H3 정지 가드
     return withScope('checkFalna', null, checkFalnaBody); }   // v1.7.8-2i: 동기화 범위(기록 전용)
+// F1D4A P-8(P8-B 가): 자동 경로(입단 직후 · 해마다)는 바로 수여하지 않고 수여 대기 표지만 남긴다. 결정 카드(falna_offer)는 nextYear 의 사건 표시 단계에서 보인다.
+//   checkFalna() 자체(수여 본문)는 바꾸지 않았다. 사용자가 "받는다"·"청한다"를 고른 경우에만 checkFalna() 가 불린다.
+//   기존 checkFalna() 와 같은 동기화 범위 이름('checkFalna')으로 감싼다. 그래서 2-i 예외 복구 시점·범위 종류(N8j-2·N8m)가 그대로다(기록 전용).
+function markFalnaDue() {
+    if (haltedEntry('markFalnaDue')) return;   // H3 정지 가드
+    return withScope('checkFalna', null, markFalnaDueBody);
+}
+function markFalnaDueBody() {
+    if (!S.familia || S.falnaAt == null || hasFalna() || S.age < S.falnaAt) return false;
+    if (!S.falnaOfferPending) S.falnaOfferPending = { familiaId: S.familia.id, at: S.age };
+    return true;
+}
+// 수여 대기 표지가 지금 유효한가(소속·팔나 상태를 따로 확인한다). 무효면 표지를 지운다(난수 0).
+function falnaOfferValid() {
+    const p = S.falnaOfferPending;
+    if (!p) return false;
+    if (!S.familia || S.familia.id !== p.familiaId || hasFalna()) { S.falnaOfferPending = null; return false; }
+    return true;
+}
 function checkFalnaBody() {
     if (!S.familia || S.falnaAt == null || hasFalna() || S.age < S.falnaAt) return;
     const m = MODS.familias[S.familia.id] || {};
@@ -1420,6 +1445,37 @@ function checkFalnaBody() {
     say(`${S.familia.label}의 신에게 팔나를 받았다. 등에 스테이터스가 새겨졌다.`, 'event', S.age);
     GameCore.Growth.carryPotential(S);     // 팔나 전 잠재력의 일부가 엑세리아로 이월된다
     convertExp(); recompute(); renderStats();
+}
+// F1D4A P-8: 결정 카드 사건(정적 EVENTS 의 system 사건). 없으면 null(데이터 손상 — 대기 표지는 그대로 두고 진단).
+function falnaOfferEvent() {
+    const e = EVENTS.find(x => x && x.id === 'falna_offer' && x.system === true);
+    if (!e) { followupDiag('falna_offer_event_missing', {}); }
+    return e || null;
+}
+// F1D4A P-8(P8-B · P8-C): 사용자 선택 반영. 소속과 팔나 상태를 따로 확인하고, 조건이 맞지 않으면 아무것도 바꾸지 않는다(진단만).
+function applyFalnaChoice(kind) {
+    const mem = S.familiaHistory && S.familiaHistory[S.familiaHistory.length - 1];
+    if (kind === 'accept') {
+        if (!falnaOfferValid()) { followupDiag('falna_choice_invalid', { kind }); return false; }
+        S.falnaOfferPending = null;
+        S.flags = S.flags.filter(f => f !== 'falna_declined');
+        checkFalna(); return hasFalna();
+    }
+    if (kind === 'decline') {
+        if (!falnaOfferValid()) { followupDiag('falna_choice_invalid', { kind }); return false; }
+        S.falnaOfferPending = null; S.falnaAt = null;
+        if (!S.flags.includes('falna_declined')) S.flags.push('falna_declined');
+        if (mem && mem.leftAt == null) mem.role = 'protected';   // 팔나 없는 소속 = 보호·거주 대상(2a-role 정의 그대로)
+        say('지금은 팔나를 받지 않기로 했다. 주신은 언제든 다시 찾아오라고 했다.', 'result');
+        return true;
+    }
+    if (kind === 'request') {
+        if (!S.familia || hasFalna() || !S.flags.includes('falna_declined')) { followupDiag('falna_choice_invalid', { kind }); return false; }
+        S.flags = S.flags.filter(f => f !== 'falna_declined');
+        if (mem && mem.leftAt == null) mem.role = 'member';
+        S.falnaAt = S.age; checkFalna(); return hasFalna();
+    }
+    return false;
 }
 
 // ── R-i(v1.7.8-ri): 거주지 기록 전용 ─────────────────────────────────────────────
@@ -1482,6 +1538,7 @@ function startLife() {
           // F1D4A P2(E-3): 출생 시 현재 위치 = 출생지. 거주지와 따로 만든다. 난수 0. lifeDigest 입력 아님.
           location: { regionId: origin.id, since: 0 }, locationHistory: [{ seq: 1, regionId: origin.id, from: 0, to: null, reason: 'birth', eventId: null }] };   // 2a: 비활성 데이터 모델(동작 연결 없음)
     S.statusResumeAge = null; S.patronAbsence = null;   // F1D4A N2: RA-1 형식(null 또는 안전한 정수), N2-6 (가) 부재 없음
+    S.falnaOfferPending = null;   // F1D4A P-8(P8-B): 팔나 수여 대기 표지 없음. 이전 생애 값을 승계하지 않는다
     S.pendingRelocationOffer = null; S.dungeonAccess = null;   // F1D4A P4: 이주 제안 표시 없음·던전 비밀 접근 상태 없음(D-WORLD WD-1)
     S.devAbilities = Object.freeze([]); S.devAbilityHistory = [];   // F1D4A D-DEVABIL: 새 생애는 이전 생애의 습득 상태를 승계하지 않는다
     S.deepestFloor = 0;   // F1D4A N3-a(D-N3 r2 §2): 생애 최고 도달 층. 0 = 기록 없음. 이전 생애 값을 승계하지 않는다(RF-14)
@@ -1649,12 +1706,13 @@ function nextYear() {
     // T1-F: 후속 선택이 남아 있으면 다음 해로 넘어가지 않는다(DOM·RNG·상태 변경보다 먼저 검사).
     if (S && S.pendingFollowup) { followupDiag('nextyear_blocked'); return; }
     $('choices').innerHTML = '';
+    if (falnaOfferValid()) { renderStats(); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 입단 직후 같은 해 수여 대기 → 해를 넘기기 전에 결정 카드
     let skipped = 0;
     while (true) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
         handleRelationEvents(GameCore.Relations.advanceYear(S, MODS));
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
-        checkFalna();
+        markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
         yearlyActivity();
         if (S.phase > 60) S.hp -= aging.rate;
         else recoverYearly(aging.rate);
@@ -1662,10 +1720,12 @@ function nextYear() {
         if (S.hp <= 0) { S.cause = '몸이 더는 버티지 못했다.'; return endLife(); }
         const naturalDeathChance = GameCore.Aging.naturalDeathChance(S.phase, aging.rate);
         if (S.phase > 65 && Math.random() < naturalDeathChance) { S.cause = '긴 생을 마치고 조용히 눈을 감았다.'; return endLife(); }
+        if (falnaOfferValid()) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 그해 사건 표시 단계에서 결정 카드(추첨 없음)
         const yearCondSnaps = new Map();   // 이번 추첨에서만 쓰는 사건 → 조건 스냅숏(후보 레코드 연결용, 매년 새로 만든다)
         const pool = EVENTS.filter(e => {
             const count = S.eventCounts[e.id] || 0;
             const last = S.lastEventPhase[e.id];
+            if (e.system) return false;   // F1D4A P-8: 시스템 사건(falna_offer)은 추첨하지 않는다(대기 표지로만 표시)
             if (e.once && S.done.includes(e.id)) return false;
             if (!e.once && count >= (e.maxTimes || 2)) return false;
             if (last != null && S.phase - last < (e.cool || 2)) return false;
@@ -1743,12 +1803,14 @@ function showEvent(e) {
     vis.forEach(ch => {   // E-1.4: 보이는 선택지만 버튼으로 만든다
         const b = document.createElement('button');
         b.className = 'choice'; b.textContent = ch.label;
+        if (Number.isInteger(e.autoChoice) && e.choices[e.autoChoice] === ch) (b.dataset || (b.dataset = {})).auto = 'default';   // F1D4A P-8(P8-D): 자동 진행 기본 선택 표식(난수 0)
         b.onclick = () => clickEventChoice(show, e, ch);   // P2 보완 4: 클릭 시 참조 재검증 후 choose()
         $('choices').appendChild(b);
     });
     if ($('auto').checked) scheduleAuto(() => {
         const bs = $('choices').querySelectorAll('button');
-        if (bs.length) bs[Math.floor(Math.random() * bs.length)].click();
+        const def = [...bs].find(x => x.dataset && x.dataset.auto === 'default');   // F1D4A P-8(P8-D): 기본 선택이 있으면 그것(난수 0)
+        if (def) def.click(); else if (bs.length) bs[Math.floor(Math.random() * bs.length)].click();
     }, 800);
     return true;   // E-1.3: 정상 표시
 }

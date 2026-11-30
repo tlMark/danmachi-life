@@ -143,7 +143,8 @@ test('FA2-T0 정적: S.familia 대입·입단 성공 지점과 noteFamiliaJoined
   const calls = (src.match(/noteFamiliaJoined\(/g) || []).length;
   check('FA2-T0b noteFamiliaJoined: 정의 1 + 호출 2(rollFamiliaBody 끝·completeConversion 끝)', calls === 3);
   const T = makeCtx(); const body = T.G('rollFamiliaBody.toString()'), cc = T.G('completeConversion.toString()');
-  check('FA2-T0c rollFamiliaBody 마지막 문장이 noteFamiliaJoined', /checkFalna\(\);\s*noteFamiliaJoined\(S\.familia\.id[^\n]*\n\}$/.test(body));
+  // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 입단 직후 호출이 checkFalna() → markFalnaDue()(수여 대기 표지)
+  check('FA2-T0c rollFamiliaBody 마지막 문장이 noteFamiliaJoined(직전은 markFalnaDue)', /markFalnaDue\(\);[^\n]*\n\s*noteFamiliaJoined\(S\.familia\.id[^\n]*\n\}$/.test(body));
   check('FA2-T0d completeConversion 성공 return 직전 noteFamiliaJoined', /noteFamiliaJoined\(fam\.id[^\n]*\n\s*return true;\s*\}$/.test(cc));
   check('FA2-T0e 신생아 대조군은 newborn_control 로 호출되고 함수에서 제외', /rollFamilia\(pf\.id, 'newborn_control'\)/.test(src) && /if \(path === 'newborn_control'\) return false;/.test(T.G('noteFamiliaJoined.toString()')));
 });

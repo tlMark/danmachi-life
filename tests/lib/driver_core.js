@@ -16,5 +16,8 @@ function driverChoose(usable, pendingFollowup) {
         if (!stay) return { kind: 'error', button: null, message: 'followup screen without stay option' };
         return { kind: 'followup_stay', button: stay };
     }
+    // F1D4A P-8(P8-D 가): 사건에 자동 기본 선택 표식(data-auto=default)이 있으면 그 버튼을 고른다(난수 0). 화면 자동 진행(showEvent)과 같은 규칙
+    const def = usable.find(button => button.dataset && button.dataset.auto === 'default');
+    if (def) return { kind: 'event_default', button: def };
     return { kind: 'event', button: usable[Math.floor(Math.random() * usable.length)] };
 }

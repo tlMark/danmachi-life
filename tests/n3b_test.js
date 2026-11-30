@@ -35,7 +35,8 @@ test('RF-9 [합성] { floorReach: { min: 13 } } 사건 경로·선택지 경로(
 
 // ═════════ RF-9b 데이터 차이 = 대상 2건의 floorReach 만 ═════════
 // N3C·A3·A4(사용자 승인 2026-11-29, DECISION_LOG v28): 결과 불변 문구 변경 3값. 비교 전에 이 3값만 이전 문구로 되돌리고, 새 값은 따로 정확히 검사한다(의도적 시험 변경).
-const { a1Ok, stripA1 } = require('./lib_a1_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
+const { a1Ok, stripA1 } = require('./lib_a1_approved.js');
+const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
 const TXT_N3C_A34 = [
   ['dive1', null, 'text', '처음으로 던전 상층에 내려갔다.', '던전 상층으로 탐색을 나섰다.'],
   ['legend_clash', 1, 'label', '후방에서 부상자를 구한다', '쏟아지는 공격 속에서 부상자를 구해 낸다'],
@@ -50,14 +51,16 @@ test('RF-9b [정적] e6f8a51(N3-a) 대비: 대상 2건 사건 cond 는 floorReac
     const c = { console }; vm.createContext(c); vm.runInContext(dataTxt, c); vm.runInContext(txt + '\n;globalThis.__E = EVENTS; globalThis.__A = EVENT_AREA;', c); B = { E: c.__E, A: c.__A };
   } catch (e) { check('RF-9b 기준 읽기(git 이력 필요)', false, String(e.message)); return; }
   const T = makeCtx(); const EV = T.G('EVENTS');
-  const EVr = revertTxtN3cA34(stripA1(EV));
+  // F1D4A P-8(2026-11-30) 의도적 시험 변경: 승인된 새 사건 2건(falna_offer · falna_request)과 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_p8_approved.js)
+  check('RF-9b 승인된 P-8 사건 2건이 정확히 승인 값(맨 끝)', p8Ok(EV, T.G('EVENT_AREA')));
+  const EVr = revertTxtN3cA34(stripA1(stripP8(EV)));
   check('RF-9b 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값', a1Ok(EV));
   check('RF-9b 승인된 문구 3값(N3C·A3·A4)이 정확히 새 값', txtN3cA34Ok(EV));
   const diffIds = EVr.filter((e, i) => JSON.stringify(e) !== JSON.stringify(B.E[i])).map(e => e.id);
   check('RF-9b 달라진 사건 = 대상 2건', diffIds.join() === T1.join(), diffIds);
   check('RF-9b 대상 2건: floorReach 를 빼면 동일 · 키 순서 외 다른 차이 0', T1.every(id => { const a = EV.find(e => e.id === id), b = B.E.find(e => e.id === id); const c = { ...a.cond }; delete c.floorReach;
     return JSON.stringify({ ...a, cond: undefined }) === JSON.stringify({ ...b, cond: undefined }) && JSON.stringify(Object.keys(c).sort().map(k => [k, c[k]])) === JSON.stringify(Object.keys(b.cond).sort().map(k => [k, b.cond[k]])); }));
-  check('RF-9b EVENT_AREA 동일', JSON.stringify(T.G('EVENT_AREA')) === JSON.stringify(B.A));
+  check('RF-9b EVENT_AREA 동일(승인된 P-8 2건 제외)', JSON.stringify(stripP8Area(T.G('EVENT_AREA'))) === JSON.stringify(B.A));
 });
 
 // ═════════ RF-9c 비정상 값 · 특수 객체(M-1) ═════════

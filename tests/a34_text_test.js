@@ -3,7 +3,8 @@
 // 사용: node tests/a34_text_test.js — 실패 1건 이상이면 종료 코드 1.
 const vm = require('vm'), { execFileSync } = require('child_process');
 const { makeCtx, makeReporter, GAME_ROOT } = require('./lib_f1_ctx.js');
-const { a1Ok, stripA1 } = require('./lib_a1_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
+const { a1Ok, stripA1 } = require('./lib_a1_approved.js');
+const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
 const R = makeReporter(); const { check, test } = R;
 const BASE = '2a11d7f';   // 직전 결과 기준선(logs/baseline_main_2a11d7f)의 게임 파일
 const J = v => JSON.stringify(v);
@@ -37,7 +38,10 @@ test('A34-T1 [정적] 새 값 3+1개가 승인 문구와 정확히 같음', () =
 
 test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices 수·fx·chance·w·once·EVENT_AREA·label·weight·id 불변)', () => {
   let B; try { B = base(); } catch (e) { check('A34-T2 기준 읽기(git 이력 필요 — 못 읽으면 통과로 치지 않음)', false, String(e.message)); return; }
-  const T = makeCtx(); const EV0 = JSON.parse(J(T.G('EVENTS'))), G = JSON.parse(J(T.G('gachaData'))), A = JSON.parse(J(T.G('EVENT_AREA')));
+  // F1D4A P-8(2026-11-30) 의도적 시험 변경: 승인된 새 사건 2건(falna_offer · falna_request)과 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_p8_approved.js)
+  const T = makeCtx(); const EVraw = JSON.parse(J(T.G('EVENTS'))), G = JSON.parse(J(T.G('gachaData'))), Araw = JSON.parse(J(T.G('EVENT_AREA')));
+  check('A34-T2y 승인된 P-8 사건 2건이 정확히 승인 값(비교에서 제외)', p8Ok(EVraw, Araw));
+  const EV0 = stripP8(EVraw), A = stripP8Area(Araw);
   check('A34-T2z 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값(비교에서 제외)', a1Ok(EV0));
   const EV = stripA1(EV0);
   // 4값을 이전 문구로 되돌리면 기준과 같아야 한다
