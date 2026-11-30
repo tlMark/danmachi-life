@@ -262,6 +262,7 @@ test('RF-16c [정적] 후속 선택 경로에서 기록 함수·chooseBody 호�
 
 // ═════════ RF-17 노출 차단 ═════════
 // N3C·A3·A4(사용자 승인 2026-11-29, DECISION_LOG v28): 결과 불변 문구 변경 3값. 비교 전에 이 3값만 이전 문구로 되돌리고, 새 값은 따로 정확히 검사한다(의도적 시험 변경).
+const { a1Ok, stripA1 } = require('./lib_a1_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
 const TXT_N3C_A34 = [
   ['dive1', null, 'text', '처음으로 던전 상층에 내려갔다.', '던전 상층으로 탐색을 나섰다.'],
   ['legend_clash', 1, 'label', '후방에서 부상자를 구한다', '쏟아지는 공격 속에서 부상자를 구해 낸다'],
@@ -284,10 +285,11 @@ test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선�
   const condNoN3b = e => { if (!N3B_T1.includes(e.id)) return e.cond; const c = { ...e.cond }; if (JSON.stringify(c.floorReach) === '{"min":13}') delete c.floorReach; return c; };
   check('RF-17a 사건 cond 전부 같음(N3-b 대상 2건의 floorReach {min:13} 제외)', JSON.stringify(EV.map(condNoN3b)) === JSON.stringify(B.EVENTS.map(e => e.cond)));
   check('RF-17a N3-b: floorReach 는 대상 2건에만, 값 {min:13}', EV.filter(e => e.cond && 'floorReach' in e.cond).map(e => e.id).join() === N3B_T1.join() && N3B_T1.every(id => JSON.stringify(EV.find(e => e.id === id).cond.floorReach) === '{"min":13}'));
-  check('RF-17a 선택지 cond 전부 같음', JSON.stringify(EV.map(e => e.choices.map(c => c.cond))) === JSON.stringify(B.EVENTS.map(e => e.choices.map(c => c.cond))));
+  check('RF-17a 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값', a1Ok(EV));
+  check('RF-17a 선택지 cond 전부 같음(승인된 A1 [2]·[3] 제외)', JSON.stringify(stripA1(EV).map(e => e.choices.map(c => c.cond))) === JSON.stringify(B.EVENTS.map(e => e.choices.map(c => c.cond))));
   check('RF-17a EVENT_AREA 같음', JSON.stringify(A) === JSON.stringify(B.EVENT_AREA));
   const strip = list => JSON.stringify(list, (k, v) => k === 'reachFloor' ? undefined : (k === 'floorReach' && JSON.stringify(v) === '{"min":13}') ? undefined : v);   // N3-b: 대상 조건 키도 제외(위 RF-17a 에서 위치·값 확인)
-  check('RF-17a reachFloor 와 승인된 문구 3값(N3C·A3·A4)을 뺀 EVENTS 전체 같음(확률·효과·그 밖 문구 불변)', strip(revertTxtN3cA34(EV)) === strip(B.EVENTS));
+  check('RF-17a reachFloor 와 승인된 문구 3값(N3C·A3·A4)을 뺀 EVENTS 전체 같음(확률·효과·그 밖 문구 불변)', strip(revertTxtN3cA34(stripA1(EV))) === strip(B.EVENTS));
   check('RF-17a 승인된 문구 3값이 정확히 새 값(N3C W-가 · A3 가)', txtN3cA34Ok(EV));
   check('RF-17a free_supporter_route 는 surface · reachFloor 없음', JSON.stringify(A.free_supporter_route) === '["surface"]' && !JSON.stringify(EV.find(e => e.id === 'free_supporter_route')).includes('reachFloor'));
 });

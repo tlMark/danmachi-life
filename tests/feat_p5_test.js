@@ -103,7 +103,8 @@ test('FD-1 검사기 자체 — 합성 픽스처(실제 데이터 아님)', () =
 
 test('FD-1 실제 데이터 대상 — city_disaster[2]·팔나/비팔나 복제본', () => {
   const T = makeCtx(); const cd = E(T, 'city_disaster');
-  check('FD-1r-01 city_disaster 선택지는 기존 2개 그대로([2] 임의 추가 없음, U10·W4 미결)', cd.choices.length === 2 && cd.choices[0].label === '이웃을 대피시키는 일을 돕는다' && cd.choices[1].label === '안전한 곳으로 피신한다');
+  // A1(사용자 결정 2026-11-30, D-A1 r1): [2]·[3] 추가가 승인됐다. 의도적 시험 변경 — 기존 [0]·[1] 은 그대로이고 선택지가 정확히 4개인지 본다
+  check('FD-1r-01 city_disaster [0]·[1] 그대로 + A1 [2]·[3] 추가(선택지 4개)', cd.choices.length === 4 && cd.choices[0].label === '이웃을 대피시키는 일을 돕는다' && J(cd.choices[0].fx) === '{"hp":-8,"bond":5}' && cd.choices[1].label === '안전한 곳으로 피신한다' && J(cd.choices[1].fx) === '{"bond":-1}', cd.choices.map(c => c.label));
   const targets = cd.choices.slice(2);
   if (targets.length === 0) {
     block('FD-1r-02 city_disaster[2]·[3] 형식(fx.hp 숫자형·유한)', '대상 선택지가 EVENTS 에 없음(U10·W4 보류). 검사기는 FD-1s 로 준비됨');
@@ -112,7 +113,10 @@ test('FD-1 실제 데이터 대상 — city_disaster[2]·팔나/비팔나 복제
     block('FD-1r-05 city_disaster[2]·[3] die·getItem 없음', '같은 이유');
     block('FD-1r-06 팔나판·비팔나판 두 복제본의 D·min.hp 동일', '같은 이유');
   } else {
-    targets.forEach((ch, i) => { const x = fd1Check(ch); check('FD-1r-' + (i + 2) + ' city_disaster[' + (i + 2) + ']', x.ok, x); });
+    targets.forEach((ch, i) => { const x = fd1Check(ch); check('FD-1r-0' + (i + 2) + ' city_disaster[' + (i + 2) + '] FD-1 검사기 통과(fx.hp 유한·D 음 아닌 정수·min.hp = D+1·die·getItem 없음)', x.ok, x); });
+    const xs = targets.map(fd1Check);
+    check('FD-1r-04 city_disaster[2]·[3] D = 18 · min.hp = 19(A1 가)', xs.every(x => x.D === 18) && targets.every(ch => ch.cond.min.hp === 19), xs.map(x => x.D));
+    check('FD-1r-06 팔나판·비팔나판 두 복제본의 D·min.hp 동일', xs.length === 2 && xs[0].D === xs[1].D && targets[0].cond.min.hp === targets[1].cond.min.hp);
   }
 });
 
@@ -141,8 +145,17 @@ test('FD-3 정적: 복제 쌍 구조(조건 배타·라벨·확률·실패 같�
     }
   }
   const cd = E(T, 'city_disaster');
-  check('FD-3s city_disaster 선택지에 복제 조건 없음(보류 [2] 미추가)', cd.choices.every(c => !('cond' in c)));
-  block('FD-3 city_disaster [2]·[3] 복제 쌍', '[2] 가 보류(U10·W4)라 복제 대상이 없음');
+  // A1(사용자 결정 2026-11-30): [2]·[3] 복제 쌍. 의도적 시험 변경 — 보류 확인(BLOCKED)을 실제 쌍 구조 검사로 바꾼다
+  const a = cd.choices[2], b = cd.choices[3];
+  check('FD-3s city_disaster [0]·[1] 에 조건 없음(기존 그대로)', !('cond' in cd.choices[0]) && !('cond' in cd.choices[1]));
+  check("FD-3s city_disaster [2] cond = {flags:['falna'], age:[16,80], min:{hp:19}} · [3] = noFlags 판(그 밖의 키 없음)", J(a.cond) === '{"flags":["falna"],"age":[16,80],"min":{"hp":19}}' && J(b.cond) === '{"noFlags":["falna"],"age":[16,80],"min":{"hp":19}}', [a.cond, b.cond]);
+  check('FD-3s city_disaster 라벨 같음 = A2 가', a.label === b.label && a.label === '불길 속에 남은 주민을 구하러 들어간다');
+  const qa = { ...a.chance }, qb = { ...b.chance }; delete qa.ok; delete qa.fail; delete qb.ok; delete qb.fail;
+  check('FD-3s city_disaster 확률 같음 = {p:.6, stat:power, per:.002}', J(qa) === J(qb) && J(qa) === '{"p":0.6,"stat":"power","per":0.002}', [qa, qb]);
+  check('FD-3s city_disaster 실패 갈래 같음 = hp −18 · A2 문구', J(a.chance.fail) === J(b.chance.fail) && J(a.chance.fail.fx) === '{"hp":-18}' && a.chance.fail.text === '무너지는 기둥을 피하다 화상을 입고 겨우 빠져나왔다.');
+  check('FD-3s city_disaster 성공 문구 같음 = A2 가', a.chance.ok.text === b.chance.ok.text && a.chance.ok.text === '연기를 뚫고 남은 주민을 끌어냈다. 그 일은 곧 이웃들 사이에 알려졌다.');
+  check('FD-3s city_disaster 팔나판 ok.fx = {bond:5, feat:1} · 비팔나판 = {bond:5}(feat 만 뺌)', J(a.chance.ok.fx) === '{"bond":5,"feat":1}' && J(b.chance.ok.fx) === '{"bond":5}');
+  check('FD-3s city_disaster 조건 형식 검사 통과(choiceCondValid)', T.G(`choiceCondValid(${J(a.cond)})`) === true && T.G(`choiceCondValid(${J(b.cond)})`) === true);
 });
 
 test('FD-3 동적: 4 상태 × ritual·soldier_patrol — 보이는 복제본 정확히 1개, deriveFalnaState·hasFalna 일치, 버튼 순서 = 원본', () => {
@@ -278,6 +291,10 @@ const FEAT_BEFORE = ['dive1[1].ok=1', 'minotaur[1].ok=2', 'expedition[0].ok=2', 
   'encounter_goliath[0].ok=3', 'encounter_goliath[1].fx=-2', 'find_grimoire[0].fx=5', 'daedalus_orb[0].ok=4', 'daedalus_orb[1].fx=1', 'city_disaster[0].fx=1', 'mentor[0].fx=1',
   'soldier_patrol[1].ok=1', 'lost_child[0].fx=1', 'community_role[0].fx=1', 'floor_boss_upper[0].ok=1', 'mid_floor_expedition[0].ok=2', 'deep_floor_survey[0].ok=3',
   'floor_lord_hunt[0].ok=4', 'legend_clash[0].ok=5', 'legend_clash[1].fx=1'];   // f63c851: 23갈래·20사건
+// A1(사용자 결정 2026-11-30): P5 승인안 16갈래에 city_disaster[2] 팔나판 ok feat 1 하나를 더한다(17갈래). FEAT_AFTER 는 P5 당시 기록으로 보존한다
+const FEAT_AFTER_A1 = ['dive1[1].ok=1', 'minotaur[1].ok=2', 'expedition[0].ok=2', 'ritual[0].ok{falna}=1', 'wargame[0].ok=1', 'high_excelia[0].ok=3', 'guild_advisor[1].ok=1',
+  'encounter_goliath[0].ok=3', 'daedalus_orb[0].ok=4', 'city_disaster[2].ok{falna}=1', 'soldier_patrol[1].ok{falna}=1', 'floor_boss_upper[0].ok=1', 'mid_floor_expedition[0].ok=2', 'deep_floor_survey[0].ok=3',
+  'floor_lord_hunt[0].ok=4', 'legend_clash[0].ok=5', 'legend_clash[1].fx=1'];
 const FEAT_AFTER = ['dive1[1].ok=1', 'minotaur[1].ok=2', 'expedition[0].ok=2', 'ritual[0].ok{falna}=1', 'wargame[0].ok=1', 'high_excelia[0].ok=3', 'guild_advisor[1].ok=1',
   'encounter_goliath[0].ok=3', 'daedalus_orb[0].ok=4', 'soldier_patrol[1].ok{falna}=1', 'floor_boss_upper[0].ok=1', 'mid_floor_expedition[0].ok=2', 'deep_floor_survey[0].ok=3',
   'floor_lord_hunt[0].ok=4', 'legend_clash[0].ok=5', 'legend_clash[1].fx=1'];
@@ -293,10 +310,11 @@ test('FD-6 위업 지급 표 정적 전후 대조', () => {
     const br = [['fx', c.fx]]; if (c.chance) br.push(['ok', c.chance.ok && c.chance.ok.fx], ['fail', c.chance.fail && c.chance.fail.fx]);
     br.forEach(([b, fx]) => { if (fx && 'feat' in fx) now.push(`${e.id}[${i}].${b}${c.cond && c.cond.flags ? '{' + c.cond.flags.join() + '}' : ''}=${fx.feat}`); });
   }));
-  check('FD-6a 현재 위업 지급 표 = 승인안(16갈래)', J(now) === J(FEAT_AFTER), now);
+  check('FD-6a 현재 위업 지급 표 = P5 승인안 16갈래 + A1 1갈래(17갈래)', J(now) === J(FEAT_AFTER_A1), now);
+  check('FD-6a2 A1 을 빼면 P5 승인안 16갈래 그대로', J(now.filter(x => x !== 'city_disaster[2].ok{falna}=1')) === J(FEAT_AFTER));
   const removed = FEAT_BEFORE.filter(x => !FEAT_AFTER.includes(x.replace('ritual[0].ok', 'ritual[0].ok{falna}').replace('soldier_patrol[1].ok', 'soldier_patrol[1].ok{falna}')));
   check('FD-6b 전→후 제거 7갈래 = DF-1·DF-2[0]·DF-3·DF-5', J(removed) === J(['encounter_goliath[1].fx=-2', 'find_grimoire[0].fx=5', 'daedalus_orb[1].fx=1', 'city_disaster[0].fx=1', 'mentor[0].fx=1', 'lost_child[0].fx=1', 'community_role[0].fx=1']), removed);
-  check('FD-6c 증가·값 변경 0건(새 feat 지급 없음)', now.every(x => FEAT_BEFORE.includes(x.replace('{falna}', ''))));
+  check('FD-6c 새 feat 지급은 A1 city_disaster[2] 팔나판 1갈래뿐(그 밖 증가·값 변경 0)', J(now.filter(x => !FEAT_BEFORE.includes(x.replace('{falna}', '')))) === J(['city_disaster[2].ok{falna}=1']));
   for (const [k, fx] of Object.entries(CHANGED_BEFORE)) {
     const [, id, i] = k.match(/^(\w+)\[(\d+)\]$/); const cur = ev.find(e => e.id === id).choices[+i];
     const want = { ...fx }; delete want.feat;
