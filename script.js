@@ -77,7 +77,8 @@ const RBX_VALUE_FIELDS = ['familia', 'familiaAt', 'falnaAt', 'statusResumeAge', 
     'conversionPending', 'residence', 'partnerId', 'patronAbsence', 'deepestFloor'];
 RBX_VALUE_FIELDS.push('pendingRelocationOffer', 'dungeonAccess');
 RBX_VALUE_FIELDS.push('falnaOfferPending');
-RBX_VALUE_FIELDS.push('temperament');   // F1D4A N4-4c: 기질(값 · 참조 복원)   // F1D4A P-8(D-P8 r1 P8-B): 팔나 수여 대기 표지(값·참조 복원)   // F1D4A P4: 새 최상위 필드(값·참조 복원)   // 값·참조(불변 교체 계약) 복원
+RBX_VALUE_FIELDS.push('temperament'); RBX_VALUE_FIELDS.push('reflections');   // F1D4A N4B: 성찰 기록(불변 교체 계약, 값·참조 복원)
+//   // F1D4A N4-4c: 기질(값 · 참조 복원)   // F1D4A P-8(D-P8 r1 P8-B): 팔나 수여 대기 표지(값·참조 복원)   // F1D4A P4: 새 최상위 필드(값·참조 복원)   // 값·참조(불변 교체 계약) 복원
 // falnaHistory·falnaTransitions 는 push 만 하지만(RBT-1 계약) 원소 속성까지 되돌린다(QA RB-2C: 10종을 같은 L2·L3 계약으로 맞춤)
 const RBX_ARRAYS = { familiaHistory: 'own', falnaHistory: 'own', falnaTransitions: 'own', aspirationHistory: 'own',
     residenceHistory: 'own', locationHistory: 'own', items: 'prim', itemsConsumed: 'prim', relations: 'own+', levelHistory: 'own' };
@@ -1548,7 +1549,8 @@ function recordService(kind) {
 }
 
 function startLife() {
-    progressHalted = false; lifeGen += 1; lastRollbackFailure = null; rollbackFailureUnrecorded = false; lastRollbackReport = null; clearAutoTimers();   // 새 게임: 정지 해제는 여기서만. 이전 생애의 자동 진행 타이머는 세대 불일치로 무효
+    progressHalted = false; lifeGen += 1; reflectionUiLifeGen = reflectionUiNext ? lifeGen : 0; reflectionUiNext = false; reflectionResume = null;   // F1D4A N4B: 시작 화면 버튼으로 연 생애만 성찰 카드 대상(D-N4B r2 §1)
+    lastRollbackFailure = null; rollbackFailureUnrecorded = false; lastRollbackReport = null; clearAutoTimers();   // 새 게임: 정지 해제는 여기서만. 이전 생애의 자동 진행 타이머는 세대 불일치로 무효
     // v1.7.8-2i(U3): 깊이는 검사만 하고 바꾸지 않는다(모듈 로드 시 1회 0).
     if (syncDepth !== 0) syncInvariantLog.push({ kind: 'sync_depth_nonzero_at_life_start', value: syncDepth });
     const origin = getRandomItemByWeight(gachaData.origins);
@@ -1570,6 +1572,7 @@ function startLife() {
           // F1D4A P2(E-3): 출생 시 현재 위치 = 출생지. 거주지와 따로 만든다. 난수 0. lifeDigest 입력 아님.
           location: { regionId: origin.id, since: 0 }, locationHistory: [{ seq: 1, regionId: origin.id, from: 0, to: null, reason: 'birth', eventId: null }] };   // 2a: 비활성 데이터 모델(동작 연결 없음)
     S.statusResumeAge = null; S.patronAbsence = null;   // F1D4A N2: RA-1 형식(null 또는 안전한 정수), N2-6 (가) 부재 없음
+    S.reflections = Object.freeze([]);   // F1D4A N4B: 성찰 기록 없음(이전 생애 값을 승계하지 않는다)
     S.talentSignAt = null;   // F1D4A N4-4c: 재능의 징후 기록 나이(기록 전용)
     S.temperament = null;   // F1D4A N4-4c: 기질 없음(유아기 결정 사건에서 정해진다). 이전 생애 값을 승계하지 않는다
     S.falnaOfferPending = null;   // F1D4A P-8(P8-B): 팔나 수여 대기 표지 없음. 이전 생애 값을 승계하지 않는다
@@ -1735,14 +1738,105 @@ function noteEventCondMalformed(e, reason) {   // 진단은 S 밖(followupDiagLo
     followupDiag('event_cond_malformed', { eventId: e && e.id, reason });
 }
 
+// ── F1D4A N4B 성찰 지점(D-N4B r2, 사용자 결정 2026-12-01 N4B-1 다 · 2 가 · 3 · 4 가 · 5 가 · 6 가) ──
+// 결과 불변: 하네스(startLife 직접 호출)에서는 카드가 나타나지 않고 S 를 쓰지 않는다. 카드는 난수를 쓰지 않는다.
+// 카드가 바꾸는 S 는 reflections 하나뿐이다(불변 교체). 화면 출력은 DOM 전용이며 logHistory 에 남기지 않는다. 문자열은 textContent 로만 넣는다.
+// 나이 · 질문 문안 · 장수 종족 정의(MODS.races rate > 1)는 게임 고유(원작 근거 아님).
+let reflectionUiNext = false, reflectionUiLifeGen = 0, reflectionResume = null, reflectionOffMemory = null;   // 모두 S 밖
+const REFLECTION_KEY = 'danmachi-life.reflection.off';
+const REFLECTION_MAX = 8, REFLECTION_TEXT_MAX = 120;
+const REFLECTION_POINTS = Object.freeze([
+    { id: 'r5', age: 5, q: '이 아이가 처음으로 갖고 싶었던 것은 무엇이었을까?' },
+    { id: 'r15', age: 15, q: '팔나를 받을 수 있는 나이가 가까워졌다. 이 아이는 어떤 삶을 그리고 있을까?' },
+    { id: 'r30', age: 30, q: '지금 곁에 있는 사람들 가운데, 오래 함께하고 싶은 사람은 누구인가?' },
+    { id: 'r50', age: 50, q: '지금까지의 길에서 가장 다시 걷고 싶은 하루는 언제였는가?' },
+    { id: 'r70', age: 70, q: '이 삶이 다음 세대에 남길 한 가지는 무엇인가?' },
+    { id: 'r100', age: 100, longLived: true, q: '같은 세대 사람들이 대부분 떠난 지금, 무엇이 이 삶을 이어 가게 하는가?' },
+    { id: 'r150', age: 150, longLived: true, q: '같은 세대 사람들이 대부분 떠난 지금, 무엇이 이 삶을 이어 가게 하는가?' },
+    { id: 'r200', age: 200, longLived: true, q: '같은 세대 사람들이 대부분 떠난 지금, 무엇이 이 삶을 이어 가게 하는가?' }].map(p => Object.freeze(p)));
+function reflectionOff() {
+    if (reflectionOffMemory !== null) return reflectionOffMemory;
+    try { return typeof localStorage !== 'undefined' && localStorage.getItem(REFLECTION_KEY) === '1'; } catch (_) { return false; }   // 읽기 실패 = 켜짐(C6)
+}
+function setReflectionOff(off) {
+    reflectionOffMemory = !!off;   // 저장 실패해도 이 페이지에서는 반영
+    try { if (typeof localStorage !== 'undefined') { if (off) localStorage.setItem(REFLECTION_KEY, '1'); else localStorage.removeItem(REFLECTION_KEY); } } catch (_) {}
+}
+function isLongLivedRace() { const r = MODS.races[S && S.race && S.race.id]; return !!r && Number(r.rate) > 1; }
+function reflectionPointAt(age) {
+    const p = REFLECTION_POINTS.find(x => x.age === age);
+    if (!p || (p.longLived && !isLongLivedRace())) return null;
+    return p;
+}
+function reflectionDue() {   // 판정 전용: S 쓰기 0 · 난수 0. 예외는 null
+    try {
+        if (!S || reflectionUiLifeGen !== lifeGen || lifeGen === 0) return null;
+        const auto = $('auto'); if (auto && auto.checked) return null;
+        if (reflectionOff()) return null;
+        const p = reflectionPointAt(S.age);
+        if (!p) return null;
+        const list = Array.isArray(S.reflections) ? S.reflections : [];
+        if (list.length >= REFLECTION_MAX || list.some(r => r && r.point === p.id)) return null;
+        return p;
+    } catch (_) { return null; }
+}
+function reflectionText(v) {
+    if (typeof v !== 'string') return null;
+    const t = Array.from(v.trim()).slice(0, REFLECTION_TEXT_MAX).join('').trim();
+    return t || null;
+}
+function addReflection(p, raw) {   // 불변 교체. 같은 지점 · 8개 초과는 거부
+    const list = Array.isArray(S.reflections) ? S.reflections : [];
+    if (!p || list.length >= REFLECTION_MAX || list.some(r => r && r.point === p.id)) return false;
+    S.reflections = Object.freeze([...list, Object.freeze({ point: p.id, age: S.age, physicalAge: S.phase, text: reflectionText(raw) })]);
+    return true;
+}
+function regionName(id) { const o = gachaData.origins.find(x => x.id === id); return o ? o.label : String(id); }
+function reflectionSummary() {
+    const ageText = S.phase + 2 <= S.age ? `${S.age}세 (체감 ${S.phase}세)` : `${S.age}세`;
+    return [`나이: ${ageText}`, `사는 곳: ${regionName(S.residence && S.residence.regionId)}`, `직업: ${JOB_LABELS[S.job] || S.job}`,
+        `소속: ${S.familia ? S.familia.label : '없음'}`, `레벨: ${levelLabel()}`, `가족: ${describeRelations()}`,
+        ...(S.temperament && TEMPERAMENTS[S.temperament.id] ? [`기질: ${TEMPERAMENTS[S.temperament.id]}`] : [])];
+}
+function showReflection(p, skipped) {
+    if (haltedEntry('showReflection')) return;
+    const token = reflectionResume = { gen: lifeGen, skipped, point: p.id };
+    const first = !(Array.isArray(S.reflections) && S.reflections.length);
+    const box = document.createElement('div');
+    box.className = 'entry reflection';
+    const line = (text, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = text; box.appendChild(d); return d; };
+    line(`잠시 멈춤 — ${S.age}세`, 'reflect-title');
+    reflectionSummary().forEach(t => line(t, 'reflect-summary'));
+    line(p.q, 'reflect-question');
+    const input = document.createElement('input');
+    input.type = 'text'; input.maxLength = REFLECTION_TEXT_MAX; input.className = 'reflect-input'; input.placeholder = '한 줄 남기기(최대 120자)';
+    box.appendChild(input);
+    $('log').appendChild(box);
+    if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
+    const button = (label, kind, fn) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; (b.dataset || (b.dataset = {})).reflection = kind; b.onclick = fn; $('choices').appendChild(b); };
+    button('적어 두기', 'write', () => closeReflection(token, p, input.value));
+    button('마음에 담기', 'keep', () => closeReflection(token, p, null));
+    if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); closeReflection(token, p, null); });
+    return true;
+}
+function closeReflection(token, p, raw) {
+    if (haltedEntry('closeReflection')) return;
+    if (!token || reflectionResume !== token || token.gen !== lifeGen) { followupDiag('reflection_stale', { point: p && p.id }); return; }
+    addReflection(p, raw);
+    return nextYear();   // 같은 해의 수여 카드 확인 · 사건 추첨으로 이어 간다(reflectionResume 소비)
+}
+
 function nextYear() {
     if (haltedEntry('nextYear')) return;   // H1 정지 가드
     // T1-F: 후속 선택이 남아 있으면 다음 해로 넘어가지 않는다(DOM·RNG·상태 변경보다 먼저 검사).
     if (S && S.pendingFollowup) { followupDiag('nextyear_blocked'); return; }
+    // F1D4A N4B(D-N4B r2 §3): 성찰 카드를 닫고 돌아온 경우 그해 나이 증가·사망 판정을 다시 하지 않고 수여 카드 확인·사건 추첨부터 이어 간다(난수 0)
+    let resume = false, skipped = 0;
+    if (reflectionResume) { if (reflectionResume.gen === lifeGen) { resume = true; skipped = reflectionResume.skipped; } reflectionResume = null; }
     $('choices').innerHTML = '';
-    if (falnaOfferValid()) { renderStats(); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 입단 직후 같은 해 수여 대기 → 해를 넘기기 전에 결정 카드
-    let skipped = 0;
+    if (!resume && falnaOfferValid()) { renderStats(); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 입단 직후 같은 해 수여 대기 → 해를 넘기기 전에 결정 카드
     while (true) {
+      if (!resume) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
         handleRelationEvents(GameCore.Relations.advanceYear(S, MODS));
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
@@ -1755,6 +1849,10 @@ function nextYear() {
         if (S.hp <= 0) { S.cause = '몸이 더는 버티지 못했다.'; return endLife(); }
         const naturalDeathChance = GameCore.Aging.naturalDeathChance(S.phase, aging.rate);
         if (S.phase > 65 && Math.random() < naturalDeathChance) { S.cause = '긴 생을 마치고 조용히 눈을 감았다.'; return endLife(); }
+        const reflectPoint = reflectionDue();   // F1D4A N4B: 사람이 연 생애 · 자동 꺼짐 · 지점 나이에서만(하네스에서는 언제나 null, S 읽기만)
+        if (reflectPoint) { renderStats(); return showReflection(reflectPoint, skipped); }
+      }
+        resume = false;
         if (falnaOfferValid()) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 그해 사건 표시 단계에서 결정 카드(추첨 없음)
         const yearCondSnaps = new Map();   // 이번 추첨에서만 쓰는 사건 → 조건 스냅숏(후보 레코드 연결용, 매년 새로 만든다)
         const pool = EVENTS.filter(e => {
@@ -2073,6 +2171,7 @@ function endLife() {
     if (timeline) lines.push('', '주요 연표', timeline);
     if (S.raceSubtype && S.raceSubtype.canon === 'unverified') notes.push(`※ 수인 하위 유형 '${S.raceSubtype.label}'은 원작 근거가 확인되지 않은 비공식 게임 설정입니다.`);
     if (notes.length) lines.push('', ...notes);
+    if (Array.isArray(S.reflections) && S.reflections.length) lines.push('', '남긴 말', ...S.reflections.map(r => `- ${r.age}세: ${r.text == null ? '(마음에 담아 두었다)' : r.text}`));   // F1D4A N4B: 결과 화면 표시(innerText)
     $('result-content').innerText = lines.join('\n');
     switchScreen('screen-result');
     window.scrollTo(0, 0);
@@ -2136,7 +2235,12 @@ function floorReachOk(v, event) {
 }
 
 $('btn-start').addEventListener('click', () => {
+    reflectionUiNext = true;   // F1D4A N4B: 시작 화면에서 연 생애(D-N4B r2 §1)
     switchScreen('screen-loading');
     setTimeout(startLife, 1500);
 });
 $('btn-retry').addEventListener('click', () => switchScreen('screen-start'));
+{   // F1D4A N4B-6: 시작 화면 "성찰 지점 보기" 확인란(저장 값 반영, 저장 실패해도 동작)
+    const t = $('reflect-show');
+    if (t) { t.checked = !reflectionOff(); t.addEventListener('change', () => setReflectionOff(!t.checked)); }
+}
