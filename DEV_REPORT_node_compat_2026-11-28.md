@@ -95,3 +95,14 @@
   - Chromium file:// · inline(browser_test)
   - 측정 사본 4단계
 - n4b 브라우저 시험(34 · 35)은 이 도구에 없다. Linux v22 p1_verify 와 Windows 7회차 C 단계(browser_test)에서 실행했다.
+
+### 4.1 "33/33" 집계 정의(ChatGPT QA 참고 1, 2026-12-01)
+
+- **33 은 단계(명령) 수**이고, 각 단계의 종료 코드가 0 이었다는 뜻이다.
+  - A digest 2
+  - B 단위 시험 25
+  - C 브라우저 2
+  - D 측정 사본 4
+- tr 두 시드의 바이트 비교 2줄은 33 에 들어가지 않는다. 별도로 "바이트 동일"이라고 적는다.
+- **개별 검사 수는 다르다.** 각 단계 로그의 RESULT 줄 분모 합은 2,962건이다(v20 · v24 · v26 같음).
+- 집계 줄이 없는 단계는 합에서 빠진다: A_digest10 · D_ast_check(지점 200, fails 0) · D_meas_noninterf(fails 0).
