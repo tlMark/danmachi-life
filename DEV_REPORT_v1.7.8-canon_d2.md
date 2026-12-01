@@ -33,9 +33,9 @@
 
 | 항목 | 결과 |
 |---|---|
-| tr 시드 20261104 · 777(4893de9) | (실행 후 채움) |
-| 48k(깨끗한 git archive 4893de9 사본) | (실행 후 채움) |
-| p1_verify(4893de9) | (실행 후 채움) |
+| tr 시드 20261104 · 777(4893de9) | 기준선 8f94cc0 과 바이트 동일(p1_verify 05b_p8n4c_byte_compare exit 0) |
+| 48k(깨끗한 git archive 4893de9 사본) | 16구성 exit 0, 산출물 32개 SHA 가 기준선 8f94cc0 과 **32/32 같음**(`logs/v178_canon_d2/48k_4893de9/`) |
+| p1_verify(4893de9, 작업 트리 내용 = 4893de9 + 문서 · 기록만) | 등록 63, 기록 실패 0, 실패 12 = 역사적 비교 12 만. 필수 05b · 06b(lifeDigest 10/10) 통과. 10_canon_d1 · 10_canon_d2 · 10_a34_text · 10_n4b 통과, Chromium a34 · n4b file:// · inline 각각 exit 0(`logs/v178_canon_d2/p1_verify/`) |
 
 ### 2.1 중간 커밋 98ed7f2 기록(보존)
 
@@ -47,5 +47,5 @@
 - Windows · 다른 Node 판(이번 커밋).
 - 수동 플레이(시작 화면 · 출생 문구 육안 확인).
 - Codex.
-- D-2 main 병합(승인 대기).
+- D-2 · D-2b main 병합(승인 대기).
 - Gemini 조사(의뢰서만 작성, 회신 대기).
