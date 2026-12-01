@@ -4,7 +4,7 @@ const gachaData = {
         { id: "orario", label: "미궁도시 오라리오", weight: 350, desc: "세계의 중심이자 유일하게 던전이 존재하는 거대한 다민족 도시." },
         { id: "rakia", label: "군사국가 라키아", weight: 200, desc: "아레스 파밀리아가 국가 그 자체인, 잦은 전쟁을 일으키는 호전적인 제국." },
         { id: "melen", label: "항구도시 메렌", weight: 150, desc: "오라리오 근처에 위치해 풍부한 해산물과 물류가 오가는 활기찬 항구." },
-        { id: "far_east", label: "극동", weight: 120, desc: "오라리오에서 아득히 먼 동쪽, 독자적인 문화와 기술이 발달한 미지의 땅." },
+        { id: "far_east", label: "극동", weight: 120, desc: "오라리오에서 바다 건너 아득히 먼 동쪽의 섬나라. 조정 아래 독자적인 문화와 기술이 발달했다." },   // F1D4A CANON D-1(사용자 결정 2026-12-01): 섬나라(원작 · 작가 발언). 문구만 변경
         { id: "telskyura", label: "투국 텔스큐라", weight: 80, desc: "여성 전사들이 서로 죽고 죽이는 의식을 통해 강해지는 가혹한 아마조네스의 나라." },
         { id: "elven_forest", label: "엘프의 숲", weight: 99, desc: "외부인의 출입을 극도로 꺼리며 자연과 마법을 숭상하는 엘프들의 은신처." },
         { id: "unknown", label: "비경", weight: 1, desc: "용이나 정령들이 숨어 산다고 전해지는, 세계 지도의 공백 지대." }
