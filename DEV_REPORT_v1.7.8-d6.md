@@ -72,8 +72,13 @@
 
 ## 4. 회귀(p1_verify, 40a7c7a 작업 트리)
 
-- (실행 후 채움)
-- **예상**: 05b(tr 바이트 비교) · 06b(lifeDigest 10/10 비교)는 기준선 8f94cc0 과 달라 실패한다. 결과가 바뀌는 변경이라 그렇다. **통과로 적지 않는다.** 새 기준선은 사용자 승인 뒤에 만든다.
+- 기록: `logs/v178_d6/p1_verify/`. 등록 66, 기록 실패 0, 실패 14.
+- **실패 14 = 역사적 비교 12 + 필수 05b · 06b.**
+  - 05b(tr 바이트 비교): **실패.** 03_tr_777 이 기준선 8f94cc0 과 8번째 줄부터 다르다.
+  - 06b(lifeDigest 10/10 비교): **실패, 동일 0/10.** 10구성 모두 exit 0 · completed 3000 · inv=true 이지만 lifeDigest · rngCallDigest 가 기준선과 다르다.
+  - 결과가 바뀌는 변경이라 예상한 실패다. **통과로 적지 않는다.** 새 기준선은 사용자 승인 뒤에 만든다.
+- tr 시드 20261104 · 777: 각각 completed 3000, exit 0, invariantFailures [], invalidPartnerStates 0(**완주 확인. 기준선 일치는 아님**).
+- 통과: 10_origin_bias_test · 10_canon_d1_test · 10_canon_d2_test · 10_a34_text_test, Chromium 36/37 origin_bias file:// · inline, 22/23 a34 file:// · inline 각각 exit 0. 나머지 등록 항목도 위 14건 말고는 모두 exit 0.
 
 ## 5. 미실행
 
