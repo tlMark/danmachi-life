@@ -5,7 +5,8 @@ const vm = require('vm'), { execFileSync } = require('child_process');
 const { makeCtx, makeReporter, GAME_ROOT } = require('./lib_f1_ctx.js');
 const { a1Ok, stripA1 } = require('./lib_a1_approved.js');
 const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');
-const { n4cOk, stripN4C, stripN4CArea } = require('./lib_n4c_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
+const { n4cOk, stripN4C, stripN4CArea } = require('./lib_n4c_approved.js');
+const { d1Ok, stripD1 } = require('./lib_canon_d1_approved.js');   // CANON D-1(2026-12-01) 의도적 시험 변경: 승인된 극동 설명 1값만 비교에서 되돌린다   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
 const R = makeReporter(); const { check, test } = R;
 const BASE = '2a11d7f';   // 직전 결과 기준선(logs/baseline_main_2a11d7f)의 게임 파일
 const J = v => JSON.stringify(v);
@@ -50,7 +51,8 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   // 4값을 이전 문구로 되돌리면 기준과 같아야 한다
   const ev = JSON.parse(J(EV)); const d1 = ev.find(e => e.id === 'dive1'), lc = ev.find(e => e.id === 'legend_clash');
   d1.text = OLD.dive1; lc.choices[1].label = OLD.lcLabel; lc.choices[1].text = OLD.lcText;
-  const g = JSON.parse(J(G)); g.talents.find(t => t.id === 'none').desc = OLD.none;
+  check('A34-T2w 승인된 CANON D-1 극동 설명이 정확히 승인 값(비교에서 되돌림)', d1Ok(G));
+  const g = stripD1(G); g.talents.find(t => t.id === 'none').desc = OLD.none;
   check('A34-T2a EVENTS: 3값을 되돌리면 기준과 바이트 같음', J(ev) === J(B.E));
   check('A34-T2b gachaData: desc 1값을 되돌리면 기준과 바이트 같음', J(g) === J(B.G));
   check('A34-T2c EVENT_AREA 같음', J(A) === J(B.A));
