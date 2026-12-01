@@ -74,3 +74,24 @@
 | 단계 합계 | 32/32 exit 0 | 32/32 | 32/32 |
 
 - 결론: P-8 · N4-4c 를 넣은 뒤에도 **게임 결과는 Node 판 4개(v20 · v22 · v24 · v26)에서 바이트 단위로 같다.**
+
+## 4. 3차 실행(2026-12-01, N4B 커밋 63215f8)
+
+- 도구: `logs/v178_nodecompat/tools/run_node_compat_v2.sh`
+  - BL = logs/baseline_main_8f94cc0
+  - 단위 시험 25종(n4b_test 추가)
+- 바이너리: 2차와 같은 공식 linux-x64 바이너리(SHA 대조 완료분).
+- 로그: `logs/v178_nodecompat/run_2026-12-01_63215f8/`
+
+| Node 판 | 단계 | exit 0 | tr 두 시드 |
+|---|---|---|---|
+| v20.20.2 | 33 | 33 | 기준선과 바이트 동일 |
+| v24.22.3 | 33 | 33 | 기준선과 바이트 동일 |
+| v26.13.1 | 33 | 33 | 기준선과 바이트 동일 |
+
+- 단계 구성
+  - digest10 엄격 대조
+  - 단위 시험 25종
+  - Chromium file:// · inline(browser_test)
+  - 측정 사본 4단계
+- n4b 브라우저 시험(34 · 35)은 이 도구에 없다. Linux v22 p1_verify 와 Windows 7회차 C 단계(browser_test)에서 실행했다.

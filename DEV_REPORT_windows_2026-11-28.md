@@ -405,3 +405,24 @@ meas_fault 세 갈래
 
 - Linux 대조: a6e7dd1 의 깨끗한 archive 에서 계산한 SHA 묶음도 **4471c5a82a0c03b2f5a99e524921ff0ed6f097bd3b169905c9b68594e74ac0ef** 다(일치).
 - 미실행: Windows 실제 브라우저 수동 플레이 · Windows 의 다른 Node 판.
+
+## 14. 7회차(2026-12-01, N4B 커밋 63215f8)
+
+- 실행 커밋은 5aad099 다. 63215f8 에서 워크플로만 바꿨다:
+  - 비교 대상을 `logs/baseline_main_8f94cc0` 으로 바꿨다.
+  - 단위 시험에 n4b_test 를 추가했다.
+  - 게임 · 시험 코드는 63215f8 과 같다.
+- GitHub Actions 실행 46635267450 · windows-latest · node v22.23.4.
+- 결과: crlf=false · crlf=true **모두 success**. 로그는 `logs/v178_windows/run7/`.
+
+| 단계 | crlf=false | crlf=true |
+|---|---|---|
+| A tr 20261104 · 777 | 기준선과 바이트 동일 | 기준선과 바이트 동일 |
+| A digest10 · 엄격 대조 | exit 0 | exit 0 |
+| B 단위 시험 25종(n4b 포함) | 모두 exit 0 | 모두 exit 0 |
+| C Chromium file:// · inline | exit 0 · exit 0 | exit 0 · exit 0 |
+| D 측정 사본 4단계 | exit 0 | exit 0 |
+
+- **표기 정정**: 요약의 "Linux 참조(f316550)와 바이트 동일" 문구는 워크플로의 출력 문구를 갱신하지 않아서 남은 것이다. 실제 비교 대상(BL)은 기준선 8f94cc0 이다.
+  - 두 기준의 tr 로그는 서로 바이트 동일하다(기준선 PROVENANCE).
+  - 문구 수정은 다음 회차에 한다.
