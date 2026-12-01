@@ -12,7 +12,8 @@ test('CD2 [정적] unknown 이름 · 설명 · 고정 값', () => {
   check('CD2a 이름 = "용의 계곡 부근"', un.label === D2_NEW.label, un.label);
   check('CD2b 설명 = 결정 문구', un.desc === D2_NEW.desc, un.desc);
   check('CD2c id · 가중치 1 · 맨 끝 위치 그대로', o[o.length - 1].id === 'unknown' && un.weight === 1);
-  check('CD2d unknown 능력치 보정 그대로', J(T.G('MODS.origins.unknown')) === J({ fx: { power: 5 } }), J(T.G('MODS.origins.unknown')));
+  // D-6(2026-12-01 v39) 의도적 시험 변경: bias 가 생겨 fx 만 본다. bias 값은 origin_bias_test OB-1.
+  check('CD2d unknown 능력치 보정(fx) 그대로', J(T.G('MODS.origins.unknown.fx')) === J({ power: 5 }), J(T.G('MODS.origins.unknown')));
   check('CD2e 지역 목록(REGION_IDS)에 unknown 유지', (T.G('REGION_IDS') || []).includes('unknown'));
   check('CD2f 이전 이름 "비경"이 출신지 이름에 남지 않음', !o.some(x => x.label === '비경'));
 });

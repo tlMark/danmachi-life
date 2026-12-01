@@ -49,7 +49,8 @@
         const talentId = S.talent && typeof S.talent === 'object' ? S.talent.id : S.talent;
         const raceBias = (mods && mods.races && mods.races[raceId] && mods.races[raceId].bias) || {};
         const talentBias = (mods && mods.talents && mods.talents[talentId] && mods.talents[talentId].bias) || {};
-        const weights = ABILITY_KEYS.map(key => getBias(raceBias[key]) * getBias(talentBias[key]));
+        const originId = S.origin && typeof S.origin === 'object' ? S.origin.id : S.origin, originBias = (mods && mods.origins && mods.origins[originId] && mods.origins[originId].bias) || {};   // F1D4A D-6(D6-1 가 · D6-6 가): 출생지 성장 편향. 게임 고유 수치
+        const weights = ABILITY_KEYS.map(key => getBias(raceBias[key]) * getBias(talentBias[key]) * getBias(originBias[key]));
         const weightTotal = weights.reduce((sum, value) => sum + value, 0);
         if (!Number.isFinite(weightTotal) || weightTotal <= 0) {
             S.excelia = 0;

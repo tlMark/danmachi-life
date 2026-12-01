@@ -9,9 +9,9 @@ const MODS = {
         renard: { bias: { mag: 2 }, fx: { bond: 3 } }, xenos: { fx: { power: 6, flags: ['xenos'] } }
     },
     origins: {
-        orario: { fx: { valis: 600, bond: 2 } }, rakia: { fx: { power: 3, hp: 3 } }, melen: { fx: { valis: 400 } },
-        far_east: { fx: { power: 2 } }, telskyura: { fx: { power: 6, hp: -5 } },
-        elven_forest: { fx: { power: 3, bond: -2 } }, unknown: { fx: { power: 5 } }
+        orario: { fx: { valis: 600, bond: 2 } }, rakia: { bias: { str: 1.3, vit: 1.2 }, fx: { power: 3, hp: 3 } }, melen: { bias: { dex: 1.2, agi: 1.1 }, fx: { valis: 400 } },   // bias: F1D4A D-6(D6-2 가 · D6-3 가) 출생지 성장 편향, 게임 고유 수치
+        far_east: { bias: { dex: 1.3 }, fx: { power: 2 } }, telskyura: { bias: { str: 1.3, agi: 1.2 }, fx: { power: 6, hp: -5 } },
+        elven_forest: { bias: { mag: 1.3 }, fx: { power: 3, bond: -2 } }, unknown: { bias: { vit: 1.3 }, fx: { power: 5 } }
     },
     talents: {
         none: { fx: {} }, dev_ability_hunter: { bias: { dex: 1.5 }, fx: { power: 5 } },

@@ -1585,7 +1585,7 @@ function startLife() {
     apply((MODS.origins[origin.id] || {}).fx);
     apply((MODS.races[race.id] || {}).fx);
     apply((MODS.talents[talent.id] || {}).fx);
-    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>으로 태어났다.<br>${origin.desc}<br>${race.desc}<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`, 'event', 0);
+    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>으로 태어났다.<br>${origin.desc}<br>${race.desc}<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}${originBiasHint(origin.id)}`, 'event', 0);   // D-6(D6-5 가): 출생지 성장 편향 안내 한 줄
     const family = GameCore.Relations.generateFamily(S, relationCtx());
     const parents = family.filter(r => r.subType === 'parent').length, elder = family.filter(r => r.subType === 'sibling').length;
     say(parents || elder ? `곁에는 ${[parents ? `부모 ${parents}명` : '', elder ? `손위 형제 ${elder}명` : ''].filter(Boolean).join('과 ')}이(가) 있었다.` : '의지할 가족 없이 홀로 태어났다.', 'result', 0);
@@ -2243,4 +2243,13 @@ $('btn-retry').addEventListener('click', () => switchScreen('screen-start'));
 {   // F1D4A N4B-6: 시작 화면 "성찰 지점 보기" 확인란(저장 값 반영, 저장 실패해도 동작)
     const t = $('reflect-show');
     if (t) { t.checked = !reflectionOff(); t.addEventListener('change', () => setReflectionOff(!t.checked)); }
+}
+// F1D4A D-6(D6-5 가): 출생지 성장 편향 안내. 편향(>1)이 있는 칸만 적는다. 편향이 없으면 빈 문자열(줄 없음). 표시 전용 — 상태 · 난수 미사용
+function originBiasHint(originId) {
+    const bias = ((MODS.origins[originId] || {}).bias) || {};
+    const names = ABIL.filter(([k]) => Number(bias[k]) > 1).map(([, label]) => label);
+    if (!names.length) return '';
+    const last = names[names.length - 1], code = last.charCodeAt(last.length - 1) - 0xAC00;
+    const josa = code >= 0 && code <= 11171 && code % 28 !== 0 ? '이' : '가';
+    return `<br>자란 땅의 영향: ${names.join(' · ')}${josa} 잘 오른다.`;
 }

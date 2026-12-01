@@ -101,12 +101,15 @@ test('CV-5a~5d 반복 호출: 같은 엑세리아 중복 변환 없음, 레벨�
   { const { T, s } = mk(); s.feat = 5; s.abil = { str: L - 1, vit: 0, dex: 0, agi: 0, mag: 0 }; s.excelia = 0; T.G('convertExp()'); s.abil.str = L; T.G('convertExp()'); const [a, b] = T.G('__cv');
     check('CV-5d feat 조건 선충족·능력치만 변경: 둘째 직전 엑세리아 0, 둘째 레벨업 1회(정상 후속)', a.lv1 === a.lv0 && b.ex0 === 0 && b.lv1 === b.lv0 + 1, [a, b]); }
 });
+const { d6SourceOk, stripD6 } = require('./lib_d6_approved.js');   // D-6 의도적 시험 변경
 test('CV-7 공식 코드 불변(convertExcelia·tryLevelUp·addExperience·carryPotential 소스 = 406a03b)', () => {
   if (!BASE) { check('CV-7 기준 사본 미지정 — 미실행(통과로 세지 않음)', false, '사용: node tests/n2_link_test.js <406a03b 사본>'); return; }
   const fn = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i < 0) return null; let d = 0, j = src.indexOf('{', i); for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) return src.slice(i, k + 1); } return null; };
   const rd = (root, f) => fs.readFileSync(path.join(root, f), 'utf8');
   for (const [f, n] of [['core/growth.js', 'convertExcelia'], ['core/growth.js', 'addExperience'], ['core/growth.js', 'carryPotential'], ['script.js', 'tryLevelUp']]) {
-    const a = fn(rd(BASE, f), n), b = fn(rd(path.join(__dirname, '..'), f), n);
+    const a = fn(rd(BASE, f), n); let b = fn(rd(path.join(__dirname, '..'), f), n);
+    // D-6(2026-12-01 v39) 의도적 시험 변경: convertExcelia 는 승인된 출생지 편향 두 곳이 정확히 있을 때만 되돌려 비교한다. 다른 함수는 그대로 비교한다.
+    if (n === 'convertExcelia') { check('CV-7w convertExcelia 에 승인된 D-6 변경이 정확히 있음', d6SourceOk(b)); b = stripD6(b); }
     check('CV-7 ' + n + ' 소스 동일', a && a === b);
   }
 });
