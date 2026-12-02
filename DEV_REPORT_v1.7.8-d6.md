@@ -87,3 +87,19 @@
 - 수동 플레이(출생 문구 육안 확인은 Chromium 시험으로만 했다).
 - Codex.
 - main 병합(승인 대기).
+
+## 6. 승인 뒤 처리(2026-12-02, DECISION_LOG v40)
+
+- 사용자 결정(ChatGPT 1차 QA 통과 뒤): 새 기준선 생성 · 용의 계곡 부근 내구 1.3 유지 · D-2 · D-2b · D-6 main 병합 · Windows · Node v20 · v24 · v26 재검증.
+- **예외 판단 기록**: 용의 계곡 부근 −5.56%p 는 설계 §6 기준(±3%p) 초과다. 통과로 보지 않는다. 소표본(약 60생애 · 팔나 약 36)에 따라 내구 1.3 을 유지하는 예외 판단이며, 후속 시드 · 표본에서 다시 확인한다.
+
+| 단계 | 결과 | 기록 |
+|---|---|---|
+| 새 기준선 | `logs/baseline_main_40a7c7a`(git archive 40a7c7a). 재현: tr 두 시드 = 40a7c7a p1_verify 바이트 동일, digest10 10/10, 48k 32/32(2e6a248 깨끗한 사본) | PROVENANCE.txt · SHA256SUMS |
+| p1_verify(생성 직후) | 등록 68, 기록 실패 0. **필수 05c · 06c 통과**(tr 바이트 동일, lifeDigest 10/10). 실패 14 = 역사적 비교만(05b · 06b 포함) | `logs/baseline_main_40a7c7a/verify_after_creation/` |
+| 중단 기록 | 컨테이너 재시작 2회로 중단된 p1_verify 부분 기록 2개 보존, 판정 안 함 | `verify_interrupted_restart` · `verify_interrupted_restart2` |
+| main 병합 | ba2ae64 → 2559969(fast-forward) | |
+| Windows 8회차 | crlf false · true 모두 success, tr 두 시드 기준선 40a7c7a 와 바이트 동일 | DEV_REPORT_windows §15 |
+| Node v20 · v24 · v26 | 각 38/38 exit 0, tr 두 시드 바이트 동일 | DEV_REPORT_node_compat §5 |
+
+- 여전히 미실행: 수동 플레이 · Codex · Windows 의 다른 Node 판.

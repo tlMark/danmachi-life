@@ -106,3 +106,18 @@
 - tr 두 시드의 바이트 비교 2줄은 33 에 들어가지 않는다. 별도로 "바이트 동일"이라고 적는다.
 - **개별 검사 수는 다르다.** 각 단계 로그의 RESULT 줄 분모 합은 2,962건이다(v20 · v24 · v26 같음).
 - 집계 줄이 없는 단계는 합에서 빠진다: A_digest10 · D_ast_check(지점 200, fails 0) · D_meas_noninterf(fails 0).
+
+## 5. 4차 실행(2026-12-02, D-2 · D-2b · D-6 main 병합 2559969)
+
+- 비교 대상: 새 기준선 `logs/baseline_main_40a7c7a`(사용자 승인 v40). 도구: `run_node_compat_v2.sh`(BL · UNIT_TESTS 지정) + origin_bias 브라우저 2단계(같은 Node 판으로 추가 실행).
+- 실행 위치: 작업 트리(내용 = main 2559969, 게임 파일은 40a7c7a 와 같음). Linux 6.18.44, Node 실행 파일은 2차와 같은 공식 배포본(`node_binaries_SHA256.txt`).
+- 로그: `logs/v178_nodecompat/run_2026-12-02_2559969/`
+
+| Node 판 | 단계 | exit 0 | 개별 검사(RESULT 분모 합) | tr 두 시드 |
+|---|---|---|---|---|
+| v20.20.2 | 38 | 38 | 3,008 | 기준선과 바이트 동일 |
+| v24.22.3 | 38 | 38 | 3,008 | 기준선과 바이트 동일 |
+| v26.13.1 | 38 | 38 | 3,008 | 기준선과 바이트 동일 |
+
+- 38 = A digest 2 + B 단위 시험 28(canon_d1 · canon_d2 · origin_bias 추가) + C browser_test 2 + C origin_bias 브라우저 2 + D 측정 사본 4. tr 바이트 비교 2줄은 따로 적는다(4.1 집계 정의와 같음).
+- 미실행: Windows 의 다른 Node 판.

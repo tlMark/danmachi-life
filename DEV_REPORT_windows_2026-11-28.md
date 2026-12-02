@@ -426,3 +426,26 @@ meas_fault 세 갈래
 - **표기 정정**: 요약의 "Linux 참조(f316550)와 바이트 동일" 문구는 워크플로의 출력 문구를 갱신하지 않아서 남은 것이다. 실제 비교 대상(BL)은 기준선 8f94cc0 이다.
   - 두 기준의 tr 로그는 서로 바이트 동일하다(기준선 PROVENANCE).
   - 문구 수정은 다음 회차에 한다.
+
+## 15. 8회차(2026-12-02, D-2 · D-2b · D-6 main 병합 2559969 뒤)
+
+- 실행 커밋은 f6f870d 다. main 2559969 에서 워크플로만 바꿨다:
+  - 비교 대상을 새 기준선 `logs/baseline_main_40a7c7a` 로 바꿨다(사용자 승인 v40).
+  - 단위 시험에 canon_d1_test · canon_d2_test · origin_bias_test 를 추가했다.
+  - Chromium origin_bias_browser_test 의 file:// · inline 단계를 추가했다.
+  - 요약 문구의 비교 대상 표기를 변수(`$BL`)로 고쳤다(7회차 표기 정정 반영).
+  - 게임 · 시험 코드는 2559969 와 같다.
+- GitHub Actions 실행 46791612833 · windows-latest · node v22.23.4. 작업 143155215665(crlf=false) · 143155215186(crlf=true).
+- 결과: crlf=false · crlf=true **모두 success**. 로그는 `logs/v178_windows/run8/`.
+
+| 단계 | crlf=false | crlf=true |
+|---|---|---|
+| A tr 20261104 · 777 | 기준선 40a7c7a 와 바이트 동일 | 기준선 40a7c7a 와 바이트 동일 |
+| A digest10 · 엄격 대조 | exit 0 | exit 0 |
+| B 단위 시험 28종(canon_d1 · canon_d2 · origin_bias 포함) | 모두 exit 0 | 모두 exit 0 |
+| C Chromium browser_test file:// · inline | exit 0 · exit 0 | exit 0 · exit 0 |
+| C Chromium origin_bias file:// · inline | exit 0 · exit 0 | exit 0 · exit 0 |
+| D 측정 사본 4단계 | exit 0 | exit 0 |
+| E · F 줄바꿈 확인 · 진단 | exit 0 | exit 0 |
+
+- 미실행: Windows 실제 브라우저 수동 플레이 · Windows 의 다른 Node 판.
