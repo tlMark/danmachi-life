@@ -1,0 +1,68 @@
+--- D-CONVERSION_1Y_r1.md	2026-12-02 04:42:40.763028296 +0000
++++ D-CONVERSION_1Y_r2.md	2026-12-02 05:18:59.257724150 +0000
+@@ -1,4 +1,6 @@
+-# D-9 개종 1년 규칙 설계 r1 (2026-12-02)
++# D-9 개종 1년 규칙 설계 r2 (2026-12-02)
++
++- r2 변경(문서만, 짝 diff `D-CONVERSION_1Y_r1_to_r2.diff`): ① §1 표의 롤백 행과 §2.5 E-3 **사실 정정** — RB-1 확장 롤백은 `falnaTransitions` 도 되돌린다 ② §5 에 사용자 결정(2026-12-02, C1Y-1 ~ C1Y-7 권장안) 기록 ③ 관측 계획 짝을 r2 로 바꿈
+ 
+ - 승인: 사용자 2026-12-02 "D-9 가안 승인 — 개종 1년 규칙 설계 착수". **설계 · 정적 조사 · 관측 계획만.** 구현 착수 승인이 아니다.
+ - 구현 금지(별도 승인 전): 게임 코드(script.js 등) · 게임 데이터(data.js 등) 수정, 개종 처리 로직 변경, 개종 제한 상태 · 필드 추가, 기존 실행 경로 변경, 기준선 갱신, main 병합.
+@@ -6,7 +8,7 @@
+   - 사용자 제시 U-2r(2026-12-02): 개종한 뒤 다음 개종까지 1년의 기한이 있다. 본편 6권(원작 근거, 권 · 쪽 미기재).
+   - 2차 인용(일본어 위키, CANON r5 V-21 · V-22): "一度改宗を行うと最低1年間は再改宗できないとされる"(본편 6권 241 · 249쪽). 미코토가 1년 기한으로 개종한 사례.
+   - 등록부 r6: C5-11 **충돌**(게임에 1년 판정 없음).
+-- 관측 계획: `D-CONVERSION_1Y_OBS_PLAN_r1.md`.
++- 관측 계획: `D-CONVERSION_1Y_OBS_PLAN_r2.md`(r1 은 보존).
+ 
+ ## 0. 근거 등급 표기
+ 
+@@ -26,7 +28,7 @@
+ | script.js:728~732 `updateConversionPending` | active → unbound(탈퇴) · active → sealed(봉인)일 때 `S.conversionPending = { since: S.age, fromFamiliaId, reason }`. active 진입이면 null |
+ | script.js:753~767 `classifyFalnaCause` | 전이 원인 이름: grant · drop_familia · leave_and_seal · clear_falna_only · legacy_auto_convert · legacy_rejoin · legacy_sealed_join · unclassified |
+ | script.js:1569 | 생애 시작 때 `falnaState: 'none', falnaHolder: null, conversionPending: null, falnaTransitions: []` 로 새로 만든다(생애 간 격리) |
+-| script.js:39~42 · 75~79 | 후속 선택 롤백(R1 · RB-1): `falnaState · falnaHolder · conversionPending` 은 RB-1 복원 대상, **`falnaTransitions` 는 복원 대상이 아니다**(기록 전용) |
++| script.js:39~42 · 75~85 · 156~183 · 232~ | 후속 선택 롤백(R1 · RB-1). **r2 정정:** 기본 스냅숏(R1, 39~42 주석)은 `falnaTransitions` 를 다루지 않지만, RB-1 확장 스냅숏은 `RBX_ARRAYS.falnaTransitions = 'own'`(83) 으로 배열 참조 · 원소 목록 · 원소 속성을 되돌린다(`rbxRestoreArray` → `rbxArrayRefill`, 166 · 151). `falnaState · falnaHolder · conversionPending` 도 RB-1 복원 대상이다. 근거 시험: tests/n2_rollback_test.js RBT-5c(후속 선택 안 재수여 뒤 예외 → `falnaTransitions` 참조 · 길이 원복, 합성 상태 · 모의 DOM, 2026-12-02 재실행 191/191). r1 의 "복원 대상이 아니다"는 39~42 주석만 읽은 잘못이다(주석 자체는 기본 스냅숏 설명이라 코드는 바꾸지 않는다) |
+ 
+ ### 1.2 "이미 팔나가 있는 인물이 다른 신의 팔나를 받는" 경로
+ 
+@@ -104,7 +106,7 @@
+ |---|---|---|
+ | E-1 | 같은 나이 해 안에서 개종 → 다시 개종 시도 | 막는다(S.age − L = 0) |
+ | E-2 | 다음 해(S.age − L = 1) | 허용 |
+-| E-3 | 후속 선택 안에서 개종 성공 뒤 예외로 RB-1 롤백 | 상태는 복원되지만 falnaTransitions 기록은 남는다. **현재 롤백 보고(lastRollbackReport, script.js:85 · 322)에는 전이 범위가 없다.** 그래서 가안을 고르면 "스냅숏 이후 추가된 전이"를 L 계산에서 뺄 표지가 필요하다(방법은 구현 설계 때 정함). 롤백은 예외 경로 전용이라 정상 생애에서는 일어나지 않는다. 합성 상태 시험으로 고정한다. 나안(새 필드)이면 RBX_VALUE_FIELDS 에 넣어 함께 복원한다 |
++| E-3 | 후속 선택 안에서 개종 성공 뒤 예외로 RB-1 롤백 | **r2 정정.** ① 복원 성공(배열 묶음 V2 ok): 상태와 함께 `falnaTransitions` 도 스냅숏 시점 목록으로 되돌아가므로 롤백된 개종 전이는 기록에 남지 않는다. 가안(기록에서 계산)에 별도 표지가 필요 없다. ② 복원 실패 · 부분 복원: 예외 처리 첫 문장에서 `progressHalted = true`(script.js:2085)가 되고, 개종 입구 4곳(applyGodReturn · completeConversion · applyRecruit · rollFamilia)은 `haltedEntry` 로 아무것도 하지 않는다. 남은 기록이 뒤의 1년 판정에 쓰일 수 없다. ③ 정상 생애에서는 롤백이 일어나지 않을 것으로 예상하며, 관측(OBS r2 §1 E-3 기록)으로 실제 횟수를 잰다. ④ 구현 단계 시험: RBT-5c 와 같은 합성 상태로 "롤백된 개종 뒤 같은 해 재개종이 막히지 않음"을 고정한다. 나안(새 필드)이면 RBX_VALUE_FIELDS 에 넣어 함께 복원한다 |
+ | E-4 | 정지(halt) 가드 중 진입 | 기존 haltedEntry 규칙대로 아무것도 하지 않는다 |
+ | E-5 | 시험용 합성 상태(falnaTransitions 를 직접 주입) | 실제 생애 결과와 구분해 보고한다 |
+ | E-6 | 신생아 대조군(newborn_parent_familia) | 최초 수여만 있으므로 대상 아님. P-2 · P-3 이 이 모드에서 관측됐으므로(§1.3) 관측은 모드별로 나눈다 |
+@@ -129,8 +131,8 @@
+ 
+ ## 4. 진행 순서와 게이트
+ 
+-1. 이 설계 + 관측 계획 제출 → ChatGPT 1차 QA — **지금 단계**
+-2. 관측 실행 승인(읽기 전용 분석 사본) → 관측 결과 보고
++1. 이 설계 + 관측 계획 제출 → ChatGPT 1차 QA — 완료(r1 통과, 참고 4건은 OBS r2 에서 처리)
++2. 관측 실행 승인(읽기 전용 분석 사본, C1Y-7 가) → 관측 결과 보고 — **지금 단계(r2)**
+ 3. §5 결정 → 구현 승인
+ 4. 구현 + 시험 + 회귀(lifeDigest 10/10, 두 시드 3,000생애, Chromium file:// · inline) + 48k 전후 비교
+ 5. 결과가 바뀌면 새 기준선 승인 → main 병합(각각 별도 승인)
+@@ -146,3 +148,19 @@
+ | C1Y-5 | 막혔을 때 | 가: 난수 전 거부 · 상태 유지 · 연표 한 줄 / 나: 대기 후 자동 개종 | **가** |
+ | C1Y-6 | 기록 방식 | 가: 새 필드 없이 falnaTransitions 에서 계산(롤백 전이 제외) / 나: 새 필드 lastConversionAge | **가** |
+ | C1Y-7 | 관측 실행 | 가: 관측 계획(OBS r1)대로 48k 관측을 먼저 실행 / 나: 관측 없이 구현 설계로 | **가** |
++
++### 5.1 사용자 결정(2026-12-02, r2 추가)
++
++- 사용자 메시지: "C1Y-1~C1Y-7은 권장 안대로 진행해 주시고 …"(ChatGPT 1차 QA 통과 뒤). 기록: DECISION_LOG v42.
++
++| 번호 | 결정 | 비고 |
++|---|---|---|
++| C1Y-1 | 가: P-1 ~ P-4 전체가 개종 | P-1 의 예외 여부는 C1Y-4 |
++| C1Y-2 | 가: 기준점 = 직전 개종 성공만 | 최초 수여 제외 |
++| C1Y-3 | 가: `S.age − L < 1` 이면 막음 | 게임 고유 해석(연 단위 진행) |
++| C1Y-4 | **보류**(권장안이 보류) | 원작 확인 전까지 관측만. 구현 승인 때 다시 결정 요청 |
++| C1Y-5 | 가: 난수 전 거부 · 상태 유지 · 연표 한 줄 | 거부 기록 형식은 구현 설계에서 정한다 |
++| C1Y-6 | 가: 새 필드 없이 falnaTransitions 에서 계산 | r2 E-3 정정에 따라 롤백 전이는 복원으로 빠진다 |
++| C1Y-7 | 가: 48k 관측 먼저 | OBS r2 로 실행 |
++
++- 이 결정은 **구현 착수 승인이 아니다.** 구현은 관측 결과 보고 뒤 별도 승인(§4 의 3단계)이다.
