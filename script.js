@@ -354,6 +354,7 @@ function showHaltNotice() {        // 화면 전용(logHistory 미기록)
 // v1.7.8-2i: 팔나 상태 기록(설계 r2k-4 §2.8). 기록 전용 — 난수·판정·성장 경로를 바꾸지 않는다.
 let syncDepth = 0;                 // 동기화 범위 깊이. 모듈 로드 시 1회만 0 으로 둔다(startLife 는 대입하지 않음, U3).
 const syncInvariantLog = [];       // 기록 전용 불변식 위반(테스트 러너가 읽어 간다). 값 자동 보정 없음.
+let syncOuterToken = null;         // D-9 F-1: 열린 가장 바깥 범위의 토큰(S 밖). 범위 안 중간 상태 관찰(obs)을 담는다. 범위가 끝나면(예외 포함) null.
 // 직업 전투 분류(설계 §2.1, [게임 고유 규칙]). 2-i 는 정의·테스트만 한다.
 const JOB_ROLE_CLASS = { adventurer:'combat', soldier:'combat', supporter:'support', blacksmith:'noncombat', healer:'noncombat', merchant:'noncombat', farmer:'noncombat', guild_staff:'noncombat', waitstaff:'noncombat', child:'none', retired:'none' };
 const FALNA_STATES = ['none', 'active', 'unbound', 'sealed'];
@@ -772,6 +773,7 @@ function syncAtScopeEnd(token, fx) {
     const b = S.syncBaseline;
     if (!b) { syncInvariantLog.push({ kind: 'missing_baseline_at_sync', at: S.age, scopeKind: token.kind }); return; }
     const to = deriveFalnaState(), holderTo = deriveFalnaHolder();
+    const midPre = token.obs && token.obs.length ? conversionClock() : null;   // D-9 F-1: 중간 관찰을 넣은 시계(범위 닫기 전)
     if (to !== b.state || holderTo !== b.holder) {
         let cause = classifyFalnaCause(b, to, token.kind, fx);
         let fromFamiliaId = b.openFamiliaId;
@@ -781,6 +783,10 @@ function syncAtScopeEnd(token, fx) {
         updateConversionPending(b.state, to, !!f.dropFamilia, b.eventId, fromFamiliaId);
     }
     S.falnaState = to; S.falnaHolder = holderTo; S.syncBaseline = null;
+    // D-9 F-1: 범위 끝 기록은 시작 · 끝 상태 차이 1건뿐이다. 중간 개종이 기록에서 사라지면(시계 · 마지막 보유 신이 달라지면) 하네스 불변식 실패로 드러낸다.
+    //          상태 · 기록은 바꾸지 않는다(기록 모델 변경 없음). 현재 사건 데이터에서는 도달하지 않는다(시험 CY-F1 · 48k).
+    if (midPre) { const post = conversionClock();
+        if (post.lastAge !== midPre.lastAge || post.lastHolder !== midPre.lastHolder) syncInvariantLog.push({ kind: 'conversion_1y_mid_lost', at: S.age, scopeKind: token.kind, eventId: b.eventId, pre: { ...midPre }, post: { ...post } }); }
 }
 function endScope(token) {
     syncDepth--;
@@ -790,31 +796,54 @@ function endScope(token) {
 function withScope(kind, fx, body) {
     const token = { kind, outermost: syncDepth === 0, synced: false };
     syncDepth++;
+    if (token.outermost) { token.obs = []; syncOuterToken = token; }
     try {
         if (token.outermost) openScopeBaseline(token, fx);
+        else syncObserveMid();   // D-9 F-1: 안쪽 범위 시작 시점 관찰(읽기만)
         const r = body(token);
         if (token.outermost && !token.synced) syncAtScopeEnd(token, fx);
+        else if (!token.outermost) syncObserveMid();   // D-9 F-1: 안쪽 범위 정상 종료 시점 관찰(읽기만)
         return r;
-    } finally { endScope(token); }
+    } finally { endScope(token); if (token.outermost && syncOuterToken === token) syncOuterToken = null; }
+}
+// D-9 F-1(ChatGPT 1차 QA D-9 F-1): 열린 범위 안의 중간 상태를 토큰(S 밖)에 남긴다. 상태 · holder 가 직전 관찰(없으면 범위 기준값)과 다를 때만 1건.
+// trIndex = 관찰 시점의 전이 기록 길이(범위 안에서 스스로 기록하는 전이 — completeConversion 등 — 와의 순서를 맞추는 데 쓴다). S 변경 0 · 난수 0.
+function syncObserveMid() {
+    const t = syncOuterToken, b = S && S.syncBaseline;
+    if (!t || !b || b.status !== 'normal') return;
+    const st = deriveFalnaState(), h = deriveFalnaHolder(), prev = t.obs.length ? t.obs[t.obs.length - 1] : { state: b.state, holder: b.holder };
+    if (st !== prev.state || h !== prev.holder) t.obs.push({ age: S.age, state: st, holder: h, trIndex: (S.falnaTransitions || []).length });
 }
 
 // ── F1D4A D-9 개종 1년 규칙(설계 D-CONVERSION_1Y r3 §7 · §8, 사용자 결정 C1Y-1·2·3·5·6 가, R3-1 ~ R3-6 가, 2026-12-02). ──
 // 근거 등급: 개종 뒤 최소 1년 재개종 불가 = 원작(사용자 제시 U-2r, 본편 6권). 같은 나이 해 판정 · 카드 보류 · 문구 = 게임 고유.
-// godReturn: 신의 송환 뒤 재수여(P-1) 처리(C1Y-4). R3-4 가 = 'exempt_no_clock'(현행 P-1 동작 유지 · 시계 미갱신). 'exempt_clock' · 'same' 은 시험에서만 바꾼다.
-const CONVERSION_1Y = { godReturn: 'exempt_no_clock' };
+// godReturn: 신의 송환 뒤 재수여(P-1) 처리(C1Y-4). 사용자 결정 C1Y-4 나(2026-12-02, DECISION_LOG v45) = 'exempt_clock'(P-1 자체는 1년 제한의 예외 · 시계는 갱신 → P-1 뒤 1년 안 다른 개종은 막힌다).
+//   이전 구현값 'exempt_no_clock'(C1Y-4 가, R3-4 가 임시값) · 'same'(C1Y-4 다)은 시험에서만 바꾼다. 근거 등급: 게임 고유 규칙(원작 미확인).
+const CONVERSION_1Y = { godReturn: 'exempt_clock' };
 // 전이 기록에서 마지막 개종 성공의 실제 나이(S.age)와 마지막 보유 신을 계산한다(S 읽기만, 난수 0, 새 필드 없음 — C1Y-6 가).
 function conversionClock(s = S) {
     let prevHolder = null, last = null;
-    for (const r of (s.falnaTransitions || [])) {
+    // D-9 F-1: 열린 범위 안 중간 관찰(토큰, S 밖). 관찰 시점의 전이 기록 위치(trIndex) 순서대로 끼워 넣는다. 현재 S 의 열린 정상 범위에서만 쓴다.
+    const b = s.syncBaseline, open = b && b.status === 'normal';
+    const obs = open && s === S && syncOuterToken && syncOuterToken.obs ? syncOuterToken.obs : [];
+    let oi = 0;
+    const takeObs = upTo => { for (; oi < obs.length && obs[oi].trIndex <= upTo; oi++) { const o = obs[oi];
+        if (o.state !== 'active' || o.holder == null) continue;
+        if (prevHolder != null && o.holder !== prevHolder) last = o.age;   // 범위 안 holder 변경 = 개종(P-1 은 completeConversion 이 스스로 기록하므로 여기 오지 않는다)
+        prevHolder = o.holder; } };
+    const trs = s.falnaTransitions || [];
+    for (let i = 0; i < trs.length; i++) {
+        takeObs(i);
+        const r = trs[i];
         if (!r || r.cause === 'rejected' || r.to !== 'active') continue;
         const isConv = ['unbound', 'sealed', 'active'].includes(r.from) && prevHolder != null && r.holderTo != null && r.holderTo !== prevHolder;   // 최초 수여 · 같은 신 복귀(R3-3)는 개종 아님
         const p1 = r.cause === 'regrant' && r.reason === 'god_returned';
         if (isConv && !(p1 && CONVERSION_1Y.godReturn === 'exempt_no_clock')) last = r.age;
         if (r.holderTo != null) prevHolder = r.holderTo;
     }
+    takeObs(Infinity);
     // 열린 동기화 범위 안의 변화는 범위가 닫힐 때 기록된다(syncAtScopeEnd). 같은 범위 안에서 이미 일어난 개종도 시계에 넣는다(읽기만).
-    const b = s.syncBaseline;
-    if (b && b.status === 'normal') {
+    if (open) {
         const to = deriveFalnaState(s), h = deriveFalnaHolder(s);
         if (to === 'active' && h != null && (to !== b.state || h !== b.holder)) {
             if (b.state !== 'none' && prevHolder != null && h !== prevHolder) last = s.age;

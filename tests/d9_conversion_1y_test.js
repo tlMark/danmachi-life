@@ -83,7 +83,7 @@ test('CY-1 [합성] lastConversionAge · conversionBlocked 표(전이 기록 주
   // P-1 뒤 보유 신 추적: 송환 뒤 hermes 가 보유 신이 되므로 hermes 로 돌아오는 것은 개종 아님
   s.falnaTransitions = p1.concat([drop(29, 'hermes'), rejoin(29, 'hermes')]);
   check('CY-1l P-1(exempt_no_clock) 뒤 같은 신 복귀 → null · lastHolder hermes', L(T) === null && T.G('conversionClock().lastHolder') === 'hermes');
-  check('CY-1m 구현값 = exempt_no_clock(R3-4 가)', makeCtx().G('CONVERSION_1Y.godReturn') === 'exempt_no_clock');
+  check('CY-1m 구현값 = exempt_clock(C1Y-4 나, 사용자 결정 2026-12-02 · DECISION_LOG v45)', makeCtx().G('CONVERSION_1Y.godReturn') === 'exempt_clock');
   // 1년 경계(C1Y-3 가): 실제 나이(S.age)만 쓴다
   s.falnaTransitions = [grant(15, 'loki'), drop(20, 'loki'), rejoin(30, 'hermes')];
   setAge(s, 30); check('CY-1n S.age − L = 0 → 막힘', T.G('conversionBlocked()') === true);
@@ -290,7 +290,7 @@ test('CY-L1 [합성] 늦은 지점 방어: completeConversion 에 막힌 상태�
   check('CY-L1d 같은 신 복귀는 늦은 검사 대상 아님(성공)', r2 === true && T2.G('syncInvariantLog').length === n2);
   // P-1(god_returned) 은 exempt 값에서 늦은 검사 대상 아님 / same 이면 대상
   const T3 = makeCtx(); const s3 = sealed(T3, 'hermes', [grant(15, 'loki'), drop(20, 'loki'), rejoin(30, 'hermes'), sealGR(30, 'hermes')]); s3.conversionPending.reason = 'god_returned';
-  check('CY-L1e exempt_no_clock: god_returned 재수여는 통과', T3.G("completeConversion('freya', 'god_returned')") === true);
+  check('CY-L1e 구현값 exempt_clock(C1Y-4 나): god_returned 재수여는 통과(P-1 자체는 예외)', T3.G("completeConversion('freya', 'god_returned')") === true);
   const T4 = makeCtx(); T4.G("CONVERSION_1Y.godReturn = 'same'"); const s4 = sealed(T4, 'hermes', [grant(15, 'loki'), drop(20, 'loki'), rejoin(30, 'hermes'), sealGR(30, 'hermes')]); s4.conversionPending.reason = 'god_returned';
   check('CY-L1f same: god_returned 재수여도 늦은 검사 → 거부', T4.G("completeConversion('freya', 'god_returned')") === false && T4.G("syncInvariantLog.some(x => x.kind === 'conversion_1y_late')"));
 });
@@ -302,7 +302,7 @@ test('CY-L2 [실제 진행 · 변이 사본] conversion_1y_late 가 하네스(te
     for (const rel of ['data.js', 'events.js', 'script.js', 'core', 'test_runner.js', 'index.html', 'style.css', 'tests/lib']) { if (fs.existsSync(path.join(ROOT, rel))) { fs.mkdirSync(path.dirname(path.join(d, rel)), { recursive: true }); fs.cpSync(path.join(ROOT, rel), path.join(d, rel), { recursive: true }); } }
     if (mutate) {
       const f = path.join(d, 'script.js'); let src = fs.readFileSync(f, 'utf8');
-      const subs = [["const CONVERSION_1Y = { godReturn: 'exempt_no_clock' };", "const CONVERSION_1Y = { godReturn: 'same' };"],
+      const subs = [["const CONVERSION_1Y = { godReturn: 'exempt_clock' };", "const CONVERSION_1Y = { godReturn: 'same' };"],
         ["    if (CONVERSION_1Y.godReturn === 'same' && conversionBlocked()) { noteConversion1yRejected('god_return'); return true; }\n", ''],
         ['function conversionBlocked(s = S) { const L = lastConversionAge(s);', 'function conversionBlocked(s = S) { return true; const L = lastConversionAge(s);']];
       for (const [a, b] of subs) { if (src.split(a).length !== 2) throw new Error('변이 대상 1회 아님: ' + a.slice(0, 40)); src = src.replace(a, b); }
