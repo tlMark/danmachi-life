@@ -214,4 +214,13 @@ test('AL-R [실제 진행] Mock DOM 실제 생애에서 이명 규칙 성립(생
   console.log(`INFO AL-R 생애 ${lives} · 이명 보유 ${withAlias} · 랭크업 ${rankups} · 이명 연표 ${lineCount} (Mock DOM 실제 진행, 통계 아님)`);
 });
 
+test('AL-M [정적] 승인 데이터 되돌림 도구(lib_p6_approved) 변이 확인', () => {
+  const L = require('./lib_p6_approved.js'); const G = JSON.parse(J(makeCtx().G('gachaData')));
+  check('AL-M1 현재 데이터 p6Ok 참', L.p6Ok(G));
+  const s1 = L.stripP6(G); check('AL-M2 되돌림 → aliasPools 없음 · aliases = P6 이전 문안 · 다른 키 그대로', !('aliasPools' in s1) && J(s1.aliases) === J(L.P6_ALIASES_OLD) && J(Object.keys(s1)) === J(Object.keys(G).filter(k => k !== 'aliasPools')) && J(s1.races) === J(G.races));
+  const g2 = JSON.parse(J(G)); g2.aliasPools.stat.str.names[0] = '변경'; check('AL-M3 목록 한 이름이 바뀌면 p6Ok 거짓 · 되돌리지 않음', !L.p6Ok(g2) && 'aliasPools' in L.stripP6(g2));
+  const g3 = JSON.parse(J(G)); g3.aliases[1].weight = 1; check('AL-M4 aliases 가중치가 바뀌면 p6Ok 거짓 · 되돌리지 않음', !L.p6Ok(g3) && J(L.stripP6(g3).aliases) === J(g3.aliases));
+  const g4 = JSON.parse(J(G)); g4.talents[0].weight = 1; check('AL-M5 승인 밖 필드(talents) 변경은 되돌림 뒤에도 남음(기준 비교가 잡는다)', L.stripP6(g4).talents[0].weight === 1);
+});
+
 R.finish('p6_alias_test');
