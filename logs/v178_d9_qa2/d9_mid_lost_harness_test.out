@@ -1,0 +1,16 @@
+LOG  ENV node=v22.23.5 platform=linux 6.18.44-fc-v1098 lives=400 seed=20261104 start=2026-12-02T15:26:27.974Z
+LOG  MUTATION script.js applyGodReturn: "if (!cand || !completeConversion(cand.id, 'god_returned')) { syncInvariantLog.push({ kind: 'god_return_regrant_failed', at: S.age, candidate: cand ? cand.id : null }); return false; }" → "if (!cand) return false; S.flags.push('falna'); rollFamilia(cand.id, 'legacy_rebind'); apply({ dropFamilia: true }); S.pendingRelocationOffer = null; return true;   // [변이 사본 전용] mid_lost 유발(이주 제안은 탈퇴와 함께 지워 P4 검사와 섞이지 않게)"
+LOG  CONTROL  mutant + script.js syncAtScopeEnd: "if (post.lastAge !== midPre.lastAge || post.lastHolder !== midPre.lastHolder) syncInvariantLog.push(" → "if (false && (post.lastAge !== midPre.lastAge || post.lastHolder !== midPre.lastHolder)) syncInvariantLog.push("
+LOG  clean: SIM_RUNS=400 SIM_SEED=20261104 node /tmp/d9midlost-DxbgxH/test_runner.js (cwd=/tmp/d9midlost-DxbgxH)
+LOG  clean: exit=0 signal=null completed=400 seconds=17.2 midLost=0 late=0 invKinds=[]
+LOG  mutant: SIM_RUNS=400 SIM_SEED=20261104 node /tmp/d9midlost-ADd6Qi/test_runner.js (cwd=/tmp/d9midlost-ADd6Qi)
+LOG  mutant: exit=1 signal=null completed=400 seconds=16.8 midLost=1 late=0 invKinds=["sync:conversion_1y_mid_lost"]
+LOG  control: SIM_RUNS=400 SIM_SEED=20261104 node /tmp/d9midlost-z1K77e/test_runner.js (cwd=/tmp/d9midlost-z1K77e)
+LOG  control: exit=0 signal=null completed=400 seconds=16.9 midLost=0 late=0 invKinds=[]
+LOG  end=2026-12-02T15:27:18.833Z
+PASS CY-L3a 무변이 사본 400생애: exit 0 · completed 400 · mid_lost 0 · late 0
+PASS CY-L3b 변이 사본 400생애: exit 1 · invariantFailures 에 sync:conversion_1y_mid_lost ≥ 1
+PASS CY-L3c 변이 사본의 불변식 실패는 sync:conversion_1y_mid_lost 뿐(late · P4 등 다른 실패와 섞이지 않음)
+PASS CY-L3d 대조 변이(같은 경로 · 누락 진단만 끔) 400생애: exit 0 · invariantFailures 없음 → CY-L3b 의 exit 1 은 mid_lost 때문
+RESULT: PASS 4/4 (d9_mid_lost_harness_test)
+exit=0

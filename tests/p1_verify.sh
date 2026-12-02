@@ -31,6 +31,7 @@ fi
 # 10_canon_d2_test = CANON D-2 가(용의 계곡 부근) 정적 시험 + 승인 도우미 변이 시험(사용자 결정 2026-12-01 v37). 추가 항목.
 # 10_d9_conversion_1y_test · 38_d9_browser_file · 39_d9_browser_inline = D-9 개종 1년 규칙 시험(D-CONVERSION_1Y r3 §10 CY-1 ~ CY-10 · CY-L · CY-S · CY-M · CY-B, 사용자 승인 2026-12-02). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_d9_qa1_test = D-9 ChatGPT 1차 QA 반영(F-1 열린 동기화 범위 CY-F1a ~ F1g · F-2 C1Y-4 가/나 나란히 CY-F2, 2026-12-02). 추가 항목이며 기존 항목은 바꾸지 않는다.
+# 10_d9_mid_lost_harness_test = D-9 QA2 수정 F-1: conversion_1y_mid_lost 가 실제 하네스 exit 1 로 이어짐(무변이 · 변이 · 대조 변이 사본 각 400생애, 2026-12-02). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_origin_bias_test · 36/37_origin_bias_browser_file/inline = D-6 출신지 성장 편향 시험(D-ORIGIN_BIAS r1 §5, 사용자 결정 2026-12-01 v39). 추가 항목. **결과가 바뀌는 변경이라 05b · 06b(기준선 8f94cc0 비교) 실패가 예상된다 — 통과로 적지 않는다.**
 # 10_n4b_test = F1D4A N4B 성찰 지점 시험(D-N4B r2 §7, 사용자 결정 2026-12-01). 34_n4b_browser_file · 35_n4b_browser_inline = 실제 시작 화면 클릭 진행([실제 진행]). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_n4c_test = F1D4A N4-4c 기질 · 재능의 징후 시험(D-N4 r1 §3, 사용자 결정 2026-11-30). 28_n4c_browser_file · 29_n4c_browser_inline = 화면(합성 표시). 추가 항목이며 기존 항목은 바꾸지 않는다.
@@ -46,7 +47,7 @@ fi
 # 05g·06g = G1 기준선(logs/baseline_main_605fdf4, P4 + G1-가, 사용자 승인 2026-11-28) 대조. 05·06·05m·06m·05p·06p 는 재정의하지 않으며 05g·06g 는 별도로 독립 판정한다.
 # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
 vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 07_verify_run_selftest \
-    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test \
+    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_d9_mid_lost_harness_test \
     11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation \
     20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
 syntax() { local bad=0; for f in *.js core/*.js tests/*.js tests/lib/*.js; do node --check "$f" || { echo "FAIL $f"; bad=1; }; done; return $bad; }
@@ -145,7 +146,7 @@ g1cmp() {   # G1 기준선(605fdf4) 로그와의 바이트 비교(증빙: 양쪽
     done
     return $bad
 }
-regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test; do run 10_$t node tests/$t.js; done; }
+regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test d9_mid_lost_harness_test; do run 10_$t node tests/$t.js; done; }
 mut3() { run 12_jobsince_mutation node tests/jobsince_mutation.js; run 13_recruit_2bb_mutation node tests/recruit_2bb_mutation.js; run 14_d3_wiring_mutation node tests/d3_wiring_mutation.js; }
 rngtests() { run 30_rng_sites_test node tests/rng_sites_test.js; run 31_rng_timer_test node tests/rng_timer_test.js lives=20; }
 run 01_syntax syntax
