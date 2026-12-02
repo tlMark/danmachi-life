@@ -1,0 +1,16 @@
+D-6 기준선 — 40a7c7a (사용자 승인 2026-12-01 "새 기준선 생성하고 용의 계곡 부근 내구 1.3은 유지 하시며, …", DECISION_LOG v40)
+기준 커밋: 40a7c7a (D-6 출신지 성장 편향 구현. D-1 · D-2 · D-2b 문구 변경 포함). 이후 커밋은 시험 · 문서 · 기록 · p1_verify 항목만 바꾼다(게임 파일 script.js · events.js · data.js · core/* · index.html · style.css · test_runner.js 는 40a7c7a 와 같다).
+포함된 의도적 변경: D-6(convertExcelia 가중치 = 종족 × 재능 × 출신지, MODS.origins bias 6곳, 출생 문구 안내 줄). D-1 · D-2 · D-2b 는 결과 불변(각 48k 32/32 실측)이다.
+예외 판단 기록: 용의 계곡 부근 "팔나 중 Lv.2+" −5.56%p 는 설계 §6 제안 기준 ±3%p 초과다. 통과로 보지 않고 소표본(약 60생애)에 따른 유지 예외로 기록했다(DECISION_LOG v40). 후속 시드 · 표본에서 다시 확인한다.
+기존 기준선 logs/v178_f1 · baseline_main_f63c851 · 3859123 · 605fdf4 · 2a11d7f · 571ff95 · 8f94cc0 은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive 40a7c7a | tar -x" 로 꺼낸 깨끗한 사본에서 실행.
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, 모두 exit=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 같은 커밋의 다른 깨끗한 사본에서 MAX_PARALLEL=3 node logs/v178_f1/tools/run48k.js 로 만든 32개 산출물 해시와 16구성 lifeDigest
+  실행 시각: tr · digest10 2026-12-01T23:31:51Z ~ 23:45:58Z, 48k ~ 2026-12-02T00:00:14Z
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.4, Linux 6.18.44, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님.
+재현 확인: tr 두 로그 = 40a7c7a 작업 트리 p1_verify(logs/v178_d6/p1_verify/logs/02 · 03) 바이트 동일. digest10 = 같은 p1_verify 04_digest10.json 과 10/10(digest10_strict PASS). 48k 32개 산출물 SHA = 2e6a248 깨끗한 사본 48k 32/32 동일. 생성 직후 p1_verify 05c · 06c 결과는 verify_after_creation/ 에 둔다.
+사용처: tests/p1_verify.sh 의 05c_d6_byte_compare(로그 바이트 비교), 06c_digest10_strict_d6(digest 엄격 대조). 05b · 06b 이하 기존 항목은 재정의하지 않는다(역사적 비교).
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).
