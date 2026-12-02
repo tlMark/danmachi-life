@@ -1,0 +1,12 @@
+ENV  chromium=158.0.8127.36 node=v22.23.5 load=inline
+SEED used 1
+PASS  P8-F1 [실제 진행] 다음 해로 → 팔나 수여 카드 표시
+PASS  P8-F2 [실제 진행] 거절 → 팔나 없음 · protected · 거절 표지 · 대기 표지 없음
+PASS  P8-F3 [실제 진행] 거절 뒤 falna_request 사건이 실제 추첨으로 나옴(그동안 수여 카드 재표시 0)
+PASS  P8-F4 [실제 진행] "청한다" → 팔나 · Lv.1 이상 · member 복귀 · 거절 표지 해제 · 팔나 이력 1
+PASS  P8-F5a [합성 시작] 입단 직후 대기 표지(loki)
+PASS  P8-F5b [실제 진행] 탈퇴 뒤 다음 해 → 수여 카드 없음 · 대기 표지 null
+PASS  P8-F5c [실제 진행] 탈퇴 후 다른 파밀리아(헤스티아) 입단 → 로키 표지 남지 않음 · 새 표지는 헤스티아 · 카드는 현 소속 헤스티아 대상
+PASS  P8-F6 페이지 오류·console.error 0
+RESULT: PASS 8/8 (p8_flow_browser_test, load=inline)
+exit=0

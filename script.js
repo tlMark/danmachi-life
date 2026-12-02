@@ -354,6 +354,7 @@ function showHaltNotice() {        // 화면 전용(logHistory 미기록)
 // v1.7.8-2i: 팔나 상태 기록(설계 r2k-4 §2.8). 기록 전용 — 난수·판정·성장 경로를 바꾸지 않는다.
 let syncDepth = 0;                 // 동기화 범위 깊이. 모듈 로드 시 1회만 0 으로 둔다(startLife 는 대입하지 않음, U3).
 const syncInvariantLog = [];       // 기록 전용 불변식 위반(테스트 러너가 읽어 간다). 값 자동 보정 없음.
+let syncOuterToken = null;         // D-9 F-1: 열린 가장 바깥 범위의 토큰(S 밖). 범위 안 중간 상태 관찰(obs)을 담는다. 범위가 끝나면(예외 포함) null.
 // 직업 전투 분류(설계 §2.1, [게임 고유 규칙]). 2-i 는 정의·테스트만 한다.
 const JOB_ROLE_CLASS = { adventurer:'combat', soldier:'combat', supporter:'support', blacksmith:'noncombat', healer:'noncombat', merchant:'noncombat', farmer:'noncombat', guild_staff:'noncombat', waitstaff:'noncombat', child:'none', retired:'none' };
 const FALNA_STATES = ['none', 'active', 'unbound', 'sealed'];
@@ -772,6 +773,7 @@ function syncAtScopeEnd(token, fx) {
     const b = S.syncBaseline;
     if (!b) { syncInvariantLog.push({ kind: 'missing_baseline_at_sync', at: S.age, scopeKind: token.kind }); return; }
     const to = deriveFalnaState(), holderTo = deriveFalnaHolder();
+    const midPre = token.obs && token.obs.length ? conversionClock() : null;   // D-9 F-1: 중간 관찰을 넣은 시계(범위 닫기 전)
     if (to !== b.state || holderTo !== b.holder) {
         let cause = classifyFalnaCause(b, to, token.kind, fx);
         let fromFamiliaId = b.openFamiliaId;
@@ -781,6 +783,10 @@ function syncAtScopeEnd(token, fx) {
         updateConversionPending(b.state, to, !!f.dropFamilia, b.eventId, fromFamiliaId);
     }
     S.falnaState = to; S.falnaHolder = holderTo; S.syncBaseline = null;
+    // D-9 F-1: 범위 끝 기록은 시작 · 끝 상태 차이 1건뿐이다. 중간 개종이 기록에서 사라지면(시계 · 마지막 보유 신이 달라지면) 하네스 불변식 실패로 드러낸다.
+    //          상태 · 기록은 바꾸지 않는다(기록 모델 변경 없음). 현재 사건 데이터에서는 도달하지 않는다(시험 CY-F1 · 48k).
+    if (midPre) { const post = conversionClock();
+        if (post.lastAge !== midPre.lastAge || post.lastHolder !== midPre.lastHolder) syncInvariantLog.push({ kind: 'conversion_1y_mid_lost', at: S.age, scopeKind: token.kind, eventId: b.eventId, pre: { ...midPre }, post: { ...post } }); }
 }
 function endScope(token) {
     syncDepth--;
@@ -790,16 +796,95 @@ function endScope(token) {
 function withScope(kind, fx, body) {
     const token = { kind, outermost: syncDepth === 0, synced: false };
     syncDepth++;
+    if (token.outermost) { token.obs = []; syncOuterToken = token; }
     try {
         if (token.outermost) openScopeBaseline(token, fx);
+        else syncObserveMid();   // D-9 F-1: 안쪽 범위 시작 시점 관찰(읽기만)
         const r = body(token);
         if (token.outermost && !token.synced) syncAtScopeEnd(token, fx);
+        else if (!token.outermost) syncObserveMid();   // D-9 F-1: 안쪽 범위 정상 종료 시점 관찰(읽기만)
         return r;
-    } finally { endScope(token); }
+    } finally { endScope(token); if (token.outermost && syncOuterToken === token) syncOuterToken = null; }
+}
+// D-9 F-1(ChatGPT 1차 QA D-9 F-1): 열린 범위 안의 중간 상태를 토큰(S 밖)에 남긴다. 상태 · holder 가 직전 관찰(없으면 범위 기준값)과 다를 때만 1건.
+// trIndex = 관찰 시점의 전이 기록 길이(범위 안에서 스스로 기록하는 전이 — completeConversion 등 — 와의 순서를 맞추는 데 쓴다). S 변경 0 · 난수 0.
+function syncObserveMid() {
+    const t = syncOuterToken, b = S && S.syncBaseline;
+    if (!t || !b || b.status !== 'normal') return;
+    const st = deriveFalnaState(), h = deriveFalnaHolder(), prev = t.obs.length ? t.obs[t.obs.length - 1] : { state: b.state, holder: b.holder };
+    if (st !== prev.state || h !== prev.holder) t.obs.push({ age: S.age, state: st, holder: h, trIndex: (S.falnaTransitions || []).length });
+}
+
+// ── F1D4A D-9 개종 1년 규칙(설계 D-CONVERSION_1Y r3 §7 · §8, 사용자 결정 C1Y-1·2·3·5·6 가, R3-1 ~ R3-6 가, 2026-12-02). ──
+// 근거 등급: 개종 뒤 최소 1년 재개종 불가 = 원작(사용자 제시 U-2r, 본편 6권). 같은 나이 해 판정 · 카드 보류 · 문구 = 게임 고유.
+// godReturn: 신의 송환 뒤 재수여(P-1) 처리(C1Y-4). 사용자 결정 C1Y-4 나(2026-12-02, DECISION_LOG v45) = 'exempt_clock'(P-1 자체는 1년 제한의 예외 · 시계는 갱신 → P-1 뒤 1년 안 다른 개종은 막힌다).
+//   이전 구현값 'exempt_no_clock'(C1Y-4 가, R3-4 가 임시값) · 'same'(C1Y-4 다)은 시험에서만 바꾼다. 근거 등급: 게임 고유 규칙(원작 미확인).
+const CONVERSION_1Y = { godReturn: 'exempt_clock' };
+// 전이 기록에서 마지막 개종 성공의 실제 나이(S.age)와 마지막 보유 신을 계산한다(S 읽기만, 난수 0, 새 필드 없음 — C1Y-6 가).
+function conversionClock(s = S) {
+    let prevHolder = null, last = null;
+    // D-9 F-1: 열린 범위 안 중간 관찰(토큰, S 밖). 관찰 시점의 전이 기록 위치(trIndex) 순서대로 끼워 넣는다. 현재 S 의 열린 정상 범위에서만 쓴다.
+    const b = s.syncBaseline, open = b && b.status === 'normal';
+    const obs = open && s === S && syncOuterToken && syncOuterToken.obs ? syncOuterToken.obs : [];
+    let oi = 0;
+    const takeObs = upTo => { for (; oi < obs.length && obs[oi].trIndex <= upTo; oi++) { const o = obs[oi];
+        if (o.state !== 'active' || o.holder == null) continue;
+        if (prevHolder != null && o.holder !== prevHolder) last = o.age;   // 범위 안 holder 변경 = 개종(P-1 은 completeConversion 이 스스로 기록하므로 여기 오지 않는다)
+        prevHolder = o.holder; } };
+    const trs = s.falnaTransitions || [];
+    for (let i = 0; i < trs.length; i++) {
+        takeObs(i);
+        const r = trs[i];
+        if (!r || r.cause === 'rejected' || r.to !== 'active') continue;
+        const isConv = ['unbound', 'sealed', 'active'].includes(r.from) && prevHolder != null && r.holderTo != null && r.holderTo !== prevHolder;   // 최초 수여 · 같은 신 복귀(R3-3)는 개종 아님
+        const p1 = r.cause === 'regrant' && r.reason === 'god_returned';
+        if (isConv && !(p1 && CONVERSION_1Y.godReturn === 'exempt_no_clock')) last = r.age;
+        if (r.holderTo != null) prevHolder = r.holderTo;
+    }
+    takeObs(Infinity);
+    // 열린 동기화 범위 안의 변화는 범위가 닫힐 때 기록된다(syncAtScopeEnd). 같은 범위 안에서 이미 일어난 개종도 시계에 넣는다(읽기만).
+    if (open) {
+        const to = deriveFalnaState(s), h = deriveFalnaHolder(s);
+        if (to === 'active' && h != null && (to !== b.state || h !== b.holder)) {
+            if (b.state !== 'none' && prevHolder != null && h !== prevHolder) last = s.age;
+            prevHolder = h;
+        }
+    }
+    return { lastAge: last, lastHolder: prevHolder };
+}
+const lastConversionAge = (s = S) => conversionClock(s).lastAge;
+function conversionBlocked(s = S) { const L = lastConversionAge(s); return L != null && Number.isFinite(s.age) && s.age - L < 1; }   // C1Y-3 가: 실제 나이만
+// P-3: 지금 소속 신에게 팔나를 받으면 개종이 되는가(sealed 이고 소속 신 ≠ 마지막 보유 신). none(최초 수여)은 대상 아님.
+function grantWouldConvert(s = S) { if (deriveFalnaState(s) !== 'sealed' || !s.familia) return false; const h = conversionClock(s).lastHolder; return h != null && h !== s.familia.id; }
+const falnaGrantBlocked = (s = S) => grantWouldConvert(s) && conversionBlocked(s);
+// 1년 규칙 거부 기록 + 연표 1줄. 같은 나이 · 같은 via 는 한 번만(QA r3 참고 1: 같은 해 중복 기록 없음).
+const CONVERSION_1Y_TEXT = {
+    rejoin: '개종한 지 아직 1년이 지나지 않아, 다른 신의 권속이 될 수 없었다.',
+    falna_offer: '새 주신은 개종 뒤 1년이 지나야 팔나를 새길 수 있다며 때를 기다리자고 했다.',
+    god_return: '개종한 지 1년이 지나지 않아 새 주신의 팔나를 받지 못하고 봉인된 채 남았다.'
+};
+function noteConversion1yRejected(via, extra) {
+    const dup = (S.falnaTransitions || []).some(r => r && r.cause === 'rejected' && r.reason === 'conversion_1y' && r.via === via && r.age === S.age);
+    if (dup) return false;
+    pushFalnaTransition({ from: deriveFalnaState(), to: 'active', holderFrom: deriveFalnaHolder(), holderTo: deriveFalnaHolder(), cause: 'rejected', reason: 'conversion_1y', via, eventId: S.currentEventId ?? null, ...(extra || {}) });
+    say(CONVERSION_1Y_TEXT[via === 'rebind' ? 'rejoin' : via], 'result');
+    return true;
+}
+// 수여 카드를 지금 띄울 수 있는가: falnaOfferValid() 이고 1년 규칙에 막히지 않음. 막히면 표지를 지우지 않고(R3-2 가 카드 보류) 거부 기록 1건.
+function falnaOfferReady() {
+    if (!falnaOfferValid()) return false;
+    if (falnaGrantBlocked()) { noteConversion1yRejected('falna_offer'); return false; }
+    return true;
+}
+// 모드 판정의 1년 규칙 거부 사유(읽기만). 기본 가드를 통과한 경우에만 'conversion_1y' 를 돌려준다.
+function rollModeBlockReason(mode) {
+    if ((mode === 'legacy_rejoin' || mode === 'legacy_rebind') && rollModeBaseAllowed(mode) && conversionBlocked()) return 'conversion_1y';
+    return null;
 }
 
 // ── 입단 호출 모드(설계 §2.3.2). 모드는 인자로만 쓰고 S·게임 데이터에 저장하지 않는다(Q18). ──
-function rollModeAllowed(mode) {
+function rollModeAllowed(mode) { return rollModeBaseAllowed(mode) && rollModeBlockReason(mode) === null; }   // D-9 §8.1 · §8.3: P-2 · P-4 는 난수 전 1년 검사
+function rollModeBaseAllowed(mode) {
     const st = deriveFalnaState(), cp = S.conversionPending ?? null;
     const noOpen = !S.familia && !openMembershipOf();   // legacy_rejoin 전용: 열린 소속 이력이 남은 오염 unbound 거부(M4)
     if (mode === 'initial_join') return st === 'none' && cp === null && !S.familia;   // 설계 §2.3.2 그대로(열린 이력 검사 없음 — r1 단위 테스트의 오염 상태 입단 보존)
@@ -1011,6 +1096,8 @@ function applyGodReturn(mode) {
     if (!sealByGodReturn()) { syncInvariantLog.push({ kind: 'god_return_seal_rejected', at: S.age, eventId: S.currentEventId ?? null }); return false; }
     rebaseSyncAfterTransition();
     if (mode === 'seal') return true;
+    // D-9 §8.4: C1Y-4 처리값이 'same' 일 때만 후보 선택(주 난수) 전에 검사한다. 막히면 봉인만 한 것과 같은 상태로 남는다.
+    if (CONVERSION_1Y.godReturn === 'same' && conversionBlocked()) { noteConversion1yRejected('god_return'); return true; }
     const returned = (S.familiaHistory || []).filter(m => m.leftReason === 'god_returned').map(m => m.familiaId);
     const cand = pickFamiliaCandidate(undefined, { exclude: returned });
     if (!cand || !completeConversion(cand.id, 'god_returned')) { syncInvariantLog.push({ kind: 'god_return_regrant_failed', at: S.age, candidate: cand ? cand.id : null }); return false; }
@@ -1028,6 +1115,9 @@ function completeConversion(familiaId, reason) {
     if (!(S.conversionPending != null && !S.familia && (from === 'unbound' || from === 'sealed'))) return rejectFalnaTransition('active', 'precondition');
     const fam = gachaData.familias.find(f => f.id === familiaId);
     if (!fam || fam.id === 'civilian') return rejectFalnaTransition('active', 'unknown_familia');
+    // D-9 §8.5(R3-6 가): 늦은 지점 방어 검사. 정상 흐름에서는 도달하지 않는다 → 하네스 불변식 실패로 드러낸다. 상태 변경 0.
+    { const p1Exempt = reason === 'god_returned' && CONVERSION_1Y.godReturn !== 'same', h = conversionClock().lastHolder;
+      if (!p1Exempt && conversionBlocked() && h != null && h !== fam.id) { syncInvariantLog.push({ kind: 'conversion_1y_late', at: S.age, familiaId: fam.id, reason: reason || null }); return rejectFalnaTransition('active', 'conversion_1y_late'); } }
     endPatronAbsenceForTransition('completeConversion');   // A3 S3(사전 조건·목적지 검증 뒤)
     S.familia = fam; S.familiaAt = S.age;
     ensureHistory(); closeMembership('changed');
@@ -1410,6 +1500,8 @@ function rollFamilia(forcedId, mode) {
 }
 function rollFamiliaBody(forcedId, mode) {
     if (mode !== undefined && !rollModeAllowed(mode)) {
+        const why = rollModeBlockReason(mode);   // D-9: 1년 규칙으로 막힌 경우에만 reason 을 더한다(다른 거부 기록 모양은 그대로)
+        if (why) { noteConversion1yRejected(mode === 'legacy_rebind' ? 'rebind' : 'rejoin', { mode }); return false; }
         pushFalnaTransition({ from: deriveFalnaState(), to: deriveFalnaState(), holderFrom: deriveFalnaHolder(), holderTo: deriveFalnaHolder(), cause: 'rejected', mode, eventId: S.currentEventId ?? null });
         return false;
     }
@@ -1488,6 +1580,8 @@ function falnaOfferEvent() {
 // F1D4A P-8(P8-B · P8-C): 사용자 선택 반영. 소속과 팔나 상태를 따로 확인하고, 조건이 맞지 않으면 아무것도 바꾸지 않는다(진단만).
 function applyFalnaChoice(kind) {
     const mem = S.familiaHistory && S.familiaHistory[S.familiaHistory.length - 1];
+    // D-9 §8.5: 방어 검사(표지 · flags 를 바꾸기 전). 카드 보류 · 후보 제외가 있어 정상 흐름에서는 도달하지 않는다.
+    if ((kind === 'accept' || kind === 'request') && falnaGrantBlocked()) { followupDiag('falna_choice_conversion_1y', { kind }); return false; }
     if (kind === 'accept') {
         if (!falnaOfferValid()) { followupDiag('falna_choice_invalid', { kind }); return false; }
         S.falnaOfferPending = null;
@@ -1834,7 +1928,7 @@ function nextYear() {
     let resume = false, skipped = 0;
     if (reflectionResume) { if (reflectionResume.gen === lifeGen) { resume = true; skipped = reflectionResume.skipped; } reflectionResume = null; }
     $('choices').innerHTML = '';
-    if (!resume && falnaOfferValid()) { renderStats(); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 입단 직후 같은 해 수여 대기 → 해를 넘기기 전에 결정 카드
+    if (!resume && falnaOfferReady()) { renderStats(); return showEvent(falnaOfferEvent()); }   // D-9 R3-2: 1년 규칙에 막히면 카드 보류(표지 유지)   // F1D4A P-8(P8-B): 입단 직후 같은 해 수여 대기 → 해를 넘기기 전에 결정 카드
     while (true) {
       if (!resume) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
@@ -1853,12 +1947,13 @@ function nextYear() {
         if (reflectPoint) { renderStats(); return showReflection(reflectPoint, skipped); }
       }
         resume = false;
-        if (falnaOfferValid()) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 그해 사건 표시 단계에서 결정 카드(추첨 없음)
+        if (falnaOfferReady()) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 그해 사건 표시 단계에서 결정 카드(추첨 없음)
         const yearCondSnaps = new Map();   // 이번 추첨에서만 쓰는 사건 → 조건 스냅숏(후보 레코드 연결용, 매년 새로 만든다)
         const pool = EVENTS.filter(e => {
             const count = S.eventCounts[e.id] || 0;
             const last = S.lastEventPhase[e.id];
             if (e.system) return false;   // F1D4A P-8: 시스템 사건(falna_offer)은 추첨하지 않는다(대기 표지로만 표시)
+            if (e.id === 'falna_request' && falnaGrantBlocked()) return false;   // D-9 R3-5 가: 1년 규칙에 막힌 동안 다시 청하기는 후보에서 뺀다
             if (e.once && S.done.includes(e.id)) return false;
             if (!e.once && count >= (e.maxTimes || 2)) return false;
             if (last != null && S.phase - last < (e.cool || 2)) return false;
