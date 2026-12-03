@@ -160,7 +160,10 @@ test('C1/C2 [합성] rakia: 아레스 소속은 징집 제외 · ares_mobilizati
   check('C2-7 팔나 있음: 선봉(feat 있음) · 보급만 보임', J(vf) === J([J({ power: 5, feat: 1 }), J({ valis: 300, bond: 1 })]), vf);
   check('C2-8 팔나 없음: 선봉(feat 없음) · 보급만 보임(P5 DF-6b)', J(vn) === J([J({ power: 5 }), J({ valis: 300, bond: 1 })]), vn);
   const visN = () => T.G('visibleChoices(EVENTS.find(e => e.id === "ares_mobilization")).length');
-  T.G('S.bond = 49; S.hp = 90'); check('C2-9 인연도 49(기준 미만) · hp 충분: 선봉 숨김 · 보급만', visN() === 1);
+  T.G('S.bond = 49; S.hp = 90'); check('C2-9 비팔나판 인연도 49(기준 미만) · hp 충분: 선봉 숨김 · 보급만', visN() === 1);
+  T.G("S.flags = S.flags.concat(['falna'])"); T.G('S.bond = 49; S.hp = 90'); check('C2-9b 팔나판 인연도 49 · hp 충분: 선봉 숨김 · 보급만(QA1 수정본 검수 수정 1)', visN() === 1);
+  T.G('S.bond = 80; S.hp = 25'); check('C2-10b 팔나판 인연도 충분 · hp 25: 선봉 숨김', visN() === 1);
+  T.G("S.flags = S.flags.filter(f => f !== 'falna')");
   T.G('S.bond = 80; S.hp = 25'); check('C2-10 인연도 충분 · hp 25: 선봉 숨김(실패 hp −25 로 이 사건에서 사망하지 않게)', visN() === 1);
   T.G('S.bond = 80; S.hp = 90'); check('C2-11 인연도 · hp 충분: 선봉(동료들의 부탁) · 보급', visN() === 2 && T.G('visibleChoices(EVENTS.find(e => e.id === "ares_mobilization"))[0].label') === '동료들의 부탁으로 선봉에 선다');
   check('C2-12 선봉 두 판 모두 min { bond: 50, hp: 26 }', J(T.G('EVENTS.find(e => e.id === "ares_mobilization").choices.slice(0, 2).map(c => c.cond.min)')) === J([{ bond: 50, hp: 26 }, { bond: 50, hp: 26 }]));

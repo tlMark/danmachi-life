@@ -16,6 +16,9 @@ const MUT = [
   ['M12 JSON.parse 복사로 되돌림(하네스 영역 결함)', 'script.js', 'const D = P3N1_DATA, copy = p3n1Copy, ev =', 'const D = P3N1_DATA, copy = v => JSON.parse(JSON.stringify(v)), ev ='],
   ['M13 선봉 인연도 조건 누락(팔나판)', 'events.js', "cond: { flags: ['falna'], min: { bond: 50, hp: 26 } }", "cond: { flags: ['falna'], min: { hp: 26 } }"],
   ['M14 선봉 hp 하한 누락(비팔나판)', 'events.js', "cond: { noFlags: ['falna'], min: { bond: 50, hp: 26 } }", "cond: { noFlags: ['falna'], min: { bond: 50 } }"],
+  // ChatGPT 1차 QA1 수정본 검수(2026-12-04) 수정 1: 조건 하나씩 · 판 하나씩 독립 변이(M13 · M14 와 짝)
+  ['M15 선봉 hp 하한 누락(팔나판)', 'events.js', "cond: { flags: ['falna'], min: { bond: 50, hp: 26 } }", "cond: { flags: ['falna'], min: { bond: 50 } }"],
+  ['M16 선봉 인연도 조건 누락(비팔나판)', 'events.js', "cond: { noFlags: ['falna'], min: { bond: 50, hp: 26 } }", "cond: { noFlags: ['falna'], min: { hp: 26 } }"],
   ['M11 관문 기본값 켜짐', 'script.js', "const P3N1_GATES = { regionFilter: false,", "const P3N1_GATES = { regionFilter: true,"]
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
