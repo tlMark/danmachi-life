@@ -13,6 +13,7 @@ const MUT = [
   ['M8 C2 비팔나판에도 위업', 'events.js', "ok: { text: '맨 앞에서 버텨 내고 살아 돌아왔다.', fx: { power: 5 } }", "ok: { text: '맨 앞에서 버텨 내고 살아 돌아왔다.', fx: { power: 5, feat: 1 } }"],
   ['M9 C6 고용처를 지우지 않음', 'script.js', "    S.employer = null;\n    sayDomOnly(text, 'result');", "    sayDomOnly(text, 'result');"],
   ['M10 C6 setJob 일괄 해제로 구현', 'script.js', "    if (previous !== job) S.jobSince = S.age;", "    if (previous !== job) { S.jobSince = S.age; S.employer = null; }"],
+  ['M12 JSON.parse 복사로 되돌림(하네스 영역 결함)', 'script.js', 'const D = P3N1_DATA, copy = p3n1Copy, ev =', 'const D = P3N1_DATA, copy = v => JSON.parse(JSON.stringify(v)), ev ='],
   ['M11 관문 기본값 켜짐', 'script.js', "const P3N1_GATES = { regionFilter: false,", "const P3N1_GATES = { regionFilter: true,"]
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

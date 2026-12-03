@@ -223,4 +223,33 @@ test('ALL [실제 진행] 관문 5개 모두 켬 · 시드 60개 생애 완주 �
   console.log('INFO ALL 관측(사건을 1회 이상 본 생애 수): ' + J(seen));
 });
 
+// ── 실제 시뮬레이터 하네스(test_runner.js)에서 관문 켬: 48k 측정 1차(2026-12-03)에서 JSON.parse 복사본이 하네스의 다른 영역 프로토타입을 가져 사건 조건 형식 오류(event_cond_malformed)로
+//    새 사건이 한 번도 나오지 않은 결함을 잡는 회귀 시험. 임시 사본의 관문 줄만 치환해 SIM_RUNS 소량으로 돌린다. ──
+test('RUN [실제 진행 · 시뮬레이터 하네스] 관문 5개 켬 · test_runner 300생애 × 2시드: 불변식 통과 · 새 사건 발생 · 형식 오류 0', () => {
+  const fs = require('fs'), os = require('os'), path = require('path'), { spawnSync } = require('child_process');
+  const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p3n1run-'));
+  try {
+    const repo = path.join(__dirname, '..');   // 게임 파일은 root(변이 사본일 수 있음), 하네스(tests · test_runner.js)는 이 저장소에서 가져온다
+    for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core']) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+    for (const f of ['tests', 'test_runner.js']) fs.cpSync(path.join(repo, f), path.join(dir, f), { recursive: true });
+    const sp = path.join(dir, 'script.js'), src = fs.readFileSync(sp, 'utf8');
+    check('RUN-0 임시 사본의 관문 줄 1회 일치', src.split(GATE_LINE).length - 1 === 1);
+    fs.writeFileSync(sp, src.replace(GATE_LINE, gatePatch(ALL)[0][2]));
+    for (const seed of ['777', '20261104']) {
+      const r = spawnSync(process.execPath, [path.join(dir, 'test_runner.js')], { env: { ...process.env, SIM_RUNS: '300', SIM_SEED: seed, FORCE_COLOR: '0' }, encoding: 'utf8', maxBuffer: 64 << 20 });
+      const o = r.stdout + r.stderr, line = k => (o.match(new RegExp('^' + k + ':\\s*(.*)$', 'm')) || [])[1] || '';
+      const never = line('neverFiredEvents').split(/[,\s]+/);
+      check(`RUN-1 seed ${seed}: 종료 0 · 예외 0 · allInvariantsPassed true`, r.status === 0 && line('runtimeExceptions').trim() === '0' && line('allInvariantsPassed').trim() === 'true', [r.status, line('invariantFailures')]);
+      check(`RUN-2 seed ${seed}: local_tavern · ares_mobilization 이 미발생 목록에 없음`, !never.includes('local_tavern') && !never.includes('ares_mobilization'), never);
+      check(`RUN-3 seed ${seed}: event_cond_malformed 진단 0`, !/event_cond_malformed/.test(line('invariantFailures')), line('invariantFailures'));
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+test('RUN-S [정적] applyP3N1Gates 는 JSON.parse 로 복사하지 않음(영역 안전 복사 p3n1Copy)', () => {
+  const src = require('fs').readFileSync(require('path').join(process.env.F1_GAME_ROOT || require('path').join(__dirname, '..'), 'script.js'), 'utf8');
+  const body = src.slice(src.indexOf('function applyP3N1Gates('), src.indexOf('if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();'));
+  check('RUN-S1 반영 함수 안에 JSON.parse 0 · copy = p3n1Copy', !/JSON\.parse/.test(body) && /copy = p3n1Copy/.test(body));
+});
+
 R.finish('p3n1_gates_test');

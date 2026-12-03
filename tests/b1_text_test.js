@@ -58,7 +58,8 @@ test('B1-T4 [정적] C5 · C7 · F4 · C9 승인 문구 값', () => {
 });
 
 // C9-문구: 합격한 파밀리아별 문구. 후보는 시험이 고정한다(격리 사본에서 pickFamiliaCandidate 첫 인자만 치환 — forcedId 경로는 추가 난수 없음).
-const FORCE = [['script.js', 'const cand = pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias() });', 'const cand = pickFamiliaCandidate(globalThis.__forceFam, { exclude: recruitExcludedFamilias() });']];
+// P3/N1 묶음 2(v51) 의도적 시험 변경: applyRecruit 후보 줄에 C9 필터(recruitHomeExcluded, 관문 꺼지면 빈 목록)가 붙어 치환 원문만 맞춤. 강제 후보 · 제외 동작은 그대로
+const FORCE = [['script.js', 'const cand = pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias().concat(recruitHomeExcluded()) });', 'const cand = pickFamiliaCandidate(globalThis.__forceFam, { exclude: recruitExcludedFamilias().concat(recruitHomeExcluded()) });']];
 function joinAs(famId) {
   const { T, s } = prep({ age: 15, ctx: { patch: FORCE } }); forceOutcome(T, 'accepted');
   T.G(`globalThis.__forceFam = ${J(famId)}; globalThis.__cc = EVENTS.find(e => e.id === 'career_choice'); globalThis.__ch = globalThis.__cc.choices.find(c => c.label === '모험자 파밀리아에 들어간다');`);

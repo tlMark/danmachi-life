@@ -1037,10 +1037,12 @@ function leaveEmployerByChoice() {
 }
 // P3/N1 묶음 2 ~ 4 데이터 반영(관문을 켤 때만). 같은 실행에서 두 번 반영하지 않는다. 데이터는 events.js P3N1_DATA(깊은 복사해서 넣는다).
 let p3n1Applied = false;
+// 깊은 복사: 배열 · 일반 객체 · 원시값만. 이 스크립트 영역의 [] · {} 로 새로 만든다(JSON.parse 는 하네스가 다른 영역의 JSON 을 넘기면 프로토타입이 달라져 사건 조건 형식 검사(LUCK-15)에 걸린다).
+function p3n1Copy(v) { if (Array.isArray(v)) { const a = []; for (const x of v) a.push(p3n1Copy(x)); return a; } if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k] = p3n1Copy(v[k]); return o; } return v; }
 function applyP3N1Gates(G = P3N1_GATES) {
     if (p3n1Applied) return false;
     p3n1Applied = true;
-    const D = P3N1_DATA, copy = v => JSON.parse(JSON.stringify(v)), ev = id => { const e = EVENTS.find(x => x.id === id); if (!e) throw new Error('P3N1: 사건 없음 ' + id); return e; };
+    const D = P3N1_DATA, copy = p3n1Copy, ev = id => { const e = EVENTS.find(x => x.id === id); if (!e) throw new Error('P3N1: 사건 없음 ' + id); return e; };
     if (G.localTavern) {
         const t = ev('tavern');
         t.cond.atSiteOf = 'hostess';
