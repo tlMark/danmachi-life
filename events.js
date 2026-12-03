@@ -444,9 +444,11 @@ const P3N1_DATA = Object.freeze({
     // 묶음 2 C4: lost_child 의 라키아 위치용 선택지(맨 뒤에 추가). [0] 길드 선택지에는 atSiteOf:'guild' 를 붙인다.
     lostChildGuard: { label: '현지 경비대에 도움을 요청해 보호자를 찾는다', cond: { locationIn: ['rakia'] }, text: '아이를 가족에게 돌려보냈고 경비대원의 감사 인사를 받았다.', fx: { bond: 5 } },
     // 묶음 3 C2 가: 아레스 병사 동원(soldier_patrol 선례: w 18 · cool 3 · maxTimes 2). P5 DF-6b 규칙으로 선봉은 팔나판(위업 있음) · 비팔나판(위업 없음)으로 나눈다.
+    //   선봉은 인연도가 높을 때만(사용자 결정 2026-12-04: 동료들이 부탁할 때만 영웅적 선택지). bond ≥ 50 은 게임 고유 기준(관문 켠 측정에서 동원 시점 bond 중앙값 35 · 상위 25% 53).
+    //   hp ≥ 26 = 실패(hp −25)로 이 사건에서 사망하지 않게 하는 하한(A1 city_disaster 와 같은 방식, 작성자 권장).
     aresMobilization: { id: 'ares_mobilization', w: 18, cool: 3, maxTimes: 2, cond: { age: [18, 60], residenceIn: ['rakia'], familiaIn: ['ares'], job: ['soldier'] }, text: '아레스 파밀리아에 출정 명령이 내려졌다.', choices: [
-        { label: '선봉에 선다', cond: { flags: ['falna'] }, chance: { p: 0.55, stat: 'power', per: 0.003, ok: { text: '맨 앞에서 적진을 무너뜨리고 돌아왔다.', fx: { power: 5, feat: 1 } }, fail: { text: '격전 속에서 크게 다쳤다.', fx: { hp: -25 } } } },
-        { label: '선봉에 선다', cond: { noFlags: ['falna'] }, chance: { p: 0.55, stat: 'power', per: 0.003, ok: { text: '맨 앞에서 버텨 내고 살아 돌아왔다.', fx: { power: 5 } }, fail: { text: '격전 속에서 크게 다쳤다.', fx: { hp: -25 } } } },
+        { label: '동료들의 부탁으로 선봉에 선다', cond: { flags: ['falna'], min: { bond: 50, hp: 26 } }, chance: { p: 0.55, stat: 'power', per: 0.003, ok: { text: '맨 앞에서 적진을 무너뜨리고 돌아왔다.', fx: { power: 5, feat: 1 } }, fail: { text: '격전 속에서 크게 다쳤다.', fx: { hp: -25 } } } },
+        { label: '동료들의 부탁으로 선봉에 선다', cond: { noFlags: ['falna'], min: { bond: 50, hp: 26 } }, chance: { p: 0.55, stat: 'power', per: 0.003, ok: { text: '맨 앞에서 버텨 내고 살아 돌아왔다.', fx: { power: 5 } }, fail: { text: '격전 속에서 크게 다쳤다.', fx: { hp: -25 } } } },
         { label: '후방 보급을 맡는다', text: '보급로를 지켜 낸 공으로 수당을 받았다.', fx: { valis: 300, bond: 1 } }] },
     // 묶음 4 C6 가: 고용 종료 효과를 붙일 선택지(사건 id, 선택지 번호). 직업은 선택지의 기존 job 효과대로 바뀌고, 고용처만 따로 지운다.
     employEndTargets: [['retire', 0], ['retire', 1], ['career_pivot', 1], ['career_pivot', 2]],

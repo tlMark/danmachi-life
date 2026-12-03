@@ -35,6 +35,10 @@ jobs:
           echo "===== failed_steps (이번) ====="; cat wout/p1/failed_steps.txt
           echo "===== 기준선 생성 때 실패 목록과의 차이(없으면 역사적 비교만 실패) ====="
           diff <(sort "$BL") <(sort wout/p1/failed_steps.txt) | tee wout/failed_vs_baseline.diff; true
+          # QA1 수정 2(2026-12-04): 실패 목록이 기준선 생성 때의 역사적 비교 목록과 다르거나 기록이 없으면 이 작업을 실패로 끝낸다(artifact 는 아래 if: always() 로 보존)
+          if [ ! -f wout/p1/failed_steps.txt ]; then echo "판정: 실패 목록 없음(p1_verify 미완료)"; exit 1; fi
+          if [ -s wout/failed_vs_baseline.diff ]; then echo "판정: 기준선 실패 목록과 다름"; exit 1; fi
+          echo "판정: 기준선 실패 목록과 같음(역사적 비교만 실패)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,12 +67,17 @@ jobs:
           if [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 40a7c7a 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 40a7c7a 와 32/32 같음" | tee -a wout/env.txt; fi
           cat wout/48k_vs_baseline.diff; cat wout/48k_run.out
           echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
+          # QA1 수정 2: 16개 구성 중 하나라도 exit≠0 이거나 기준선과 다르면 실패(측정 작업은 needs 로 함께 멈춘다)
+          if grep -Eq 'exit=[1-9]|exit=null' wout/48k_run.out || [ "$(grep -c 'exit=0' wout/48k_run.out)" != 16 ]; then echo "판정: run48k 하위 실행 실패"; exit 1; fi
+          if [ -s wout/48k_vs_baseline.diff ]; then echo "판정: 기준선 40a7c7a 와 다름"; exit 1; fi
       - uses: actions/upload-artifact@v4   # 측정 작업(measure)이 비교 대상으로 내려받는 깨끗한 사본 48k 출력
+        if: always()
         with:
           name: linux-verify-48k-clean
           path: wout/48k/
           retention-days: 3
       - name: drop life dumps before summary upload
+        if: always()
         run: rm -f wout/48k/life_*.json   # 생애별 기록 JSON 은 위 clean artifact 에만 둔다
       - uses: actions/upload-artifact@v4
         if: always()
@@ -98,8 +107,10 @@ jobs:
       - name: measurement copy 48k
         run: |
           set +e
-          if [ -f .github/long-run-extra.sh ]; then bash .github/long-run-extra.sh ${{ matrix.variant }} "$PWD/mout" "$PWD/clean48k"; echo "long-run-extra exit=$?"; else echo "long-run-extra.sh 없음 — 건너뜀"; mkdir -p mout; fi
+          rc=0
+          if [ -f .github/long-run-extra.sh ]; then bash .github/long-run-extra.sh ${{ matrix.variant }} "$PWD/mout" "$PWD/clean48k"; rc=$?; echo "long-run-extra exit=$rc"; else echo "long-run-extra.sh 없음 — 건너뜀"; mkdir -p mout; fi
           rm -f mout/48k/life_*.json
+          exit $rc   # QA1 수정 2: 하위 명령 실패를 작업 실패로 전파(artifact 는 아래 if: always() 로 보존)
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -152,13 +152,42 @@ test('C1/C2 [합성] rakia: 아레스 소속은 징집 제외 · ares_mobilizati
   setFamilia(T, 'loki'); check('C2-4 다른 소속 → 거짓', ma() === false);
   setFamilia(T, 'ares'); place(T, { res: 'orario' }); check('C2-5 거주 orario → 거짓(위치가 아니라 거주지 조건)', ma() === false);
   place(T, { res: 'rakia' }); T.G("setJob('merchant')"); check('C2-6 직업 병사 아님 → 거짓', ma() === false);
-  T.G("setJob('soldier')");
+  T.G("setJob('soldier')"); T.G('S.bond = 50; S.hp = 26');   // 선봉 조건(사용자 결정 2026-12-04): bond ≥ 50 · hp ≥ 26 의 경계값
   T.G("S.flags = S.flags.filter(f => f !== 'falna').concat(['falna'])");
   const vf = T.G('visibleChoices(EVENTS.find(e => e.id === "ares_mobilization")).map(c => J2(c))'.replace('J2(c)', 'JSON.stringify(c.chance ? c.chance.ok.fx : c.fx)'));
   T.G("S.flags = S.flags.filter(f => f !== 'falna')");
   const vn = T.G('visibleChoices(EVENTS.find(e => e.id === "ares_mobilization")).map(c => JSON.stringify(c.chance ? c.chance.ok.fx : c.fx))');
   check('C2-7 팔나 있음: 선봉(feat 있음) · 보급만 보임', J(vf) === J([J({ power: 5, feat: 1 }), J({ valis: 300, bond: 1 })]), vf);
   check('C2-8 팔나 없음: 선봉(feat 없음) · 보급만 보임(P5 DF-6b)', J(vn) === J([J({ power: 5 }), J({ valis: 300, bond: 1 })]), vn);
+  const visN = () => T.G('visibleChoices(EVENTS.find(e => e.id === "ares_mobilization")).length');
+  T.G('S.bond = 49; S.hp = 90'); check('C2-9 인연도 49(기준 미만) · hp 충분: 선봉 숨김 · 보급만', visN() === 1);
+  T.G('S.bond = 80; S.hp = 25'); check('C2-10 인연도 충분 · hp 25: 선봉 숨김(실패 hp −25 로 이 사건에서 사망하지 않게)', visN() === 1);
+  T.G('S.bond = 80; S.hp = 90'); check('C2-11 인연도 · hp 충분: 선봉(동료들의 부탁) · 보급', visN() === 2 && T.G('visibleChoices(EVENTS.find(e => e.id === "ares_mobilization"))[0].label') === '동료들의 부탁으로 선봉에 선다');
+  check('C2-12 선봉 두 판 모두 min { bond: 50, hp: 26 }', J(T.G('EVENTS.find(e => e.id === "ares_mobilization").choices.slice(0, 2).map(c => c.cond.min)')) === J([{ bond: 50, hp: 26 }, { bond: 50, hp: 26 }]));
+});
+
+// ── QA1 차단 1(2026-12-04): 선봉 실패(hp −25)로 사망하지 않음 · 경계 hp 25/26 · 팔나/비팔나 · 실패 뒤 생애 계속 ──
+test('C2F [합성] 선봉 실패 경계: hp 25 이하 숨김 · hp 26 실패 → hp 1 · 사망 없음 · 다음 해 진행', () => {
+  for (const falna of [true, false]) {
+    const tag = falna ? '팔나판' : '비팔나판';
+    const { T } = prepOn(['rakia'], { age: 30 });
+    setFamilia(T, 'ares'); T.G("setJob('soldier')"); place(T, { loc: 'rakia', res: 'rakia' });
+    T.G(falna ? "S.flags = S.flags.filter(f => f !== 'falna').concat(['falna'])" : "S.flags = S.flags.filter(f => f !== 'falna')");
+    const vis = () => T.G('visibleChoices(EVENTS.find(e => e.id === "ares_mobilization")).map(c => c.label)');
+    for (const hp of [1, 10, 25]) { T.G(`S.bond = 90; S.hp = ${hp}`); check(`C2F-1 ${tag} hp ${hp}: 선봉 숨김(보급만)`, J(vis()) === J(['후방 보급을 맡는다']), vis()); }
+    T.G('S.bond = 90; S.hp = 26');
+    T.G("globalThis.__am = EVENTS.find(e => e.id === 'ares_mobilization'); showEvent(globalThis.__am);");
+    const btn = T.buttons().find(b => b.textContent === '동료들의 부탁으로 선봉에 선다');
+    check(`C2F-2 ${tag} hp 26: 화면에 선봉 버튼 있음`, !!btn, T.buttons().map(b => b.textContent));
+    T.G('globalThis.__mr = Math.random; Math.random = () => 0.999');   // [합성] 성공 확률 상한 0.95 를 넘는 값 → 실패 확정
+    btn.onclick();
+    T.G('Math.random = globalThis.__mr');
+    const st = T.G('({ hp: S.hp, cause: S.cause, log: S.logHistory.slice(-3).map(h => h.text) })');
+    check(`C2F-3 ${tag} hp 26 실패: hp = 1 · 사인 없음 · 실패 문구 기록`, st.hp === 1 && !st.cause && st.log.some(t => t.includes('격전 속에서 크게 다쳤다.')), st);
+    const age0 = T.G('S.age'); let g = 0;
+    while (T.G('S.age') < age0 + 2 && !T.G('S.cause') && g++ < 50) { const u = T.buttons().filter(b => typeof b.onclick === 'function'); if (!u.length) break; u[u.length - 1].onclick(); }
+    check(`C2F-4 ${tag}: 실패 뒤 생애가 이어져 2년 이상 진행(사망 아님)`, T.G('S.age') >= age0 + 2 || (T.G('S.cause') && !/격전 속에서/.test(T.G('S.cause'))), [age0, T.G('S.age'), T.G('S.cause')]);
+  }
 });
 
 // ── C6 가: 고용 종료 ──
