@@ -434,3 +434,21 @@ const EVENTS = [
         { label: '주신에게 팔나를 청한다', text: '주신은 기다렸다는 듯 웃으며 등을 보이라고 했다.', fx: { falnaRequest: true } },
         { label: '지금처럼 지낸다', text: '은혜 없이도 지금의 삶이 나쁘지 않다고 생각했다.' }] }
 ];
+
+// ── P3/N1 묶음 2 ~ 4 데이터(사용자 승인 2026-12-03 DECISION_LOG v51, 요청서 P3N1_DECISION_REQUEST_r3). 결과가 바뀌는 데이터라 script.js 의 P3N1_GATES 를 켤 때만
+//    applyP3N1Gates() 가 EVENTS · EVENT_AREA 에 반영한다. 관문이 모두 꺼져 있으면 EVENTS · EVENT_AREA 는 이전과 바이트 같다. 문구 · 수치는 모두 게임 고유.
+const P3N1_DATA = Object.freeze({
+    // 묶음 2 C3 · C3-K 가: 오라리오 밖 현재 위치(전체 지역 − orario). 지역이 늘면 시험(P3N1-T)이 실패해 목록 갱신을 강제한다.
+    localTavernRegions: ['rakia', 'melen', 'far_east', 'telskyura', 'elven_forest', 'unknown'],
+    localTavernText: '저녁에 동네 주점 앞을 지나게 되었다.',   // 선택지 · 효과 · 나이 조건 · 가중치는 tavern 을 그대로 복사한다(새 수치 없음)
+    // 묶음 2 C4: lost_child 의 라키아 위치용 선택지(맨 뒤에 추가). [0] 길드 선택지에는 atSiteOf:'guild' 를 붙인다.
+    lostChildGuard: { label: '현지 경비대에 도움을 요청해 보호자를 찾는다', cond: { locationIn: ['rakia'] }, text: '아이를 가족에게 돌려보냈고 경비대원의 감사 인사를 받았다.', fx: { bond: 5 } },
+    // 묶음 3 C2 가: 아레스 병사 동원(soldier_patrol 선례: w 18 · cool 3 · maxTimes 2). P5 DF-6b 규칙으로 선봉은 팔나판(위업 있음) · 비팔나판(위업 없음)으로 나눈다.
+    aresMobilization: { id: 'ares_mobilization', w: 18, cool: 3, maxTimes: 2, cond: { age: [18, 60], residenceIn: ['rakia'], familiaIn: ['ares'], job: ['soldier'] }, text: '아레스 파밀리아에 출정 명령이 내려졌다.', choices: [
+        { label: '선봉에 선다', cond: { flags: ['falna'] }, chance: { p: 0.55, stat: 'power', per: 0.003, ok: { text: '맨 앞에서 적진을 무너뜨리고 돌아왔다.', fx: { power: 5, feat: 1 } }, fail: { text: '격전 속에서 크게 다쳤다.', fx: { hp: -25 } } } },
+        { label: '선봉에 선다', cond: { noFlags: ['falna'] }, chance: { p: 0.55, stat: 'power', per: 0.003, ok: { text: '맨 앞에서 버텨 내고 살아 돌아왔다.', fx: { power: 5 } }, fail: { text: '격전 속에서 크게 다쳤다.', fx: { hp: -25 } } } },
+        { label: '후방 보급을 맡는다', text: '보급로를 지켜 낸 공으로 수당을 받았다.', fx: { valis: 300, bond: 1 } }] },
+    // 묶음 4 C6 가: 고용 종료 효과를 붙일 선택지(사건 id, 선택지 번호). 직업은 선택지의 기존 job 효과대로 바뀌고, 고용처만 따로 지운다.
+    employEndTargets: [['retire', 0], ['retire', 1], ['career_pivot', 1], ['career_pivot', 2]],
+});
+

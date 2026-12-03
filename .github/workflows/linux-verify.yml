@@ -1,7 +1,7 @@
 # Linux 긴 실행(p1_verify 전체 · 깨끗한 사본 48k · 측정 사본 추가 실행). 사용자 결정 2026-12-03 "긴 실행은 GitHub 에서, 작업 브랜치로".
 # 게임 코드를 바꾸지 않는다. 결과는 artifact(linux-verify-p1 · linux-verify-48k)로 남긴다.
 # 실행 조건: claude/** 작업 브랜치에서 .github/linux-verify.trigger 가 바뀐 push, 또는 수동 실행(workflow_dispatch, 기본 브랜치에 이 파일이 있을 때).
-# 측정 사본: 브랜치에 .github/long-run-extra.sh 가 있으면 48k 작업 끝에 `bash .github/long-run-extra.sh <출력 폴더>` 로 실행한다(관문 켠 측정 사본 48k 등).
+# 측정 사본: 브랜치에 .github/long-run-extra.sh 가 있으면 measure 작업(변형 matrix)이 `bash .github/long-run-extra.sh <변형> <출력> <깨끗한 48k>` 로 실행한다(관문 켠 측정 사본 48k).
 name: linux-verify
 on:
   workflow_dispatch:
@@ -28,7 +28,8 @@ jobs:
           set +e
           mkdir -p wout
           echo "node $(node --version) · $(uname -a) · $(git rev-parse HEAD) · $(date -u +%FT%TZ)" | tee wout/env.txt
-          bash tests/p1_verify.sh wout/p1 > wout/p1.out 2>&1; echo "p1_verify exit=$?" | tee -a wout/env.txt
+          bash tests/p1_verify.sh "$PWD/wout/p1" < /dev/null > wout/p1.out 2>&1; echo "p1_verify exit=$?" | tee -a wout/env.txt   # stdin 을 /dev/null 로 연다(러너의 닫힌 stdin 은 vr__platform_check 의 /dev/fd/0 확인에 걸린다)
+          echo "===== p1.out 끝 80줄 ====="; tail -80 wout/p1.out
           echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
           BL=logs/baseline_main_40a7c7a/verify_after_creation/failed_steps.txt
           echo "===== failed_steps (이번) ====="; cat wout/p1/failed_steps.txt
@@ -60,11 +61,47 @@ jobs:
           BL=logs/baseline_main_40a7c7a/48k_SHA256SUMS.txt
           diff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | sort -k2) <(awk '{print $1, $2}' wout/48k_SHA256SUMS.txt) > wout/48k_vs_baseline.diff
           if [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 40a7c7a 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 40a7c7a 와 32/32 같음" | tee -a wout/env.txt; fi
-          if [ -f .github/long-run-extra.sh ]; then bash .github/long-run-extra.sh "$PWD/wout/extra" > wout/extra.out 2>&1; echo "long-run-extra exit=$?" | tee -a wout/env.txt; fi
-          rm -f wout/48k/life_*.json wout/extra/*/life_*.json 2>/dev/null   # 생애별 기록 JSON 은 크기 때문에 올리지 않는다(SHA 만 남김)
+          cat wout/48k_vs_baseline.diff; cat wout/48k_run.out
           echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
+      - uses: actions/upload-artifact@v4   # 측정 작업(measure)이 비교 대상으로 내려받는 깨끗한 사본 48k 출력
+        with:
+          name: linux-verify-48k-clean
+          path: wout/48k/
+          retention-days: 3
+      - name: drop life dumps before summary upload
+        run: rm -f wout/48k/life_*.json   # 생애별 기록 JSON 은 위 clean artifact 에만 둔다
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: linux-verify-48k
           path: wout/
+  measure:
+    # 관문 켠 측정 사본 48k(.github/long-run-extra.sh 가 있을 때만). 변형마다 따로 실행하고 깨끗한 사본 출력과 비교한다. 결과는 작업 로그에도 그대로 찍는다.
+    needs: run48k
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [b2, b3, b4, all]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-verify-48k-clean
+          path: clean48k
+      - name: measurement copy 48k
+        run: |
+          set +e
+          if [ -f .github/long-run-extra.sh ]; then bash .github/long-run-extra.sh ${{ matrix.variant }} "$PWD/mout" "$PWD/clean48k"; echo "long-run-extra exit=$?"; else echo "long-run-extra.sh 없음 — 건너뜀"; mkdir -p mout; fi
+          rm -f mout/48k/life_*.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-verify-measure-${{ matrix.variant }}
+          path: mout/
