@@ -1,0 +1,101 @@
+===== compare48k (b4) =====
+# 48,000생애 전후 비교 — A = js1 기준(base_instr), B = F-1 구현(impl). 4시드(20261104, 777, 314159, 8675309) × 4모드(physical, calendar, off, newborn_parent_familia) × 3,000
+
+## 구성별 lifeDigest·생애별 대조
+구성 | A lifeDigest | B lifeDigest | 첫 거절·차단 생애(A) | 첫 불일치 생애 | 그 이전 전부 동일 | 첫 불일치 = 첫 거절·차단 | 순번 동일 생애 수
+physical/20261104 | 3696899557 | 3696899557 | 17 | -1 | true | false | 3000/3000
+physical/777 | 2094710612 | 2094710612 | 4 | -1 | true | false | 3000/3000
+physical/314159 | 500106304 | 500106304 | 7 | -1 | true | false | 3000/3000
+physical/8675309 | 3833677726 | 3833677726 | 4 | -1 | true | false | 3000/3000
+calendar/20261104 | 2819804634 | 2819804634 | 17 | -1 | true | false | 3000/3000
+calendar/777 | 253944653 | 253944653 | 4 | -1 | true | false | 3000/3000
+calendar/314159 | 617905481 | 617905481 | 7 | -1 | true | false | 3000/3000
+calendar/8675309 | 1900399816 | 1900399816 | 4 | -1 | true | false | 3000/3000
+off/20261104 | 2280305402 | 2280305402 | 21 | -1 | true | false | 3000/3000
+off/777 | 1894427982 | 1894427982 | 15 | -1 | true | false | 3000/3000
+off/314159 | 2913526973 | 2913526973 | 10 | -1 | true | false | 3000/3000
+off/8675309 | 2321158909 | 2321158909 | 4 | -1 | true | false | 3000/3000
+newborn_parent_familia/20261104 | 1922135296 | 1922135296 | 17 | -1 | true | false | 3000/3000
+newborn_parent_familia/777 | 3680402221 | 3680402221 | 6 | -1 | true | false | 3000/3000
+newborn_parent_familia/314159 | 4029412156 | 4029412156 | 11 | -1 | true | false | 3000/3000
+newborn_parent_familia/8675309 | 2365831457 | 2365831457 | 72 | -1 | true | false | 3000/3000
+
+## 통합 지표(§3.6)
+지표 | A(js1) | B(F-1)
+생애 수(완료) | 48000 (48000) | 48000 (48000)
+런타임 예외 / 불변식 통과 구성 | 0 / 16/16 | 0 / 16/16
+소속 이력 생애 | 26320 (54.83%) | 26320 (54.83%)
+팔나 이력 생애 | 26242 (54.67%) | 26242 (54.67%)
+일반 지원 생애 / 거절 경험 생애 | 23905 / 5613 (23.48%) | 23905 / 5613 (23.48%)
+일반 지원 건수 / scout 직접 입단 | 24370 / 5923 | 24370 / 5923
+차단 cooldown / lifetime_cap | 363 / 0 | 363 / 0
+join_hard 거절·차단 경험 생애 | 3557 | 3557
+생애 말 supporter 직업 / supporter 플래그 | 499 / 539 | 499 / 539
+사건 발생 생애: join_hard | 23096 | 23096
+사건 발생 생애: join | 21207 | 21207
+사건 발생 생애: career_choice | 15604 | 15604
+사건 발생 생애: latejoin | 11888 | 11888
+사건 발생 생애: supporter_scorn | 14814 | 14814
+사건 발생 생애: free_supporter_route | 4436 | 4436
+사건 발생 생애: buy_dual_potion | 2891 | 2891
+후속 선택 표시(러너는 stay 고정) / 서포터 선택지 노출 | 3557 / 3419 | 3557 / 3419
+F-1 러너 불변식 위반 합계 | 0 | 0
+
+## 생애 말 직업 분포
+직업 | A | B | 차이
+adventurer | 1800 | 1800 | 0
+blacksmith | 101 | 101 | 0
+child | 118 | 118 | 0
+farmer | 71 | 71 | 0
+guild_staff | 8 | 8 | 0
+healer | 70 | 70 | 0
+merchant | 1285 | 1285 | 0
+retired | 43805 | 43805 | 0
+soldier | 233 | 233 | 0
+supporter | 499 | 499 | 0
+waitstaff | 10 | 10 | 0
+===== p3n1_stats (b4) =====
+항목                                             A 깨끗     B 측정     차이
+lives                                         48000    48000        0
+completed                                     48000    48000        0
+exc                                               0        0        0
+invOk                                            16       16        0
+gateViol                                          0        0        0
+falnaLives                                    26242    26242        0
+famLives                                      26320    26320        0
+ev 생애수 tavern                                 46025    46025        0
+ev 생애수 local_tavern                               0        0        0
+ev 생애수 lost_child                             46016    46016        0
+ev 생애수 conscript                               8686     8686        0
+ev 생애수 soldier_patrol                          8082     8082        0
+ev 생애수 ares_mobilization                          0        0        0
+ev 생애수 retire                                 44577    44577        0
+ev 생애수 career_pivot                           45315    45315        0
+ev 생애수 join                                   21207    21207        0
+ev 생애수 join_hard                              23096    23096        0
+ev 생애수 career_choice                          15604    15604        0
+입단(familiaJoins) ares                          7254     7254        0
+입단(familiaJoins) freya                         2013     2013        0
+입단(familiaJoins) ganesha                       4253     4253        0
+입단(familiaJoins) hephaestus                    2911     2911        0
+입단(familiaJoins) hestia                          38       38        0
+입단(familiaJoins) kali                          2216     2216        0
+입단(familiaJoins) loki                          2010     2010        0
+최종 직업 adventurer                               1800     1800        0
+최종 직업 blacksmith                                101      101        0
+최종 직업 child                                     118      118        0
+최종 직업 farmer                                     71       71        0
+최종 직업 guild_staff                                 8        8        0
+최종 직업 healer                                     70       70        0
+최종 직업 merchant                                 1285     1285        0
+최종 직업 retired                                 43805    43805        0
+최종 직업 soldier                                   233      233        0
+최종 직업 supporter                                 499      499        0
+최종 직업 waitstaff                                  10       10        0
+종료 사유 event                                    1067     1067        0
+종료 사유 hp                                       3436     3436        0
+종료 사유 natural                                 43497    43497        0
+조직 합류 guild:guild_staff->guild_staff            663      663        0
+조직 합류 hostess:waitstaff->waitstaff              713      713        0
+미발생(파일 수) falna_request                          16       16        0
+end=2026-12-03T14:47:19Z
