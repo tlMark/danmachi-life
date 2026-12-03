@@ -140,3 +140,14 @@
 
 - 수용(ChatGPT): 관문 끔 결과 불변 근거, D1 팔나 분기, D2 문구, 기존 시험 4개 변경, C8 미등록.
 - P3N1_GATES 5개 모두 false 유지. 묶음 2 · 3 · 4 활성화, 새 기준선, main 병합 모두 미승인.
+
+### 8.5 GitHub 재검증(da2157b, ubuntu-24.04 · Node v22.23.4 · 4 vCPU, 관문 꺼짐 제출본)
+
+| 작업 | 결과 | 로그 |
+|---|---|---|
+| p1verify | 등록 82개(10_p3n1_harness_test · 45/46_p3n1_browser 포함) 중 실패 14개 = 기준선 실패 목록과 같음 → 작업 성공 판정 | logs/v178_b2/measure3_da2157b/p1verify_job.log |
+| run48k(깨끗한 사본) | 하위 16개 exit 0 · 기준선 40a7c7a 와 32/32 같음 | run48k_clean_job.log |
+| measure b2 · b3 · b4 · all | 4종 모두 long-run-extra RC=0 · 불변식 16/16 | measure_*_summary.txt |
+
+- 선봉 조건(인연도 50 · hp 26) 반영 뒤 b3: conscript 8,686 → 6,413, ares_mobilization 1,682생애, hp 사망 3,436 → 3,430(−6, 이전 측정 −125). all: hp 사망 +484(대부분 b2 의 지역 정합 효과).
+- b2 는 이번 변경과 무관해 이전 측정과 같다(hp 사망 +497).
