@@ -72,3 +72,35 @@
 - ChatGPT 1차: 요청서 r2 1차 통과(2026-12-03) · 구현 결과 **미검수**.
 - Codex: **Codex 미요청**(구현률 약 90% 시점).
 - 남은 승인: main 병합(미승인). 묶음 2 · 3 · 4 · 5 착수(미승인).
+
+## 7. ChatGPT 1차 검수(2026-12-03, 1차 통과 · 차단 없음 · 수정 확인 2건) 반영 — 코드 변경 없음
+
+### 7.1 승인값 되돌림 도우미(tests/lib_b1_approved.js)의 코드 수준 설명
+
+- `b1Ok(list)`: 5개 경로가 **모두** 승인값과 문자열로 정확히 같을 때만 true — `join.choices[1].label` · `join_hard.choices[1].label` · `buy_pyonkichi.text` · `parent_wellbeing.text` · `okTextNoDungeon` 키를 가진 recruit 가 **정확히 1개**이고 그 `okTextNoDungeon` 과 `okText`(던전 문구)가 승인값.
+- `stripB1(list)`: 입력을 `JSON.parse(JSON.stringify(list))` 로 깊은 복사한 뒤 복사본에서만 `b1Ok` 를 다시 검사한다. false 면 **복사본을 그대로** 돌려준다(되돌림 0). true 면 복사본의 위 5경로만 옛 값으로 되돌리고(`okTextNoDungeon` 은 키 삭제) 돌려준다. 원본 · 게임 안 객체 · 전역 S 에는 쓰지 않는다.
+- 세 비교 시험은 되돌림 전에 `b1Ok` 를 **별도 단언**으로 검사한다(A34-T2v · RF-17a · RF-9b). 승인값이 어긋나면 그 단언이 먼저 실패하고, 되돌림이 일어나지 않아 기존 바이트 비교 단언도 실패한다. 기존 단언(사건 수 · 순서 · cond · 선택지 cond · EVENT_AREA · 전체 바이트 비교)은 한 줄도 지우거나 느슨하게 하지 않았다 — 입력 앞에 `stripB1` 한 겹을 더한 것뿐이다.
+- 실행 확인(분석 도구 `logs/v178_b1/tools/b1_helper_check.js`, 389bb6c 작업 트리): **18/18 PASS** — H2 되돌림으로 바뀐 경로가 정확히 승인 5개 · H3 원본 EVENTS · 입력 사본 불변 · H4 전역 S 불변 · H5.1 ~ 5.6 승인 경로 값이 한 글자라도 다르면 되돌림 0 · H6.1 ~ 6.8 승인 경로 밖(다른 사건 문구 · 같은 사건 다른 선택지 · 조건 · 선택지 수 · 효과 · 확률 · 같은 recruit 의 다른 키 · 가중치)이 바뀌면 되돌린 결과가 정상과 달라져 비교가 실패. 로그 `logs/v178_b1/b1_helper_check_at_389bb6c.log`.
+
+### 7.2 최종 커밋과 짧은 관문 로그의 연결
+
+- 앞의 `logs/v178_b1/after_v50/` 는 **9ab728a + 커밋 전 작업 트리**(events.js join[1] 문구 · 시험 갱신)에서 돌렸다. 그 뒤 게임 파일은 고치지 않고 커밋했지만(389bb6c), 대상 커밋을 직접 가리키지 못하므로 아래와 같이 **389bb6c 자체**에서 다시 돌렸다.
+- 대상: `git worktree add --detach <폴더> 389bb6c`(실행 전후 `git status --short` 0줄 = 수정 없는 깨끗한 작업 트리). `target_commit.txt` = 389bb6c419149d4fe6b4c1cbf6b268a8615200c2. 게임 파일 SHA256 은 `game_files_sha256.txt`.
+- 환경: Ubuntu 24.04.5 LTS · Node v22.23.5 · Chromium 158.0.8127.36.
+- 결과(`logs/v178_b1/at_389bb6c/exit_codes.txt`, 모두 exit=0):
+
+| 관문 | 명령 | 결과 |
+|---|---|---|
+| tr 두 시드 | `SIM_SEED=20261104 node test_runner.js` · `SIM_SEED=777 …` | 기준선 40a7c7a tr 와 바이트 동일(기준선 끝의 실행 래퍼 줄 `exit=0` 제외) |
+| lifeDigest | `node logs/v178_f1/tools/digest10.js` → `node tests/digest10_strict.js … logs/baseline_main_40a7c7a/digest10.json` | STRICT PASS 10/10 |
+| 단위 · 비교 시험 | `node tests/{b1_text_test,a34_text_test,n3a_test,n3b_test,f1_joinhard_test,rng_sites_test}.js` | 모두 PASS |
+| 변이 | `node tests/b1_text_mutation.js` | 6/6 |
+| Chromium | `node tests/browser_test.js 24` · `BROWSER_LOAD=inline …` · `node tests/b1_birth_browser_check.js` | 19/19 · 19/19 · 조사 오류 0 · pageerror 0 |
+
+- 검증 이력 구분(유지): **9ab728a** — p1_verify 전체 · 깨끗한 사본 48k 32/32 · tr · lifeDigest. **389bb6c(v50 뒤)** — 위 짧은 관문만. **v50 뒤 p1_verify 전체 · 48k 는 다시 돌리지 않았다.**
+
+### 7.3 검수 결과 기록
+
+- ChatGPT 1차: 구현 결과 **1차 통과**(차단 없음, 수정 확인 2건 → 이 절). 활성화 승인 불필요 판단에 동의.
+- 사용자 결정(DECISION_LOG v51): 활성화 승인 불필요 · 새 기준선 불필요 · **main 병합 승인** · **묶음 2 ~ 5 구현 착수 승인**.
+- Codex: **Codex 미요청**.

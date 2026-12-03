@@ -1,0 +1,90 @@
+PASS RF-12a 위반 0
+PASS RF-12b 기록 데이터 = V-가 6개 경로·값(1·13·13·18·17·17)
+PASS RF-12c 6개 모두 일반 모험자 dungeon 사건(supporter_route 0)
+PASS S1 같은 갈래 fail.fx.die + reachFloor(expedition[0]) → S1 검출
+PASS S1 chance 없는 선택지 fx.die + reachFloor → S1 검출
+PASS S2 갈래 객체의 fx 밖 die + reachFloor → S2 검출
+PASS S3 chance 선택지의 상위 fx.reachFloor → S3 검출
+PASS S4 ok.fx.reachFloor + fail.fx.die(다른 갈래) → 위반 0(허용)
+PASS S5 EVENTS 안 허용 밖 위치(cond) → S5 검출
+PASS S5 fx 안의 중첩 객체 → S5 검출
+PASS S5b MODS 하위 → S5b 검출
+PASS S5b gachaData 하위 → S5b 검출
+PASS S5b FOLLOWUP_KINDS(후속 효과, N3-7) → S5b 검출
+PASS S6 비 dungeon 사건(free_supporter_route, surface) → S6 검출
+PASS S7 소스: 기록 구역 밖 문자열 reachFloor → S7 검출
+PASS S7 소스: 기록 구역 밖 deepestFloor 대입 → S7-assign 검출
+PASS RF-1
+PASS RF-2 reachFloor 없음 → 0·진단 0
+PASS RF-15b 기록 문맥과 비기록 문맥의 S 차이 = deepestFloor 만(가족·연애·파밀리아·직업·팔나·거주·위치 포함 전체 비교)
+PASS RF-10 [합성] 사건 1건 처리의 Math.random 호출 수 같음
+PASS RF-15b 기록 전후 다섯 상태 값 확인
+PASS RF-3
+PASS RF-4 reachFloor=0
+PASS RF-4 reachFloor=-1
+PASS RF-4 reachFloor=1.5
+PASS RF-4 reachFloor=NaN
+PASS RF-4 reachFloor='5'
+PASS RF-4 reachFloor=2^53
+PASS RF-4 reachFloor=null
+PASS RF-4 접근자 reachFloor → getter 호출 0 · 진단 reach_accessor
+PASS RF-4 deepestFloor=-1 → 불변·진단 deepest_value
+PASS RF-4 deepestFloor=1.5 → 불변·진단 deepest_value
+PASS RF-4 deepestFloor='3' → 불변·진단 deepest_value
+PASS RF-4 deepestFloor=null → 불변·진단 deepest_value
+PASS RF-5
+PASS RF-6
+PASS RF-6b
+PASS RF-7
+PASS RF-7b 구조 포션 발동(사용 횟수 소비) · 기록 13
+PASS RF-8
+PASS RF-8b dive1[0] → 1
+PASS RF-8b guild_advisor[1] ok → 13
+PASS RF-8b guild_advisor[1] fail → 13
+PASS RF-8b encounter_goliath[0] ok → 18
+PASS RF-8b encounter_goliath[0] fail → 17
+PASS RF-8b encounter_goliath[1] → 17
+PASS RF-13a 진단 실패 → 예외 0 · deepestFloor 불변 · 다음 해로
+PASS RF-13b 결과 객체 읽기 예외 → 예외 0 · 진단 reach_floor_exception
+PASS RF-13c 기록 실패 뒤에도 이주 제안 → relocate 후속 선택 표시(C6)
+PASS RF-14a 전제 18
+PASS RF-14a 새 생애 0
+PASS RF-15a 연애 시작
+PASS RF-15a 자녀
+PASS RF-15a 결별
+PASS RF-15a 입단(roll)
+PASS RF-15a 입단 뒤 탈퇴(dropFamilia)
+PASS RF-15a 전직 retired
+PASS RF-15a 전직 supporter
+PASS RF-15a 팔나 봉인(sealByGodReturn)
+PASS RF-15a 팔나 재수여(completeConversion)
+PASS RF-15a 거주 이동
+PASS RF-15a 위치 이동
+PASS RF-15a 연례 수입 apply
+PASS RF-15a 출생 계열 fx(종족)
+PASS RF-15a P4 이주(relocate 선택) 뒤 13 유지
+PASS RF-16a 전제: 기록 18 · relocate 대기
+PASS RF-16a 원래 예외 재전파 · 18 유지 · 보고 ok
+PASS RF-16b 18 로 복원 · rollback ok
+PASS RF-16c 호출·대입 0
+PASS RF-16c N3-R: RBX_VALUE_FIELDS 에 1회 · ROLLBACK_VALUE_FIELDS 에 0회
+PASS RF-17a 승인된 P-8 사건 2건이 정확히 승인 값(맨 끝)
+PASS RF-17a 승인된 N4-4c 사건이 정확히 승인 값
+PASS RF-17a 승인된 P3/N1 묶음 1 문구 5값이 정확히 승인 값
+PASS RF-17a 사건 수·순서 같음
+PASS RF-17a 사건 cond 전부 같음(N3-b 대상 2건의 floorReach {min:13} 제외)
+PASS RF-17a N3-b: floorReach 는 대상 2건에만, 값 {min:13}
+PASS RF-17a 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값
+PASS RF-17a 선택지 cond 전부 같음(승인된 A1 [2]·[3] 제외)
+PASS RF-17a EVENT_AREA 같음
+PASS RF-17a reachFloor 와 승인된 문구 3값(N3C·A3·A4)을 뺀 EVENTS 전체 같음(확률·효과·그 밖 문구 불변)
+PASS RF-17a 승인된 문구 3값이 정확히 새 값(N3C W-가 · A3 가)
+PASS RF-17a free_supporter_route 는 surface · reachFloor 없음
+PASS RF-17c farmer · 팔나 none → 노출 0건
+PASS RF-17c supporter · 팔나 none → 노출 0건
+PASS RF-17c supporter · 팔나 sealed → 노출 0건
+PASS RF-17c supporter · 팔나 active · member(D-2) → 노출 supporter_route
+PASS RF-17c supporter · 팔나 active · protected → 노출 0건
+PASS RF-17c adventurer · 팔나 none → 노출 0건
+PASS RF-17c adventurer · 팔나 sealed → 노출 0건
+RESULT: PASS 89/89 (n3a_test)
