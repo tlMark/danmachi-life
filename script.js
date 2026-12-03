@@ -1376,8 +1376,8 @@ function tryLevelUp() {
     ABIL.forEach(([k]) => { S.abil[k] = 0; });
     recordLevel('levelup', level, S.level);
     say(`위업을 인정받아 위계가 승화되었다. <b class="lv">Lv.${level} → Lv.${S.level}</b>`, 'event levelup');
-    S.alias = pickAlias();
-    if (S.level >= 2) say(`신회에서 이명이 정해졌다: ${S.alias.label}`, 'result');
+    { const r = reviewAliasAtRankUp(S.alias, S.level, validStats); S.alias = r.alias; if (r.line) say(r.line, 'result'); }   // P6 D-ALIAS(AL-1 라 · AL-5): 랭크업 신회 재심사(결정적, 난수 0)
+    // (P6 이전) S.alias = pickAlias(); — 레벨 단계 자동 이명(원작 인물 이명 라벨)은 AL-3 가로 쓰지 않는다. 표시 전용(AL-4 가): 다른 판정에 alias 를 쓰지 않는다
     statusUpdateAfterRankUp(level, S.level);   // F1D4A D-DEVABIL: 레벨업 공식 뒤에만 덧붙임(레벨업은 되돌리지 않음)
     return true;
 }
@@ -2206,6 +2206,63 @@ function chooseFollowup(optionId) {
     renderNextYearButton();                                         // h.
 }
 
+// ── P6 D-ALIAS 이명(설계 D-ALIAS r1 · 구현 r1, 사용자 결정 AL-1 라 · AL-2 가 · AL-3 가 · AL-4 가 · AL-5 §3.5 · AL-6 가, 2026-12-02) ──
+// 근거 등급: 이명 = 신회(3개월마다)에서 신들이 상급 모험자(Lv.2 이상)에게 주는 칭호 — 미확인(2차 인용, 본편 4권). 랭크업 때 바뀔 수 있음(벨 사례) — 미확인(2차 인용).
+//   재심사 규칙 · 재료 우선순위 · 목록 · 해시 선택 · 문구는 전부 게임 고유 규칙이다.
+// 규칙: Lv.2 이상으로 랭크업한 해마다 재심사한다. 첫 부여는 항상(AL-1 라, DA-4 대체). 이후에는 재료(key)가 지난 부여 때와 같으면 유지, 다르면 새 이명.
+// 기록: S.alias = { id, text, source, key } (AL-6 가, 새 필드 없음). 매번 새 객체를 대입하고 기존 객체를 고치지 않는다(R1 롤백 값 필드 그대로).
+// 난수 · S 쓰기 없음(순수 함수). 호출부(tryLevelUp)가 S.alias 대입과 연표 한 줄을 맡는다.
+const ALIAS_STAT_ORDER = ['str', 'vit', 'dex', 'agi', 'mag'];   // 동률이면 이 순서(설계 r1 §3.3, ABIL 순서와 같음)
+function aliasMaterial(stats) {
+    const pools = gachaData.aliasPools || {};
+    const ms = (S.milestones || []).map(m => m && m.id).filter(id => id && pools.milestone && pools.milestone[id]);
+    if (ms.length) return { source: 'milestone', value: ms[ms.length - 1] };          // 1. milestone(가장 최근)
+    const vals = ALIAS_STAT_ORDER.map((k, i) => Number.isFinite(stats && stats[i]) ? stats[i] : 0);
+    const top = Math.max(...vals);
+    if (top > 0) return { source: 'stat', value: ALIAS_STAT_ORDER[vals.indexOf(top)] }; // 2. 최고 능력치(동률 → 앞 순서)
+    const race = S.race && S.race.id;
+    if (race && pools.race && pools.race[race]) return { source: 'race', value: race }; // 3. 종족
+    if (pools.job && pools.job[S.job]) return { source: 'job', value: S.job };          // 4. 직업
+    return { source: 'fallback', value: 'fallback' };
+}
+function aliasPool(m) { const p = gachaData.aliasPools || {}; return m.source === 'fallback' ? p.fallback : (p[m.source] || {})[m.value]; }
+function aliasIndex(len, age) {   // 설계 r1 §3.3-2: fnv(종족 · 출신지 · 재능 · 랭크업 나이) mod 길이. 주 난수 · S 불변
+    const h = GameCore.Lineage.fnv(2166136261, JSON.stringify(['alias', S.race && S.race.id, S.origin && S.origin.id, S.talent && S.talent.id, age]));
+    return len > 0 ? h % len : 0;
+}
+function hasAliasValue(a) { return !!(a && a.id && a.id !== 'none'); }
+function aliasText(a) { return a ? (a.text != null ? a.text : a.label) : null; }   // 옛 형식(label) 호환: 합성 상태 · 이전 판 상태
+function aliasParticle(text, withBatchim, without) {   // 『…』 뒤 조사(받침 유무). 한글이 아니면 받침 없음으로 본다
+    const c = String(text || '').charCodeAt(String(text || '').length - 1);
+    return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? withBatchim : without;
+}
+function reviewAliasAtRankUp(prev, level, stats) {
+    if (!(level >= 2)) return { alias: prev, line: null, kind: 'skip' };
+    const m = aliasMaterial(stats), key = m.source + ':' + m.value;
+    if (hasAliasValue(prev) && prev.key === key) {
+        const t = aliasText(prev);
+        return { alias: prev, kind: 'keep', line: `신회에서 기존 이명 『${t}』${aliasParticle(t, '이', '가')} 그대로 불리게 되었다.` };
+    }
+    const pool = aliasPool(m) || (gachaData.aliasPools || {}).fallback, names = (pool && pool.names) || [];
+    const idx = aliasIndex(names.length, S.age), text = names[idx];
+    if (text == null) return { alias: prev, line: null, kind: 'empty' };   // 목록 비정상(정적 시험이 막음): 상태 · 연표를 바꾸지 않는다
+    const next = { id: m.source + '.' + m.value + '.' + idx, text, source: m.source, key };
+    if (!hasAliasValue(prev)) return { alias: next, kind: 'grant', line: `신회에서 이명 『${text}』${aliasParticle(text, '을', '를')} 받았다.` };
+    return { alias: next, kind: 'change', line: `신회에서 새 이명 『${text}』${aliasParticle(text, '이', '가')} 정해졌다. (이전: 『${aliasText(prev)}』)` };
+}
+function aliasDesc(a) {
+    if (!hasAliasValue(a) || !a.source) return a && a.desc ? a.desc : null;
+    const p = gachaData.aliasPools || {}, v = String(a.key || '').split(':')[1];
+    const pool = a.source === 'fallback' ? p.fallback : (p[a.source] || {})[v];
+    return pool ? pool.desc : null;
+}
+// 결과 화면 첫 줄들(AL-5). 이명이 없으면 "이명 없음 — 신회에서 정해진 이명이 없다." 한 줄
+function aliasResultLines(a) {
+    if (!hasAliasValue(a)) return ['이명 없음 — 신회에서 정해진 이명이 없다.'];
+    const d = aliasDesc(a);
+    return [`이명: 『${aliasText(a)}』`, ...(d ? [`- ${d}`] : [])];
+}
+// (P6 이전) 레벨 단계 이명. AL-3 가로 게임 흐름에서 쓰지 않는다(옛 단계 id 확인용으로만 남김).
 function pickAlias() {
     const get = id => gachaData.aliases.find(a => a.id === id);
     if (S.level >= 7) return get('king');
@@ -2230,7 +2287,7 @@ function endLife() {
     $('choices').innerHTML = '';
     // 규칙: 사망 시 체력은 0 으로 고정한다(음수 체력 상태를 결과에 남기지 않는다).
     S.hp = Math.max(0, Number.isFinite(S.hp) ? S.hp : 0);
-    const alias = S.alias || pickAlias();
+    const aliasLines = aliasResultLines(S.alias);   // P6 D-ALIAS(AL-5): 표시만. S.alias 를 바꾸지 않는다
     const notes = [];
     if (S.flags.includes('liaris')) notes.push('동경이 꺾이지 않는 한 성장을 멈추지 않았던 사람.');
     if (S.flags.includes('xenos_friend')) notes.push('몬스터와 비밀스러운 유대를 맺었던 사람.');
@@ -2247,8 +2304,7 @@ function endLife() {
         ? ABIL.map(([k, label]) => `${label} ${S.abil[k]}(${rankOf(S.abil[k])})`).join(' · ')
         : '';
     const lines = [
-        `이명: ${alias.label}`,
-        `- ${alias.desc}`,
+        ...aliasLines,
         '',
         `${S.origin.label} 출신 ${GameCore.Lineage.raceLabel(S)}`,
         `소속: ${S.familia ? S.familia.label : '없음'}${S.employer ? ' (고용처: ' + S.employer.label + ')' : ''}`,
