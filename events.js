@@ -129,7 +129,7 @@ const EVENTS = [
         { label: '그냥 버틴다', chance: { p: .7, stat: 'hp', per: .003, ok: { text: '며칠 앓고 털고 일어났다.', fx: { hp: -5 } }, fail: { text: '병이 깊어졌다.', fx: { hp: -25 } } } }] },
     { id: 'join', w: 100, once: true, cond: { cage: [12, 22], hasFamilia: false, notRace: ['human', 'pallum'] }, text: '스스로 파밀리아를 찾아 나설 때가 되었다. 마법과 신체 재능이 있는 종족은 신들이 먼저 눈여겨본다.', choices: [
         { label: '파밀리아의 문을 두드리고 다닌다', text: '파밀리아의 문을 두드리고 다녔다.', fx: { recruit: { route: 'self_apply', okText: '몇 번 퇴짜를 맞은 끝에 받아 줄 신을 만났다.', failText: '끝내 받아 주는 신을 찾지 못했다.' } } },
-        { label: '길드 주변에서 서포터 일을 구한다', text: '짐꾼 일로 하루하루를 벌기 시작했다.', fx: { flags: ['supporter'], valis: 600 } }] },
+        { label: '모험자들 곁에서 서포터 일을 구한다', text: '짐꾼 일로 하루하루를 벌기 시작했다.', fx: { flags: ['supporter'], valis: 600 } }] },
     { id: 'latejoin', w: 12, once: true, cond: { cage: [20, 35], hasFamilia: false, flags: ['supporter'] }, text: '오랜 서포터 생활 끝에 받아 주겠다는 신이 나타났다.', choices: [
         { label: '손을 잡는다', text: '늦었지만 새 출발을 했다.', fx: { recruit: { route: 'scout' } } },
         { label: '지금의 삶이 낫다고 거절한다', text: '안정된 일상을 택했다.', fx: { bond: 3 } }] },

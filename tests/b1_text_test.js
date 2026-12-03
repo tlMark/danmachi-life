@@ -49,9 +49,9 @@ test('B1-T3 [실제 진행] 출생 문구 조사 — 여러 시드에서 나온 
 test('B1-T4 [정적] C5 · C7 · F4 · C9 승인 문구 값', () => {
   const T = makeCtx(); const EV = JSON.parse(J(T.G('EVENTS')));
   check('B1-T4a 승인 4값이 정확히 승인 문구(lib_b1_approved)', b1Ok(EV));
-  check('B1-T4b 이전 문구 흔적 0(지문 2개는 EVENTS 전체 · 서포터 문구는 join_hard 안. join[1] 은 범위 밖 — B1-T4c)', ![B1.pyonkichiText.OLD, B1.parentText.OLD].some(s => J(EV).includes(s)) && !J(EV.find(e => e.id === 'join_hard')).includes(B1.joinHardLabel.OLD));
+  check('B1-T4b 이전 문구 흔적 0(EVENTS 전체)', ![B1.joinHardLabel.OLD, B1.pyonkichiText.OLD, B1.parentText.OLD].some(s => J(EV).includes(s)));
   const join = EV.find(e => e.id === 'join');
-  check('B1-T4c 범위 확인: join[1] 의 "길드 주변에서 서포터 일을 구한다"는 승인 범위 밖이라 그대로', join.choices[1].label === '길드 주변에서 서포터 일을 구한다');
+  check('B1-T4c join[1] 서포터 문구도 C5 와 같음(사용자 확인 2026-12-03, v50) · fx · text 불변', join.choices[1].label === B1.joinHardLabel.NEW && J(join.choices[1].fx) === J({ flags: ['supporter'], valis: 600 }) && join.choices[1].text === '짐꾼 일로 하루하루를 벌기 시작했다.');
   const jh = EV.find(e => e.id === 'join_hard'), py = EV.find(e => e.id === 'buy_pyonkichi');
   check('B1-T4d C5: 선택지 수 · fx · text 불변(문구만)', jh.choices.length === 2 && J(jh.choices[1].fx) === J({ flags: ['supporter'], valis: 600 }) && jh.choices[1].text === '짐꾼 일로 하루하루를 벌기 시작했다.' && !('cond' in jh.choices[1]));
   check('B1-T4e C7: 아이템 · 가격 · 선택지 불변', py.choices.length === 2 && J(py.choices[0].fx) === J({ valis: -9900, getItem: 'pyonkichi' }));

@@ -87,7 +87,7 @@ test('C25·S-1 선택지 문구와 노출(C20) [합성 상태 주입]', () => {
   check('안내 문구(화면 전용)', (() => { const f = openFollowup({ job: 'child', age: 15 }); return f.T.el('log').kids.some(k => k.html === '앞으로 어떻게 지낼까?') && !f.s.logHistory.some(x => x.text === '앞으로 어떻게 지낼까?'); })());
 });
 
-test('F1-T9 기존 명시 선택지 "길드 주변에서 서포터 일을 구한다" 유지', () => {
+test('F1-T9 기존 명시 선택지 join_hard[1](서포터 — 문구는 P3/N1 묶음 1 C5 로 "모험자들 곁에서 서포터 일을 구한다") 동작 유지', () => {
   const { T, s } = prep({ job: 'child', age: 15, valis: 1000 }); T.G("globalThis.__jh = EVENTS.find(e => e.id === 'join_hard'); showEvent(globalThis.__jh); choose(globalThis.__jh.choices[1]);");
   check('F1-T9a child: supporter 플래그·직업 supporter·+600', s.flags.includes('supporter') && s.job === 'supporter' && s.valis === 1600);
   check('F1-T9b 후속 선택 없음', s.pendingFollowup === null && T.buttons().length === 1 && T.buttons()[0].textContent === '다음 해로');

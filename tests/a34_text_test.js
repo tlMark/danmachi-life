@@ -7,7 +7,7 @@ const { a1Ok, stripA1 } = require('./lib_a1_approved.js');
 const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');
 const { n4cOk, stripN4C, stripN4CArea } = require('./lib_n4c_approved.js');
 const { d1Ok, stripD1 } = require('./lib_canon_d1_approved.js'); const { d2Ok, stripD2 } = require('./lib_canon_d2_approved.js');   // CANON D-2(2026-12-01 v37) 의도적 시험 변경: 승인된 unknown 이름 · 설명 2값만 되돌린다   // CANON D-1(2026-12-01) 의도적 시험 변경: 승인된 극동 설명 1값만 비교에서 되돌린다   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
-const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 4값만 되돌린다
+const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
 const { p6Ok, stripP6 } = require('./lib_p6_approved.js');   // P6 D-ALIAS(2026-12-02 AL-1 ~ AL-6) 의도적 시험 변경: 승인된 aliases 문안 5개 · aliasPools 키만 되돌린다
 const R = makeReporter(); const { check, test } = R;
 const BASE = '2a11d7f';   // 직전 결과 기준선(logs/baseline_main_2a11d7f)의 게임 파일
@@ -44,7 +44,7 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   let B; try { B = base(); } catch (e) { check('A34-T2 기준 읽기(git 이력 필요 — 못 읽으면 통과로 치지 않음)', false, String(e.message)); return; }
   // F1D4A P-8(2026-11-30) 의도적 시험 변경: 승인된 새 사건 2건(falna_offer · falna_request)과 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_p8_approved.js)
   const T = makeCtx(); const EVb1 = JSON.parse(J(T.G('EVENTS'))), G = JSON.parse(J(T.G('gachaData'))), Araw = JSON.parse(J(T.G('EVENT_AREA')));
-  check('A34-T2v 승인된 P3/N1 묶음 1 문구 4값이 정확히 승인 값(비교에서 되돌림)', b1Ok(EVb1));
+  check('A34-T2v 승인된 P3/N1 묶음 1 문구 5값이 정확히 승인 값(비교에서 되돌림)', b1Ok(EVb1));
   const EVraw = stripB1(EVb1);
   check('A34-T2y 승인된 P-8 사건 2건이 정확히 승인 값(비교에서 제외)', p8Ok(EVraw, Araw));
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 승인된 새 사건 temperament 와 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_n4c_approved.js)
