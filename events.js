@@ -170,7 +170,7 @@ const EVENTS = [
         { label: '메렌으로 이주해 낚시로 지낸다', text: '그물을 손질하며 평온한 나날을 보냈다.', fx: { hp: 12, flags: ['fisher'], job: 'retired', residence: 'melen', residenceReason: 'retirement', location: 'melen', locationReason: 'retirement' } }] },
     { id: 'join_hard', w: 100, once: true, cond: { cage: [12, 22], hasFamilia: false, race: ['human', 'pallum'] }, text: '팔나를 받으려 파밀리아를 찾아다니지만, 특별한 재능이 없어 보이면 문전박대를 당하기 쉽다.', choices: [
         { label: '끈질기게 문을 두드린다', text: '끈질기게 문을 두드렸다.', fx: { recruit: { route: 'persistence', okText: '끝내 받아 주는 신을 만났다.', failText: '{familia}의 심사에서 탈락했다.', followup: 'recruit_after_fail' } } },
-        { label: '길드 주변에서 서포터 일을 구한다', text: '짐꾼 일로 하루하루를 벌기 시작했다.', fx: { flags: ['supporter'], valis: 600 } }] },
+        { label: '모험자들 곁에서 서포터 일을 구한다', text: '짐꾼 일로 하루하루를 벌기 시작했다.', fx: { flags: ['supporter'], valis: 600 } }] },
     { id: 'supporter_scorn', w: 15, cond: { age: [16, 60], job: ['supporter'] }, text: '전리품 몫을 두고 모험자에게 업신여김을 당했다.', choices: [
         { label: '참고 넘긴다', text: '다툼은 피했지만 마음이 무거웠다.', fx: { bond: -1, valis: 100 } },
         { label: '정당한 몫을 요구한다', chance: { p: .5, stat: 'bond', per: .005, ok: { text: '떳떳한 태도에 상대가 물러섰다.', fx: { valis: 500, bond: 2 } }, fail: { text: '주먹이 돌아왔다.', fx: { hp: -15, valis: -100 } } } }] },
@@ -234,7 +234,7 @@ const EVENTS = [
         { label: '조언을 무시하고 중층(13~24계층)으로 직행한다', chance: { p: 0.2, stat: 'dex', per: 0.01, ok: { text: '퍼스트 라인이라 불리는 중층에서 간신히 살아남아 큰 경험을 얻었다.', fx: { feat: 1, power: 15, reachFloor: 13 } }, fail: { text: '13계층에서 헬 하운드의 화염에 큰 화상을 입고 도망쳤다.', fx: { hp: -30, valis: -200, reachFloor: 13 } } } } ] },
     
     // --- 아이템 도입: fx.getItem 사용 및 valis 밸런스 조정 ---
-    { id: 'buy_pyonkichi', w: 15, once: true, cond: { job: ['adventurer'], min: { valis: 10000 } }, text: '상점을 둘러보던 중 메탈 래빗의 모피로 만들어진 깡총이 Mk-2 경갑을 발견했다.', choices: [
+    { id: 'buy_pyonkichi', w: 15, once: true, cond: { job: ['adventurer'], min: { valis: 10000 } }, text: '신참 대장장이의 공방에서 메탈 래빗의 모피로 만든 독특한 경갑, 깡총이 Mk-2를 맞춰 주겠다는 제안을 받았다.', choices: [
         { label: '9,900발리스를 지불하고 장비한다', text: '자신을 위해 만들어진 것처럼 몸에 딱 맞아 던전에서의 생존력이 크게 상승했다.', fx: { valis: -9900, getItem: 'pyonkichi' } },
         { label: '이름이 우스꽝스러워 구매를 포기한다', text: '성능보다는 겉멋을 중시하여 기존의 낡은 장비를 유지하기로 했다.', fx: { valis: 0 } } ] },
     { id: 'magic_sword_crozzo', w: 10, once: true, cond: { job: ['adventurer'], min: { valis: 15000 } }, text: '무영창으로 마법 발동이 가능한 강력한 소모품, 크로조의 마검을 구매할 기회가 생겼다.', choices: [
@@ -268,7 +268,7 @@ const EVENTS = [
         { label: '농장 일을 돕는다', text: '계절에 맞춰 씨를 뿌리고 거두는 삶을 시작했다.', fx: { job: 'farmer', hp: 5, valis: 400 } },
         { label: '치유사의 조수가 된다', text: '약초와 치료 도구를 다루며 다친 이들을 돌보는 일을 배웠다.', fx: { job: 'healer', bond: 3, valis: 300 } },
         { label: '대장간에서 기술을 배운다', text: '쇠를 두드리고 무기를 수리하는 법을 익혀 장인의 길에 들어섰다.', fx: { job: 'blacksmith', valis: 500 } },
-        { label: '모험자 파밀리아에 들어간다', text: '모험자 파밀리아의 문을 두드렸다.', fx: { recruit: { route: 'self_apply', okText: '팔나를 받고 던전에 도전할 기회를 얻었다.', failText: '받아 주는 파밀리아를 찾지 못했다.' } } },
+        { label: '모험자 파밀리아에 들어간다', text: '모험자 파밀리아의 문을 두드렸다.', fx: { recruit: { route: 'self_apply', okText: '팔나를 받고 던전에 도전할 기회를 얻었다.', okTextNoDungeon: '신의 권속으로 받아들여졌다.', failText: '받아 주는 파밀리아를 찾지 못했다.' } } },
         { label: '서포터로 일한다', text: '모험자들의 짐을 나르고 전리품을 정리하는 일을 시작했다.', fx: { job: 'supporter', valis: 600 } }
     ] },
     { id: 'guild_counter', w: 22, cool: 4, maxTimes: 3, cond: { age: [18, 70], job: ['guild_staff'], employerIn: ['guild'], atSiteOf: 'guild' }, text: '길드 창구에는 의뢰를 접수하려는 모험자와 항의하러 온 시민이 뒤섞여 긴 줄을 만들었다.', choices: [
@@ -382,7 +382,7 @@ const EVENTS = [
         { label: '다른 이에게 자리를 양보한다', text: '자신보다 더 적합한 사람을 추천하고 뒤에서 도왔다.', fx: { bond: 3 } }
     ] },
     // ---- v1.7: 가족 관계 이벤트 (S.relations의 살아 있는 가족이 있을 때만 발생) ----
-    { id: 'parent_wellbeing', w: 16, cool: 4, maxTimes: 3, cond: { age: [12, 80], relative: ['parent'] }, text: '고향에서 부모님의 소식이 전해졌다. 요즘 몸이 예전 같지 않다고 한다.', choices: [
+    { id: 'parent_wellbeing', w: 16, cool: 4, maxTimes: 3, cond: { age: [12, 80], relative: ['parent'] }, text: '부모님에게서 소식이 전해졌다. 요즘 몸이 예전 같지 않다고 한다.', choices: [
         { label: '직접 찾아뵙고 곁에서 돌본다', text: '오랜만에 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.', fx: { valis: -300, bond: 5, hp: 2 } },
         { label: '편지와 약간의 생활비를 보낸다', text: '짧은 답장이 돌아왔다. 걱정하지 말라는 말이 먼저였다.', fx: { valis: -200, bond: 2 } }] },
     { id: 'parent_worry', w: 14, once: true, cond: { age: [14, 60], relative: ['parent'], job: ['adventurer'] }, text: '부모님이 모험자의 길을 걱정하는 편지를 보냈다. 던전에서 돌아오지 못한 이웃의 이야기가 적혀 있었다.', choices: [
