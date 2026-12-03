@@ -10,7 +10,7 @@ on:
     paths: ['.github/linux-verify.trigger']
 jobs:
   p1verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # GNU coreutils 필요(p1_verify vr__platform_check). 새 우분투 판의 uutils coreutils 는 거부된다
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +41,7 @@ jobs:
           name: linux-verify-p1
           path: wout/
   run48k:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # GNU coreutils 필요(p1_verify vr__platform_check). 새 우분투 판의 uutils coreutils 는 거부된다
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +78,7 @@ jobs:
   measure:
     # 관문 켠 측정 사본 48k(.github/long-run-extra.sh 가 있을 때만). 변형마다 따로 실행하고 깨끗한 사본 출력과 비교한다. 결과는 작업 로그에도 그대로 찍는다.
     needs: run48k
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # GNU coreutils 필요(p1_verify vr__platform_check). 새 우분투 판의 uutils coreutils 는 거부된다
     timeout-minutes: 240
     strategy:
       fail-fast: false
