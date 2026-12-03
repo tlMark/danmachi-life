@@ -993,7 +993,7 @@ function applyRecruit(spec) {
     S.application.history.push({ route, at: S.age, attempt, familiaId: cand.id, outcome: ev.outcome, p: ev.p });
     S.application.current = null;
     if (ev.outcome === 'accepted') {
-        if (spec.okText) say(spec.okText, 'result');
+        { const okText = recruitOkText(spec, cand.id); if (okText) say(okText, 'result'); }   // P3/N1 묶음 1 C9-문구: 던전 문구는 오라리오 본거지 모험 파밀리아에만
         rollFamilia(cand.id, mode);   // forcedId: 추가 후보 난수 없음 → falnaAt 주 RNG 는 기존과 같음
         return true;
     }
@@ -1002,6 +1002,14 @@ function applyRecruit(spec) {
       say(failText.includes('{familia}') ? failText.split('{familia}').join(cand.label) : failText + ` (${cand.label} 심사 탈락)`, 'result'); }
     if (spec.followup) createFollowup(spec.followup, { route, reason: 'rejected' });      // F-1(C23·C27)
     return false;
+}
+// P3/N1 묶음 1 C9-문구(사용자 승인 2026-12-03, DECISION_LOG v49). 표시 문구만 고른다(상태 · 난수 불변).
+// okTextNoDungeon 이 있는 지원 경로에서, 합격한 파밀리아가 오라리오 본거지(FAMILIA_HOME)이면서 모험 파밀리아(MODS adv)일 때만 던전 문구(okText)를 쓴다.
+function recruitOkText(spec, famId) {
+    if (!spec) return null;
+    if (!spec.okTextNoDungeon) return spec.okText || null;
+    const home = Object.prototype.hasOwnProperty.call(FAMILIA_HOME, famId) ? FAMILIA_HOME[famId] : null;
+    return (home === 'orario' && (MODS.familias[famId] || {}).adv) ? spec.okText : spec.okTextNoDungeon;
 }
 // F1-d4a 퇴직금 고정액(C31). **액수는 사용자 미결** — 숫자가 정해지기 전에는 null 로 두고 지급하지 않는다(임의 금액 금지).
 const SEVERANCE_AMOUNT = null;
@@ -1679,7 +1687,7 @@ function startLife() {
     apply((MODS.origins[origin.id] || {}).fx);
     apply((MODS.races[race.id] || {}).fx);
     apply((MODS.talents[talent.id] || {}).fx);
-    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>으로 태어났다.<br>${origin.desc}<br>${race.desc}<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}${originBiasHint(origin.id)}`, 'event', 0);   // D-6(D6-5 가): 출생지 성장 편향 안내 한 줄
+    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>${josa(race.label, '으로로')} 태어났다.<br>${origin.desc}<br>${race.desc}<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}${originBiasHint(origin.id)}`, 'event', 0);   // D-6(D6-5 가): 출생지 성장 편향 안내 한 줄
     const family = GameCore.Relations.generateFamily(S, relationCtx());
     const parents = family.filter(r => r.subType === 'parent').length, elder = family.filter(r => r.subType === 'sibling').length;
     say(parents || elder ? `곁에는 ${[parents ? `부모 ${parents}명` : '', elder ? `손위 형제 ${elder}명` : ''].filter(Boolean).join('과 ')}이(가) 있었다.` : '의지할 가족 없이 홀로 태어났다.', 'result', 0);
@@ -2232,6 +2240,19 @@ function aliasIndex(len, age) {   // 설계 r1 §3.3-2: fnv(종족 · 출신지 
 }
 function hasAliasValue(a) { return !!(a && a.id && a.id !== 'none'); }
 function aliasText(a) { return a ? (a.text != null ? a.text : a.label) : null; }   // 옛 형식(label) 호환: 합성 상태 · 이전 판 상태
+// P3/N1 묶음 1 F1(사용자 승인 2026-12-03, DECISION_LOG v49): 공통 조사 함수. 끝 글자 받침으로 고른다.
+// kind: '을를' · '이가' · '은는' · '과와' · '으로로'. '으로로' 는 받침 없음 · 받침 ㄹ 이면 '로'. 끝의 괄호 덧붙임(예: 파룸(소인족))은 떼고 본다.
+// 한글이 아닌 끝 글자는 받침 없음으로 본다(aliasParticle 과 같은 규칙). aliasParticle 은 P6 연표 문구용으로 그대로 둔다.
+const JOSA_PAIRS = Object.freeze({ '을를': ['을', '를'], '이가': ['이', '가'], '은는': ['은', '는'], '과와': ['과', '와'], '으로로': ['으로', '로'] });
+function josa(word, kind) {
+    const pair = JOSA_PAIRS[kind];
+    if (!pair) throw new Error('josa: unknown kind ' + kind);
+    const base = String(word == null ? '' : word).replace(/\s*\([^()]*\)\s*$/, '');
+    const c = base.charCodeAt(base.length - 1);
+    const jong = (c >= 0xAC00 && c <= 0xD7A3) ? (c - 0xAC00) % 28 : 0;
+    if (kind === '으로로') return (jong === 0 || jong === 8) ? pair[1] : pair[0];
+    return jong ? pair[0] : pair[1];
+}
 function aliasParticle(text, withBatchim, without) {   // 『…』 뒤 조사(받침 유무). 한글이 아니면 받침 없음으로 본다
     const c = String(text || '').charCodeAt(String(text || '').length - 1);
     return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0) ? withBatchim : without;
