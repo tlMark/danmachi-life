@@ -188,7 +188,7 @@ const EVENTS = [
     { id: 'clash', w: 10, cond: { age: [8, 70], locationIn: ['orario'] }, text: '시가지 한복판에서 파밀리아 간의 항쟁이 터졌다.', choices: [
         { label: '곧장 대피한다', chance: { p: .8, ok: { text: '다치지 않고 피했다.', fx: {} }, fail: { text: '파편에 맞아 다쳤다.', fx: { hp: -20 } } } },
         { label: '구경하러 다가간다', chance: { p: .4, ok: { text: '소문 하나를 얻고 돌아왔다.', fx: { bond: 1 } }, fail: { text: '싸움에 휘말려 다쳤다.', fx: { hp: -25 } } } }] },
-    { id: 'festival', w: 12, cond: { age: [5, 70], locationIn: ['orario'] }, text: '도시 전체가 들뜨는 모험자 축제, 몬스터 필리아가 열렸다.', choices: [
+    { id: 'festival', w: 12, cond: { age: [5, 70], locationIn: ['orario'] }, text: '도시 전체가 들뜨는 괴물 축제, 몬스터 필리아가 열렸다.', choices: [
         { label: '마음껏 즐긴다', text: '사람들과 어울리며 잊지 못할 하루를 보냈다.', fx: { valis: -200, bond: 4 } },
         { label: '노점을 연다', text: '대목을 맞아 짭짤하게 벌었다.', fx: { valis: 400 } }] },
     { id: 'sea', w: 15, cond: { age: [12, 60], locationIn: ['melen'] }, text: '배를 타고 나갔다가 던전에서 흘러나온 몬스터와 마주쳤다.', choices: [

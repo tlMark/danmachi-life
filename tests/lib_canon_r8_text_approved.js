@@ -10,6 +10,10 @@ const R8_EV_DEFERRED = [   // [사건 id, 경로(choices 기준), 새 값, 이�
   ['buy_elemental_cloth', [2, 'chance', 'fail', 'text'], '화염과 거센 물살에 노출되어 심각한 피해를 입었다.', '화염과 극도의 추위에 노출되어 심각한 피해를 입었다.'],
 ];
 const R8_EV = [];
+// r8a §12 S-1(사용자 판단 2026-12-04 "괴물 축제가 맞고"): 사건 지문(최상위 text). 지문은 사망 사유 · lifeDigest 입력이 아니다(사건 id 만 들어감).
+const R8_EV_TEXT = [   // [사건 id, 새 지문, 이전 지문]
+  ['festival', '도시 전체가 들뜨는 괴물 축제, 몬스터 필리아가 열렸다.', '도시 전체가 들뜨는 모험자 축제, 몬스터 필리아가 열렸다.'],
+];
 const R8_G = [   // [gachaData 목록, id, 필드, 새 값, 이전 값]
   ['items', 'undine_cloth', 'desc', '물의 저항과 수압을 덜어 주는 수속성 내성의 정령의 방호포.', '수속성 내성과 극도의 추위를 막아주는 정령의 방호포.'],
   ['endings', 'hero', 'label', "대종루(그랜드 벨)의 음향을 울리며 일격을 날려, 세계를 구한 '최후의 영웅'이 됩니다.", "신대가 끝나고 새로운 시대의 시작을 알리는 대종루를 울리며, 세계를 구한 '최후의 영웅'이 됩니다."],
@@ -22,8 +26,9 @@ function evAt(list, [id, path]) {
 const gAt = (g, [l, id, f]) => { const o = ((g && g[l]) || []).find(x => x.id === id); return o ? { o, f } : null; };
 const evRowsOk = (list, rows) => rows.every(r => { const a = evAt(list, r); return !!a && a.o[a.f] === r[2]; });
 function stripEvRows(list, rows) { const c = JSON.parse(J(list)); if (evRowsOk(c, rows)) for (const r of rows) { const a = evAt(c, r); a.o[a.f] = r[3]; } return c; }
-const r8EvOk = list => evRowsOk(list, R8_EV);
+const evTextOk = list => R8_EV_TEXT.every(([id, nw]) => { const e = list.find(x => x.id === id); return !!e && e.text === nw; });
+const r8EvOk = list => evRowsOk(list, R8_EV) && evTextOk(list);
 const r8GOk = g => R8_G.every(r => { const a = gAt(g, r); return !!a && a.o[a.f] === r[3]; });
-const stripR8Ev = list => stripEvRows(list, R8_EV);
+function stripR8Ev(list) { const c = JSON.parse(J(list)); if (!r8EvOk(c)) return c; for (const [id, , old] of R8_EV_TEXT) c.find(x => x.id === id).text = old; return stripEvRows(c, R8_EV); }
 function stripR8G(g) { const c = JSON.parse(J(g)); if (r8GOk(c)) for (const r of R8_G) { const a = gAt(c, r); a.o[a.f] = r[4]; } return c; }
-module.exports = { R8_EV, R8_EV_DEFERRED, R8_G, evRowsOk, stripEvRows, r8EvOk, r8GOk, stripR8Ev, stripR8G };
+module.exports = { R8_EV, R8_EV_TEXT, R8_EV_DEFERRED, R8_G, evRowsOk, stripEvRows, r8EvOk, r8GOk, stripR8Ev, stripR8G };

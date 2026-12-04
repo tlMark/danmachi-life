@@ -10,7 +10,8 @@ const T = makeCtx(); const EV = clone(T.G('EVENTS')), G = clone(T.G('gachaData')
 const cloth = EV.find(e => e.id === 'buy_elemental_cloth'), und = G.items.find(i => i.id === 'undine_cloth'), hero = G.endings.find(e => e.id === 'hero');
 
 test('R8-1 새 문구', () => {
-  check('R8-1a 승인 2값(gachaData)이 정확히 새 값 · 사건 승인값 없음', L.r8GOk(G) && L.R8_EV.length === 0 && L.r8EvOk(EV));
+  check('R8-1a 승인 2값(gachaData) · 사건 지문 1값(festival)이 정확히 새 값 · 선택지 승인값 없음', L.r8GOk(G) && L.R8_EV.length === 0 && L.r8EvOk(EV));
+  check('R8-1f festival 지문은 괴물 축제 · 선택지 불변', EV.find(e => e.id === 'festival').text.includes('괴물 축제') && J(EV.find(e => e.id === 'festival').choices.map(c => c.fx)) === J([{ valis: -200, bond: 4 }, { valis: 400 }]));
   check('R8-1b 운디네 클로스 설명에 "추위" 없음', !und.desc.includes('추위'));
   check('R8-1b2 보류: 방호포 미구매 실패 문구는 이전 값 그대로(기준선 갱신 때 수정)', cloth.choices[2].chance.fail.text === L.R8_EV_DEFERRED[0][3]);
   check('R8-1c 영웅 결말은 대종루를 그랜드 벨(음향)로 적음 · "새로운 시대의 시작을 알리는" 삭제', hero.label.includes('대종루(그랜드 벨)의 음향') && !hero.label.includes('시작을 알리는'));
@@ -20,7 +21,10 @@ test('R8-1 새 문구', () => {
 
 test('R8-2 되돌림 도구 경로', () => {
   const ev0 = J(EV), g0 = J(G);
-  check('R8-2a 사건 승인값이 비어 있으면 EVENTS 를 바꾸지 않음', J(L.stripR8Ev(EV)) === J(EV));
+  const e1 = L.stripR8Ev(EV), dIds = e1.map((e, i) => J(e) !== J(EV[i]) ? e.id : null).filter(Boolean);
+  check('R8-2a 정상: 바뀐 사건 = festival 하나 · 지문만 이전 값', J(dIds) === J(['festival']) && e1.find(e => e.id === 'festival').text === L.R8_EV_TEXT[0][2] && J({ ...e1.find(e => e.id === 'festival'), text: 0 }) === J({ ...EV.find(e => e.id === 'festival'), text: 0 }));
+  const badT = clone(EV); badT.find(e => e.id === 'festival').text += ' ';
+  check('R8-2a2 불일치: festival 지문이 다르면 EVENTS 를 되돌리지 않음', J(L.stripR8Ev(badT)) === J(badT) && !L.r8EvOk(badT));
   const g1 = L.stripR8G(G);
   const changed = ['items', 'endings'].flatMap(l => g1[l].filter((x, k) => J(x) !== J(G[l][k])).map(x => l + ':' + x.id));
   check('R8-2b 정상: gachaData 바뀐 항목 = undine_cloth · hero 뿐 · 이전 값', J(changed.sort()) === J(['endings:hero', 'items:undine_cloth']) && J({ ...g1, items: 0, endings: 0 }) === J({ ...G, items: 0, endings: 0 })
