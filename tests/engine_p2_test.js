@@ -97,7 +97,8 @@ test('E-2 match 두 번째 인자: 지금은 판정에 쓰지 않음(인자 1개
   for (const e of T.G('EVENTS')) { T.G('__e = EVENTS.find(x => x.id === ' + JSON.stringify(e.id) + ')'); if (T.G('match(__e.cond)') !== T.G('match(__e.cond, __e)')) same = false; }
   // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
-  check('E2-3 84개 사건 모두 같음', same && T.G('EVENTS').length === 84);
+  // P3/N1 묶음 2 · 3 활성화(사용자 승인 2026-12-04 결정 카드, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization)
+  check('E2-3 86개 사건 모두 같음', same && T.G('EVENTS').length === 86);
 });
 
 // ── E-1.1 choiceMatch · visibleChoices ─────────────────────────────────────────
@@ -114,7 +115,7 @@ test('E-1.1 허용 키: 관계 키·목록 밖 키·아직 판정하지 않는 �
   for (const k of ['hasPartner', 'relative', 'noRelative', '__unknown', 'atSiteOf', 'inRecruitAreaOf'])
     check('E1-1 ' + k + ' → 숨김', T.G(`choiceMatch({ ${JSON.stringify(k)}: ${k === 'hasPartner' ? 'false' : "['x']"} })`) === false);
   check('E1-2 빈 조건 → match 와 같음(보임)', T.G('choiceMatch({})') === true);
-  check('E1-3 허용 키 목록 = 설계 E-1.1 표', T.G('CHOICE_COND_KEYS.join()') === 'job,age,cage,origin,race,notRace,flags,noFlags,falnaState,hasFamilia,familiaIn,familia,familiaRole,canEnterDungeon,noItem,min,max,residenceIn,locationIn,employerIn,hasEmployer,atSiteOf,inRecruitAreaOf,floorReach');   // F1D4A N3-b(의도적 시험 변경, N3-12 (가)): floorReach 를 끝에 추가
+  check('E1-3 허용 키 목록 = 설계 E-1.1 표', T.G('CHOICE_COND_KEYS.join()') === 'job,age,cage,origin,race,notRace,flags,noFlags,falnaState,hasFamilia,familiaIn,familia,familiaRole,canEnterDungeon,noItem,min,max,residenceIn,locationIn,employerIn,hasEmployer,atSiteOf,inRecruitAreaOf,floorReach,notFamiliaIn');   // F1D4A N3-b(의도적 시험 변경, N3-12 (가)): floorReach 를 끝에 추가 · P3N1 묶음 2(의도적 시험 변경, C1-K): notFamiliaIn 을 끝에 추가
 });
 test('EN-8 visibleChoices·choiceMatch 순수성: S 깊은 비교 동일, 난수 0, 연표 0, 진단 0', () => {
   for (const seed of [1, 777, 20261104]) {
@@ -138,7 +139,7 @@ test('EN-12 조건 키·값 정적 검사', () => {
   const numObj = v => v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0 && Object.values(v).every(Number.isFinite);
   const SHAPE = { job: v => typeof v === 'string' || strArr(v), age: range, cage: range, min: numObj, max: numObj,
     hasFamilia: v => typeof v === 'boolean', hasPartner: v => typeof v === 'boolean', hasEmployer: v => typeof v === 'boolean', canEnterDungeon: v => v === true };
-  for (const k of ['notRace', 'familia', 'familiaIn', 'residenceIn', 'locationIn', 'employerIn', 'origin', 'race', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole']) SHAPE[k] = strArr;
+  for (const k of ['notRace', 'familia', 'familiaIn', 'residenceIn', 'locationIn', 'employerIn', 'origin', 'race', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole', 'notFamiliaIn']) SHAPE[k] = strArr;   // P3N1 묶음 2(의도적 시험 변경, C1-K): notFamiliaIn 은 파밀리아 id 문자열 배열
   SHAPE.atSiteOf = SHAPE.inRecruitAreaOf = v => typeof v === 'string' && v.length > 0;   // F1D4A P3(의도적 시험 변경): 조직 id 문자열 키 추가(D-INSTITUTION §3)
   SHAPE.dungeonReach = v => v === true;   // F1D4A P4(의도적 시험 변경): 값은 정확히 true(D-WORLD §3.5 r3.11, DR-T6)
   SHAPE.floorReach = v => !!v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 1 && Number.isSafeInteger(v.min) && v.min >= 1;   // F1D4A N3-b(의도적 시험 변경): { min: 안전한 정수 ≥ 1 }(D-N3B r3 §2 FR-가)
@@ -564,7 +565,8 @@ const scanOf = T => scanEvents(T.G('EVENTS'), T.G('Object.prototype'));
 const scanOk = r => r.proxies.length === 0 && r.accessors.length === 0 && r.nonPlainChoices.length === 0 && r.nonArrayChoices.length === 0;
 test('P2 보완 4 F-14a: 실제 로드된 EVENTS(events.js) 전체 — Proxy 0 · 접근자 0 · 모든 선택지가 일반 객체', () => {
   const T = makeCtx(); const r = scanOf(T);
-  check('PF-14a 실제 EVENTS 84개(P-8 2건 · N4-4c 1건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 84 && T.G('EVENTS.length') === 84 && r.choices > 0 && scanOk(r), r);
+  // P3/N1 묶음 2 · 3 활성화(2026-12-04) 의도적 시험 변경: 84 → 86(local_tavern · ares_mobilization)
+  check('PF-14a 실제 EVENTS 86개(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 86 && T.G('EVENTS.length') === 86 && r.choices > 0 && scanOk(r), r);
 });
 test('P2 보완 4 F-14b: EVENTS 안에 Proxy 가 있으면 검사 실패 · 검사 중 trap 호출 0', () => {
   const inject = [['사건 cond 에 Proxy', "EVENTS[3].cond = new Proxy({}, __rec)"], ['선택지 cond 에 Proxy', "EVENTS[5].choices[0].cond = new Proxy({}, __rec)"],

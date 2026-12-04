@@ -2,12 +2,13 @@
 // 사용: node tests/recruit_2bb_mutation.js   — 변이 미검출 또는 무변이 실패가 있으면 exit 1. 원본 파일은 수정하지 않는다(임시 사본).
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
-const COPY = ['data.js', 'events.js', 'script.js', 'core', 'tests/recruit_2bb_test.js'];
+const COPY = ['data.js', 'events.js', 'script.js', 'core', 'tests/recruit_2bb_test.js', 'tests/lib_p3n1_approved.js'];   // P3/N1 활성화(2026-12-04): recruit_2bb_test 가 끈 사본 도구를 불러오므로 사본에 함께 둔다
 const MUTANTS = [
   ['M-RB1 심사에 주 RNG 사용', 'core/recruit.js', 'const roll = rng();', 'const roll = Math.random();'],
   ['M-RB2 쿨다운 제거', 'script.js', "if (lastRej && S.age - lastRej.at < T.rejectCooldownYears) return 'cooldown';", ''],
   ['M-RB3 application.current 미종료', 'script.js', '    S.application.current = null;\n    if (ev.outcome', '    if (ev.outcome'],
-  ['M-RB4 거절 파밀리아 제외 제거', 'script.js', 'pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias() })', 'pickFamiliaCandidate(undefined)'],
+  // P3/N1 묶음 2(v51) 의도적 시험 변경: 후보 줄에 C9 필터가 붙어 원문만 맞춤. 변이 뜻(거절 파밀리아 제외 제거)은 그대로, C9 필터는 남긴다
+  ['M-RB4 거절 파밀리아 제외 제거', 'script.js', 'pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias().concat(recruitHomeExcluded()) })', 'pickFamiliaCandidate(undefined, { exclude: recruitHomeExcluded() })'],
   ['M-RB5 거절해도 입단', 'script.js', "if (ev.outcome === 'accepted') {", 'if (true) {'],
   ['M-RB6 scout 도 신청 상태 생성', 'script.js', '        const before = (S.familiaHistory || []).length;', '        S.application.current = { route }; const before = (S.familiaHistory || []).length;'],
   ['M-RB7 join_hard chance 복원', 'events.js', "{ label: '끈질기게 문을 두드린다', text: '끈질기게 문을 두드렸다.', fx:", "{ label: '끈질기게 문을 두드린다', chance: { p: .55, stat: 'power', per: .01, ok: { fx: { familia: 'roll' } }, fail: { fx: {} } }, text: '끈질기게 문을 두드렸다.', fx:"],

@@ -3,6 +3,7 @@
 // 사용: node tests/n3b_test.js — 실패 1건 이상이면 종료 코드 1.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
 const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
+const { P3N1_OFF } = require('./lib_p3n1_approved.js');   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
 const R = makeReporter(); const { check, test } = R;
 const T1 = ['mid_floor_expedition', 'deep_floor_survey'];
 const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',
@@ -52,7 +53,7 @@ test('RF-9b [정적] e6f8a51(N3-a) 대비: 대상 2건 사건 cond 는 floorReac
     const dataTxt = execFileSync('git', ['show', 'e6f8a51:data.js'], { cwd: GAME_ROOT, encoding: 'utf8', maxBuffer: 1 << 26 });
     const c = { console }; vm.createContext(c); vm.runInContext(dataTxt, c); vm.runInContext(txt + '\n;globalThis.__E = EVENTS; globalThis.__A = EVENT_AREA;', c); B = { E: c.__E, A: c.__A };
   } catch (e) { check('RF-9b 기준 읽기(git 이력 필요)', false, String(e.message)); return; }
-  const T = makeCtx(); const EV = T.G('EVENTS');
+  const T = makeCtx({ patch: P3N1_OFF }); const EV = T.G('EVENTS');
   // F1D4A P-8(2026-11-30) 의도적 시험 변경: 승인된 새 사건 2건(falna_offer · falna_request)과 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_p8_approved.js)
   check('RF-9b 승인된 P-8 사건 2건이 정확히 승인 값(맨 끝)', p8Ok(EV, T.G('EVENT_AREA')));
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 승인된 새 사건 temperament 와 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_n4c_approved.js)

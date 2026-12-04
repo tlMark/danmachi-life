@@ -448,7 +448,8 @@ test('§8 완전성', () => {
   check('§8 이벤트 조건 키가 match() 에 구현됨', unimpl.length === 0, unimpl);
   // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83(falna_offer · falna_request)
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
-  check('§8 EVENT_AREA 84개 전수(P-8 2건 · N4-4c 1건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 84, T.G('EVENTS').length);
+  // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization, EVENT_AREA 도 같이 등록)
+  check('§8 EVENT_AREA 86개 전수(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 86, T.G('EVENTS').length);
 });
 
 // ───────── §3f R1~R7 (r1 'roll' ↔ 2-i 'rebind') ─────────

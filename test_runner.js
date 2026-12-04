@@ -49,6 +49,7 @@ const sandbox = {
     __rngRestore: value => rng.setState(value),
     __rngCalls: () => rng.calls(),
     __lifeDump: process.env.SIM_LIFE_DUMP ? [] : undefined,
+    __lifeDumpExtra: process.env.SIM_LIFE_DUMP && process.env.SIM_LIFE_DUMP_EXTRA === '1' ? true : undefined,   // P3/N1 QA1(2026-12-04): 생애별 기록에 사인 · 고용처 · 고용 종료 건수를 덧붙인다(켤 때만, 기본 출력 · 해시 불변)
     __NEWBORN_MEMBERSHIP: process.env.SIM_NEWBORN_MEMBERSHIP === '1' ? true : undefined,   // A/B: 1 = v1.7.1 방식(출생 즉시 입단)
     __HP_REGEN_MODE: process.env.SIM_HP_REGEN_MODE || undefined   // A/B 비교용(physical|calendar|off). 기본: 게임 기본값(physical)
 };
@@ -1019,6 +1020,7 @@ const integrationScript = `
                 const app = S.application || {};
                 const persistenceFail = (app.history || []).some(h => h.route === 'persistence' && h.outcome === 'rejected') || (app.blocked || []).some(b => b.route === 'persistence');
                 __lifeDump.push({ i: run, d: fnv(2166136261, JSON.stringify([S.age, +S.physicalAge.toFixed(3), S.level, S.job, S.familia ? S.familia.id : null, Math.round(S.hp * 1000), S.valis, S.bond, S.power, S.cause, currentLifeEvents.join(',')])), pf: persistenceFail, job: S.job, sup: S.flags.includes('supporter'), fam: !!(S.familiaHistory || []).length, falna: (S.falnaHistory || []).length > 0, ev: currentLifeEvents.slice() });
+                if (typeof __lifeDumpExtra !== 'undefined' && __lifeDumpExtra) Object.assign(__lifeDump[__lifeDump.length - 1], { cause: S.cause, employer: S.employer ? S.employer.id : null, quitC6: (S.logHistory || []).filter(h => h.kind === 'employer_quit' && /의 일을 그만두었다\\.$/.test(h.text || '')).length, quitAll: (S.logHistory || []).filter(h => h.kind === 'employer_quit').length, falnaState: S.falnaState, partner: (S.relations || []).filter(r => r.isPartner === true || r.type === 'partner').length, familia: S.familia ? S.familia.id : null, job: S.job, age: S.age });
             }
             if (S.pendingFollowup) F1.pendingLeftAtLifeEnd += 1;
             if (S.pendingRelocationOffer !== null || S.dungeonAccess !== null) { P4.offerLeftAtLifeEnd += 1; p4Fail('state_left_at_life_end'); }   // FA2-D2: 정상 종료 뒤 null

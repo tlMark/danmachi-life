@@ -435,6 +435,7 @@ function match(c = {}, event) {
     if (c.notRace && c.notRace.includes(S.race.id)) return false;
     if (c.familia && (!S.familia || !c.familia.includes(S.familia.id))) return false;
     if (c.familiaIn && (!S.familia || !c.familiaIn.includes(S.familia.id))) return false;              // E-2: familia 와 같은 뜻의 정식 키
+    if (c.notFamiliaIn && S.familia && c.notFamiliaIn.includes(S.familia.id)) return false;             // P3/N1 C1-K 가: 현재 소속이 목록에 있으면 거짓, 무소속이면 참
     if (c.residenceIn && !(S.residence && c.residenceIn.includes(S.residence.regionId))) return false; // E-2: 거주지
     if (c.locationIn && !(S.location && c.locationIn.includes(S.location.regionId))) return false;     // E-2: 현재 위치만(거주지·출생지 무관)
     if (c.employerIn && !(S.employer && c.employerIn.includes(S.employer.id))) return false;           // E-2: 고용처
@@ -468,6 +469,7 @@ function match(c = {}, event) {
 const MATCH_KEYS = ['job', 'age', 'cage', 'notRace', 'familia', 'familiaIn', 'residenceIn', 'locationIn', 'employerIn', 'hasEmployer', 'origin', 'race', 'hasFamilia',
     'hasPartner', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole', 'canEnterDungeon', 'min', 'max'];
 MATCH_KEYS.push('atSiteOf', 'inRecruitAreaOf');   // P3: 조직 시설·모집 지역 키(D-INSTITUTION §2). dungeonReach 는 P4
+MATCH_KEYS.push('notFamiliaIn');                  // P3/N1 C1-K 가(사용자 승인 2026-12-03 v51): 특정 파밀리아 제외 키
 MATCH_KEYS.push('dungeonReach');                   // P4(F-A): 사건 조건 전용. 선택지 조건 허용 목록(CHOICE_COND_KEYS)에는 넣지 않는다
 MATCH_KEYS.push('floorReach');                     // F1D4A N3-b(J2): 층 자격 조건(D-N3B r3 §2·§2a)
 // ── F1D4A P4(F-A): 던전 접근 묶음 조건(D-WORLD §3.5, D-REGION §8.0.1 — 사용자 결정 게임 규칙). 판정 전용: S 쓰기 0·난수 0. ──
@@ -552,6 +554,7 @@ function dungeonReach(e) { return reachO1() || reachSecret(e); }
 const CHOICE_COND_KEYS = ['job', 'age', 'cage', 'origin', 'race', 'notRace', 'flags', 'noFlags', 'falnaState', 'hasFamilia', 'familiaIn', 'familia', 'familiaRole',
     'canEnterDungeon', 'noItem', 'min', 'max', 'residenceIn', 'locationIn', 'employerIn', 'hasEmployer', 'atSiteOf', 'inRecruitAreaOf'];
 CHOICE_COND_KEYS.push('floorReach');   // F1D4A N3-b(J2, N3-12 (가)): 선택지 조건 입장. N3-b 데이터는 사건 조건에만 쓴다
+CHOICE_COND_KEYS.push('notFamiliaIn'); // P3/N1 C1-K 가: 선택지 조건에서도 같은 뜻
 // choiceMatch(c, e): 선택지 조건에만 쓰는 판정. match() 에 ① 형식 검사 ② 허용 키 ③ min/max 유한값 요구를 더한다. 상태 변경·난수·연표 0(EN-8).
 //   허용 목록 안이지만 아직 match() 가 판정하지 않는 키는 판정할 수 없으므로 숨김(fail-closed). P3 부터 atSiteOf·inRecruitAreaOf 는 판정 키.
 //   P2 보완(ChatGPT 1차 재검수): 조건은 배열이 아닌 일반 객체여야 한다. min/max 가 있으면 비어 있지 않은 일반 객체이고,
@@ -673,6 +676,11 @@ const accumulatesExcelia = (s = S) => canUseFalna(s);
 const accumulatesPotential = (s = S) => s.falnaState === 'none';
 // ── F1D4A N2(2-ii, 사용자 결정 2026-11-23, REVIEW v27 §4.2v): 결과가 바뀌는 두 관문은 활성화 승인 전까지 끈다. 시험·48k 비교에서만 켠다. ──
 const N2_GATES = { growth: false, dungeon: false };   // growth: N2-1 (나) 변환·레벨업 관문, dungeon: N2-2 (나) 던전 관문
+// ── P3/N1 묶음 2 ~ 4(사용자 승인 2026-12-03 DECISION_LOG v51): 결과가 바뀌는 관문. 활성화 승인 전까지 모두 끈다. 시험 · 48k 측정 사본에서만 켠다. → 2026-12-04 사용자 승인(결정 카드 "2 · 3 · 4 모두 켜기", ChatGPT 1차 QA1b 확인 뒤)으로 5개 모두 켬(되돌리려면 이 줄만 false 로). ──
+//   regionFilter(C9 가): 일반 지원 후보에서 본거지가 오라리오가 아닌 파밀리아는 현재 위치가 그 본거지일 때만 남긴다(거주지 · 위치 불변, 직접 스카웃 · 부모 소속 경로 불변).
+//   localTavern(C3 가 · C3-K 가): tavern 에 atSiteOf:'hostess', 오라리오 밖 위치용 local_tavern 추가.   lostChildLocal(C4): lost_child 길드 선택지 atSiteOf:'guild' · 라키아 경비대 선택지.
+//   rakia(C1 가′ · C2 가): conscript 에 notFamiliaIn:['ares'], ares_mobilization 추가.   employEnd(C6 가): retire[0][1] · career_pivot[1][2] 에 고용 종료 효과.
+const P3N1_GATES = { regionFilter: true, localTavern: true, lostChildLocal: true, rakia: true, employEnd: true };
 const PATRON_ABSENCE_REASONS = Object.freeze([]);     // N2-6 A6 허용 사유. 값은 미결정(부재 사건 설계 때 사용자 결정) — 비어 있으면 부재가 시작되지 않는다
 // N2-2 (나): 개인 기준 active + 현재 소속의 member(연합 원정 해석 N2-2a: 같은 파밀리아일 필요 없음, 원정 상태는 만들지 않는다)
 const canEnterDungeon2ii = (s = S) => deriveFalnaState(s) === 'active' && !!s.familia && (openMembershipOf(s) || {}).role === 'member';
@@ -955,6 +963,13 @@ function recruitExcludedFamilias() {   // 거절한 파밀리아는 sameFamiliaR
     const T = GameCore.Recruit.RECRUIT_TUNING;
     return (S.application.history || []).filter(h => !h.direct && h.outcome === 'rejected' && S.age - h.at < T.sameFamiliaRetryYears).map(h => h.familiaId);
 }
+// P3/N1 C9 가(관문 regionFilter): 본거지(FAMILIA_HOME)가 오라리오가 아닌 지역으로 정해진 파밀리아는 현재 위치(S.location.regionId)가 그 본거지일 때만 일반 지원 후보에 남긴다.
+// 본거지 null(astraea) · FAMILIA_HOME 에 없는 id 는 제한하지 않는다. 읽기만 한다(거주지 · 위치 불변). 관문이 꺼져 있으면 빈 목록.
+function recruitHomeExcluded() {
+    if (!P3N1_GATES.regionFilter) return [];
+    const here = S.location ? S.location.regionId : null;
+    return gachaData.familias.filter(f => Object.prototype.hasOwnProperty.call(FAMILIA_HOME, f.id) && FAMILIA_HOME[f.id] && FAMILIA_HOME[f.id] !== 'orario' && FAMILIA_HOME[f.id] !== here).map(f => f.id);
+}
 function recruitBlockReason() {
     const T = GameCore.Recruit.RECRUIT_TUNING, gen = (S.application.history || []).filter(h => !h.direct);
     if (gen.length >= T.lifetimeApplicationCap) return 'lifetime_cap';
@@ -985,7 +1000,7 @@ function applyRecruit(spec) {
         return false;
     }
     const attempt = (S.application.attemptSeq || 0) + 1; S.application.attemptSeq = attempt;
-    const cand = pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias() });   // 주 RNG 1회(기존 후보 선택)
+    const cand = pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias().concat(recruitHomeExcluded()) });   // 주 RNG 1회(기존 후보 선택). P3/N1 C9: 관문이 꺼져 있으면 추가 제외 0
     if (!cand) throw new Error('recruit: empty candidate pool');
     S.application.current = { route, at: S.age, attempt, familiaId: cand.id };
     const ev = R.evaluateApplication({ route, raceId: S.race && S.race.id, talentId: S.talent && S.talent.id, power: S.power,
@@ -1011,6 +1026,46 @@ function recruitOkText(spec, famId) {
     const home = Object.prototype.hasOwnProperty.call(FAMILIA_HOME, famId) ? FAMILIA_HOME[famId] : null;
     return (home === 'orario' && (MODS.familias[famId] || {}).adv) ? spec.okText : spec.okTextNoDungeon;
 }
+// P3/N1 C6 가: 선택지의 고용 종료 효과. 고용처가 있을 때만 연표 1줄을 남기고 고용처를 지운다(직업 · 팔나 · 소속 · 가족 · 연애 불변, setJob 일괄 해제 아님).
+function leaveEmployerByChoice() {
+    if (!S.employer) return false;
+    const text = `${S.employer.label}의 일을 그만두었다.`;
+    S.logHistory.push({ age: S.age, type: 'job', kind: 'employer_quit', text });
+    S.employer = null;
+    sayDomOnly(text, 'result');   // 연표는 위 1줄만(say 는 logHistory 에 한 번 더 남기므로 쓰지 않는다 — 기존 고용처 퇴직 경로와 같은 방식)
+    return true;
+}
+// P3/N1 묶음 2 ~ 4 데이터 반영(관문을 켤 때만). 같은 실행에서 두 번 반영하지 않는다. 데이터는 events.js P3N1_DATA(깊은 복사해서 넣는다).
+let p3n1Applied = false;
+// 깊은 복사: 배열 · 일반 객체 · 원시값만. 이 스크립트 영역의 [] · {} 로 새로 만든다(JSON.parse 는 하네스가 다른 영역의 JSON 을 넘기면 프로토타입이 달라져 사건 조건 형식 검사(LUCK-15)에 걸린다).
+function p3n1Copy(v) { if (Array.isArray(v)) { const a = []; for (const x of v) a.push(p3n1Copy(x)); return a; } if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k] = p3n1Copy(v[k]); return o; } return v; }
+function applyP3N1Gates(G = P3N1_GATES) {
+    if (p3n1Applied) return false;
+    p3n1Applied = true;
+    const D = P3N1_DATA, copy = p3n1Copy, ev = id => { const e = EVENTS.find(x => x.id === id); if (!e) throw new Error('P3N1: 사건 없음 ' + id); return e; };
+    if (G.localTavern) {
+        const t = ev('tavern');
+        t.cond.atSiteOf = 'hostess';
+        const i = EVENTS.indexOf(t);
+        EVENTS.splice(i + 1, 0, { id: 'local_tavern', w: t.w, cond: { age: copy(t.cond.age), locationIn: copy(D.localTavernRegions) }, text: D.localTavernText, choices: copy(t.choices) });
+        EVENT_AREA.local_tavern = copy(EVENT_AREA.tavern);
+    }
+    if (G.lostChildLocal) {
+        const l = ev('lost_child');
+        l.choices[0].cond = { atSiteOf: 'guild' };
+        l.choices.push(copy(D.lostChildGuard));
+    }
+    if (G.rakia) {
+        const c = ev('conscript');
+        c.cond.notFamiliaIn = ['ares'];
+        const i = EVENTS.indexOf(ev('soldier_patrol'));
+        EVENTS.splice(i + 1, 0, copy(D.aresMobilization));
+        EVENT_AREA.ares_mobilization = copy(EVENT_AREA.soldier_patrol);
+    }
+    if (G.employEnd) for (const [id, k] of D.employEndTargets) ev(id).choices[k].fx.leaveEmployer = true;
+    return true;
+}
+if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();
 // F1-d4a 퇴직금 고정액(C31). **액수는 사용자 미결** — 숫자가 정해지기 전에는 null 로 두고 지급하지 않는다(임의 금액 금지).
 const SEVERANCE_AMOUNT = null;
 // ── F1D4A P4(F-A2, D-REGION §8.5.2~§8.5.4): 오라리오 소재 파밀리아 입단 성공 직후의 이주 선택. ──
@@ -1424,6 +1479,7 @@ function applyEffects(fx, token) {
         say('소중한 사람이 세상을 떠났다.', 'result');
     }
     
+    if (fx.leaveEmployer === true) leaveEmployerByChoice();   // P3/N1 C6 가(관문 employEnd 를 켤 때만 데이터에 붙는다): 고용처만 지운다. 직업은 아래 job 효과가 따로 바꾼다
     if (fx.job) setJob(fx.job);
     else if ((fx.flags || []).includes('supporter') && S.job === 'child') setJob('supporter');
     else if ((fx.flags || []).includes('soldier') && S.job !== 'soldier') setJob('soldier');

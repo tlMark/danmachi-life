@@ -12,6 +12,7 @@
 //   FD-7(48k 전후 비교)은 이 파일 밖(run48k)에서 한다.
 // 사용: node tests/feat_p5_test.js — FAIL 1건 이상이면 종료 코드 1. BLOCKED 는 실패도 통과도 아니며 따로 센다.
 const { makeCtx, makeReporter, setAge, snap } = require('./lib_f1_ctx.js');
+const { P3N1_OFF } = require('./lib_p3n1_approved.js');
 const R = makeReporter(); const { check, test } = R;
 const blocked = [];
 const block = (id, why) => { blocked.push('BLOCKED ' + id + ' — ' + why); };
@@ -305,7 +306,8 @@ const CHANGED_BEFORE = {
   'daedalus_orb[1]': { valis: 15000, feat: 1 }, 'encounter_goliath[1]': { hp: -10, feat: -2 } };
 
 test('FD-6 위업 지급 표 정적 전후 대조', () => {
-  const T = makeCtx(); const ev = T.G('EVENTS'); const now = [];
+  // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 승인 표(P5 · A1)는 활성화 전 데이터 기준이므로 관문을 끈 사본으로 대조한다. 켠 상태의 추가분은 FD-6h 에서 따로 본다.
+  const T = makeCtx({ patch: P3N1_OFF }); const ev = T.G('EVENTS'); const now = [];
   ev.forEach(e => e.choices.forEach((c, i) => {
     const br = [['fx', c.fx]]; if (c.chance) br.push(['ok', c.chance.ok && c.chance.ok.fx], ['fail', c.chance.fail && c.chance.fail.fx]);
     br.forEach(([b, fx]) => { if (fx && 'feat' in fx) now.push(`${e.id}[${i}].${b}${c.cond && c.cond.flags ? '{' + c.cond.flags.join() + '}' : ''}=${fx.feat}`); });
@@ -329,6 +331,11 @@ test('FD-6 위업 지급 표 정적 전후 대조', () => {
   const dor = ev.find(e => e.id === 'daedalus_orb').choices[0], lc = ev.find(e => e.id === 'legend_clash').choices[1];
   check('FD-6f 보류 DF-K1 daedalus_orb[0] ok feat 4 그대로', dor.chance.ok.fx.feat === 4 && J(dor.chance.ok.fx) === '{"valis":50000,"feat":4}');
   check('FD-6g 보류 DF-4 legend_clash[1] 효과 그대로', J(lc.fx) === '{"power":6,"feat":1,"bond":6}', lc.fx);
+  // 관문 켬(디스크 기본값): 끈 사본 대비 위업 지급 추가는 승인된 C2 ares_mobilization 팔나판 선봉 성공 feat 1 한 갈래뿐(사용자 승인 2026-12-03 v51 · 2026-12-04)
+  const T3 = makeCtx(); const on = [];
+  T3.G('EVENTS').forEach(e => e.choices.forEach((c, i) => { const br = [['fx', c.fx]]; if (c.chance) br.push(['ok', c.chance.ok && c.chance.ok.fx], ['fail', c.chance.fail && c.chance.fail.fx]);
+    br.forEach(([b, fx]) => { if (fx && 'feat' in fx) on.push(`${e.id}[${i}].${b}${c.cond && c.cond.flags ? '{' + c.cond.flags.join() + '}' : ''}=${fx.feat}`); }); }));
+  check('FD-6h 관문 켬: 끈 사본 대비 추가 지급 = ares_mobilization[0].ok{falna}=1 뿐 · 제거 0', J(on.filter(x => !now.includes(x))) === J(['ares_mobilization[0].ok{falna}=1']) && now.every(x => on.includes(x)), on.filter(x => !now.includes(x)));
 });
 
 // ── 실제 경로 확인: 바뀐 선택지를 실제 choose 로 고르면 feat 가 오르지 않음(합성 상태, 실제 데이터·실제 apply) ──────
@@ -336,7 +343,8 @@ test('DF 적용 경로: 바뀐 선택지 선택 시 feat 증가 0·그 밖의 �
   const cases = [['lost_child', 0, { bond: 5 }], ['mentor', 0, { bond: 4 }], ['community_role', 0, { bond: 5, valis: 500 }], ['city_disaster', 0, { bond: 5, hp: -8 }],
     ['daedalus_orb', 1, { valis: 15000 }], ['encounter_goliath', 1, { hp: -10 }], ['find_grimoire', 0, {}]];
   for (const [id, i, d] of cases) {
-    const T = makeCtx(); const s = life(T, 'active', { age: 30, job: 'adventurer' }); s.feat = 3; s.bond = 20; s.valis = 1000; s.hp = 90;
+    // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: lost_child[0](길드 선택지)은 관문 lostChildLocal 로 길드 시설 위치 조건을 받는다. 이 시험은 위업 제거 확인이므로 관문을 끈 사본으로 본다.
+    const T = makeCtx({ patch: P3N1_OFF }); const s = life(T, 'active', { age: 30, job: 'adventurer' }); s.feat = 3; s.bond = 20; s.valis = 1000; s.hp = 90;
     const b = { feat: s.feat, bond: s.bond, valis: s.valis, hp: s.hp };
     T.G(`S.currentEventId = '${id}'; choose(EVENTS.find(e => e.id === '${id}').choices[${i}])`);
     const ok = s.feat === b.feat && Object.entries(d).every(([k, v]) => s[k] === b[k] + v);

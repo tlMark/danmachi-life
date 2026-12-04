@@ -58,9 +58,13 @@ test('B1-T4 [정적] C5 · C7 · F4 · C9 승인 문구 값', () => {
 });
 
 // C9-문구: 합격한 파밀리아별 문구. 후보는 시험이 고정한다(격리 사본에서 pickFamiliaCandidate 첫 인자만 치환 — forcedId 경로는 추가 난수 없음).
-const FORCE = [['script.js', 'const cand = pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias() });', 'const cand = pickFamiliaCandidate(globalThis.__forceFam, { exclude: recruitExcludedFamilias() });']];
+// P3/N1 묶음 2(v51) 의도적 시험 변경: applyRecruit 후보 줄에 C9 필터(recruitHomeExcluded, 관문 꺼지면 빈 목록)가 붙어 치환 원문만 맞춤. 강제 후보 · 제외 동작은 그대로
+const FORCE = [['script.js', 'const cand = pickFamiliaCandidate(undefined, { exclude: recruitExcludedFamilias().concat(recruitHomeExcluded()) });', 'const cand = pickFamiliaCandidate(globalThis.__forceFam, { exclude: recruitExcludedFamilias().concat(recruitHomeExcluded()) });']];
+// P3/N1 묶음 2 활성화(사용자 승인 2026-12-04) 의도적 시험 변경: 관문 regionFilter(C9 가)는 현재 위치와 본거지가 다른 ares · kali 를 일반 지원 후보에서 뺀다.
+//   강제 후보(ares)가 빠져 후보가 비지 않도록 [합성] 현재 위치를 rakia(ares 본거지)로 둔다. rakia 에서는 kali 만 빠지므로 loki · ares 모두 지원 후보다(p3n1_gates_test C9-2).
+const AT_RAKIA = "S.location = { regionId: 'rakia', since: S.age };";
 function joinAs(famId) {
-  const { T, s } = prep({ age: 15, ctx: { patch: FORCE } }); forceOutcome(T, 'accepted');
+  const { T, s } = prep({ age: 15, ctx: { patch: FORCE } }); forceOutcome(T, 'accepted'); T.G(AT_RAKIA);
   T.G(`globalThis.__forceFam = ${J(famId)}; globalThis.__cc = EVENTS.find(e => e.id === 'career_choice'); globalThis.__ch = globalThis.__cc.choices.find(c => c.label === '모험자 파밀리아에 들어간다');`);
   T.G('document.getElementById("log").innerHTML = ""; apply(globalThis.__ch.fx);');
   return { s, log: T.el('log').kids.map(k => k.html).join('\n') };
@@ -80,7 +84,7 @@ test('B1-T5 [합성] C9-문구: 던전 문구는 오라리오 본거지 모험 �
 
 test('B1-T6 [합성] C9-문구는 상태 · 난수에 영향 없음(문구만 다른 두 사본의 상태 동일)', () => {
   // 같은 시드 · 같은 강제 후보(ares)로, okTextNoDungeon 키를 지운 사본과 비교한다. 다른 점은 화면 문구뿐이어야 한다.
-  const run = noKey => { const { T, s } = prep({ age: 15, ctx: { patch: noKey ? FORCE.concat([['events.js', " okTextNoDungeon: '신의 권속으로 받아들여졌다.',", '']]) : FORCE } }); forceOutcome(T, 'accepted');
+  const run = noKey => { const { T, s } = prep({ age: 15, ctx: { patch: noKey ? FORCE.concat([['events.js', " okTextNoDungeon: '신의 권속으로 받아들여졌다.',", '']]) : FORCE } }); forceOutcome(T, 'accepted'); T.G(AT_RAKIA);
     T.G("globalThis.__forceFam = 'ares'; globalThis.__ch = EVENTS.find(e => e.id === 'career_choice').choices.find(c => c.label === '모험자 파밀리아에 들어간다'); apply(globalThis.__ch.fx);");
     return { st: J({ fam: s.familia && s.familia.id, job: s.job, falnaAt: s.falnaAt, flags: s.flags, app: s.application, hist: s.familiaHistory }), calls: T.calls() }; };
   const x = run(false), y = run(true);

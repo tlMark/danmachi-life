@@ -1,0 +1,118 @@
+# Linux 긴 실행(p1_verify 전체 · 깨끗한 사본 48k · 측정 사본 추가 실행). 사용자 결정 2026-12-03 "긴 실행은 GitHub 에서, 작업 브랜치로".
+# 게임 코드를 바꾸지 않는다. 결과는 artifact(linux-verify-p1 · linux-verify-48k)로 남긴다.
+# 실행 조건: claude/** 작업 브랜치에서 .github/linux-verify.trigger 가 바뀐 push, 또는 수동 실행(workflow_dispatch, 기본 브랜치에 이 파일이 있을 때).
+# 측정 사본: 브랜치에 .github/long-run-extra.sh 가 있으면 measure 작업(변형 matrix)이 `bash .github/long-run-extra.sh <변형> <출력> <깨끗한 48k>` 로 실행한다(관문 켠 측정 사본 48k).
+name: linux-verify
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/linux-verify.trigger']
+jobs:
+  p1verify:
+    runs-on: ubuntu-24.04   # GNU coreutils 필요(p1_verify vr__platform_check). 새 우분투 판의 uutils coreutils 는 거부된다
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # p1_verify 의 일부 시험이 git 이력의 옛 커밋을 꺼낸다
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - name: install playwright (tests only, no save)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: p1_verify
+        run: |
+          set +e
+          mkdir -p wout
+          echo "node $(node --version) · $(uname -a) · $(git rev-parse HEAD) · $(date -u +%FT%TZ)" | tee wout/env.txt
+          bash tests/p1_verify.sh "$PWD/wout/p1" < /dev/null > wout/p1.out 2>&1; echo "p1_verify exit=$?" | tee -a wout/env.txt   # stdin 을 /dev/null 로 연다(러너의 닫힌 stdin 은 vr__platform_check 의 /dev/fd/0 확인에 걸린다)
+          echo "===== p1.out 끝 80줄 ====="; tail -80 wout/p1.out
+          echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
+          BL=logs/baseline_main_36813b5/verify_after_creation/failed_steps.txt   # P3/N1 활성화 기준선(사용자 승인 2026-12-04). 이전: logs/baseline_main_40a7c7a
+          echo "===== failed_steps (이번) ====="; cat wout/p1/failed_steps.txt
+          echo "===== 기준선 생성 때 실패 목록과의 차이(없으면 역사적 비교만 실패) ====="
+          diff <(sort "$BL") <(sort wout/p1/failed_steps.txt) | tee wout/failed_vs_baseline.diff; true
+          # QA1 수정 2(2026-12-04): 실패 목록이 기준선 생성 때의 역사적 비교 목록과 다르거나 기록이 없으면 이 작업을 실패로 끝낸다(artifact 는 아래 if: always() 로 보존)
+          if [ ! -f wout/p1/failed_steps.txt ]; then echo "판정: 실패 목록 없음(p1_verify 미완료)"; exit 1; fi
+          if [ -s wout/failed_vs_baseline.diff ]; then echo "판정: 기준선 실패 목록과 다름"; exit 1; fi
+          echo "판정: 기준선 실패 목록과 같음(역사적 비교만 실패)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-verify-p1
+          path: wout/
+  run48k:
+    runs-on: ubuntu-24.04   # GNU coreutils 필요(p1_verify vr__platform_check). 새 우분투 판의 uutils coreutils 는 거부된다
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - name: clean copy 48k
+        run: |
+          set +e
+          mkdir -p wout clean
+          git archive HEAD | tar -x -C clean
+          echo "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · start $(date -u +%FT%TZ)" | tee wout/env.txt
+          MAX_PARALLEL=$(nproc) node logs/v178_f1/tools/run48k.js "$PWD/clean" "$PWD/wout/48k" > wout/48k_run.out 2>&1; echo "run48k exit=$?" | tee -a wout/env.txt
+          (cd wout/48k && sha256sum life_*.json tr_*.log | sort -k2) > wout/48k_SHA256SUMS.txt
+          BL=logs/baseline_main_36813b5/48k_SHA256SUMS.txt
+          diff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | sort -k2) <(awk '{print $1, $2}' wout/48k_SHA256SUMS.txt) > wout/48k_vs_baseline.diff
+          if [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 36813b5 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 36813b5 와 32/32 같음" | tee -a wout/env.txt; fi
+          cat wout/48k_vs_baseline.diff; cat wout/48k_run.out
+          echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
+          # QA1 수정 2: 16개 구성 중 하나라도 exit≠0 이거나 기준선과 다르면 실패(측정 작업은 needs 로 함께 멈춘다)
+          if grep -Eq 'exit=[1-9]|exit=null' wout/48k_run.out || [ "$(grep -c 'exit=0' wout/48k_run.out)" != 16 ]; then echo "판정: run48k 하위 실행 실패"; exit 1; fi
+          if [ -s wout/48k_vs_baseline.diff ]; then echo "판정: 기준선 36813b5 와 다름"; exit 1; fi
+      - uses: actions/upload-artifact@v4   # 측정 작업(measure)이 비교 대상으로 내려받는 깨끗한 사본 48k 출력
+        if: always()
+        with:
+          name: linux-verify-48k-clean
+          path: wout/48k/
+          retention-days: 3
+      - name: drop life dumps before summary upload
+        if: always()
+        run: rm -f wout/48k/life_*.json   # 생애별 기록 JSON 은 위 clean artifact 에만 둔다
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-verify-48k
+          path: wout/
+  measure:
+    # 관문 켠 측정 사본 48k(.github/long-run-extra.sh 가 있을 때만). 변형마다 따로 실행하고 깨끗한 사본 출력과 비교한다. 결과는 작업 로그에도 그대로 찍는다.
+    needs: run48k
+    runs-on: ubuntu-24.04   # GNU coreutils 필요(p1_verify vr__platform_check). 새 우분투 판의 uutils coreutils 는 거부된다
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [all, off]   # 2026-12-04 활성화 뒤: all = 깨끗한 사본(기본값 켬)과 같아야 함(대조), off = 관문 모두 끈 사본(활성화 전 동작, 전후 차이를 역방향으로 봄)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-verify-48k-clean
+          path: clean48k
+      - name: measurement copy 48k
+        run: |
+          set +e
+          rc=0
+          if [ -f .github/long-run-extra.sh ]; then bash .github/long-run-extra.sh ${{ matrix.variant }} "$PWD/mout" "$PWD/clean48k"; rc=$?; echo "long-run-extra exit=$rc"; else echo "long-run-extra.sh 없음 — 건너뜀"; mkdir -p mout; fi
+          rm -f mout/48k/life_*.json
+          exit $rc   # QA1 수정 2: 하위 명령 실패를 작업 실패로 전파(artifact 는 아래 if: always() 로 보존)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-verify-measure-${{ matrix.variant }}
+          path: mout/

@@ -1,0 +1,9 @@
+첫 CI 확인 — GitHub Actions run 47285921713(커밋 6defe44, ubuntu-24.04 · Node v22.23.4), 2026-12-04
+- p1verify(job 144882442533): FAILED_STEPS 17 = 사전 작성 예상 16개(역사적 비교 05 · 05a · 05b · 05c · 05g · 05m · 05n · 05p · 06 · 06a · 06b · 06c · 06g · 06m · 06n · 06p) + 13_recruit_2bb_mutation.
+  05d_p3n1_byte_compare · 06d_digest10_strict_p3n1 은 통과(새 기준선과 바이트 · digest 일치). 예상 16개 목록(failed_steps.txt)은 맞았다.
+  13_recruit_2bb_mutation 실패 원인 2가지: ① 사본에 tests/lib_p3n1_approved.js 를 복사하지 않아 무변이 사본(M-RB0)이 require 오류. ② M-RB4(거절 파밀리아 제외 제거)를 잡던 RB-7d 가 한 시드 한 번 추첨이라 관문 켠 뒤 난수 흐름에서 우연히 놓침.
+  수정: 사본 목록에 lib 추가 · RB-7h(거절 생애 60개에서 쿨다운 뒤 재지원 후보가 거절 파밀리아인 경우 0) 추가 → 로컬 recruit_2bb_test 51/51 · mutation 10/10. 다음 CI 로 다시 확인한다.
+- run48k(job 144882442844): exit 0, "48k: 기준선 36813b5 와 32/32 같음"(Linux CI 독립 환경 재현).
+- measure(all)(job 144886870486): RC=0, 깨끗한 사본과 통계 차이 0.
+- measure(off)(job 144886870526): RC=0, 관문 끈 사본 = 활성화 전 동작. 차이는 보고서 §4 의 정확한 역방향(예: hp 3,920 → 3,436, ares 입단 4,245 → 7,254, local_tavern 33,921 → 0).
+- 재실행 run 47295539132(커밋 37c653f): p1verify 성공 — FAILED_STEPS 16, 판정 "기준선 실패 목록과 같음(역사적 비교만 실패)". run48k 32/32 · measure(all) · measure(off) 성공. failed_steps.txt(예상 16개)가 확인됐다.
