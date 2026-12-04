@@ -9,6 +9,7 @@ const { n4cOk, stripN4C, stripN4CArea } = require('./lib_n4c_approved.js');
 const { d1Ok, stripD1 } = require('./lib_canon_d1_approved.js'); const { d2Ok, stripD2 } = require('./lib_canon_d2_approved.js');   // CANON D-2(2026-12-01 v37) 의도적 시험 변경: 승인된 unknown 이름 · 설명 2값만 되돌린다   // CANON D-1(2026-12-01) 의도적 시험 변경: 승인된 극동 설명 1값만 비교에서 되돌린다   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
 const { c8tEvOk, c8tGOk, stripC8T, stripC8TG } = require('./lib_c8_text_approved.js');   // C8 분리 제출 B(사용자 결정 2026-12-04) 의도적 시험 변경: 승인된 마검 문구 · 아이템 이름 2값만 되돌린다
 const { koEvOk, koGOk, stripKoEv, stripKoG } = require('./lib_ko_terms_approved.js');   // C8 분리 제출 C(한국어판 표기, 사용자 지시 2026-12-04) 의도적 시험 변경: 승인된 표기 7값만 되돌린다
+const { r8EvOk, r8GOk, stripR8Ev, stripR8G } = require('./lib_canon_r8_text_approved.js');   // CANON r8 충돌 3건 문구(사용자 결정 2026-12-04) 의도적 시험 변경: 승인된 3값만 되돌린다
 const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
 const { P3N1_OFF } = require('./lib_p3n1_approved.js');   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
 const { p6Ok, stripP6 } = require('./lib_p6_approved.js');   // P6 D-ALIAS(2026-12-02 AL-1 ~ AL-6) 의도적 시험 변경: 승인된 aliases 문안 5개 · aliasPools 키만 되돌린다
@@ -50,7 +51,8 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   check('A34-T2v 승인된 P3/N1 묶음 1 문구 5값이 정확히 승인 값(비교에서 되돌림)', b1Ok(EVb1));
   check('A34-T2u 승인된 C8 문구(마검 사건 지문 · 아이템 이름)가 정확히 승인 값(비교에서 되돌림)', c8tEvOk(EVb1) && c8tGOk(G));
   check('A34-T2t 승인된 한국어판 표기(멜렌 · 살라만더 울 · 골라이아스)가 정확히 승인 값(비교에서 되돌림)', koEvOk(EVb1) && koGOk(G));
-  const EVraw = stripKoEv(stripC8T(stripB1(EVb1)));
+  check('A34-T2r 승인된 CANON r8 문구(운디네 · 방호포 실패 · 영웅 결말)가 정확히 승인 값(비교에서 되돌림)', r8EvOk(EVb1) && r8GOk(G));
+  const EVraw = stripR8Ev(stripKoEv(stripC8T(stripB1(EVb1))));
   check('A34-T2y 승인된 P-8 사건 2건이 정확히 승인 값(비교에서 제외)', p8Ok(EVraw, Araw));
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 승인된 새 사건 temperament 와 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_n4c_approved.js)
   check('A34-T2x 승인된 N4-4c 사건이 정확히 승인 값(비교에서 제외)', n4cOk(EVraw, Araw));
@@ -63,7 +65,7 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   check('A34-T2w 승인된 CANON D-1 극동 설명이 정확히 승인 값(비교에서 되돌림)', d1Ok(G));
   check('A34-T2x 승인된 CANON D-2 unknown 이름 · 설명이 정확히 승인 값(비교에서 되돌림)', d2Ok(G));
   check('A34-T2y 승인된 P6 이명 데이터(aliases 문안 · aliasPools)가 정확히 승인 값(비교에서 되돌림)', p6Ok(G));
-  const g = stripKoG(stripC8TG(stripP6(stripD2(stripD1(G))))); g.talents.find(t => t.id === 'none').desc = OLD.none;
+  const g = stripR8G(stripKoG(stripC8TG(stripP6(stripD2(stripD1(G)))))); g.talents.find(t => t.id === 'none').desc = OLD.none;
   check('A34-T2a EVENTS: 3값을 되돌리면 기준과 바이트 같음', J(ev) === J(B.E));
   check('A34-T2b gachaData: desc 1값을 되돌리면 기준과 바이트 같음', J(g) === J(B.G));
   check('A34-T2c EVENT_AREA 같음', J(A) === J(B.A));

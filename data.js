@@ -110,7 +110,7 @@ const gachaData = {
         { id: "pyonkichi", label: "깡총이 Mk-2", type: "armor", desc: "메탈 래빗 모피로 만든 경갑. 던전에서의 생존력을 크게 높여준다.", fx: { hpMax: 15 } },
         { id: "magic_sword", label: "마검", type: "consumable", desc: "무영창 마법 발동이 가능한 강력한 결전 병기.", fx: { power: 30 }, maxUses: 3 },
         { id: "salamander_wool", label: "살라만더 울", type: "armor", desc: "헬 하운드의 화염과 중층의 열기를 막아주는 정령의 방호포.", fx: { hpMax: 10, power: 5 } },
-        { id: "undine_cloth", label: "운디네 클로스", type: "armor", desc: "수속성 내성과 극도의 추위를 막아주는 정령의 방호포.", fx: { hpMax: 10, power: 5 } },
+        { id: "undine_cloth", label: "운디네 클로스", type: "armor", desc: "물의 저항과 수압을 덜어 주는 수속성 내성의 정령의 방호포.", fx: { hpMax: 10, power: 5 } },
         { id: "dual_potion", label: "듀얼 포션", type: "consumable", desc: "체력과 마인드를 동시에 회복시키는 미아흐 파밀리아의 신약.", fx: { hp: 40 }, maxUses: 1 },
         { id: "custom_weapon", label: "전용 특수 무장", type: "weapon", desc: "희귀 드롭 아이템으로 벼려낸 뛰어난 위력을 지닌 자신만의 무기.", fx: { power: 40 } },
         { id: "grimoire", label: "그리므와르", type: "consumable", desc: "읽는 것만으로 마법을 각성시켜 주는 초희귀 마도서.", fx: { feat: 5, flags: ['magic_user'] }, maxUses: 1 }
@@ -123,6 +123,6 @@ const gachaData = {
         { id: "deep_floor", label: "미궁의 심연(심층)에서 이레귤러(저거노트 등)를 마주치는 끔찍한 경험을 하고도 기적적으로 살아남았습니다.", weight: 80 },
         { id: "telskyura_ritual", label: "텔스큐라의 잔혹한 의식에 휘말렸으나, 뛰어난 기지로 살아남아 그들의 일원으로 인정받습니다.", weight: 40 },
         { id: "xenos_friend", label: "인조미궁 크노소스 부근에서 우연히 제노스와 조우하여, 인간과 몬스터 사이의 비밀스러운 유대를 맺습니다.", weight: 10 },
-        { id: "hero", label: "신대가 끝나고 새로운 시대의 시작을 알리는 대종루를 울리며, 세계를 구한 '최후의 영웅'이 됩니다.", weight: 1 }
+        { id: "hero", label: "대종루(그랜드 벨)의 음향을 울리며 일격을 날려, 세계를 구한 '최후의 영웅'이 됩니다.", weight: 1 }
     ]
 };
