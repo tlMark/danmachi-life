@@ -29,4 +29,4 @@
 - GitHub CI run 47347101151(e27e56b = 문구 변경 221c6c1 + 문서, ubuntu-24.04 image 20261129.29): run48k **"48k: 기준선 36813b5 와 32/32 같음"**(job 145089549246).
 - 로컬: 시험 canon_r8_text 16/16 · a34 23/23 · n3a 92/92 · n3b 91/91 · engine_p2 639/639 · rng_sites 139/139 · b1_text 42/42 (Linux 6.18.44 · Node v22.23.5). 777 시드 tr 는 G-04 보류 판에서 lifeDigest 3728901397(기준선과 같음).
 - 로컬 48k 는 컨테이너가 두 번 재시작되며 중단(미완료) → CI 결과로 대신함.
-- p1_verify(CI): 실행 중. Chromium · Windows: 미실행. Codex 미요청.
+- p1_verify(CI job 145089549460): FAILED_STEPS 16(등록 90, 새 10_canon_r8_text_test 포함) · "판정: 기준선 실패 목록과 같음(역사적 비교만 실패)". measure all · off 성공. Chromium · Windows: 미실행. Codex 미요청.
