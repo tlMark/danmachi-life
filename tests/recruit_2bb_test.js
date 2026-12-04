@@ -79,7 +79,7 @@ test('RB-3 합격 경로: 주 RNG 소비·결과가 기존 fx.familia:"roll" 과
   //   후보 풀이 roll 경로와 달라진다(설계상 의도). 기존 동등성(RNG 소비 · 결과)은 관문을 끈 사본에서 대조하고, 켠 상태의 RNG 호출 수는 RB-3d 로 따로 본다.
   const f = findOutcome('accepted', SELF, 'merchant', 80, P3N1_OFF); check('RB-3a 합격 생애 존재', !!f);
   if (!f) return;
-  { const fOn = findOutcome('accepted'); check('RB-3d 관문 켬(기본값): 합격 생애 존재 · 주 RNG 호출 수가 끈 사본과 같음(필터는 난수를 쓰지 않음)', !!fOn && fOn.delta === f.delta, fOn && [fOn.delta, f.delta]); }
+  { const fOn = findOutcome('accepted'); check('RB-3e 관문 켬(기본값): 합격 생애 존재 · 주 RNG 호출 수가 끈 사본과 같음(필터는 난수를 쓰지 않음)', !!fOn && fOn.delta === f.delta, fOn && [fOn.delta, f.delta]); }
   const T2 = makeCtx(f.seed, P3N1_OFF); const s2 = noneState(T2, 15, 'merchant'); const c0 = T2.calls(); T2.G('apply({ familia: "roll" })');
   check('RB-3b 주 RNG 호출 수 동일(후보 1 + falnaAt)', f.delta === T2.calls() - c0, { recruit: f.delta, roll: T2.calls() - c0 });
   check('RB-3c 같은 파밀리아·같은 falnaAt·같은 role', f.s.familia.id === s2.familia.id && f.s.falnaAt === s2.falnaAt && f.s.familiaHistory[0].role === s2.familiaHistory[0].role, { a: [f.s.familia.id, f.s.falnaAt], b: [s2.familia.id, s2.falnaAt] });
@@ -131,6 +131,16 @@ test('RB-7 재지원 쿨다운·같은 파밀리아 제한·생애 상한', () =
   check('RB-7c 제외 후보 300회 추첨에 거절 파밀리아 0회', hit === 0, hit);
   T.G(`apply(${SELF})`);
   check('RB-7d 쿨다운 이후 재지원 허용(이력 +1, attempt 2)', s.application.history.length === hl + 1 && s.application.history[hl].attempt === 2 && s.application.history[hl].familiaId !== rejFam, s.application.history[hl]);
+  // P3/N1 활성화(2026-12-04) 의도적 시험 보강: RB-7d 는 한 시드의 한 번 추첨이라, 관문 regionFilter 로 후보 풀 · 난수 흐름이 바뀌자 '거절 파밀리아 제외 제거' 변이(M-RB4)를
+  //   우연히 놓쳤다(CI 6defe44). 거절 생애 여러 개에서 쿨다운 뒤 재지원 후보가 한 번도 거절 파밀리아가 아닌지 본다(실제 apply 경로, 관문 켠 기본값).
+  { let lives = 0, same = 0; const R2 = R;
+    for (let seed = 1; seed <= 400 && lives < 60; seed++) {
+      const T3 = makeCtx(seed); const s3 = noneState(T3, 15, 'merchant'); T3.G(`apply(${SELF})`);
+      const h0 = s3.application.history[0]; if (!h0 || h0.outcome !== 'rejected') continue;
+      s3.age = 15 + R2.rejectCooldownYears; s3.chronologicalAge = s3.age; const n = s3.application.history.length; T3.G(`apply(${SELF})`);
+      const h1 = s3.application.history[n]; if (!h1) continue; lives++; if (h1.familiaId === h0.familiaId) same++;
+    }
+    check('RB-7h 거절 생애 ≥ 30개: 쿨다운 뒤 재지원 후보가 거절 파밀리아인 경우 0', lives >= 30 && same === 0, { lives, same }); }
   s.age = 15 + R.sameFamiliaRetryYears; s.chronologicalAge = s.age;
   check('RB-7e sameFamiliaRetryYears 경과 → 제외 해제', !T.G('recruitExcludedFamilias()').includes(rejFam) || s.application.history.slice(1).some(h => h.familiaId === rejFam && h.outcome === 'rejected'));
   // 생애 상한: 일반 지원 cap 건(전부 합격 기록, 쿨다운 영향 없음) + 직접 경로 1건

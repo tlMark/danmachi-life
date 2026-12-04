@@ -2,7 +2,7 @@
 // 사용: node tests/recruit_2bb_mutation.js   — 변이 미검출 또는 무변이 실패가 있으면 exit 1. 원본 파일은 수정하지 않는다(임시 사본).
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
-const COPY = ['data.js', 'events.js', 'script.js', 'core', 'tests/recruit_2bb_test.js'];
+const COPY = ['data.js', 'events.js', 'script.js', 'core', 'tests/recruit_2bb_test.js', 'tests/lib_p3n1_approved.js'];   // P3/N1 활성화(2026-12-04): recruit_2bb_test 가 끈 사본 도구를 불러오므로 사본에 함께 둔다
 const MUTANTS = [
   ['M-RB1 심사에 주 RNG 사용', 'core/recruit.js', 'const roll = rng();', 'const roll = Math.random();'],
   ['M-RB2 쿨다운 제거', 'script.js', "if (lastRej && S.age - lastRej.at < T.rejectCooldownYears) return 'cooldown';", ''],

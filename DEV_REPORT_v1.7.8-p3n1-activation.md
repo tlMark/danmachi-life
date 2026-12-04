@@ -85,4 +85,9 @@
 
 ## 7. CI 결과(6defe44)
 
-- 진행 중. 끝나면 이 절에 p1_verify 실패 목록(예상: 역사적 비교 16개) · run48k 재현(32/32 예상) · measure all/off 결과를 적는다.
+- run 47285921713(ubuntu-24.04 · Node v22.23.4): **run48k 32/32 새 기준선과 같음**(독립 환경 재현) · measure(all) 차이 0 · measure(off) = §4 의 정확한 역방향.
+- p1verify: 실패 17 = 예상 역사적 비교 16 + **13_recruit_2bb_mutation**. 05d · 06d 통과.
+  - 원인 ① 변이 시험 사본에 새 도구 lib_p3n1_approved.js 를 복사하지 않음(M-RB0 require 오류). ② RB-7d 가 한 번 추첨이라 관문 켠 뒤 M-RB4 를 우연히 놓침.
+  - 수정: 사본 목록 추가 · RB-7h(거절 생애 60개 전수) 추가. 로컬 recruit_2bb_test 51/51 · recruit_2bb_mutation 10/10. 다음 CI 결과로 다시 확인(아래).
+  - 교훈: 시험이 require 하는 새 파일은 사본을 만드는 변이 시험의 복사 목록도 함께 본다. 로컬 전체 실행에서 이 변이 실패를 보고도(시험 수정 전 결과) 수정 뒤 다시 돌리지 않았다.
+- 상세: logs/baseline_main_36813b5/verify_after_creation/CI_CONFIRM.txt
