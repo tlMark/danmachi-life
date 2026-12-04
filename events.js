@@ -117,6 +117,14 @@ const FAMILIA_HOME = {
     takemikazuchi: 'orario', soma: 'orario', hestia: 'orario',
     astraea: null
 };
+// C8 선행 작업(사용자 결정 2026-12-04, 설계 C8_FACILITY_DESIGN_r1 안 A): 파밀리아가 운영하는 시설(가게 · 공방). 조직(고용처, gachaData.organizations)과 따로 둔다.
+//   조건 키 atFamiliaSiteOf: '<파밀리아 id>' = 현재 위치에 그 파밀리아의 시설이 있음. 입단 · 고용과 무관한 읽기 전용. 근거가 있는 항목만 등록한다.
+//   1단계(이 표 · 키)는 사건에 붙이지 않는다(결과 불변). 사건 조건 연결은 2단계에서 관문 · 48k 와 함께 따로 승인받는다(ChatGPT 1차 2026-12-04).
+const FAMILIA_SITES = Object.freeze({
+    miach: Object.freeze([Object.freeze({ siteId: 'blue_pharmacy', region: 'orario', kind: 'shop', label: '푸른 약포', grade: '원작 장면(루카 제공 한국어판 스크린샷 2026-12-04 · 쪽 미기재: 1권 서쪽 메인 스트리트 뒷골목의 가게이자 홈 · 4권 듀얼 포션을 「우리 파밀리아의 신상품」이라 함 · 8권 코이네 공통어 간판 「푸른 약포」, 듀얼 포션 판매)' })]),
+    hephaestus: Object.freeze([Object.freeze({ siteId: 'babel_shop', region: 'orario', kind: 'shop', label: '바벨의 헤파이스토스 파밀리아 무구점', grade: '원작 장면(루카 제공 한국어판 스크린샷 2026-12-04 · 쪽 미기재: 2권 바벨 상층의 【헤파이스토스 파밀리아】 매장 · 말단 기술자 작품 진열 · 깡총이 Mk.II 9,900발리스 구매 · 4권 「처음으로 【헤파이스토스 파밀리아】의 가게를 찾아갔던 날」)' }),
+        Object.freeze({ siteId: 'northeast_workshops', region: 'orario', kind: 'workshop', label: '북동쪽 공업 구역의 헤파이스토스 파밀리아 공방', grade: '원작 장면(루카 제공 한국어판 4권 스크린샷 2026-12-04 · 쪽 미기재: 「우리는 지금 북동쪽 메인 스트리트를 걷고 있다」 · 「마석제품은 이곳 북동쪽 거리에서 만들어진다」 · 「【헤파이스토스 파밀리아】는 이 공업지대를 이용해 단원을 위한 공방을 수없이 마련해놓았다」)' })])
+});
 // true = v1.7.1 방식(출생 직후 자녀가 부모 소속으로 즉시 입단·팔나 0세). false(기본) = 부모 소속과 자녀 입단을 분리.
 const NEWBORN_MEMBERSHIP = (typeof globalThis !== 'undefined' && globalThis.__NEWBORN_MEMBERSHIP) || false;
 
