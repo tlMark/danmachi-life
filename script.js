@@ -2373,7 +2373,7 @@ function endLife() {
     if (S.flags.includes('liaris')) notes.push('동경이 꺾이지 않는 한 성장을 멈추지 않았던 사람.');
     if (S.flags.includes('xenos_friend')) notes.push('몬스터와 비밀스러운 유대를 맺었던 사람.');
     if (S.flags.includes('scholar')) notes.push('신성문자를 읽어 낼 줄 알았던 학자.');
-    if (S.flags.includes('fisher')) notes.push('말년을 메렌의 바닷가에서 보냈다.');
+    if (S.flags.includes('fisher')) notes.push('말년을 멜렌의 바닷가에서 보냈다.');
     if (GameCore.Relations.hasPartner(S)) notes.push('성인인 연인과 서로의 삶을 함께했다.');
     const lost = S.relations.filter(r => r && r.alive === false);
     if (lost.length) notes.push(`살아오며 ${lost.length}명의 가까운 이를 떠나보냈다.`);

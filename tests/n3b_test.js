@@ -38,6 +38,7 @@ test('RF-9 [합성] { floorReach: { min: 13 } } 사건 경로·선택지 경로(
 // N3C·A3·A4(사용자 승인 2026-11-29, DECISION_LOG v28): 결과 불변 문구 변경 3값. 비교 전에 이 3값만 이전 문구로 되돌리고, 새 값은 따로 정확히 검사한다(의도적 시험 변경).
 const { a1Ok, stripA1 } = require('./lib_a1_approved.js');
 const { c8tEvOk, c8tGOk, stripC8T, stripC8TG } = require('./lib_c8_text_approved.js');   // C8 분리 제출 B(사용자 결정 2026-12-04) 의도적 시험 변경: 승인된 마검 문구 · 아이템 이름 2값만 되돌린다
+const { koEvOk, koGOk, stripKoEv, stripKoG } = require('./lib_ko_terms_approved.js');   // C8 분리 제출 C(한국어판 표기, 사용자 지시 2026-12-04) 의도적 시험 변경: 승인된 표기 7값만 되돌린다
 const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
 const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');
 const { n4cOk, stripN4C, stripN4CArea } = require('./lib_n4c_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
@@ -61,7 +62,8 @@ test('RF-9b [정적] e6f8a51(N3-a) 대비: 대상 2건 사건 cond 는 floorReac
   check('RF-9b 승인된 N4-4c 사건이 정확히 승인 값', n4cOk(EV, T.G('EVENT_AREA')));
   check('RF-9b 승인된 P3/N1 묶음 1 문구 5값이 정확히 승인 값', b1Ok(EV));
   check('RF-9b 승인된 C8 마검 문구가 정확히 승인 값', c8tEvOk(EV));
-  const EVr = revertTxtN3cA34(stripA1(stripN4C(stripP8(stripC8T(stripB1(EV))))));
+  check('RF-9b 승인된 한국어판 표기가 정확히 승인 값', koEvOk(EV));
+  const EVr = revertTxtN3cA34(stripA1(stripN4C(stripP8(stripKoEv(stripC8T(stripB1(EV)))))));
   check('RF-9b 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값', a1Ok(EV));
   check('RF-9b 승인된 문구 3값(N3C·A3·A4)이 정확히 새 값', txtN3cA34Ok(EV));
   const diffIds = EVr.filter((e, i) => JSON.stringify(e) !== JSON.stringify(B.E[i])).map(e => e.id);
