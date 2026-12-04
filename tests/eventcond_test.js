@@ -15,9 +15,10 @@ test('LK-11a 실제 EVENTS 81개 전부 형식 통과(제외 0) · 구조 동일
   const res = T.G('EVENTS.map(e => { const r = eventCondSnapshot(e.cond); return { id: e.id, ok: r.ok, reason: r.reason || null, und: e.cond === undefined, nul: e.cond === null }; })');
   // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
-  check('LK-11a 84개 · 전부 ok', n === 84 && res.every(r => r.ok), res.filter(r => !r.ok));
+  // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization)
+  check('LK-11a 86개 · 전부 ok', n === 86 && res.every(r => r.ok), res.filter(r => !r.ok));
   check('LK-11b null 조건 0', res.filter(r => r.nul).length === 0);
-  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 84);
+  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 86);
   const same = T.G(`EVENTS.every(e => { const c = e.cond, sn = eventCondSnapshot(c).snap; if (c === undefined) return Object.keys(sn).length === 0 && Object.getPrototypeOf(sn) === null;
     const ks = Object.keys(c); if (Object.getPrototypeOf(sn) !== null || Object.keys(sn).join() !== ks.join()) return false;
     return ks.every(k => { const a = c[k], b = sn[k]; if (Array.isArray(a)) return Array.isArray(b) && b !== a && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
@@ -128,8 +129,12 @@ test('LK-12c 후보 레코드는 매년 새 객체, 이전 해 스냅숏 재사�
 
 // ── LK-S8·LUCK-16·LUCK-19 정적 검사 ───────────────────────────────────────────────
 test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
-  const code = SRC.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
-  check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음', !/EVENTS\s*=[^=]|EVENTS\.(push|splice|pop|shift|unshift)\(|EVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
+  // P3/N1 묶음 2 ~ 4(사용자 승인 2026-12-03 v51 · 활성화 2026-12-04) 의도적 시험 변경: applyP3N1Gates() 는 적재 시 1회(p3n1Applied 가드)만 EVENTS 를 고치는
+  //   승인된 데이터 반영 함수다. 그 본문만 검사에서 빼고, 본문 밖에는 여전히 EVENTS 수정이 없어야 한다. 이 함수의 호출이 적재 시 한 곳뿐인지는 LK-S8a2 로 본다.
+  const P3S = SRC.indexOf('function applyP3N1Gates('), P3E = SRC.indexOf('if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();');
+  check('LK-S8a2 applyP3N1Gates 정의 1곳 · 호출은 적재 시 관문 확인 1곳뿐 · p3n1Applied 가드', P3S > 0 && P3E > P3S && SRC.split('applyP3N1Gates(').length - 1 === 2 && /if \(p3n1Applied\) return false;\s*p3n1Applied = true;/.test(SRC.slice(P3S, P3E)));
+  const code = (P3S > 0 && P3E > P3S ? SRC.slice(0, P3S) + SRC.slice(P3E) : SRC).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/EVENTS\s*=[^=]|EVENTS\.(push|splice|pop|shift|unshift)\(|EVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);
   const showCalls = code.split('\n').filter(l => /\bshowEvent\(/.test(l) && !/function showEvent/.test(l));

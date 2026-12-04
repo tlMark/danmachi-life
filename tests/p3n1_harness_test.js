@@ -12,7 +12,8 @@ const R = makeReporter(); const { check } = R;
 const J = v => JSON.stringify(v);
 const repo = path.join(__dirname, '..');
 const root = path.resolve(process.env.F1_GAME_ROOT || repo);
-const GATE_LINE = 'const P3N1_GATES = { regionFilter: false, localTavern: false, lostChildLocal: false, rakia: false, employEnd: false };';
+// 관문 줄은 게임 폴더의 현재 줄을 읽는다(2026-12-04 활성화 뒤 기본값 모두 켬). 끈 대조는 gateLine([]) 로 치환한다.
+const GATE_LINE = (() => { const m = fs.readFileSync(path.join(root, 'script.js'), 'utf8').match(/const P3N1_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + m.length); return m[0]; })();
 const gateLine = on => 'const P3N1_GATES = { ' + ['regionFilter', 'localTavern', 'lostChildLocal', 'rakia', 'employEnd'].map(k => `${k}: ${on.includes(k)}`).join(', ') + ' };';
 const OK_F = "ok: { text: '맨 앞에서 적진을 무너뜨리고 돌아왔다.', fx: { power: 5, feat: 1 } }", OK_N = "ok: { text: '맨 앞에서 버텨 내고 살아 돌아왔다.', fx: { power: 5 } }";
 const H1_OK_F = "ok: { text: '[합성] 선봉 피해(팔나판).', fx: { hp: -25 } }", H1_OK_N = "ok: { text: '[합성] 선봉 피해(비팔나판).', fx: { hp: -25 } }";
@@ -60,7 +61,7 @@ const runLives = (dir, seed, runs) => new Promise((res, rej) => {
     console.log('INFO H1 ' + J({ events: [a1, a2].map(r => r.lives.filter(l => l.ev.includes('ares_mobilization')).length), controlDeaths: ctlDeaths }));
 
     // ── H2: C6 고용 종료 — 같은 시드 관문 끔(A) / employEnd 켬(B) 생애별 대조 ──
-    const off = makeCopy([]), on = makeCopy([['script.js', GATE_LINE, gateLine(['employEnd'])]]); dirs.push(off, on);
+    const off = makeCopy([['script.js', GATE_LINE, gateLine([])]]), on = makeCopy([['script.js', GATE_LINE, gateLine(['employEnd'])]]); dirs.push(off, on);
     let quits = 0, changed = 0, mism = [], noEmpAfter = 0, stillEmp = [], quitWithoutEmp = 0;
     for (const seed of seeds) {
       const [A, B] = await Promise.all([runLives(off, seed, N), runLives(on, seed, N)]);

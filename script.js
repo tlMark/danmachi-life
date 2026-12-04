@@ -676,11 +676,11 @@ const accumulatesExcelia = (s = S) => canUseFalna(s);
 const accumulatesPotential = (s = S) => s.falnaState === 'none';
 // ── F1D4A N2(2-ii, 사용자 결정 2026-11-23, REVIEW v27 §4.2v): 결과가 바뀌는 두 관문은 활성화 승인 전까지 끈다. 시험·48k 비교에서만 켠다. ──
 const N2_GATES = { growth: false, dungeon: false };   // growth: N2-1 (나) 변환·레벨업 관문, dungeon: N2-2 (나) 던전 관문
-// ── P3/N1 묶음 2 ~ 4(사용자 승인 2026-12-03 DECISION_LOG v51): 결과가 바뀌는 관문. 활성화 승인 전까지 모두 끈다. 시험 · 48k 측정 사본에서만 켠다. ──
+// ── P3/N1 묶음 2 ~ 4(사용자 승인 2026-12-03 DECISION_LOG v51): 결과가 바뀌는 관문. 활성화 승인 전까지 모두 끈다. 시험 · 48k 측정 사본에서만 켠다. → 2026-12-04 사용자 승인(결정 카드 "2 · 3 · 4 모두 켜기", ChatGPT 1차 QA1b 확인 뒤)으로 5개 모두 켬(되돌리려면 이 줄만 false 로). ──
 //   regionFilter(C9 가): 일반 지원 후보에서 본거지가 오라리오가 아닌 파밀리아는 현재 위치가 그 본거지일 때만 남긴다(거주지 · 위치 불변, 직접 스카웃 · 부모 소속 경로 불변).
 //   localTavern(C3 가 · C3-K 가): tavern 에 atSiteOf:'hostess', 오라리오 밖 위치용 local_tavern 추가.   lostChildLocal(C4): lost_child 길드 선택지 atSiteOf:'guild' · 라키아 경비대 선택지.
 //   rakia(C1 가′ · C2 가): conscript 에 notFamiliaIn:['ares'], ares_mobilization 추가.   employEnd(C6 가): retire[0][1] · career_pivot[1][2] 에 고용 종료 효과.
-const P3N1_GATES = { regionFilter: false, localTavern: false, lostChildLocal: false, rakia: false, employEnd: false };
+const P3N1_GATES = { regionFilter: true, localTavern: true, lostChildLocal: true, rakia: true, employEnd: true };
 const PATRON_ABSENCE_REASONS = Object.freeze([]);     // N2-6 A6 허용 사유. 값은 미결정(부재 사건 설계 때 사용자 결정) — 비어 있으면 부재가 시작되지 않는다
 // N2-2 (나): 개인 기준 active + 현재 소속의 member(연합 원정 해석 N2-2a: 같은 파밀리아일 필요 없음, 원정 상태는 만들지 않는다)
 const canEnterDungeon2ii = (s = S) => deriveFalnaState(s) === 'active' && !!s.familia && (openMembershipOf(s) || {}).role === 'member';

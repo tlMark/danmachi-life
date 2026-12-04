@@ -1,7 +1,7 @@
 #!/bin/bash
 # P3/N1 묶음 2 ~ 4 측정 사본 48k(사용자 승인 2026-12-03 DECISION_LOG v51: 결과가 바뀌는 묶음은 관문을 끈 채 제출, 켠 상태는 측정 사본에서만 잰다).
 # 사용: bash .github/long-run-extra.sh <변형> <출력 폴더> <깨끗한 사본 48k 폴더(life_*.json · tr_*.log)>
-#   변형: b2(regionFilter · localTavern · lostChildLocal) | b3(rakia) | b4(employEnd) | all(5개 모두)
+#   변형: b2(regionFilter · localTavern · lostChildLocal) | b3(rakia) | b4(employEnd) | all(5개 모두) | off(5개 모두 끔, 활성화 뒤 대조용)
 # 저장소의 게임 파일은 바꾸지 않는다. git archive 로 만든 사본의 P3N1_GATES 한 줄만 치환한다(정확히 1회 일치해야 진행).
 set -u
 V=${1:?variant}; OUT=${2:?out}; CLEAN=${3:?clean dir}
@@ -10,12 +10,14 @@ case "$V" in
   b3) ON="rakia" ;;
   b4) ON="employEnd" ;;
   all) ON="regionFilter localTavern lostChildLocal rakia employEnd" ;;
+  off) ON="" ;;
   *) echo "unknown variant $V"; exit 2 ;;
 esac
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$OUT"; COPY=$(mktemp -d)
 git -C "$ROOT" archive HEAD | tar -x -C "$COPY"
-FROM='const P3N1_GATES = { regionFilter: false, localTavern: false, lostChildLocal: false, rakia: false, employEnd: false };'
+# 2026-12-04 활성화 뒤: 사본의 현재 관문 줄을 읽어 치환한다(기본값이 켜짐이어도 변형대로 맞춘다). off = 5개 모두 끔.
+FROM=$(grep -o 'const P3N1_GATES = {[^}]*};' "$COPY/script.js")
 TO='const P3N1_GATES = {'; SEP=' '
 for k in regionFilter localTavern lostChildLocal rakia employEnd; do v=false; for o in $ON; do [ "$o" = "$k" ] && v=true; done; TO+="$SEP$k: $v"; SEP=', '; done; TO+=' };'
 node -e '

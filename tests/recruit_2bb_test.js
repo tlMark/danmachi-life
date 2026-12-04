@@ -6,12 +6,14 @@ const FILES = ['data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/
 function el() { const e = { style: {}, kids: [], classList: { add() {}, remove() {}, contains() { return false; } }, addEventListener() {}, scrollIntoView() {},
   appendChild(c) { this.kids.push(c); c.isConnected = true; return c; }, querySelectorAll() { return this.kids; }, textContent: '', innerText: '', checked: false };
   Object.defineProperty(e, 'innerHTML', { get() { return ''; }, set() { e.kids = []; } }); return e; }
-function makeCtx(seed = 20261104) {
+// P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: patch = [[파일, 원문, 대체문]](격리 사본 소스에만 적용). RB-3 는 관문을 끈 사본으로 기존 roll 경로와 대조한다.
+const { P3N1_OFF } = require('./lib_p3n1_approved.js');
+function makeCtx(seed = 20261104, patch = []) {
   const els = {}; const document = { getElementById: id => (els[id] ||= el()), createElement: () => el(), querySelectorAll: () => [] };
   let state = seed >>> 0, calls = 0; const M = Object.create(Math);
   M.random = () => { calls++; state += 0x6D2B79F5; let v = state; v = Math.imul(v ^ (v >>> 15), v | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; };
   const ctx = vm.createContext({ document, window: { scrollTo() {} }, setTimeout() {}, console, Math: M });
-  vm.runInContext(FILES.map(f => fs.readFileSync(path.join(HERE, f), 'utf8')).join('\n;\n'), ctx, { filename: 'game.js' });
+  vm.runInContext(FILES.map(f => { let s = fs.readFileSync(path.join(HERE, f), 'utf8'); for (const [pf, from, to] of patch) if (pf === f) { if (s.split(from).length !== 2) throw new Error('patch 일치 1회 아님: ' + from.slice(0, 60)); s = s.replace(from, () => to); } return s; }).join('\n;\n'), ctx, { filename: 'game.js' });
   const G = code => vm.runInContext(code, ctx);
   return { ctx, G, S: () => G('S'), calls: () => calls };
 }
@@ -31,9 +33,9 @@ function noneState(T, age = 15, job = 'merchant') {
 }
 const SELF = '{ recruit: { route: "self_apply" } }';
 // 같은 시드에서 합격/거절 생애를 찾는다
-function findOutcome(want, fxCode = SELF, job = 'merchant', maxSeeds = 80) {
+function findOutcome(want, fxCode = SELF, job = 'merchant', maxSeeds = 80, patch = []) {
   for (let seed = 1; seed <= maxSeeds; seed++) {
-    const T = makeCtx(seed); const s = noneState(T, 15, job); const c0 = T.calls();
+    const T = makeCtx(seed, patch); const s = noneState(T, 15, job); const c0 = T.calls();
     T.G(`apply(${fxCode})`);
     const h = s.application.history.slice(-1)[0];
     if (h && h.outcome === want) return { T, s, seed, delta: T.calls() - c0 };
@@ -73,9 +75,12 @@ test('RB-2 이벤트 배선(정적)', () => {
 });
 
 test('RB-3 합격 경로: 주 RNG 소비·결과가 기존 fx.familia:"roll" 과 같음', () => {
-  const f = findOutcome('accepted'); check('RB-3a 합격 생애 존재', !!f);
+  // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 관문 regionFilter(C9 가)가 켜지면 일반 지원 후보에서 현재 위치와 본거지가 다른 ares · kali 가 빠지므로
+  //   후보 풀이 roll 경로와 달라진다(설계상 의도). 기존 동등성(RNG 소비 · 결과)은 관문을 끈 사본에서 대조하고, 켠 상태의 RNG 호출 수는 RB-3d 로 따로 본다.
+  const f = findOutcome('accepted', SELF, 'merchant', 80, P3N1_OFF); check('RB-3a 합격 생애 존재', !!f);
   if (!f) return;
-  const T2 = makeCtx(f.seed); const s2 = noneState(T2, 15, 'merchant'); const c0 = T2.calls(); T2.G('apply({ familia: "roll" })');
+  { const fOn = findOutcome('accepted'); check('RB-3d 관문 켬(기본값): 합격 생애 존재 · 주 RNG 호출 수가 끈 사본과 같음(필터는 난수를 쓰지 않음)', !!fOn && fOn.delta === f.delta, fOn && [fOn.delta, f.delta]); }
+  const T2 = makeCtx(f.seed, P3N1_OFF); const s2 = noneState(T2, 15, 'merchant'); const c0 = T2.calls(); T2.G('apply({ familia: "roll" })');
   check('RB-3b 주 RNG 호출 수 동일(후보 1 + falnaAt)', f.delta === T2.calls() - c0, { recruit: f.delta, roll: T2.calls() - c0 });
   check('RB-3c 같은 파밀리아·같은 falnaAt·같은 role', f.s.familia.id === s2.familia.id && f.s.falnaAt === s2.falnaAt && f.s.familiaHistory[0].role === s2.familiaHistory[0].role, { a: [f.s.familia.id, f.s.falnaAt], b: [s2.familia.id, s2.falnaAt] });
   const h = f.s.application.history[0];

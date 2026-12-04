@@ -19,7 +19,9 @@ const MUT = [
   // ChatGPT 1차 QA1 수정본 검수(2026-12-04) 수정 1: 조건 하나씩 · 판 하나씩 독립 변이(M13 · M14 와 짝)
   ['M15 선봉 hp 하한 누락(팔나판)', 'events.js', "cond: { flags: ['falna'], min: { bond: 50, hp: 26 } }", "cond: { flags: ['falna'], min: { bond: 50 } }"],
   ['M16 선봉 인연도 조건 누락(비팔나판)', 'events.js', "cond: { noFlags: ['falna'], min: { bond: 50, hp: 26 } }", "cond: { noFlags: ['falna'], min: { hp: 26 } }"],
-  ['M11 관문 기본값 켜짐', 'script.js', "const P3N1_GATES = { regionFilter: false,", "const P3N1_GATES = { regionFilter: true,"]
+  // 활성화(2026-12-04) 뒤: 기본값이 켜짐이므로 변이는 '기본값 하나가 꺼짐(활성화 일부 되돌림)'으로 바꾼다
+  ['M11 관문 기본값 하나 꺼짐(regionFilter)', 'script.js', "const P3N1_GATES = { regionFilter: true,", "const P3N1_GATES = { regionFilter: false,"],
+  ['M17 관문 기본값 하나 꺼짐(employEnd)', 'script.js', "employEnd: true };", "employEnd: false };"]
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
 let caught = 0;

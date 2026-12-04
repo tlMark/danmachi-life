@@ -7,6 +7,7 @@
 // 사용: node tests/n3a_test.js — 실패 1건 이상이면 종료 코드 1.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
 const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
+const { P3N1_OFF } = require('./lib_p3n1_approved.js');   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
 const R = makeReporter(); const { check, test } = R;
 
 const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',
@@ -282,7 +283,7 @@ function baselineEvents() {
 test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선택지 조건 바이트 동일, 데이터 차이는 reachFloor 6개뿐', () => {
   let B; try { B = baselineEvents(); } catch (e) { check('RF-17a 기준선 읽기(git 이력 필요)', false, String(e.message)); return; }
   // F1D4A P-8(2026-11-30) 의도적 시험 변경: 승인된 새 사건 2건(falna_offer · falna_request)과 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_p8_approved.js)
-  const T = makeCtx(); const EV0 = T.G('EVENTS'), A0 = T.G('EVENT_AREA');
+  const T = makeCtx({ patch: P3N1_OFF }); const EV0 = T.G('EVENTS'), A0 = T.G('EVENT_AREA');
   check('RF-17a 승인된 P-8 사건 2건이 정확히 승인 값(맨 끝)', p8Ok(EV0, A0));
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 승인된 새 사건 temperament 와 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_n4c_approved.js)
   check('RF-17a 승인된 N4-4c 사건이 정확히 승인 값', n4cOk(EV0, A0));

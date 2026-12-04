@@ -3,7 +3,7 @@
 //       · C4(lost_child 길드 시설 조건 · 라키아 경비대 선택지, 관문 lostChildLocal) · C1 가′ · C2 가(conscript 아레스 제외 · ares_mobilization, 관문 rakia)
 //       · C6 가(고용 종료 효과, 관문 employEnd).
 // 표기: [정적] 데이터 · 함수 검사. [합성] prep() 로 만든 상태(위치 · 소속 · 고용처를 시험이 정함)와 심사 결과 고정. 실제 생애 결과는 p1_verify · lifeDigest · 48k 에서 따로 본다.
-// 관문은 격리 사본 소스의 P3N1_GATES 한 줄만 치환해서 켠다(디스크의 게임 파일은 관문이 꺼진 그대로).
+// 관문은 격리 사본 소스의 P3N1_GATES 한 줄만 치환해서 켜고 끈다(2026-12-04 활성화 뒤 디스크 기본값은 모두 켬, 끈 상태는 gatePatch([]) 사본).
 // 사용: node tests/p3n1_gates_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
 const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
@@ -11,27 +11,44 @@ const { prep, forceOutcome } = require('./lib_f1_fixture');
 const R = makeReporter(); const { check, test } = R;
 const J = v => JSON.stringify(v);
 
-const GATE_LINE = 'const P3N1_GATES = { regionFilter: false, localTavern: false, lostChildLocal: false, rakia: false, employEnd: false };';
+// 관문 활성화(사용자 승인 2026-12-04 결정 카드 "2 · 3 · 4 모두 켜기", ChatGPT 1차 QA1b 확인 뒤): 디스크의 기본값은 5개 모두 true.
+// 시험은 디스크(또는 F1_GAME_ROOT 변이 사본)의 관문 줄을 그대로 읽어 치환 대상으로 삼는다. 끈 상태 대조는 gatePatch([]) 로 만든다.
+const GATE_RE = /const P3N1_GATES = \{[^}]*\};/g;
+const GATE_SRC = require('fs').readFileSync(require('path').join(require('path').resolve(process.env.F1_GAME_ROOT || require('path').join(__dirname, '..')), 'script.js'), 'utf8');
+const GATE_HITS = GATE_SRC.match(GATE_RE) || [];
+if (GATE_HITS.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + GATE_HITS.length);
+const GATE_LINE = GATE_HITS[0];
 const ALL = ['regionFilter', 'localTavern', 'lostChildLocal', 'rakia', 'employEnd'];
 const gatePatch = on => [['script.js', GATE_LINE, 'const P3N1_GATES = { ' + ALL.map(k => `${k}: ${on.includes(k)}`).join(', ') + ' };']];
 const ctxOn = (on, extra = {}) => ({ ...extra, patch: gatePatch(on).concat(extra.patch || []) });
 const prepOn = (on, opts = {}) => prep({ ...opts, ctx: ctxOn(on, opts.ctx || {}) });
+const prepOff = (opts = {}) => prepOn([], opts);   // 관문 끈 대조(활성화 전 동작)
 const setFamilia = (T, id) => T.G(id ? `S.familia = gachaData.familias.find(f => f.id === ${J(id)})` : 'S.familia = null');
 const place = (T, { loc, res }) => { if (loc) T.G(`S.location = { regionId: ${J(loc)}, since: S.age }`); if (res) T.G(`S.residence = { regionId: ${J(res)}, since: S.age }`); };
 const ev = (T, id) => T.G(`EVENTS.find(e => e.id === ${J(id)})`);
 const visLabels = (T, id) => T.G(`visibleChoices(EVENTS.find(e => e.id === ${J(id)})).map(c => c.label)`);
 
-// ── G0: 관문이 모두 꺼진 디스크 소스 = 반영 전과 같다 ──
-test('G0 [정적] 관문 꺼짐: 게임 파일의 관문 줄 · 반영 0 · EVENTS/EVENT_AREA 가 반영 호출을 지운 사본과 같음', () => {
+// ── GON: 활성화 뒤 디스크 기본값 = 5개 모두 켬 · 반영됨 ──
+test('GON [정적] 관문 기본값 켜짐(활성화 2026-12-04): 디스크의 관문 줄 · 반영 1회 · 새 사건 2개', () => {
   const T = makeCtx();
-  check('G0a 디스크의 P3N1_GATES 가 모두 false', J(T.G('P3N1_GATES')) === J({ regionFilter: false, localTavern: false, lostChildLocal: false, rakia: false, employEnd: false }), T.G('P3N1_GATES'));
+  check('GON-a 디스크의 P3N1_GATES 가 모두 true', J(T.G('P3N1_GATES')) === J({ regionFilter: true, localTavern: true, lostChildLocal: true, rakia: true, employEnd: true }), T.G('P3N1_GATES'));
+  check('GON-b applyP3N1Gates 반영됨(p3n1Applied true)', T.G('p3n1Applied') === true);
+  check('GON-c local_tavern · ares_mobilization 각 1개 · EVENT_AREA 등록', T.G("EVENTS.filter(e => e.id === 'local_tavern').length") === 1 && T.G("EVENTS.filter(e => e.id === 'ares_mobilization').length") === 1 && T.G("'local_tavern' in EVENT_AREA") && T.G("'ares_mobilization' in EVENT_AREA"));
+  const T2 = makeCtx({ patch: gatePatch(ALL) });
+  check('GON-d 디스크 기본값과 gatePatch(ALL) 사본의 EVENTS · EVENT_AREA 직렬화가 같음', T.G('JSON.stringify(EVENTS)') === T2.G('JSON.stringify(EVENTS)') && T.G('JSON.stringify(EVENT_AREA)') === T2.G('JSON.stringify(EVENT_AREA)'));
+});
+
+// ── G0: 관문을 모두 끈 사본 = 반영 전과 같다(활성화 전 동작 보존 · 되돌리기 가능) ──
+test('G0 [정적] 관문 꺼짐(gatePatch([]) 사본): 관문 줄 · 반영 0 · EVENTS/EVENT_AREA 가 반영 호출을 지운 사본과 같음', () => {
+  const T = makeCtx({ patch: gatePatch([]) });
+  check('G0a 끈 사본의 P3N1_GATES 가 모두 false', J(T.G('P3N1_GATES')) === J({ regionFilter: false, localTavern: false, lostChildLocal: false, rakia: false, employEnd: false }), T.G('P3N1_GATES'));
   check('G0b applyP3N1Gates 미반영(p3n1Applied false)', T.G('p3n1Applied') === false);
   check('G0c local_tavern · ares_mobilization 없음', !ev(T, 'local_tavern') && !ev(T, 'ares_mobilization') && !T.G("'local_tavern' in EVENT_AREA") && !T.G("'ares_mobilization' in EVENT_AREA"));
   check('G0d tavern.cond 는 age 뿐 · conscript 에 notFamiliaIn 없음 · lost_child 선택지 2개 · 고용 종료 효과 0',
     J(Object.keys(ev(T, 'tavern').cond)) === J(['age']) && !('notFamiliaIn' in ev(T, 'conscript').cond) && ev(T, 'lost_child').choices.length === 2 && !ev(T, 'lost_child').choices[0].cond
     && T.G("EVENTS.every(e => e.choices.every(c => !(c.fx && 'leaveEmployer' in c.fx)))"));
   check('G0e recruitHomeExcluded() = [](어느 위치에서도)', ['orario', 'rakia', 'telskyura', 'unknown'].every(r => { T.G(`S = S || {}; globalThis.__keep = S.location; S.location = { regionId: ${J(r)}, since: 0 }`); const x = T.G('recruitHomeExcluded()'); return Array.isArray(x) && x.length === 0; }));
-  const T2 = makeCtx({ patch: [['script.js', 'if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();', '']] });
+  const T2 = makeCtx({ patch: gatePatch([]).concat([['script.js', 'if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();', '']]) });
   check('G0f EVENTS · EVENT_AREA 직렬화가 반영 호출을 지운 사본과 바이트 같음', T.G('JSON.stringify(EVENTS)') === T2.G('JSON.stringify(EVENTS)') && T.G('JSON.stringify(EVENT_AREA)') === T2.G('JSON.stringify(EVENT_AREA)'));
   check('G0g P3N1_DATA 는 동결(Object.isFrozen)', T.G('Object.isFrozen(P3N1_DATA)'));
 });
@@ -71,7 +88,7 @@ test('C9 [합성] regionFilter: 실제 지원 경로(career_choice 모험자 지
   let resChanged = 0, joinedOn = 0;
   for (let seed = 1; seed <= 120; seed++) {
     for (const mode of ['on', 'off']) {
-      const { T } = mode === 'on' ? prepOn(['regionFilter'], { age: 14, ctx: { seed } }) : prep({ age: 14, ctx: { seed } });
+      const { T } = mode === 'on' ? prepOn(['regionFilter'], { age: 14, ctx: { seed } }) : prepOff({ age: 14, ctx: { seed } });
       place(T, { loc: 'orario', res: 'orario' });
       forceOutcome(T, 'accepted');
       const res0 = T.G('JSON.stringify(S.residence)');
@@ -217,7 +234,7 @@ test('C6 [합성] employEnd: 고용처만 지우고 직업은 선택지 효과�
   { const { T } = prepOn(['employEnd'], { age: 50, job: 'merchant', employer: 'guild' });
     T.G("apply(EVENTS.find(e => e.id === 'career_pivot').choices[0].fx)");
     check('C6-5 대상 아닌 선택지(career_pivot[0] 직업 유지)는 고용처 유지', T.G('S.employer && S.employer.id') === 'guild'); }
-  { const { T } = prep({ age: 50, job: 'merchant', employer: 'guild' });
+  { const { T } = prepOff({ age: 50, job: 'merchant', employer: 'guild' });
     T.G("apply(EVENTS.find(e => e.id === 'retire').choices[0].fx)");
     check('C6-6 관문 끔(대조): retire[0] 뒤에도 고용처 유지(기존 동작)', T.G('S.employer && S.employer.id') === 'guild' && T.G('S.job') === 'retired'); }
   { const { T } = prep({ age: 50, job: 'merchant', employer: 'guild' });
