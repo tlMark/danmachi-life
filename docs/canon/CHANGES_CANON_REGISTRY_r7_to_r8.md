@@ -11,3 +11,10 @@
 - 2차 자료 조회 한계: 일본어 위키 직접 조회는 이 세션 프록시가 막음(r7 발췌만 사용). 영어 위키백과는 앞부분만 원문으로 읽힘.
 - 시험: 게임 파일 변경이 없어 p1_verify · lifeDigest · 48k · Chromium · Windows 모두 **미실행**. Codex 미요청.
 - diff: `CANON_REGISTRY_r7_to_r8.diff`
+
+## r8a 보강(2026-12-04, 같은 날)
+
+- §11.7 수정안 3건 **적용**(사용자 결정 카드 "수정안대로 고치기"). 커밋 168f140: data.js 2줄 · events.js 1줄(문구만), 비교 시험 되돌림 도구 `tests/lib_canon_r8_text_approved.js`, 새 시험 `tests/canon_r8_text_test.js`(12, p1_verify 등록), a34 · n3a · n3b 에 되돌림 연결(의도적 시험 변경).
+- §12 추가: 루카 제공 2차 자료(나무위키 계열)로 G-20 ~ 22 보강(등급은 미확인 유지), 충돌 후보 S-1(몬스터 필리아 "모험자 축제") · S-2(드롭 아이템 "비싼 값에 길드") · S-3(팔나 보유 길드 직원, 구조 · 사전 승인 항목).
+- 참고 자료: `docs/canon/refs/SECONDARY_NAMU_GUILD_HOSTESS_FLURAND_2026-12-04.md`(세계관 과제용 요약).
+- diff: `CANON_REGISTRY_r8_to_r8a.diff`(r8 첫 판 55c93ef 대비). `CANON_REGISTRY_r7_to_r8.diff` 는 r8a 기준으로 다시 만들었다.
