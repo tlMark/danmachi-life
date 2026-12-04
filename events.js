@@ -242,10 +242,10 @@ const EVENTS = [
         { label: '조언을 무시하고 중층(13~24계층)으로 직행한다', chance: { p: 0.2, stat: 'dex', per: 0.01, ok: { text: '퍼스트 라인이라 불리는 중층에서 간신히 살아남아 큰 경험을 얻었다.', fx: { feat: 1, power: 15, reachFloor: 13 } }, fail: { text: '13계층에서 헬 하운드의 화염에 큰 화상을 입고 도망쳤다.', fx: { hp: -30, valis: -200, reachFloor: 13 } } } } ] },
     
     // --- 아이템 도입: fx.getItem 사용 및 valis 밸런스 조정 ---
-    { id: 'buy_pyonkichi', w: 15, once: true, cond: { job: ['adventurer'], min: { valis: 10000 } }, text: '신참 대장장이의 공방에서 메탈 래빗의 모피로 만든 독특한 경갑, 깡총이 Mk-2를 맞춰 주겠다는 제안을 받았다.', choices: [
+    { id: 'buy_pyonkichi', w: 15, once: true, cond: { job: ['adventurer'], min: { valis: 10000 } }, text: '바벨의 헤파이스토스 파밀리아 매장에서 신참 대장장이들의 작품을 모아 둔 염가 상자를 뒤지다가, 메탈 래빗의 모피로 만든 경갑을 발견했다.', choices: [
         { label: '9,900발리스를 지불하고 장비한다', text: '자신을 위해 만들어진 것처럼 몸에 딱 맞아 던전에서의 생존력이 크게 상승했다.', fx: { valis: -9900, getItem: 'pyonkichi' } },
         { label: '이름이 우스꽝스러워 구매를 포기한다', text: '성능보다는 겉멋을 중시하여 기존의 낡은 장비를 유지하기로 했다.', fx: { valis: 0 } } ] },
-    { id: 'magic_sword_crozzo', w: 10, once: true, cond: { job: ['adventurer'], min: { valis: 15000 } }, text: '무영창으로 마법 발동이 가능한 강력한 소모품, 크로조의 마검을 구매할 기회가 생겼다.', choices: [
+    { id: 'magic_sword_crozzo', w: 10, once: true, cond: { job: ['adventurer'], min: { valis: 15000 } }, text: '단야 어빌리티를 지닌 상급 대장장이가 만든 마검이 매물로 나왔다. 무영창으로 마법을 발동하는 강력한 소모품이다.', choices: [
         { label: '거금을 들여 마검을 하나 장만한다', text: '비싼 가격을 지불했지만, 심층 원정이나 위기 상황을 타개할 강력한 결전 병기를 얻었다.', fx: { valis: -15000, getItem: 'magic_sword' } },
         { label: '비싼 소모품이라 포기한다', text: '마검에 의존하지 않고 자신의 순수한 전투력만으로 미궁에 도전하기로 했다.', fx: { valis: 0 } } ] },
     { id: 'encounter_goliath', w: 12, once: true, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], min: { level: 2 } }, text: '17계층 통곡의 대벽에서 신장 7m의 계층 터주(몬스터 렉스) 골라이아스와 조우했다.', choices: [

@@ -8,7 +8,7 @@ const MUT = [
   ['M3 괄호 떼기 제거', 'script.js', ".replace(/\\s*\\([^()]*\\)\\s*$/, '')", ""],
   ['M4 C9 항상 던전 문구', 'script.js', "return (home === 'orario' && (MODS.familias[famId] || {}).adv) ? spec.okText : spec.okTextNoDungeon;", "return spec.okText;"],
   ['M5 C9 adv 만 봄(본거지 무시)', 'script.js', "return (home === 'orario' && (MODS.familias[famId] || {}).adv) ? spec.okText : spec.okTextNoDungeon;", "return ((MODS.familias[famId] || {}).adv) ? spec.okText : spec.okTextNoDungeon;"],
-  ['M6 C7 지문 되돌림', 'events.js', '신참 대장장이의 공방에서 메탈 래빗의 모피로 만든 독특한 경갑, 깡총이 Mk-2를 맞춰 주겠다는 제안을 받았다.', '상점을 둘러보던 중 메탈 래빗의 모피로 만들어진 깡총이 Mk-2 경갑을 발견했다.'],
+  ['M6 C7 지문 되돌림', 'events.js', '바벨의 헤파이스토스 파밀리아 매장에서 신참 대장장이들의 작품을 모아 둔 염가 상자를 뒤지다가, 메탈 래빗의 모피로 만든 경갑을 발견했다.', '상점을 둘러보던 중 메탈 래빗의 모피로 만들어진 깡총이 Mk-2 경갑을 발견했다.'],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
 let caught = 0;

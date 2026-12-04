@@ -108,7 +108,7 @@ const gachaData = {
     },
     items: [
         { id: "pyonkichi", label: "깡총이 Mk-2", type: "armor", desc: "메탈 래빗 모피로 만든 경갑. 던전에서의 생존력을 크게 높여준다.", fx: { hpMax: 15 } },
-        { id: "magic_sword", label: "크로조의 마검", type: "consumable", desc: "무영창 마법 발동이 가능한 강력한 결전 병기.", fx: { power: 30 }, maxUses: 3 },
+        { id: "magic_sword", label: "마검", type: "consumable", desc: "무영창 마법 발동이 가능한 강력한 결전 병기.", fx: { power: 30 }, maxUses: 3 },
         { id: "salamander_wool", label: "살라만다 울", type: "armor", desc: "헬 하운드의 화염과 중층의 열기를 막아주는 정령의 방호포.", fx: { hpMax: 10, power: 5 } },
         { id: "undine_cloth", label: "운디네 클로스", type: "armor", desc: "수속성 내성과 극도의 추위를 막아주는 정령의 방호포.", fx: { hpMax: 10, power: 5 } },
         { id: "dual_potion", label: "듀얼 포션", type: "consumable", desc: "체력과 마인드를 동시에 회복시키는 미아흐 파밀리아의 신약.", fx: { hp: 40 }, maxUses: 1 },
