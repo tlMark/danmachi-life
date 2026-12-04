@@ -91,3 +91,4 @@
   - 수정: 사본 목록 추가 · RB-7h(거절 생애 60개 전수) 추가. 로컬 recruit_2bb_test 51/51 · recruit_2bb_mutation 10/10. 다음 CI 결과로 다시 확인(아래).
   - 교훈: 시험이 require 하는 새 파일은 사본을 만드는 변이 시험의 복사 목록도 함께 본다. 로컬 전체 실행에서 이 변이 실패를 보고도(시험 수정 전 결과) 수정 뒤 다시 돌리지 않았다.
 - 상세: logs/baseline_main_36813b5/verify_after_creation/CI_CONFIRM.txt
+- 재실행 run 47295539132(37c653f, ubuntu-24.04 · Node v22.23.4): **p1verify 성공**(실패 16 = 역사적 비교만, 기준선 실패 목록과 같음) · run48k 32/32 · measure all/off 성공. PR 4 mergeable(clean).
