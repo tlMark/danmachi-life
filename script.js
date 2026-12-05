@@ -424,6 +424,7 @@ function atSiteOfOrg(id) {
     const o = orgForCond(id), r = S.location && S.location.regionId;
     return !!(o && r && Array.isArray(o.sites) && o.sites.some(st => st && st.region === r));
 }
+function atFamiliaSiteOfFam(id) { const r = S.location && S.location.regionId, list = (typeof id === 'string' && id && Object.prototype.hasOwnProperty.call(FAMILIA_SITES, id)) ? FAMILIA_SITES[id] : null; return !!(r && Array.isArray(list) && list.some(st => st && st.region === r)); }   // C8 안 A: 판정 전용(S 쓰기 0 · 난수 0)
 function inRecruitAreaOfOrg(id) {
     const o = orgForCond(id), r = S.location && S.location.regionId;
     return !!(o && r && Array.isArray(o.recruitArea) && o.recruitArea.includes(r));
@@ -441,6 +442,7 @@ function match(c = {}, event) {
     if (c.employerIn && !(S.employer && c.employerIn.includes(S.employer.id))) return false;           // E-2: 고용처
     // P3 DI-4: 값의 참·거짓이 아니라 키의 존재로 검사한다(P3 보완: '' · null · false · 0 · undefined 우회 차단 → 거짓).
     if (Object.prototype.hasOwnProperty.call(c, 'atSiteOf') && !atSiteOfOrg(c.atSiteOf)) return false;                  // 현재 위치에 그 조직의 시설·지점이 있음(D-INSTITUTION §2)
+    if (Object.prototype.hasOwnProperty.call(c, 'atFamiliaSiteOf') && !atFamiliaSiteOfFam(c.atFamiliaSiteOf)) return false;   // C8 안 A: 현재 위치에 그 파밀리아의 시설이 있음
     if (Object.prototype.hasOwnProperty.call(c, 'inRecruitAreaOf') && !inRecruitAreaOfOrg(c.inRecruitAreaOf)) return false;   // 현재 위치가 그 조직의 모집 지역
     if (c.hasEmployer === true && !S.employer) return false;
     if (c.hasEmployer === false && S.employer) return false;
@@ -470,6 +472,7 @@ const MATCH_KEYS = ['job', 'age', 'cage', 'notRace', 'familia', 'familiaIn', 're
     'hasPartner', 'noItem', 'relative', 'noRelative', 'flags', 'noFlags', 'falnaState', 'familiaRole', 'canEnterDungeon', 'min', 'max'];
 MATCH_KEYS.push('atSiteOf', 'inRecruitAreaOf');   // P3: 조직 시설·모집 지역 키(D-INSTITUTION §2). dungeonReach 는 P4
 MATCH_KEYS.push('notFamiliaIn');                  // P3/N1 C1-K 가(사용자 승인 2026-12-03 v51): 특정 파밀리아 제외 키
+MATCH_KEYS.push('atFamiliaSiteOf');               // C8 안 A(사용자 결정 2026-12-04): 파밀리아 시설 위치 키
 MATCH_KEYS.push('dungeonReach');                   // P4(F-A): 사건 조건 전용. 선택지 조건 허용 목록(CHOICE_COND_KEYS)에는 넣지 않는다
 MATCH_KEYS.push('floorReach');                     // F1D4A N3-b(J2): 층 자격 조건(D-N3B r3 §2·§2a)
 // ── F1D4A P4(F-A): 던전 접근 묶음 조건(D-WORLD §3.5, D-REGION §8.0.1 — 사용자 결정 게임 규칙). 판정 전용: S 쓰기 0·난수 0. ──
@@ -555,6 +558,7 @@ const CHOICE_COND_KEYS = ['job', 'age', 'cage', 'origin', 'race', 'notRace', 'fl
     'canEnterDungeon', 'noItem', 'min', 'max', 'residenceIn', 'locationIn', 'employerIn', 'hasEmployer', 'atSiteOf', 'inRecruitAreaOf'];
 CHOICE_COND_KEYS.push('floorReach');   // F1D4A N3-b(J2, N3-12 (가)): 선택지 조건 입장. N3-b 데이터는 사건 조건에만 쓴다
 CHOICE_COND_KEYS.push('notFamiliaIn'); // P3/N1 C1-K 가: 선택지 조건에서도 같은 뜻
+CHOICE_COND_KEYS.push('atFamiliaSiteOf'); // C8 안 A: 선택지 조건에서도 같은 뜻
 // choiceMatch(c, e): 선택지 조건에만 쓰는 판정. match() 에 ① 형식 검사 ② 허용 키 ③ min/max 유한값 요구를 더한다. 상태 변경·난수·연표 0(EN-8).
 //   허용 목록 안이지만 아직 match() 가 판정하지 않는 키는 판정할 수 없으므로 숨김(fail-closed). P3 부터 atSiteOf·inRecruitAreaOf 는 판정 키.
 //   P2 보완(ChatGPT 1차 재검수): 조건은 배열이 아닌 일반 객체여야 한다. min/max 가 있으면 비어 있지 않은 일반 객체이고,
@@ -2369,7 +2373,7 @@ function endLife() {
     if (S.flags.includes('liaris')) notes.push('동경이 꺾이지 않는 한 성장을 멈추지 않았던 사람.');
     if (S.flags.includes('xenos_friend')) notes.push('몬스터와 비밀스러운 유대를 맺었던 사람.');
     if (S.flags.includes('scholar')) notes.push('신성문자를 읽어 낼 줄 알았던 학자.');
-    if (S.flags.includes('fisher')) notes.push('말년을 메렌의 바닷가에서 보냈다.');
+    if (S.flags.includes('fisher')) notes.push('말년을 멜렌의 바닷가에서 보냈다.');
     if (GameCore.Relations.hasPartner(S)) notes.push('성인인 연인과 서로의 삶을 함께했다.');
     const lost = S.relations.filter(r => r && r.alive === false);
     if (lost.length) notes.push(`살아오며 ${lost.length}명의 가까운 이를 떠나보냈다.`);

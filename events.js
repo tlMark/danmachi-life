@@ -117,6 +117,14 @@ const FAMILIA_HOME = {
     takemikazuchi: 'orario', soma: 'orario', hestia: 'orario',
     astraea: null
 };
+// C8 선행 작업(사용자 결정 2026-12-04, 설계 C8_FACILITY_DESIGN_r1 안 A): 파밀리아가 운영하는 시설(가게 · 공방). 조직(고용처, gachaData.organizations)과 따로 둔다.
+//   조건 키 atFamiliaSiteOf: '<파밀리아 id>' = 현재 위치에 그 파밀리아의 시설이 있음. 입단 · 고용과 무관한 읽기 전용. 근거가 있는 항목만 등록한다.
+//   1단계(이 표 · 키)는 사건에 붙이지 않는다(결과 불변). 사건 조건 연결은 2단계에서 관문 · 48k 와 함께 따로 승인받는다(ChatGPT 1차 2026-12-04).
+const FAMILIA_SITES = Object.freeze({
+    miach: Object.freeze([Object.freeze({ siteId: 'blue_pharmacy', region: 'orario', kind: 'shop', label: '푸른 약포', grade: '원작 장면(루카 제공 한국어판 스크린샷 2026-12-04 · 쪽 미기재: 1권 서쪽 메인 스트리트 뒷골목의 가게이자 홈 · 4권 듀얼 포션을 「우리 파밀리아의 신상품」이라 함 · 8권 코이네 공통어 간판 「푸른 약포」, 듀얼 포션 판매)' })]),
+    hephaestus: Object.freeze([Object.freeze({ siteId: 'babel_shop', region: 'orario', kind: 'shop', label: '바벨의 헤파이스토스 파밀리아 무구점', grade: '원작 장면(루카 제공 한국어판 스크린샷 2026-12-04 · 쪽 미기재: 2권 바벨 상층의 【헤파이스토스 파밀리아】 매장 · 말단 기술자 작품 진열 · 깡총이 Mk.II 9,900발리스 구매 · 4권 「처음으로 【헤파이스토스 파밀리아】의 가게를 찾아갔던 날」)' }),
+        Object.freeze({ siteId: 'northeast_workshops', region: 'orario', kind: 'workshop', label: '북동쪽 공업 구역의 헤파이스토스 파밀리아 공방', grade: '원작 장면(루카 제공 한국어판 4권 스크린샷 2026-12-04 · 쪽 미기재: 「우리는 지금 북동쪽 메인 스트리트를 걷고 있다」 · 「마석제품은 이곳 북동쪽 거리에서 만들어진다」 · 「【헤파이스토스 파밀리아】는 이 공업지대를 이용해 단원을 위한 공방을 수없이 마련해놓았다」)' })])
+});
 // true = v1.7.1 방식(출생 직후 자녀가 부모 소속으로 즉시 입단·팔나 0세). false(기본) = 부모 소속과 자녀 입단을 분리.
 const NEWBORN_MEMBERSHIP = (typeof globalThis !== 'undefined' && globalThis.__NEWBORN_MEMBERSHIP) || false;
 
@@ -167,7 +175,7 @@ const EVENTS = [
         { label: '길드에 보고한다', text: '포상금을 받았지만 마음 한구석이 불편했다.', fx: { valis: 1600, bond: -4 } }] },
     { id: 'retire', w: 30, once: true, cond: { age: [45, 70] }, text: '몸이 예전 같지 않다. 앞으로를 생각할 때가 왔다.', choices: [
         { label: '후배를 가르친다', text: '후배들이 따르는 사람이 되었다.', fx: { bond: 8, job: 'retired' } },
-        { label: '메렌으로 이주해 낚시로 지낸다', text: '그물을 손질하며 평온한 나날을 보냈다.', fx: { hp: 12, flags: ['fisher'], job: 'retired', residence: 'melen', residenceReason: 'retirement', location: 'melen', locationReason: 'retirement' } }] },
+        { label: '멜렌으로 이주해 낚시로 지낸다', text: '그물을 손질하며 평온한 나날을 보냈다.', fx: { hp: 12, flags: ['fisher'], job: 'retired', residence: 'melen', residenceReason: 'retirement', location: 'melen', locationReason: 'retirement' } }] },
     { id: 'join_hard', w: 100, once: true, cond: { cage: [12, 22], hasFamilia: false, race: ['human', 'pallum'] }, text: '팔나를 받으려 파밀리아를 찾아다니지만, 특별한 재능이 없어 보이면 문전박대를 당하기 쉽다.', choices: [
         { label: '끈질기게 문을 두드린다', text: '끈질기게 문을 두드렸다.', fx: { recruit: { route: 'persistence', okText: '끝내 받아 주는 신을 만났다.', failText: '{familia}의 심사에서 탈락했다.', followup: 'recruit_after_fail' } } },
         { label: '모험자들 곁에서 서포터 일을 구한다', text: '짐꾼 일로 하루하루를 벌기 시작했다.', fx: { flags: ['supporter'], valis: 600 } }] },
@@ -180,7 +188,7 @@ const EVENTS = [
     { id: 'clash', w: 10, cond: { age: [8, 70], locationIn: ['orario'] }, text: '시가지 한복판에서 파밀리아 간의 항쟁이 터졌다.', choices: [
         { label: '곧장 대피한다', chance: { p: .8, ok: { text: '다치지 않고 피했다.', fx: {} }, fail: { text: '파편에 맞아 다쳤다.', fx: { hp: -20 } } } },
         { label: '구경하러 다가간다', chance: { p: .4, ok: { text: '소문 하나를 얻고 돌아왔다.', fx: { bond: 1 } }, fail: { text: '싸움에 휘말려 다쳤다.', fx: { hp: -25 } } } }] },
-    { id: 'festival', w: 12, cond: { age: [5, 70], locationIn: ['orario'] }, text: '도시 전체가 들뜨는 모험자 축제, 몬스터 필리아가 열렸다.', choices: [
+    { id: 'festival', w: 12, cond: { age: [5, 70], locationIn: ['orario'] }, text: '도시 전체가 들뜨는 괴물 축제, 몬스터 필리아가 열렸다.', choices: [
         { label: '마음껏 즐긴다', text: '사람들과 어울리며 잊지 못할 하루를 보냈다.', fx: { valis: -200, bond: 4 } },
         { label: '노점을 연다', text: '대목을 맞아 짭짤하게 벌었다.', fx: { valis: 400 } }] },
     { id: 'sea', w: 15, cond: { age: [12, 60], locationIn: ['melen'] }, text: '배를 타고 나갔다가 던전에서 흘러나온 몬스터와 마주쳤다.', choices: [
@@ -234,17 +242,17 @@ const EVENTS = [
         { label: '조언을 무시하고 중층(13~24계층)으로 직행한다', chance: { p: 0.2, stat: 'dex', per: 0.01, ok: { text: '퍼스트 라인이라 불리는 중층에서 간신히 살아남아 큰 경험을 얻었다.', fx: { feat: 1, power: 15, reachFloor: 13 } }, fail: { text: '13계층에서 헬 하운드의 화염에 큰 화상을 입고 도망쳤다.', fx: { hp: -30, valis: -200, reachFloor: 13 } } } } ] },
     
     // --- 아이템 도입: fx.getItem 사용 및 valis 밸런스 조정 ---
-    { id: 'buy_pyonkichi', w: 15, once: true, cond: { job: ['adventurer'], min: { valis: 10000 } }, text: '신참 대장장이의 공방에서 메탈 래빗의 모피로 만든 독특한 경갑, 깡총이 Mk-2를 맞춰 주겠다는 제안을 받았다.', choices: [
+    { id: 'buy_pyonkichi', w: 15, once: true, cond: { job: ['adventurer'], min: { valis: 10000 } }, text: '바벨의 헤파이스토스 파밀리아 매장에서 신참 대장장이들의 작품을 모아 둔 염가 상자를 뒤지다가, 메탈 래빗의 모피로 만든 경갑을 발견했다.', choices: [
         { label: '9,900발리스를 지불하고 장비한다', text: '자신을 위해 만들어진 것처럼 몸에 딱 맞아 던전에서의 생존력이 크게 상승했다.', fx: { valis: -9900, getItem: 'pyonkichi' } },
         { label: '이름이 우스꽝스러워 구매를 포기한다', text: '성능보다는 겉멋을 중시하여 기존의 낡은 장비를 유지하기로 했다.', fx: { valis: 0 } } ] },
-    { id: 'magic_sword_crozzo', w: 10, once: true, cond: { job: ['adventurer'], min: { valis: 15000 } }, text: '무영창으로 마법 발동이 가능한 강력한 소모품, 크로조의 마검을 구매할 기회가 생겼다.', choices: [
+    { id: 'magic_sword_crozzo', w: 10, once: true, cond: { job: ['adventurer'], min: { valis: 15000 } }, text: '단야 어빌리티를 지닌 상급 대장장이가 만든 마검이 매물로 나왔다. 무영창으로 마법을 발동하는 강력한 소모품이다.', choices: [
         { label: '거금을 들여 마검을 하나 장만한다', text: '비싼 가격을 지불했지만, 심층 원정이나 위기 상황을 타개할 강력한 결전 병기를 얻었다.', fx: { valis: -15000, getItem: 'magic_sword' } },
         { label: '비싼 소모품이라 포기한다', text: '마검에 의존하지 않고 자신의 순수한 전투력만으로 미궁에 도전하기로 했다.', fx: { valis: 0 } } ] },
     { id: 'encounter_goliath', w: 12, once: true, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], min: { level: 2 } }, text: '17계층 통곡의 대벽에서 신장 7m의 계층 터주(몬스터 렉스) 골라이아스와 조우했다.', choices: [
         { label: '파티원들과 연계하여 전면전에 나선다', chance: { p: 0.4, stat: 'power', per: 0.005, ok: { text: '사투 끝에 골라이아스를 토벌하고 18계층 리빌라 마을로 무사히 진입했다.', fx: { valis: 20000, feat: 3, reachFloor: 18 } }, fail: { text: '계층 터주의 압도적인 파괴력에 짓눌려 뼈가 부러지는 중상을 입었다.', fx: { hp: -50, reachFloor: 17 } } } },
         { label: '패스 퍼레이드를 일으켜 다른 파티에 몬스터 떠넘긴다', text: '비겁한 수단으로 목숨은 건졌으나 오라리오 내에서 모험자로서의 평판이 하락했다.', fx: { hp: -10, reachFloor: 17 } } ] },
     { id: 'buy_elemental_cloth', w: 15, cond: { age: [15, 50], job: ['adventurer'], noItem: ['salamander_wool', 'undine_cloth'], min: { level: 2, valis: 8000 } }, text: '중층과 하층의 가혹한 환경을 버티기 위해 정령의 가호가 깃든 방호포를 구매할 기회가 생겼다.', choices: [
-        { label: '살라만다 울 구매 (화염 내성)', text: '헬 하운드의 화염과 중층의 열기를 견딜 수 있는 살라만다 울을 장비했다.', fx: { valis: -8000, getItem: 'salamander_wool' } },
+        { label: '살라만더 울 구매 (화염 내성)', text: '헬 하운드의 화염과 중층의 열기를 견딜 수 있는 살라만더 울을 장비했다.', fx: { valis: -8000, getItem: 'salamander_wool' } },
         { label: '운디네 클로스 구매 (수속성 내성)', text: '물의 미로도시(25~27계층) 공략에 필수적인 운디네 클로스를 장비했다.', fx: { valis: -8000, getItem: 'undine_cloth' } },
         { label: '장비를 믿고 구매하지 않는다', chance: { p: 0.7, stat: 'dex', per: 0.005, ok: { text: '뛰어난 회피 능력으로 속성 공격을 피해 냈다.', fx: { power: 3 } }, fail: { text: '화염과 극도의 추위에 노출되어 심각한 피해를 입었다.', fx: { hp: -35 } } } } ] },
     { id: 'craft_drop_weapon', w: 12, cond: { job: ['adventurer'], noItem: ['custom_weapon'], min: { level: 2, feat: 2 } }, text: '강력한 몬스터를 쓰러뜨리고 얻은 희귀 드롭 아이템을 헤파이스토스 파밀리아의 대장장이에게 가져갔다.', choices: [

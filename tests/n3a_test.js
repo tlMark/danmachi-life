@@ -264,6 +264,9 @@ test('RF-16c [정적] 후속 선택 경로에서 기록 함수·chooseBody 호�
 // ═════════ RF-17 노출 차단 ═════════
 // N3C·A3·A4(사용자 승인 2026-11-29, DECISION_LOG v28): 결과 불변 문구 변경 3값. 비교 전에 이 3값만 이전 문구로 되돌리고, 새 값은 따로 정확히 검사한다(의도적 시험 변경).
 const { a1Ok, stripA1 } = require('./lib_a1_approved.js');
+const { c8tEvOk, c8tGOk, stripC8T, stripC8TG } = require('./lib_c8_text_approved.js');   // C8 분리 제출 B(사용자 결정 2026-12-04) 의도적 시험 변경: 승인된 마검 문구 · 아이템 이름 2값만 되돌린다
+const { koEvOk, koGOk, stripKoEv, stripKoG } = require('./lib_ko_terms_approved.js');   // C8 분리 제출 C(한국어판 표기, 사용자 지시 2026-12-04) 의도적 시험 변경: 승인된 표기 7값만 되돌린다
+const { r8EvOk, r8GOk, stripR8Ev, stripR8G } = require('./lib_canon_r8_text_approved.js');   // CANON r8 충돌 3건 문구(사용자 결정 2026-12-04) 의도적 시험 변경: 승인된 3값만 되돌린다
 const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
 const { p8Ok, stripP8, stripP8Area } = require('./lib_p8_approved.js');
 const { n4cOk, stripN4C, stripN4CArea } = require('./lib_n4c_approved.js');   // A1(2026-11-30): 승인된 city_disaster [2]·[3] 만 제외(의도적 시험 변경)
@@ -288,7 +291,10 @@ test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선�
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 승인된 새 사건 temperament 와 그 EVENT_AREA 항목만 비교에서 뺀다(tests/lib_n4c_approved.js)
   check('RF-17a 승인된 N4-4c 사건이 정확히 승인 값', n4cOk(EV0, A0));
   check('RF-17a 승인된 P3/N1 묶음 1 문구 5값이 정확히 승인 값', b1Ok(EV0));
-  const EV = stripB1(stripN4C(stripP8(EV0))), A = stripN4CArea(stripP8Area(A0));
+  check('RF-17a 승인된 C8 마검 문구가 정확히 승인 값', c8tEvOk(EV0));
+  check('RF-17a 승인된 한국어판 표기가 정확히 승인 값', koEvOk(EV0));
+  check('RF-17a 승인된 CANON r8 문구가 정확히 승인 값', r8EvOk(EV0));
+  const EV = stripR8Ev(stripKoEv(stripC8T(stripB1(stripN4C(stripP8(EV0)))))), A = stripN4CArea(stripP8Area(A0));
   check('RF-17a 사건 수·순서 같음', EV.length === B.EVENTS.length && EV.every((e, i) => e.id === B.EVENTS[i].id));
   // F1D4A N3-b(의도적 시험 변경, 사용자 결정 N3-T2 T-1 2026-11-29): 대상 2건의 사건 cond 는 floorReach { min: 13 } 하나만 더해졌다. 그 키만, 그 값일 때만 빼고 비교한다.
   const N3B_T1 = ['mid_floor_expedition', 'deep_floor_survey'];
