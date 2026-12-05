@@ -63,7 +63,9 @@
 
 ## 4. p1_verify(CI)
 
-(CI 결과로 채움)
+- 1차(run 47477282623 @ 7a40093): 신규 실패 1건 `30_rng_sites_test` — Math.random 지점 줄 번호 표가 C8_GATES 블록(+16줄)만큼 밀림. 작성자 로컬 묶음에 rng_sites 를 넣지 않아 놓쳤다. 줄 이동만 반영(371b0c3, 새 Math.random 0), 로컬 139/139.
+- 2차(run 47484227808 @ 371b0c3, ubuntu-24.04 · Node v22.23.4): 명령 자체는 역사적 비교 16건으로 exit 1, 실패 목록 기준선(36813b5)과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공. 같은 실행의 run48k 32/32 기준선 일치 · measure all(대조) 16/16 같음 · measure c8 결과는 1차와 같음(§2.2).
+- p1_verify 안 Chromium 자동 플레이(20_browser_file · 21_browser_inline 등 file:// · inline 쌍)는 위 실패 목록에 없음(통과).
 
 ## 5. 10항목 자기 검토
 
