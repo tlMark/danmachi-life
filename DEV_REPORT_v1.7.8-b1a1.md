@@ -108,7 +108,7 @@
 | `node tests/rng_timer_test.js` | Node · Chromium 실제 진행 | 로컬 | 22/22 exit 0 |
 | `bash tests/p1_verify.sh` | 전체 | CI | 명령 exit 1(역사적 비교 16건) · 실패 목록 기준선과 동일 · 작업 성공 |
 
-- B1S-6 · B1B-16 · B1B-17 은 ChatGPT 요청을 받고 추가했다(이 판의 CI 실행에는 아직 없음, 다음 CI 에 포함).
+- B1S-6 · B1B-16 · B1B-17 은 ChatGPT 요청을 받고 추가했다. 이 시험들은 run 47499503104 @ 8419212(C8 활성화 판)의 p1_verify 에서 실행되어 실패 목록에 없다(통과). 원 로그 `logs/v178_c8/activation_ci/p1verify.log`.
 
 ## 5. 10항목 자기 검토
 

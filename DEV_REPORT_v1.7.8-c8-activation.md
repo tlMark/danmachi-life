@@ -44,7 +44,11 @@
 
 ## 6. CI
 
-(CI 결과로 채움)
+- run 47499503104 @ 8419212(ubuntu-24.04 · Node v22.23.4):
+  - p1verify: 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록이 새 기준선 예상 목록(18개)과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공. 05e_c8_byte_compare · 06e_digest10_strict_c8 은 실패 목록에 없음(통과). p1_verify 안 Chromium(file:// · inline 쌍, B1a 감사 시험 포함)도 실패 목록에 없음.
+  - run48k: 기준선 3a502b8 와 32/32 같음(CI 재현).
+  - measure c8(모두 켬) = 깨끗한 사본과 16/16 같음(대조). measure all(C8 끔) = 활성화 전 방향 차이(듀얼 포션 생애 +687, hp −96). measure off(모두 끔) 성공.
+- 원 로그: `logs/v178_c8/activation_ci/`.
 
 ## 7. 10항목 자기 검토
 
@@ -61,4 +65,4 @@
 
 ## 8. 검수 상태
 
-- ChatGPT 1차: 활성화 커밋은 미요청(이 보고서로 요청) · Codex: 미요청
+- ChatGPT 1차: 활성화 커밋은 미요청(이 보고서로 요청) · Codex: 미요청(전체 구현률 90% 때)
