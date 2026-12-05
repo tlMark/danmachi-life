@@ -13,6 +13,8 @@ const MUT = [
   // (후보 단계의 !d.deferred 는 이중 방어: 검증이 미룬 정의의 자격을 null 로 강제하므로 자격 판정에서 이미 빠진다 — 등가 변이라 넣지 않음)
   ['M8 미룬 정의의 수치 검사 생략', 'script.js', "if (d.weight !== null || d.eligibility !== null) errors.push('deferred_not_null:' + d.id); return; }", 'return; }'],
   ['M9 성장 관문 무시', 'script.js', "if (!W1_GATES.growth || !S ||", "if (!S ||"],
+  ['M11 나이 비정상 직업 기록도 자격 근거로 씀', 'script.js', "if (!Number.isFinite(a) || a < 0 || (Number.isFinite(Number(s.age)) && a > Number(s.age))) continue;   // 재검수 수정 3", "if (false) continue;   // 재검수 수정 3"],
+  ['M12 고용 종료 기록도 직업 이력으로 셈', 'script.js', "        if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;\n        const a = Number(x.age);", "        if (!x || x.type !== 'job' || typeof x.text !== 'string') continue;\n        const a = Number(x.age);"],
   ['M10 결과 화면 요약 누락', 'script.js', '{ const das = devAbilitySummary(S); if (das) lines.push(das); }', '']
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

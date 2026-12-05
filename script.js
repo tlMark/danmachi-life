@@ -2609,7 +2609,7 @@ function craftCareer(s) {
     const ent = [];
     for (const x of (Array.isArray(s.logHistory) ? s.logHistory : [])) {
         if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;
-        const m = /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(x.text); const a = num(x.age);
+        const m = /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(x.text); const a0 = num(x.age), a = Number.isFinite(a0) && a0 >= 0 && !(Number.isFinite(num(s.age)) && a0 > num(s.age)) ? a0 : NaN;   // 재검수 수정 2: 음수 · 지금 나이 초과 나이는 근거 없음(NaN 과 같게)
         ent.push({ job: m && byLabel.has(m[1]) ? byLabel.get(m[1]) : null, age: a });
     }
     const years = {};
@@ -2714,13 +2714,15 @@ function devAbilityEligibilityValid(e) {
     if ('jobs' in e && (!Array.isArray(e.jobs) || !e.jobs.length || new Set(e.jobs).size !== e.jobs.length || !e.jobs.every(j => DEVABIL_JOB_KEYS.includes(j)))) return false;
     return true;
 }
-// 그 생애에 가졌던 직업(지금 직업 + setJob 직업 변경 기록). 문구를 알아볼 수 없는 기록은 근거 없음으로 뺀다. S 읽기만.
+// 그 생애에 가졌던 직업(지금 직업 + setJob 직업 변경 기록). DA-3 나 = '그 직업을 가진 적이 있음'(근속 연수 기준 없음, 루카 답 "레벨 2 + 그 생애의 경험").
+// 문구를 알아볼 수 없는 기록 · 나이가 비정상(숫자 아님 · 음수 · 지금 나이 초과)인 기록은 근거 없음으로 뺀다. S 읽기만.
 function devAbilityJobsHeld(s) {
     const out = new Set(); if (!s) return out;
     if (typeof s.job === 'string') out.add(s.job);
     const byLabel = new Map(Object.entries(JOB_LABELS).map(([k, v]) => [v, k]));
     for (const x of (Array.isArray(s.logHistory) ? s.logHistory : [])) {
         if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;
+        const a = Number(x.age); if (!Number.isFinite(a) || a < 0 || (Number.isFinite(Number(s.age)) && a > Number(s.age))) continue;   // 재검수 수정 3: 나이가 비정상인 기록은 근거 없음
         const m = /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(x.text); if (m && byLabel.has(m[1])) out.add(byLabel.get(m[1]));
     }
     return out;

@@ -135,4 +135,28 @@ test('W1-8 [합성] 결과 화면: 보유자만 "발전 어빌리티:" 줄', () 
   check('W1-8b 보유 → "발전 어빌리티: 단야 H" 1줄', (U.el('result-content').innerText.match(/^발전 어빌리티: 단야 H$/mg) || []).length === 1);
 });
 
+// ChatGPT 1차 재검수(2026-12-05) 수정 3: DA-3 '그 생애의 경험' = 그 직업을 가진 적이 있음(A, 근속 기준 없음 — 원 결정 문구 대조는 보고서). 비정상 이력이 자격을 주지 않는지.
+test('W1-9 [합성] 직업 이력 경계: 복귀 · 나이 역전 · 같은 나이 · 누락 · 재취업 · 불일치 · 근거 없는 기록', () => {
+  const JL = (age, label) => ({ age, type: 'job', text: `직업이 ${label}(으)로 바뀌었다.` });
+  const held = (job, age, logs) => { const T = makeCtx(on(true, false, false)); T.G('startLife()'); T.G(`S.job = ${J(job)}; S.age = ${age}; S.logHistory = ${J(logs)}`); const b = T.G('JSON.stringify(S)'), c0 = T.calls(); const h = T.G('[...devAbilityJobsHeld(S)].sort()'); const c = T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(x => x.id)'); return { h: h.join(), c: c.join(), same: b === T.G('JSON.stringify(S)'), rng0: T.calls() === c0 }; };
+  const r = [];
+  const a = held('blacksmith', 40, [JL(15, '대장장이'), JL(20, '모험자'), JL(30, '대장장이')]); r.push(a);
+  check('W1-9a 같은 직업 복귀: 대장장이 · 모험자 → 단야 · 헌터 · 신비', a.h === 'adventurer,blacksmith' && a.c === 'blacksmith,hunter,mystery', a);
+  const b = held('retired', 40, [JL(30, '대장장이'), JL(20, '은퇴자')]); r.push(b);
+  check('W1-9b 나이 역전(정상 범위 나이): 기록 자체는 그 직업을 가졌다는 근거 → 단야 자격(근속을 보지 않는 A 의미)', b.h === 'blacksmith,retired' && b.c === 'blacksmith,mystery', b);
+  const c = held('retired', 40, [JL(30, '치유사'), JL(30, '은퇴자')]); r.push(c);
+  check('W1-9c 같은 나이 변경(치유사 30 → 은퇴 30): 가진 적은 있음 → 조합 자격', c.c === 'mixing,mystery', c);
+  const d = held('retired', 60, []); r.push(d);
+  check('W1-9d 이력 전부 누락: 지금 직업(은퇴)만 → 신비만', d.h === 'retired' && d.c === 'mystery', d);
+  const e = held('blacksmith', 60, [JL(20, '대장장이'), JL(40, '은퇴자'), JL(50, '대장장이')]); r.push(e);
+  check('W1-9e 은퇴 뒤 재취업: 단야 자격', e.c === 'blacksmith,mystery', e);
+  const f = held('merchant', 60, [JL(20, '치유사')]); r.push(f);
+  check('W1-9f 지금 직업(상인)과 마지막 기록(치유사) 불일치: 둘 다 근거 → 조합 자격 · 상인은 자격 없음', f.h === 'healer,merchant' && f.c === 'mixing,mystery', f);
+  const g = held('merchant', 60, [{ age: 20, type: 'job', text: '직업이 마법사(으)로 바뀌었다.' }, { age: 25, type: 'job', text: '대장장이로 일했다' }, { age: 30, type: 'job', kind: 'employer_quit', text: '직업이 대장장이(으)로 바뀌었다.' }]); r.push(g);
+  check('W1-9g 근거 없는 기록만(불명 직업 · 다른 문구 · 고용 종료 기록): 자격 없음 → 신비만', g.h === 'merchant' && g.c === 'mystery', g);
+  const h = held('merchant', 30, [JL(-1, '대장장이'), JL(45, '치유사'), JL('x', '모험자')]); r.push(h);
+  check('W1-9h 나이 비정상 기록(음수 · 지금 나이 초과 · 숫자 아님): 자격 없음', h.h === 'merchant' && h.c === 'mystery', h);
+  check('W1-9i 모든 경우 S 직렬화 불변 · 난수 0', r.every(x => x.same && x.rng0));
+});
+
 R.finish('w1_test');

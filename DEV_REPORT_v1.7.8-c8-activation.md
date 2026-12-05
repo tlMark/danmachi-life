@@ -86,3 +86,22 @@
 - A_default 의 tr · life 해시 = 기준선 `48k_SHA256SUMS.txt` 4/4 · 4/4. A_extra 생애별 d = A_default 3000/3000(덧붙인 기록이 결과를 바꾸지 않음).
 - 비교 판정 `compare_g04.js` RESULT PASS(4/4). 첫 비교에서는 tr 해시 4건이 false 였고 원인은 끝 줄 형식뿐이었다(run48k.js `"\nexit=0\n"` / 이 스크립트 `"exit=0\n"`). 비교 도구에서 run48k 형식에 맞춰 다시 계산했다(`NOTE_first_compare.txt`). 본문 · life JSON 해시는 처음부터 일치.
 - 결론: 기준선 3a502b8 과 CI measure(c8) 의 4구성 차이는 G-04 문구가 사망 사유에 들어간 4생애뿐이다(실행 확인).
+
+### G-04 증거 인덱스(ChatGPT 1차 재검수 2026-12-05 수정 1)
+
+모든 경로는 저장소 `logs/v178_c8/g04_revert/` 기준. 생애별 JSON 원본 12개는 크기 때문에 저장소 밖(프로젝트 파일 `g04_revert_raw_with_life_json.zip` 의 `out/`), 해시는 저장소에 있다.
+
+| # | 요청 항목 | 원시 파일 | 내용 |
+|---|---|---|---|
+| 1 | 되돌린 패치 · 대상 파일 | `g04_revert.patch` · 생성 절차 `run_g04_revert.sh` 8~11행 | 대상은 사본 B 의 `events.js` 한 파일, `buy_elemental_cloth` [2] `chance.fail.text` 한 줄(정확히 1회 일치 검사 뒤 치환). 사본 A · B 모두 `git archive 3a502b8`. events.js sha256 A `edcf793b…` / B `d99772ad…`(`env.txt`) |
+| 2 | 명령 · 환경 · 종료 코드 | `run_g04_revert.sh`(run 함수) · `env.txt` · 각 tr 로그 끝 `exit=` 줄 | `SIM_RUNS=3000 SIM_SEED=<seed> SIM_HP_REGEN_MODE=<mode> SIM_LIFE_DUMP=<file> SIM_LIFE_DUMP_EXTRA=<0/1> node <사본>/test_runner.js`. Linux 6.18.44 x86_64 · Node v22.23.5 · nproc 4 · 10:52:56Z ~ 10:57:39Z. 12실행 모두 exit=0 |
+| 3 | lifeDigest · 생애별 JSON 해시 | tr 로그 `lifeDigest:` 줄(`A_default/` · `A_extra/` · `B_extra/`), `SHA256SUMS_run.txt`, 대조 `compare_g04.txt` | A_default life JSON 4개 해시 = 기준선 `logs/baseline_main_3a502b8/48k_SHA256SUMS.txt` 의 같은 이름 4개(예: life_off_777 `a3806435…`). A_extra · B_extra 는 사망 사유를 덧붙인 기록이라 해시가 다르다(비교 대상 아님) |
+| 4 | 다른 생애 번호(0부터) | `compare_g04.txt` "다른 생애" 줄 | calendar/314159 i=340 · off/314159 i=2093 · off/777 i=503 · off/8675309 i=2707, 구성마다 1개 |
+| 5 | 마지막 사건 · 사망 사유 · 다른 항목 | `compare_g04.txt` i= 줄 3개씩 | 네 생애 모두 마지막 사건 buy_elemental_cloth · 사건 목록 A = B · 사망 사유만 "거센 물살"(A) / "극도의 추위"(B) · d · cause 외 다른 항목 "없음"(덧붙인 기록의 employer · quitC6 · quitAll · falnaState · partner · familia · job · age · pf · sup · fam · falna · ev 모두 같음) |
+| 6 | CI measure(c8) 값과 구성별 일치 | `compare_g04.txt` "B = CI measure: true" · CI 값 원본 `logs/v178_c8/ci_measure_c8_summary.txt`(run 47477282623 @ 7a40093 B 열) | B lifeDigest 2734714056 · 1631849739 · 584074385 · 822886388 = CI 4구성 값 4/4 |
+
+**줄 끝 형식 정규화(최초 비교 실패 원인)**
+- 대상: **tr 로그의 해시 계산 하나뿐**, 그것도 파일 맨 끝의 종료 코드 줄 한 곳. 이 스크립트는 출력 뒤에 `exit=N\n` 을 붙였고 기준선을 만든 run48k.js 는 `\nexit=N\n`(빈 줄 하나 더)을 붙인다. `compare_g04.js` 의 `shaTr` 는 파일 끝의 `exit=N\n` 을 `\nexit=N\n` 으로 바꾼 문자열의 해시를 계산한다(본문 바이트는 바꾸지 않음, 디스크 파일도 그대로). 그래서 `SHA256SUMS_run.txt` 의 tr 해시(원본 바이트)는 기준선 tr 해시와 다르고, `compare_g04.txt` 의 "tr 해시 = 기준선 true" 는 정규화 뒤 값이다.
+- **lifeDigest 비교와 생애 JSON 비교에는 정규화를 쓰지 않는다**: lifeDigest 는 tr 본문 `lifeDigest:` 줄의 숫자를 그대로 읽고, life JSON 은 원본 바이트 해시(`sha`)와 JSON 파싱 값으로 비교한다. 최초 비교에서도 lifeDigest · life JSON 해시 · 생애 대조는 모두 일치했고, false 는 tr 해시 4건뿐이었다(`NOTE_first_compare.txt`).
+
+**결론(G-04 문구 하나만 되돌린 비교로 한정)**: 3a502b8 사본에서 events.js 의 G-04 실패 문구 한 줄만 이전 문구로 되돌리면, 네 구성(calendar/314159 · off/314159 · off/777 · off/8675309)의 lifeDigest 가 CI measure(c8) 값과 같아지고, 되돌리지 않은 사본과 다른 생애는 구성마다 1개이며 그 차이는 사망 사유 문구뿐이다. 이 결론은 이 네 구성 · 이 한 줄 되돌림에만 해당한다.

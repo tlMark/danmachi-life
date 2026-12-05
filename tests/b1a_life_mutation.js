@@ -14,8 +14,9 @@ const MUT = [
   ['M10 은퇴 뒤 기간을 근속으로 셈(수정 전 로직)', 'script.js', '            craft: cc.has ? 2 + Math.min(3, Math.floor(cc.years / 10)) : 0,', "            craft: CRAFT_JOBS.includes(s.job) || (s.job === 'retired' && (s.logHistory || []).some(x => x && x.type === 'job')) ? 2 + Math.min(3, Math.floor(Math.max(0, num(s.age) - num(s.jobSince)) / 10)) : 0,"],
   ['M11 은퇴 구간도 손 경력에 더함', 'script.js', "    const add = (job, y) => { if (job && CRAFT_JOBS.includes(job) &&", "    const add = (job, y) => { if (job && (CRAFT_JOBS.includes(job) || job === 'retired') &&"],
   // W-1(2026-12-05) 뒤 devAbilityJobsHeld 에 같은 거름 줄이 생겨 craftCareer 쪽만 고르도록 다음 줄(나이 읽기)까지 붙여 찾는다
-  ['M12 고용 종료 기록도 직업 구간으로 셈', 'script.js', "if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;\n        const m = /^직업이 (.+)\\(으\\)로 바뀌었다\\.$/.exec(x.text); const a = num(x.age);", "if (!x || x.type !== 'job' || typeof x.text !== 'string') continue;\n        const m = /^직업이 (.+)\\(으\\)로 바뀌었다\\.$/.exec(x.text); const a = num(x.age);"],
+  ['M12 고용 종료 기록도 직업 구간으로 셈', 'script.js', "if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;\n        const m = /^직업이 (.+)\\(으\\)로 바뀌었다\\.$/.exec(x.text); const a0 = num(x.age)", "if (!x || x.type !== 'job' || typeof x.text !== 'string') continue;\n        const m = /^직업이 (.+)\\(으\\)로 바뀌었다\\.$/.exec(x.text); const a0 = num(x.age)"],
   ['M13 마지막 기록을 지금 나이까지 셈', 'script.js', '        if (Number.isFinite(since) && since >= e.age) add(e.job, since - e.age);', '        if (Number.isFinite(nowAge) && nowAge >= e.age) add(e.job, nowAge - e.age);'],
+  ['M15 음수 · 지금 나이 초과 직업 기록 나이를 그대로 씀(재검수 전 판)', 'script.js', "a = Number.isFinite(a0) && a0 >= 0 && !(Number.isFinite(num(s.age)) && a0 > num(s.age)) ? a0 : NaN;", "a = a0;"],
   ['M14 200세 초과 생략 표시 없음', 'script.js', "head.textContent = over > 0 ? `인생 지도 (200세까지 · 이후 ${over}년 생략)` : '인생 지도';", "head.textContent = '인생 지도';"],
   ['M8 이름 없을 때도 이름 줄', 'script.js', "        ...(playerName ? [`${playerName}의 일생`] : []),", "        ...[`${playerName || '이름 없는 자'}의 일생`],"]
 ];

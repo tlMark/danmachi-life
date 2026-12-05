@@ -126,4 +126,42 @@ test('B1L-8 [합성] 인생 지도 200세 초과: 머리말에 생략 사실', (
   check('B1L-8b 200세 이하면 "인생 지도" 그대로', U.el('life-map').kids[0].textContent === '인생 지도');
 });
 
+// ChatGPT 1차 재검수(2026-12-05) 수정 2: craftCareer 경계 사례. [합성] 기록을 직접 넣는다(setJob 이 만드는 문구 꼴 그대로). 목표: 근거 없는 기록으로 손 경력이 늘지 않음.
+const JL = (age, label) => ({ age, type: 'job', text: `직업이 ${label}(으)로 바뀌었다.` });
+const cc9 = (job, since, age, logs) => { const T = fresh(); T.G(`S.job = ${J(job)}; S.jobSince = ${J(since)}; S.age = ${age}; S.logHistory = ${J(logs)}`); const b = T.G('JSON.stringify(S)'), c0 = T.rng().calls; const v = T.G('craftCareer(S)'); T.G('lifeTexture(S)'); return { v, same: b === T.G('JSON.stringify(S)'), rng0: T.rng().calls === c0 }; };
+test('B1L-9 [합성] craftCareer 경계: 불명 기록 · 나이 역전 · 같은 나이 · 누락 · 은퇴 뒤 재취업', () => {
+  const r = [];
+  const a = cc9('retired', 50, 90, [JL(20, '대장장이'), { age: 30, type: 'job', text: '직업이 마법사(으)로 바뀌었다.' }, JL(40, '상인'), JL(50, '은퇴자')]); r.push(a);
+  check('B1L-9a 대장장이 → 불명 직업(나이 정상) → 상인 → 은퇴: 대장장이는 불명 기록 나이에서 끝(10년) · 불명 구간 0 · 상인 10 = 20', a.v.years === 20 && a.v.main === 'blacksmith', a.v);
+  const b = cc9('retired', 50, 90, [JL(20, '대장장이'), { age: 'x', type: 'job', text: '직업이 마법사(으)로 바뀌었다.' }, JL(40, '상인'), JL(50, '은퇴자')]); r.push(b);
+  check('B1L-9b 불명 기록의 나이가 비정상이면 앞 대장장이 구간은 끝을 알 수 없어 0(보수적) · 상인 10', b.v.years === 10 && b.v.main === 'merchant', b.v);
+  const c = cc9('retired', 20, 90, [JL(30, '대장장이'), JL(20, '은퇴자')]); r.push(c);
+  check('B1L-9c 나이 역전(대장장이 30 → 은퇴 20): 0년', c.v.years === 0 && c.v.has === false, c.v);
+  const d = cc9('retired', 40, 90, [JL(30, '대장장이'), JL(30, '상인'), JL(40, '은퇴자')]); r.push(d);
+  check('B1L-9d 같은 나이 변경(대장장이 30 · 상인 30): 대장장이 0 · 상인 10', d.v.years === 10 && d.v.main === 'merchant', d.v);
+  const e = cc9('retired', 60, 90, [JL(20, '대장장이'), JL(60, '은퇴자')]); r.push(e);
+  check('B1L-9e 중간 기록 누락(모험자 30 이 빠짐): 다음 기록(60)까지로 묶임 · 은퇴 뒤 30년은 더하지 않음(40)', e.v.years === 40, e.v);
+  const f = cc9('retired', 40, 90, [JL(20, '대장장이')]); r.push(f);
+  check('B1L-9f 은퇴 기록 누락: jobSince(40)까지만 · 20년', f.v.years === 20, f.v);
+  const g = cc9('blacksmith', 50, 70, [JL(20, '대장장이'), JL(40, '은퇴자'), JL(50, '대장장이')]); r.push(g);
+  check('B1L-9g 은퇴 뒤 손 직업 재취업: 20 + 지금 20 = 40(은퇴 10년 제외)', g.v.years === 40 && g.v.main === 'blacksmith', g.v);
+  const h = cc9('retired', 40, 90, [{ age: 20, type: 'job', text: '직업이 마법사(으)로 바뀌었다.' }, { age: 30, type: 'job', text: '알 수 없는 문구' }]); r.push(h);
+  check('B1L-9h 근거 없는 기록만: 손 경력 없음', h.v.has === false && h.v.years === 0, h.v);
+  const i = cc9('retired', 40, 90, [JL(20, '대장장이'), JL(-5, '상인'), JL(40, '은퇴자')]); r.push(i);
+  check('B1L-9i 음수 나이 기록(상인 −5): 근거 없음 → 앞 대장장이 구간 0 · 상인 구간도 0(첫 판에서는 상인 45년으로 과대 계산 — 재검수 시험으로 발견해 고침)', i.v.years === 0 && i.v.has === false, i.v);
+  const k = cc9('retired', 40, 50, [JL(20, '대장장이'), JL(70, '상인'), JL(40, '은퇴자')]); r.push(k);
+  check('B1L-9l 지금 나이(50)보다 큰 나이 기록(상인 70): 근거 없음 → 앞 대장장이 0 · 상인 0', k.v.years === 0, k.v);
+  check('B1L-9j 모든 경우 S 직렬화 불변 · 주 난수 0', r.every(x => x.same && x.rng0));
+  // [실제 생애] setJob 은 직업이 바뀔 때마다 기록을 남긴다 → 실제 생애 끝에서 마지막 해석 가능 기록 = 지금 직업(기록 누락 없음)
+  const DRIVER = fs.readFileSync(path.join(__dirname, 'lib', 'driver_core.js'), 'utf8'); let bad = [], n = 0;
+  for (let seed = 101; seed <= 120; seed++) {
+    const T = makeCtx({ seed, timers: 'sync' }); require('vm').runInContext(DRIVER, T.ctx); T.G('startLife()'); let gg = 0;
+    while (!T.S().cause && gg++ < 6000) { const u = T.buttons().filter(b => typeof b.onclick === 'function'); if (!u.length) break; T.ctx.__usable = u; const p = T.G('driverChoose(__usable, S.pendingFollowup)'); if (!p || !p.button) break; p.button.onclick(); }
+    if (!T.S().cause) continue; n++;
+    const last = T.G("(() => { const by = new Map(Object.entries(JOB_LABELS).map(([k, v]) => [v, k])); const e = S.logHistory.filter(x => x && x.type === 'job' && x.kind == null).map(x => { const m = /^직업이 (.+)\\(으\\)로 바뀌었다\\.$/.exec(x.text); return m && by.has(m[1]) ? [x.age, by.get(m[1])] : null; }); return { all: e.every(Boolean), last: e.length ? e[e.length - 1] : null, mono: e.every((x, k) => !k || !x || !e[k - 1] || x[0] >= e[k - 1][0]) }; })()");
+    const s = T.S(); if (!last.all || !last.mono || (last.last ? last.last[1] !== s.job || last.last[0] !== s.jobSince : s.job !== 'child')) bad.push([seed, last, s.job, s.jobSince]);
+  }
+  check('B1L-9k [실제 생애 20개] 직업 기록 모두 해석 가능 · 나이 단조 · 마지막 기록 = 지금 직업 · jobSince', n === 20 && bad.length === 0, bad.slice(0, 3));
+});
+
 R.finish('b1a_life_test');
