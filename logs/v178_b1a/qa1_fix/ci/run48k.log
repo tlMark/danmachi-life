@@ -1,0 +1,244 @@
+﻿2026-12-05T11:09:22.0210870Z Current runner version: '2.338.2'
+2026-12-05T11:09:22.0229400Z ##[group]Runner Image Provisioner
+2026-12-05T11:09:22.0230034Z Hosted Compute Agent
+2026-12-05T11:09:22.0230436Z Version: 20261111.635
+2026-12-05T11:09:22.0230915Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T11:09:22.0231383Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T11:09:22.0231796Z Worker ID: {d9df1c31-be33-49ea-be39-a6a1bba7db8a}
+2026-12-05T11:09:22.0232275Z Region: westus3
+2026-12-05T11:09:22.0232636Z Cloud: Azure
+2026-12-05T11:09:22.0232992Z ##[endgroup]
+2026-12-05T11:09:22.0234136Z ##[group]Operating System
+2026-12-05T11:09:22.0234516Z Ubuntu
+2026-12-05T11:09:22.0234888Z 24.04.5
+2026-12-05T11:09:22.0235238Z LTS
+2026-12-05T11:09:22.0235612Z ##[endgroup]
+2026-12-05T11:09:22.0235970Z ##[group]Runner Image
+2026-12-05T11:09:22.0236352Z Image: ubuntu-24.04
+2026-12-05T11:09:22.0236738Z Version: 20261129.29.1
+2026-12-05T11:09:22.0237534Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-05T11:09:22.0238492Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-05T11:09:22.0239051Z ##[endgroup]
+2026-12-05T11:09:22.0240119Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T11:09:22.0241492Z Contents: read
+2026-12-05T11:09:22.0241896Z Metadata: read
+2026-12-05T11:09:22.0242241Z Packages: read
+2026-12-05T11:09:22.0242579Z ##[endgroup]
+2026-12-05T11:09:22.0244449Z Secret source: Actions
+2026-12-05T11:09:22.0245042Z Cache mode: write
+2026-12-05T11:09:22.0245544Z Prepare workflow directory
+2026-12-05T11:09:22.0455049Z Prepare all required actions
+2026-12-05T11:09:22.0499194Z Getting action download info
+2026-12-05T11:09:22.3565681Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T11:09:22.5187332Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-05T11:09:22.6790011Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T11:09:22.9031752Z Complete job name: run48k
+2026-12-05T11:09:22.9601654Z ##[group]Run actions/checkout@v4
+2026-12-05T11:09:22.9602152Z with:
+2026-12-05T11:09:22.9602370Z   fetch-depth: 0
+2026-12-05T11:09:22.9602612Z   repository: tlMark/danmachi-life
+2026-12-05T11:09:22.9604928Z   token: ***
+2026-12-05T11:09:22.9605145Z   ssh-strict: true
+2026-12-05T11:09:22.9605373Z   ssh-user: git
+2026-12-05T11:09:22.9605606Z   persist-credentials: true
+2026-12-05T11:09:22.9605858Z   clean: true
+2026-12-05T11:09:22.9606092Z   sparse-checkout-cone-mode: true
+2026-12-05T11:09:22.9606365Z   fetch-tags: false
+2026-12-05T11:09:22.9606594Z   show-progress: true
+2026-12-05T11:09:22.9606822Z   lfs: false
+2026-12-05T11:09:22.9607035Z   submodules: false
+2026-12-05T11:09:22.9607270Z   set-safe-directory: true
+2026-12-05T11:09:22.9607529Z   allow-unsafe-pr-checkout: false
+2026-12-05T11:09:22.9607881Z ##[endgroup]
+2026-12-05T11:09:23.2220165Z Syncing repository: tlMark/danmachi-life
+2026-12-05T11:09:23.2221307Z ##[group]Getting Git version info
+2026-12-05T11:09:23.2221760Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-05T11:09:23.2222350Z [command]/usr/bin/git version
+2026-12-05T11:09:23.2322484Z git version 2.56.1
+2026-12-05T11:09:23.2335708Z ##[endgroup]
+2026-12-05T11:09:23.2348150Z Temporarily overriding HOME='/home/runner/work/_temp/8535908f-1b35-475c-8d3c-e99611bc161e' before making global git config changes
+2026-12-05T11:09:23.2349540Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T11:09:23.2352840Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-05T11:09:23.2414976Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-05T11:09:23.2418793Z ##[group]Initializing the repository
+2026-12-05T11:09:23.2422092Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-05T11:09:23.2526284Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T11:09:23.2530103Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T11:09:23.2531122Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T11:09:23.2531900Z hint: call:
+2026-12-05T11:09:23.2532301Z hint:
+2026-12-05T11:09:23.2532659Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T11:09:23.2533321Z hint:
+2026-12-05T11:09:23.2533797Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T11:09:23.2534582Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T11:09:23.2535182Z hint:
+2026-12-05T11:09:23.2535504Z hint: 	git branch -m <name>
+2026-12-05T11:09:23.2535866Z hint:
+2026-12-05T11:09:23.2536402Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T11:09:23.2537144Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-05T11:09:23.2545671Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-05T11:09:23.2615082Z ##[endgroup]
+2026-12-05T11:09:23.2615752Z ##[group]Disabling automatic garbage collection
+2026-12-05T11:09:23.2618852Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T11:09:23.2653909Z ##[endgroup]
+2026-12-05T11:09:23.2654584Z ##[group]Setting up auth
+2026-12-05T11:09:23.2659541Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T11:09:23.2696409Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T11:09:23.3077487Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T11:09:23.3113697Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T11:09:23.3299285Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T11:09:23.3337154Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T11:09:23.3523676Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T11:09:23.3577668Z ##[endgroup]
+2026-12-05T11:09:23.3578277Z ##[group]Fetching the repository
+2026-12-05T11:09:23.3591345Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-05T11:09:24.3382515Z From https://github.com/tlMark/danmachi-life
+2026-12-05T11:09:24.3383791Z  * [new branch]      claude/affectionate-allen-za239g -> origin/claude/affectionate-allen-za239g
+2026-12-05T11:09:24.3384798Z  * [new branch]      claude/project-thread-14jhlr -> origin/claude/project-thread-14jhlr
+2026-12-05T11:09:24.3385459Z  * [new branch]      claude/project-thread-e8c4ey -> origin/claude/project-thread-e8c4ey
+2026-12-05T11:09:24.3386114Z  * [new branch]      claude/project-thread-m6w6j8 -> origin/claude/project-thread-m6w6j8
+2026-12-05T11:09:24.3386743Z  * [new branch]      claude/project-thread-tpjne1 -> origin/claude/project-thread-tpjne1
+2026-12-05T11:09:24.3387398Z  * [new branch]      claude/project-thread-yi9cth -> origin/claude/project-thread-yi9cth
+2026-12-05T11:09:24.3387949Z  * [new branch]      main       -> origin/main
+2026-12-05T11:09:24.3412156Z [command]/usr/bin/git branch --list --remote origin/claude/project-thread-e8c4ey
+2026-12-05T11:09:24.3442048Z   origin/claude/project-thread-e8c4ey
+2026-12-05T11:09:24.3451184Z [command]/usr/bin/git rev-parse refs/remotes/origin/claude/project-thread-e8c4ey
+2026-12-05T11:09:24.3489431Z 06c13185e1684007f4264e220963588bab0a6aba
+2026-12-05T11:09:24.3492291Z ##[endgroup]
+2026-12-05T11:09:24.3492732Z ##[group]Determining the checkout info
+2026-12-05T11:09:24.3493668Z ##[endgroup]
+2026-12-05T11:09:24.3497681Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T11:09:24.3601155Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T11:09:24.3636669Z ##[group]Checking out the ref
+2026-12-05T11:09:24.3639418Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-e8c4ey refs/remotes/origin/claude/project-thread-e8c4ey
+2026-12-05T11:09:24.6292041Z Switched to a new branch 'claude/project-thread-e8c4ey'
+2026-12-05T11:09:24.6293722Z branch 'claude/project-thread-e8c4ey' set up to track 'origin/claude/project-thread-e8c4ey'.
+2026-12-05T11:09:24.6311748Z ##[endgroup]
+2026-12-05T11:09:24.6376103Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T11:09:24.6407996Z 06c13185e1684007f4264e220963588bab0a6aba
+2026-12-05T11:09:24.6674588Z ##[group]Run actions/setup-node@v4
+2026-12-05T11:09:24.6674903Z with:
+2026-12-05T11:09:24.6675168Z   node-version: 22.23.4
+2026-12-05T11:09:24.6675431Z   always-auth: false
+2026-12-05T11:09:24.6675690Z   check-latest: false
+2026-12-05T11:09:24.6677324Z   token: ***
+2026-12-05T11:09:24.6677580Z ##[endgroup]
+2026-12-05T11:09:24.7735129Z Attempting to download 22.23.4...
+2026-12-05T11:09:24.7849361Z (node:2104) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T11:09:24.7850346Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T11:09:25.7880923Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-05T11:09:26.3411778Z Extracting ...
+2026-12-05T11:09:26.3595153Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/28578730-dee6-41ce-ba66-444d6c29ac98 -f /home/runner/work/_temp/4cae2294-38eb-472e-a544-8f73440a8d4f
+2026-12-05T11:09:27.2549889Z Adding to the cache ...
+2026-12-05T11:09:29.7955332Z ##[group]Environment details
+2026-12-05T11:09:30.0626316Z node: v22.23.4
+2026-12-05T11:09:30.0626616Z npm: 10.9.9
+2026-12-05T11:09:30.0626780Z yarn: 1.22.22
+2026-12-05T11:09:30.0627274Z ##[endgroup]
+2026-12-05T11:09:30.0801743Z ##[group]Run set +e
+2026-12-05T11:09:30.0801980Z [36;1mset +e[0m
+2026-12-05T11:09:30.0802107Z [36;1mmkdir -p wout clean[0m
+2026-12-05T11:09:30.0802282Z [36;1mgit archive HEAD | tar -x -C clean[0m
+2026-12-05T11:09:30.0802599Z [36;1mecho "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · start $(date -u +%FT%TZ)" | tee wout/env.txt[0m
+2026-12-05T11:09:30.0803064Z [36;1mMAX_PARALLEL=$(nproc) node logs/v178_f1/tools/run48k.js "$PWD/clean" "$PWD/wout/48k" > wout/48k_run.out 2>&1; echo "run48k exit=$?" | tee -a wout/env.txt[0m
+2026-12-05T11:09:30.0803703Z [36;1m(cd wout/48k && sha256sum life_*.json tr_*.log | sort -k2) > wout/48k_SHA256SUMS.txt[0m
+2026-12-05T11:09:30.0803951Z [36;1mBL=logs/baseline_main_3a502b8/48k_SHA256SUMS.txt[0m
+2026-12-05T11:09:30.0804291Z [36;1mdiff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | sort -k2) <(awk '{print $1, $2}' wout/48k_SHA256SUMS.txt) > wout/48k_vs_baseline.diff[0m
+2026-12-05T11:09:30.0804859Z [36;1mif [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 3a502b8 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 3a502b8 와 32/32 같음" | tee -a wout/env.txt; fi[0m
+2026-12-05T11:09:30.0805263Z [36;1mcat wout/48k_vs_baseline.diff; cat wout/48k_run.out[0m
+2026-12-05T11:09:30.0805463Z [36;1mecho "end $(date -u +%FT%TZ)" | tee -a wout/env.txt[0m
+2026-12-05T11:09:30.0805711Z [36;1m# QA1 수정 2: 16개 구성 중 하나라도 exit≠0 이거나 기준선과 다르면 실패(측정 작업은 needs 로 함께 멈춘다)[0m
+2026-12-05T11:09:30.0806074Z [36;1mif grep -Eq 'exit=[1-9]|exit=null' wout/48k_run.out || [ "$(grep -c 'exit=0' wout/48k_run.out)" != 16 ]; then echo "판정: run48k 하위 실행 실패"; exit 1; fi[0m
+2026-12-05T11:09:30.0806445Z [36;1mif [ -s wout/48k_vs_baseline.diff ]; then echo "판정: 기준선 3a502b8 와 다름"; exit 1; fi[0m
+2026-12-05T11:09:30.0845781Z shell: /usr/bin/bash -e {0}
+2026-12-05T11:09:30.0845946Z ##[endgroup]
+2026-12-05T11:09:30.3483583Z node v22.23.4 · 4 vCPU · 06c13185e1684007f4264e220963588bab0a6aba · start 2026-12-05T11:09:30Z
+2026-12-05T11:20:23.6846497Z run48k exit=0
+2026-12-05T11:20:23.7134050Z 48k: 기준선 3a502b8 와 32/32 같음
+2026-12-05T11:20:23.7150693Z physical/8675309 exit=0
+2026-12-05T11:20:23.7151000Z physical/777 exit=0
+2026-12-05T11:20:23.7151220Z physical/314159 exit=0
+2026-12-05T11:20:23.7151423Z physical/20261104 exit=0
+2026-12-05T11:20:23.7151632Z calendar/20261104 exit=0
+2026-12-05T11:20:23.7151838Z calendar/777 exit=0
+2026-12-05T11:20:23.7152098Z calendar/314159 exit=0
+2026-12-05T11:20:23.7152402Z calendar/8675309 exit=0
+2026-12-05T11:20:23.7152706Z off/20261104 exit=0
+2026-12-05T11:20:23.7152908Z off/314159 exit=0
+2026-12-05T11:20:23.7153103Z off/777 exit=0
+2026-12-05T11:20:23.7153832Z off/8675309 exit=0
+2026-12-05T11:20:23.7154213Z newborn_parent_familia/777 exit=0
+2026-12-05T11:20:23.7154584Z newborn_parent_familia/20261104 exit=0
+2026-12-05T11:20:23.7154854Z newborn_parent_familia/314159 exit=0
+2026-12-05T11:20:23.7155119Z newborn_parent_familia/8675309 exit=0
+2026-12-05T11:20:23.7165995Z end 2026-12-05T11:20:23Z
+2026-12-05T11:20:23.7242683Z ##[group]Run actions/upload-artifact@v4
+2026-12-05T11:20:23.7242844Z with:
+2026-12-05T11:20:23.7242961Z   name: linux-verify-48k-clean
+2026-12-05T11:20:23.7243090Z   path: wout/48k/
+2026-12-05T11:20:23.7243672Z   retention-days: 3
+2026-12-05T11:20:23.7243789Z   if-no-files-found: warn
+2026-12-05T11:20:23.7243914Z   compression-level: 6
+2026-12-05T11:20:23.7244028Z   overwrite: false
+2026-12-05T11:20:23.7244143Z   include-hidden-files: false
+2026-12-05T11:20:23.7244283Z ##[endgroup]
+2026-12-05T11:20:23.8343921Z (node:2484) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T11:20:23.8344357Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T11:20:23.8413051Z With the provided path, there will be 32 files uploaded
+2026-12-05T11:20:23.8416579Z Artifact name is valid!
+2026-12-05T11:20:23.8416933Z Root directory input is valid!
+2026-12-05T11:20:24.2094490Z Beginning upload of artifact content to blob storage
+2026-12-05T11:20:24.7295170Z (node:2484) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T11:20:25.4250997Z Uploaded bytes 4246341
+2026-12-05T11:20:25.4864989Z Finished uploading artifact content to blob storage!
+2026-12-05T11:20:25.4873977Z SHA256 digest of uploaded artifact zip is 6d18c953c43932e5a4456f08dfe2d5c0cb6026876b51128be1a314de2e74c010
+2026-12-05T11:20:25.4874361Z Finalizing artifact upload
+2026-12-05T11:20:25.8553608Z Artifact linux-verify-48k-clean.zip successfully finalized. Artifact ID 15930056814
+2026-12-05T11:20:25.8554177Z Artifact linux-verify-48k-clean has been successfully uploaded! Final size is 4246341 bytes. Artifact ID is 15930056814
+2026-12-05T11:20:25.8558549Z Artifact download URL: https://github.com/tlMark/danmachi-life/actions/runs/47512992028/artifacts/15930056814
+2026-12-05T11:20:25.8719486Z ##[group]Run rm -f wout/48k/life_*.json
+2026-12-05T11:20:25.8719681Z [36;1mrm -f wout/48k/life_*.json[0m
+2026-12-05T11:20:25.8752817Z shell: /usr/bin/bash -e {0}
+2026-12-05T11:20:25.8752959Z ##[endgroup]
+2026-12-05T11:20:25.8881752Z ##[group]Run actions/upload-artifact@v4
+2026-12-05T11:20:25.8881908Z with:
+2026-12-05T11:20:25.8882027Z   name: linux-verify-48k
+2026-12-05T11:20:25.8882150Z   path: wout/
+2026-12-05T11:20:25.8882264Z   if-no-files-found: warn
+2026-12-05T11:20:25.8882392Z   compression-level: 6
+2026-12-05T11:20:25.8882510Z   overwrite: false
+2026-12-05T11:20:25.8882626Z   include-hidden-files: false
+2026-12-05T11:20:25.8882758Z ##[endgroup]
+2026-12-05T11:20:25.9959771Z (node:2498) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T11:20:25.9960615Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T11:20:26.0029307Z With the provided path, there will be 20 files uploaded
+2026-12-05T11:20:26.0032574Z Artifact name is valid!
+2026-12-05T11:20:26.0033007Z Root directory input is valid!
+2026-12-05T11:20:26.3335831Z Beginning upload of artifact content to blob storage
+2026-12-05T11:20:26.3605216Z (node:2498) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T11:20:26.6596761Z Uploaded bytes 94430
+2026-12-05T11:20:26.7166024Z Finished uploading artifact content to blob storage!
+2026-12-05T11:20:26.7166648Z SHA256 digest of uploaded artifact zip is 73da28f5dc7cd832375322a79ee45c30970d1aea1da0b7f2a625fe4c719ccd08
+2026-12-05T11:20:26.7167753Z Finalizing artifact upload
+2026-12-05T11:20:27.0899531Z Artifact linux-verify-48k.zip successfully finalized. Artifact ID 15930202284
+2026-12-05T11:20:27.0900345Z Artifact linux-verify-48k has been successfully uploaded! Final size is 94430 bytes. Artifact ID is 15930202284
+2026-12-05T11:20:27.0906025Z Artifact download URL: https://github.com/tlMark/danmachi-life/actions/runs/47512992028/artifacts/15930202284
+2026-12-05T11:20:27.1062876Z Post job cleanup.
+2026-12-05T11:20:27.1833973Z (node:2512) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T11:20:27.1834644Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T11:20:27.1986681Z Post job cleanup.
+2026-12-05T11:20:27.2564307Z [command]/usr/bin/git version
+2026-12-05T11:20:27.2586531Z git version 2.56.1
+2026-12-05T11:20:27.2611138Z Temporarily overriding HOME='/home/runner/work/_temp/4fa74183-08d6-48b0-80b0-d5a603fb8ce8' before making global git config changes
+2026-12-05T11:20:27.2611902Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T11:20:27.2614796Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-05T11:20:27.2648415Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T11:20:27.2703635Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T11:20:27.2929071Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T11:20:27.2957513Z http.https://github.com/.extraheader
+2026-12-05T11:20:27.2966804Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T11:20:27.2997982Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T11:20:27.3215016Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T11:20:27.3258723Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T11:20:27.3582011Z Cleaning up orphan processes
+2026-12-05T11:20:27.3875151Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

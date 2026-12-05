@@ -171,3 +171,4 @@
 
 - 결과 불변 판정: 이번 수정은 결과 화면 문구 · 인생 지도 머리말만 바꾼다. lifeDigest 10/10 · tr 2시드 동일. 48k · p1_verify 는 CI 에서 확인(§4b CI 줄은 실행 뒤 추가).
 - ChatGPT 1차: 수정 반영 · 재검수 요청 · Codex: 미요청
+- CI(run 47512992028 @ 06c1318, ubuntu-24.04): p1_verify 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선 3a502b8 과 동일 · 신규 실패 0(10_b1a_life_test · 19l_b1a_life_mutation · 05e · 06e 는 실패 목록에 없음), 후처리 비교 통과로 CI p1verify 작업 성공. run48k 기준선 3a502b8 와 32/32 같음. measure all · off · c8 성공. 원 로그 `logs/v178_b1a/qa1_fix/ci/`.
