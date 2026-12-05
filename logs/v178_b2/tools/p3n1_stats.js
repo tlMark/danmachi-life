@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const [A, B, OUTJ] = process.argv.slice(2);
 const SEEDS = ['20261104', '777', '314159', '8675309'], MODES = ['physical', 'calendar', 'off', 'newborn_parent_familia'];
-const EVS = ['tavern', 'local_tavern', 'lost_child', 'conscript', 'soldier_patrol', 'ares_mobilization', 'retire', 'career_pivot', 'join', 'join_hard', 'career_choice'];
+const EVS = ['tavern', 'local_tavern', 'lost_child', 'conscript', 'soldier_patrol', 'ares_mobilization', 'retire', 'career_pivot', 'join', 'join_hard', 'career_choice'].concat((process.env.STATS_EVS_EXTRA || '').split(',').filter(Boolean));   // STATS_EVS_EXTRA: 더 셀 사건 id(쉼표, C8 2단계 측정 2026-12-05). 없으면 이전과 같음
 const line = (o, k) => { const m = o.match(new RegExp('^' + k.replace(/[()/]/g, '\\$&') + ':\\s*(.*)$', 'm')); return m ? m[1].trim() : null; };
 const jsonOf = s => { if (s == null) return null; const i = s.indexOf('{'), j = s.indexOf('['); const k = i < 0 ? j : j < 0 ? i : Math.min(i, j); try { return JSON.parse(s.slice(k).replace(/\s+\S*$/, m => /[}\]]$/.test(s.trim()) ? '' : m)); } catch (e) { try { return JSON.parse(s.slice(k)); } catch (e2) { return null; } } };
 const add = (o, k, n) => { o[k] = (o[k] || 0) + n; };

@@ -23,7 +23,8 @@ test('C8T-2 [정적] 결과 불변 조건: id · 가격 · 효과 · 조건 · �
   const T = makeCtx();
   const py = T.G("EVENTS.find(e => e.id === 'buy_pyonkichi')"), ms = T.G("EVENTS.find(e => e.id === 'magic_sword_crozzo')");
   check('C8T-2a 마검 사건: w 10 · once · 조건 · 선택지 효과 그대로', ms.w === 10 && ms.once === true && J(ms.cond) === J({ job: ['adventurer'], min: { valis: 15000 } }) && J(ms.choices.map(c => c.fx)) === J([{ valis: -15000, getItem: 'magic_sword' }, { valis: 0 }]));
-  check('C8T-2b 깡총이 사건: w 15 · once · 조건 · 선택지 효과 그대로', py.w === 15 && py.once === true && J(py.cond) === J({ job: ['adventurer'], min: { valis: 10000 } }) && J(py.choices.map(c => c.fx)) === J([{ valis: -9900, getItem: 'pyonkichi' }, { valis: 0 }]));
+  // 2026-12-05 C8 2단계 활성화(사용자 결정) 의도적 시험 변경: 조건에 atFamiliaSiteOf: 'hephaestus' 가 더해졌다(그 밖의 조건 · 효과 그대로)
+  check('C8T-2b 깡총이 사건: w 15 · once · 조건(+ C8 시설 조건) · 선택지 효과 그대로', py.w === 15 && py.once === true && J(py.cond) === J({ job: ['adventurer'], min: { valis: 10000 }, atFamiliaSiteOf: 'hephaestus' }) && J(py.choices.map(c => c.fx)) === J([{ valis: -9900, getItem: 'pyonkichi' }, { valis: 0 }]));
   check('C8T-2c 아이템 magic_sword: 이름 외 정의 그대로', J(T.G("(({ label, ...rest }) => rest)(gachaData.items.find(i => i.id === 'magic_sword'))")) === J({ id: 'magic_sword', type: 'consumable', desc: '무영창 마법 발동이 가능한 강력한 결전 병기.', fx: { power: 30 }, maxUses: 3 }));
   check('C8T-2d 소지품 라벨 깡총이 Mk-2 는 그대로(사용자 확인 대기 항목, 이 제출에서 바꾸지 않음)', T.G("gachaData.items.find(i => i.id === 'pyonkichi').label") === '깡총이 Mk-2');
 });

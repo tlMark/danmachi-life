@@ -3,3 +3,11 @@
 2026-12-04T08:12:32Z
 2026-12-04T11:58:02Z
 2026-12-04 CANON r8 문구(운디네 설명 · 영웅 결말 · 괴물 축제) 결과 불변 확인 — ebd98e2
+2026-12-05 C8 2단계 시설 사건 연결(관문 familiaSites 꺼짐) 결과 불변 확인 + c8 측정 사본
+2026-12-05 rng_sites 줄 이동 반영 뒤 재실행
+2026-12-05 B1a-1 · B1a-2(결과 불변 화면) 확인 — 365a630
+2026-12-05 B1a-3(이름 · 삶의 결 · 인생 지도) 확인
+2026-12-05 C8 활성화 · G-04 새 기준선 3a502b8 확인
+QA1 fix lifeTexture craftCareer + G-04 revert evidence 2026-12-05T11:09:14Z
+W-1 (gates off) + measure w1a/w1 2026-12-05T11:31:01Z
+QA r2 (craftCareer age guard, jobsHeld age guard, docs) 2026-12-05T13:59:23Z

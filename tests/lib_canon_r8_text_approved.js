@@ -9,7 +9,8 @@ const J = v => JSON.stringify(v);
 const R8_EV_DEFERRED = [   // [사건 id, 경로(choices 기준), 새 값, 이전 값]
   ['buy_elemental_cloth', [2, 'chance', 'fail', 'text'], '화염과 거센 물살에 노출되어 심각한 피해를 입었다.', '화염과 극도의 추위에 노출되어 심각한 피해를 입었다.'],
 ];
-const R8_EV = [];
+// 2026-12-05 적용(사용자 결정 카드 "ChatGPT 통과 뒤 켜기(G-04 함께)": C8 활성화와 같은 기준선 갱신에서 고침). 보류 목록 이름(R8_EV_DEFERRED)은 기록으로 남기고, 승인값 목록 R8_EV 에 같은 행을 넣는다.
+const R8_EV = R8_EV_DEFERRED.slice();
 // r8a §12 S-1(사용자 판단 2026-12-04 "괴물 축제가 맞고"): 사건 지문(최상위 text). 지문은 사망 사유 · lifeDigest 입력이 아니다(사건 id 만 들어감).
 const R8_EV_TEXT = [   // [사건 id, 새 지문, 이전 지문]
   ['festival', '도시 전체가 들뜨는 괴물 축제, 몬스터 필리아가 열렸다.', '도시 전체가 들뜨는 모험자 축제, 몬스터 필리아가 열렸다.'],

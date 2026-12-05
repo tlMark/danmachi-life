@@ -36,6 +36,11 @@ fi
 # 10_c8_revert_lib_test = C8 r2 되돌림 도구(lib_c8_text_approved · lib_ko_terms_approved) 정상 · 불일치 · 다중 일치 경로 시험(ChatGPT 1차 2026-12-04 참고 1). 추가 항목.
 # 10_canon_r8_text_test = CANON r8 §11.7 충돌 3건 문구(운디네 클로스 · 방호포 실패 · 영웅 결말 대종루, 사용자 결정 2026-12-04) · 되돌림 도구 경로 시험. 추가 항목.
 # 10_ko_terms_test = C8 분리 제출 C 한국어판 번역 표기(멜렌 · 살라만더 울 · 골라이아스, 사용자 지시 2026-12-04) 시험. 추가 항목.
+# 10_devabil_test · 10_w1_test · 19w_w1_mutation = W-1 발전 어빌리티(루카 결정 2026-12-05 DA-1 ~ DA-6, 관문 W1_GATES 3개 꺼짐) 1단계 엔진 시험 · W-1 시험 · 변이 10종. 추가 항목.
+# 10_b1a_life_test · 19l_b1a_life_mutation = B1a-3 이름 짓기 · 삶의 결 · 인생 지도(#25 · #13 · #31, 2026-12-05) 시험 · 변이 8종(Chromium 은 47/48_b1a_browser 에 포함). 추가 항목.
+# 10_b1a_speed_test · 19s_b1a_speed_mutation = B1a-2 자동 진행 속도 · 일시정지(#7, 2026-12-05) 시험 · 변이 7종(Chromium 확인은 47/48_b1a_browser 에 포함). 추가 항목.
+# 10_b1a_hint_test · 19_b1a_hint_mutation · 47_b1a_browser_file · 48_b1a_browser_inline = B1a-1 결과 불변 화면 기능(#27 효과 방향 · #28 육성 힌트 · #30 자동 기본 표시, 2026-12-05) 시험 · 변이 8종 · Chromium. 추가 항목.
+# 10_c8_step2_test · 18_c8_step2_mutation = C8 2단계 시설 사건 연결 관문(C8_GATES.familiaSites, 기본 꺼짐) 시험 · 변이 7종(2026-12-05). 추가 항목.
 # 10_c8_sites_test · 17_c8_sites_mutation = C8 1단계 파밀리아 시설 표 · atFamiliaSiteOf(사용자 결정 2026-12-04 안 A) 시험 · 변이 6종. 추가 항목.
 # 10_p6_alias_test · 43_p6_browser_file · 44_p6_browser_inline = P6 D-ALIAS 이명 시험(D-ALIAS r1 §6 AL-T1 ~ AL-T5 · AL-R · AL-B, 사용자 승인 2026-12-02). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_d9_conversion_1y_test · 38_d9_browser_file · 39_d9_browser_inline = D-9 개종 1년 규칙 시험(D-CONVERSION_1Y r3 §10 CY-1 ~ CY-10 · CY-L · CY-S · CY-M · CY-B, 사용자 승인 2026-12-02). 추가 항목이며 기존 항목은 바꾸지 않는다.
@@ -48,6 +53,7 @@ fi
 # 22_a34_browser_file · 23_a34_browser_inline = N3C·A3·A4 화면 표시 Chromium 시험(합성 표시, 실제 생애 결과 아님. 사용자 승인 2026-11-30 등록). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 10_p4_test = F1D4A P4 시험(F-A dungeonReach · F-A2 이주 선택 · HS-1 · 규칙 D, D-REGION §8.5.5). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 05·06 = F1 역사적 기준(logs/v178_f1, 보존·불변) 대조. 05m·06m = 현재 main 기준선(logs/baseline_main_f63c851) 대조. 서로 섞지 않고 각각 판정한다.
+# 05e·06e = C8 2단계 활성화 + G-04 기준선(logs/baseline_main_3a502b8, 사용자 결정 카드 2026-12-05 "ChatGPT 통과 뒤 켜기(G-04 함께)") 대조. 현재 판정에 쓰는 필수 비교다. 05d·06d 는 이제 역사적 비교(실패 예상).
 # 05d·06d = P3/N1 활성화 기준선(logs/baseline_main_36813b5, 묶음 2 · 3 · 4 관문 켬, 사용자 승인 2026-12-04 결정 카드 "2 · 3 · 4 모두 켜기") 대조. 현재 판정에 쓰는 필수 비교다. 05c·06c 는 이제 역사적 비교다(재정의하지 않음).
 # 05c·06c = D-6 기준선(logs/baseline_main_40a7c7a, D-2 · D-2b · D-6, 사용자 승인 2026-12-01 v40) 대조. 현재 판정에 쓰는 필수 비교다. 05b·06b 는 이제 역사적 비교다(재정의하지 않음).
 # 05b·06b = P-8 + N4-4c 기준선(logs/baseline_main_8f94cc0, 사용자 승인 2026-11-30) 대조. 현재 판정에 쓰는 필수 비교다. 05a·06a 는 이제 역사적 비교다(재정의하지 않음).
@@ -55,10 +61,10 @@ fi
 # 05n·06n = N3-b 기준선(logs/baseline_main_2a11d7f, N3-a + N3-b, 사용자 승인 2026-11-29) 대조. 현재 판정에 쓰는 필수 비교다. 05g·06g 는 이제 역사적 비교다(재정의하지 않음).
 # 05g·06g = G1 기준선(logs/baseline_main_605fdf4, P4 + G1-가, 사용자 승인 2026-11-28) 대조. 05·06·05m·06m·05p·06p 는 재정의하지 않으며 05g·06g 는 별도로 독립 판정한다.
 # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
-vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 07_verify_run_selftest \
-    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test \
-    11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation \
-    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
+vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 07_verify_run_selftest \
+    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test \
+    11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation 18_c8_step2_mutation 19_b1a_hint_mutation 19s_b1a_speed_mutation 19l_b1a_life_mutation 19w_w1_mutation \
+    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
 syntax() { local bad=0; for f in *.js core/*.js tests/*.js tests/lib/*.js; do node --check "$f" || { echo "FAIL $f"; bad=1; }; done; return $bad; }
 f1cmp() {   # F1 기록 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과)
     local bad=0
@@ -101,6 +107,18 @@ A1B=logs/baseline_main_571ff95
 B8B=logs/baseline_main_8f94cc0
 D6B=logs/baseline_main_40a7c7a
 P3B=logs/baseline_main_36813b5
+C8B=logs/baseline_main_3a502b8
+c8cmp() {   # C8 2단계 활성화 + G-04 기준선(3a502b8) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). p3cmp 와 같은 방식, 별개 판정
+    local bad=0
+    for s in 20261104 777; do
+        local n=02; [ "$s" = 777 ] && n=03
+        echo "seed $s"
+        echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
+        echo "  C8 기준    $(sha256sum < "$C8B/tr_$s.log" | cut -d' ' -f1)  (저장소) $C8B/tr_$s.log"
+        if cmp "$L/${n}_tr_$s.log" "$C8B/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
+    done
+    return $bad
+}
 p3cmp() {   # P3/N1 활성화 기준선(36813b5) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). d6cmp 와 같은 방식, 별개 판정
     local bad=0
     for s in 20261104 777; do
@@ -167,8 +185,8 @@ g1cmp() {   # G1 기준선(605fdf4) 로그와의 바이트 비교(증빙: 양쪽
     done
     return $bad
 }
-regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test p6_alias_test b1_text_test p3n1_gates_test p3n1_harness_test c8_sites_test c8_text_test ko_terms_test c8_revert_lib_test canon_r8_text_test; do run 10_$t node tests/$t.js; done; }
-mut3() { run 15_b1_text_mutation node tests/b1_text_mutation.js; run 16_p3n1_gates_mutation node tests/p3n1_gates_mutation.js; run 17_c8_sites_mutation node tests/c8_sites_mutation.js; run 12_jobsince_mutation node tests/jobsince_mutation.js; run 13_recruit_2bb_mutation node tests/recruit_2bb_mutation.js; run 14_d3_wiring_mutation node tests/d3_wiring_mutation.js; }
+regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test p6_alias_test b1_text_test p3n1_gates_test p3n1_harness_test c8_sites_test c8_text_test ko_terms_test c8_revert_lib_test canon_r8_text_test c8_step2_test b1a_hint_test b1a_speed_test b1a_life_test devabil_test w1_test; do run 10_$t node tests/$t.js; done; }
+mut3() { run 15_b1_text_mutation node tests/b1_text_mutation.js; run 16_p3n1_gates_mutation node tests/p3n1_gates_mutation.js; run 17_c8_sites_mutation node tests/c8_sites_mutation.js; run 18_c8_step2_mutation node tests/c8_step2_mutation.js; run 19_b1a_hint_mutation node tests/b1a_hint_mutation.js; run 19s_b1a_speed_mutation node tests/b1a_speed_mutation.js; run 19l_b1a_life_mutation node tests/b1a_life_mutation.js; run 19w_w1_mutation node tests/w1_mutation.js; run 12_jobsince_mutation node tests/jobsince_mutation.js; run 13_recruit_2bb_mutation node tests/recruit_2bb_mutation.js; run 14_d3_wiring_mutation node tests/d3_wiring_mutation.js; }
 rngtests() { run 30_rng_sites_test node tests/rng_sites_test.js; run 31_rng_timer_test node tests/rng_timer_test.js lives=20; }
 run 01_syntax syntax
 run 07_verify_run_selftest bash tests/verify_run_selftest.sh
@@ -189,6 +207,7 @@ run 05a_a1_byte_compare a1cmp
 run 05b_p8n4c_byte_compare b8cmp
 run 05c_d6_byte_compare d6cmp
 run 05d_p3n1_byte_compare p3cmp
+run 05e_c8_byte_compare c8cmp
 vr_bg regress9 regress9
 vr_bg f1_mutation run 11_f1_mutation node tests/f1_mutation.js
 vr_bg mut3 mut3
@@ -216,6 +235,8 @@ run 43_p6_browser_file node tests/p6_browser_test.js
 run 44_p6_browser_inline env BROWSER_LOAD=inline node tests/p6_browser_test.js
 run 45_p3n1_browser_file node tests/p3n1_browser_test.js
 run 46_p3n1_browser_inline env BROWSER_LOAD=inline node tests/p3n1_browser_test.js
+run 47_b1a_browser_file node tests/b1a_browser_test.js
+run 48_b1a_browser_inline env BROWSER_LOAD=inline node tests/b1a_browser_test.js
 # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
 run 06_digest10_strict node tests/digest10_strict.js "$L/04_digest10.json" logs/v178_f1/digest10_vs_s3.json
 # 같은 04 실행 결과를 현재 main 기준선(f63c851)과 엄격 대조(판정 규칙은 06 과 같고 기준 파일만 다름)
@@ -229,5 +250,6 @@ run 06a_digest10_strict_a1 node tests/digest10_strict.js "$L/04_digest10.json" "
 run 06b_digest10_strict_p8n4c node tests/digest10_strict.js "$L/04_digest10.json" "$B8B/digest10.json" 'P-8 + N4-4c 8f94cc0 기준'
 run 06c_digest10_strict_d6 node tests/digest10_strict.js "$L/04_digest10.json" "$D6B/digest10.json" 'D-6 40a7c7a 기준'
 run 06d_digest10_strict_p3n1 node tests/digest10_strict.js "$L/04_digest10.json" "$P3B/digest10.json" 'P3/N1 활성화 36813b5 기준'
+run 06e_digest10_strict_c8 node tests/digest10_strict.js "$L/04_digest10.json" "$C8B/digest10.json" 'C8 활성화 · G-04 3a502b8 기준'
 vr_finish
 exit $?

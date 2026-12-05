@@ -125,9 +125,10 @@ const src = sites.filter(s => s.area === 'source');
 // P3/N1 묶음 2~4(사용자 승인 2026-12-03 v51, 관문 꺼짐) 의도적 시험 변경(줄 이동만): P3N1_GATES(7줄 · 1개 지점 앞) · recruitHomeExcluded · notFamiliaIn · leaveEmployerByChoice · applyP3N1Gates 가 앞에 들어가 줄만 이동 — 직접 1703→1757, 1953→2007, 2049→2103, 2081→2135, 2170→2224 / 호출 946→954, 1533→1587, 1658~1660→1712~1714, 1705→1759, 1974→2028. 지점 수 · 분류 그대로, 새 Math.random 0
 // P3/N1 묶음 2 ~ 4 측정 반영(2026-12-03) 의도적 시험 변경(줄 이동만): p3n1Copy(영역 안전 깊은 복사, 주석 1줄 + 함수 1줄)가 앞에 들어가 +2 — 직접 1757→1759, 2007→2009, 2103→2105, 2135→2137, 2224→2226 / 호출 1587→1589, 1712~1714→1714~1716, 1759→1761, 2028→2030(954 그대로). 새 Math.random 0
 // C8 안 A(사용자 결정 2026-12-04) 의도적 시험 변경(줄 이동만): atFamiliaSiteOfFam · match 1줄 · MATCH_KEYS/CHOICE_COND_KEYS push 각 1줄이 앞에 들어가 +4 — 직접 1759→1763, 2009→2013, 2105→2109, 2137→2141, 2226→2230 / 호출 954→958, 1589→1593, 1714~1716→1718~1720, 1761→1765, 2030→2034. 새 Math.random 0
-const EXPECT_DIRECT = { 'script.js': { 6: '(wrapper)', 394: '(shared)', 1763: 'R4', 2013: 'R5', 2109: 'R2', 2141: 'R3', 2230: 'R2-relocate' }, 'core/growth.js': { 103: 'R4' },
+// C8 2단계(2026-12-05, 관문 familiaSites 꺼짐) 의도적 시험 변경(줄 이동만): C8_GATES · c8Applied · applyC8Gates(주석 포함 16줄)가 958 뒤 · 1763 앞에 들어가 +16 — 직접 1763→1779, 2013→2029, 2109→2125, 2141→2157, 2230→2246 / 호출 1593→1609, 1718~1720→1734~1736, 1765→1781, 2034→2050(958 그대로). 새 Math.random 0
+const EXPECT_DIRECT = { 'script.js': { 6: '(wrapper)', 394: '(shared)', 1779: 'R4', 2029: 'R5', 2125: 'R2', 2157: 'R3', 2246: 'R2-relocate' }, 'core/growth.js': { 103: 'R4' },
     'core/relations.js': { 89: '(shared)', 113: 'R4', 150: 'R4', 153: 'R4', 174: 'R4', 186: 'R4', 187: 'R4', 196: 'R4', 207: 'R4', 253: 'R4', 257: 'R4', 271: 'R4' } };
-const EXPECT_CALL = { 'script.js': { 958: 'R4', 1593: 'R4', 1718: 'R4', 1719: 'R4', 1720: 'R4', 1765: 'R4', 2034: 'R1' }, 'core/relations.js': { 115: 'R4', 154: 'R4', 194: 'R4' } };
+const EXPECT_CALL = { 'script.js': { 958: 'R4', 1609: 'R4', 1734: 'R4', 1735: 'R4', 1736: 'R4', 1781: 'R4', 2050: 'R1' }, 'core/relations.js': { 115: 'R4', 154: 'R4', 194: 'R4' } };
 const asTable = kind => { const o = {}; for (const s of src.filter(x => x.kind === kind)) { (o[s.file] = o[s.file] || {})[s.line] = s.cls; } return o; };
 check('지점 표: Math.random 표현 20곳(P-8 로 21→20)의 (파일, 줄, 분류)가 설계 §4.1.1 표와 같음', eq(asTable('direct'), EXPECT_DIRECT), JSON.stringify(asTable('direct')));
 check('지점 표: 공유·래퍼 함수 호출 10곳의 (파일, 줄, 분류)가 설계 표와 같음(R1 은 nextYear 1871 한 곳 — F1 885)', eq(asTable('call'), EXPECT_CALL), JSON.stringify(asTable('call')));

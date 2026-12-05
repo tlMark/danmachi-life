@@ -127,3 +127,20 @@ button {
 .entry.reflection .reflect-question { margin-top: 6px; }
 .entry.reflection .reflect-input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 6px; }
 #screen-start .auto { display: block; margin-top: 12px; }
+/* B1a #27 · #28 · #30: 선택지 효과 방향 · 자동 기본 선택 표시(버튼 글자는 그대로, data 속성 + ::after/::before). "육성 힌트"를 끄면 #choices.hints-off 로 숨긴다 */
+#choices button.choice[data-hint]::after { content: attr(data-hint); display: block; font-size: .78em; color: #bbb; margin-top: 2px; }
+#choices button.choice[data-auto="default"]::before { content: '자동 결정 기본 · '; color: #e5a822; font-size: .8em; }
+#choices.hints-off button.choice::after, #choices.hints-off button.choice::before { content: none; display: none; }
+/* B1a #7: 자동 진행 속도 · 일시정지 */
+#auto-speed { background: #222; color: #eee; border: 1px solid #555; margin-left: 4px; }
+button.auto-pause { width: auto; padding: 4px 10px; margin-left: 8px; font-size: .9em; background: transparent; color: #ddd; border: 1px solid #666; }
+/* B1a #25 · #31: 이름 칸 · 인생 지도 */
+#player-name { display: block; margin: 0 auto 12px; padding: 6px 10px; width: 220px; background: #222; color: #eee; border: 1px solid #555; text-align: center; }
+#life-map { margin-top: 16px; }
+.life-map-head { font-weight: bold; margin-bottom: 6px; }
+.life-map-grid { display: grid; grid-template-columns: repeat(10, 18px); gap: 3px; }
+.lm-cell { width: 18px; height: 18px; border-radius: 3px; background: #333; border: 1px solid #444; }
+.lm-milestone { background: #e5a822; } .lm-level { background: #d65a5a; } .lm-event { background: #5a8fd6; } .lm-job { background: #5aa86a; }
+.life-map-legend { font-size: .8em; color: #aaa; margin-top: 6px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.life-map-legend .lm-cell { width: 12px; height: 12px; } .lm-label { margin-right: 8px; }
+
