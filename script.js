@@ -1072,7 +1072,7 @@ function applyP3N1Gates(G = P3N1_GATES) {
 if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();
 // ── C8 2단계(설계 C8_FACILITY_DESIGN_r1 §5-2): 결과가 바뀌는 관문. 활성화 승인 전까지 끈다. 시험 · 48k 측정 사본에서만 켠다. ──
 //   familiaSites: events.js C8_DATA.familiaSiteTargets 의 사건(듀얼 포션 · 깡총이 · 드롭 무기)에 atFamiliaSiteOf 를 붙인다(현재 위치에 그 파밀리아 시설이 있을 때만).
-const C8_GATES = { familiaSites: false };
+const C8_GATES = { familiaSites: true };   // 2026-12-05 사용자 승인(결정 카드 "ChatGPT 통과 뒤 켜기(G-04 함께)", ChatGPT 1차 통과 2026-12-05)으로 켬. 되돌리려면 false
 let c8Applied = false;
 function applyC8Gates(G = C8_GATES) {
     if (c8Applied) return false;

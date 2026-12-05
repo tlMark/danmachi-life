@@ -3,7 +3,9 @@
 // 사용: node tests/n3b_test.js — 실패 1건 이상이면 종료 코드 1.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { execFileSync } = require('child_process');
 const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
-const { P3N1_OFF } = require('./lib_p3n1_approved.js');   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
+const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF);   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
 const R = makeReporter(); const { check, test } = R;
 const T1 = ['mid_floor_expedition', 'deep_floor_survey'];
 const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',

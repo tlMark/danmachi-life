@@ -20,12 +20,13 @@ const ON = { patch: gatePatch(true) }, OFF = { patch: gatePatch(false) };
 const TARGETS = [['buy_dual_potion', 'miach'], ['buy_pyonkichi', 'hephaestus'], ['craft_drop_weapon', 'hephaestus']];
 const stripKey = 'JSON.stringify(EVENTS.map(e => { const c = Object.assign({}, e.cond); delete c.atFamiliaSiteOf; return Object.assign({}, e, { cond: c }); }))';
 
-test('C8T-1 [정적] 관문 기본값 꺼짐 · 꺼진 상태는 이전과 같음', () => {
-  const T = makeCtx();
-  check('C8T-1a 디스크의 C8_GATES = { familiaSites: false }', J(T.G('C8_GATES')) === J({ familiaSites: false }));
-  check('C8T-1b 꺼짐: applyC8Gates 호출 안 됨(c8Applied false) · EVENTS 에 atFamiliaSiteOf 없음', T.G('c8Applied') === false && !T.G('JSON.stringify(EVENTS)').includes('atFamiliaSiteOf'));
-  const T0 = makeCtx({ patch: [['script.js', 'if (Object.values(C8_GATES).some(Boolean)) applyC8Gates();', '']] });
-  check('C8T-1c 꺼진 사본 = 반영 호출을 지운 사본(EVENTS · EVENT_AREA 직렬화 같음)', T.G('JSON.stringify(EVENTS)') === T0.G('JSON.stringify(EVENTS)') && T.G('JSON.stringify(EVENT_AREA)') === T0.G('JSON.stringify(EVENT_AREA)'));
+// 2026-12-05 활성화(사용자 결정 카드 "ChatGPT 통과 뒤 켜기(G-04 함께)", ChatGPT 1차 통과) 의도적 시험 변경: 디스크 기본값은 켬. 꺼진 상태 대조는 OFF 사본(gatePatch(false))으로 한다.
+test('C8T-1 [정적] 관문 기본값 켬(활성화 2026-12-05) · 꺼진 사본은 활성화 전과 같음', () => {
+  const T = makeCtx(), Ton = makeCtx({ patch: gatePatch(true) }), Toff = makeCtx(OFF);
+  check('C8T-1a 디스크의 C8_GATES = { familiaSites: true } · 반영됨(c8Applied true)', J(T.G('C8_GATES')) === J({ familiaSites: true }) && T.G('c8Applied') === true);
+  check('C8T-1b 꺼진 사본: applyC8Gates 호출 안 됨(c8Applied false) · EVENTS 에 atFamiliaSiteOf 없음', Toff.G('c8Applied') === false && !Toff.G('JSON.stringify(EVENTS)').includes('atFamiliaSiteOf'));
+  const T0 = makeCtx({ patch: gatePatch(false).concat([['script.js', 'if (Object.values(C8_GATES).some(Boolean)) applyC8Gates();', '']]) });
+  check('C8T-1c 꺼진 사본 = 반영 호출을 지운 사본 · 디스크 기본값 = 켠 사본(EVENTS · EVENT_AREA 직렬화)', Toff.G('JSON.stringify(EVENTS)') === T0.G('JSON.stringify(EVENTS)') && Toff.G('JSON.stringify(EVENT_AREA)') === T0.G('JSON.stringify(EVENT_AREA)') && T.G('JSON.stringify(EVENTS)') === Ton.G('JSON.stringify(EVENTS)'));
   check('C8T-1d 대상 표 = 듀얼 포션 · 깡총이 · 드롭 무기(동결)', J(T.G('C8_DATA.familiaSiteTargets')) === J(TARGETS) && T.G('Object.isFrozen(C8_DATA) && Object.isFrozen(C8_DATA.familiaSiteTargets) && C8_DATA.familiaSiteTargets.every(Object.isFrozen)'));
   const T1 = makeCtx(OFF), b1 = T1.G('JSON.stringify(EVENTS)');
   check('C8T-1f 관문 값이 false 인 채로 직접 호출해도 사건을 바꾸지 않음', T1.G('applyC8Gates({ familiaSites: false })') === true && b1 === T1.G('JSON.stringify(EVENTS)'));

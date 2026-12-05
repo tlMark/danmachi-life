@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['M1 관문 기본값을 켬', 'script.js', 'const C8_GATES = { familiaSites: false };', 'const C8_GATES = { familiaSites: true };'],
+  ['M1 관문 기본값을 끔(활성화 2026-12-05 뒤 의도적 시험 변경: 이전 M1 "기본값을 켬"의 반대)', 'script.js', 'const C8_GATES = { familiaSites: true };', 'const C8_GATES = { familiaSites: false };'],
   ['M2 관문을 무시하고 늘 반영', 'script.js', '    if (G.familiaSites) for (const [id, fam] of C8_DATA.familiaSiteTargets) {', '    for (const [id, fam] of C8_DATA.familiaSiteTargets) {'],
   ['M3 반영 1회 보호 제거', 'script.js', '    if (c8Applied) return false;\n    c8Applied = true;\n    if (G.familiaSites)', '    c8Applied = true;\n    if (G.familiaSites)'],
   ['M4 시설 없는 파밀리아 검사 제거', 'script.js', "        if (!Object.prototype.hasOwnProperty.call(FAMILIA_SITES, fam)) throw new Error('C8: 시설 없는 파밀리아 ' + fam);\n", ''],

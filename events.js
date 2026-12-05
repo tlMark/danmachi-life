@@ -260,7 +260,7 @@ const EVENTS = [
     { id: 'buy_elemental_cloth', w: 15, cond: { age: [15, 50], job: ['adventurer'], noItem: ['salamander_wool', 'undine_cloth'], min: { level: 2, valis: 8000 } }, text: '중층과 하층의 가혹한 환경을 버티기 위해 정령의 가호가 깃든 방호포를 구매할 기회가 생겼다.', choices: [
         { label: '살라만더 울 구매 (화염 내성)', text: '헬 하운드의 화염과 중층의 열기를 견딜 수 있는 살라만더 울을 장비했다.', fx: { valis: -8000, getItem: 'salamander_wool' } },
         { label: '운디네 클로스 구매 (수속성 내성)', text: '물의 미로도시(25~27계층) 공략에 필수적인 운디네 클로스를 장비했다.', fx: { valis: -8000, getItem: 'undine_cloth' } },
-        { label: '장비를 믿고 구매하지 않는다', chance: { p: 0.7, stat: 'dex', per: 0.005, ok: { text: '뛰어난 회피 능력으로 속성 공격을 피해 냈다.', fx: { power: 3 } }, fail: { text: '화염과 극도의 추위에 노출되어 심각한 피해를 입었다.', fx: { hp: -35 } } } } ] },
+        { label: '장비를 믿고 구매하지 않는다', chance: { p: 0.7, stat: 'dex', per: 0.005, ok: { text: '뛰어난 회피 능력으로 속성 공격을 피해 냈다.', fx: { power: 3 } }, fail: { text: '화염과 거센 물살에 노출되어 심각한 피해를 입었다.', fx: { hp: -35 } } } } ] },
     { id: 'craft_drop_weapon', w: 12, cond: { job: ['adventurer'], noItem: ['custom_weapon'], min: { level: 2, feat: 2 } }, text: '강력한 몬스터를 쓰러뜨리고 얻은 희귀 드롭 아이템을 헤파이스토스 파밀리아의 대장장이에게 가져갔다.', choices: [
         { label: '전용 특수 무장 제작을 의뢰한다', chance: { p: 0.8, stat: 'dex', per: 0.002, ok: { text: '뛰어난 위력을 지닌 자신만의 전용 무기가 완성되었다.', fx: { valis: -5000, getItem: 'custom_weapon' } }, fail: { text: '대장장이의 실수로 재료가 파손되어 평범한 무기만 받았다.', fx: { valis: -2000, power: 5 } } } },
         { label: '비싼 값에 길드나 상인에게 매각한다', text: '무기 대신 막대한 자금을 확보하여 앞으로의 원정 자금을 마련했다.', fx: { valis: 40000 } } ] },

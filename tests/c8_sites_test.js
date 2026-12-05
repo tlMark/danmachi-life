@@ -41,9 +41,13 @@ test('C8S-2 [합성] atFamiliaSiteOf 판정: 위치 기준 · 거주지 무관 �
 
 // C8S-4(깡총이 지문 · 마검 문구 · 아이템 이름)는 ChatGPT 1차(2026-12-04) 차단에 따라 시설 범위 밖 문구 변경으로 분리했다(별도 제출 c8b: tests/c8_text_test.js).
 
-test('C8S-3 [정적] 1단계는 사건 데이터에 키를 쓰지 않음(결과 불변)', () => {
-  const T = makeCtx();
-  check('C8S-3a EVENTS 어디에도 atFamiliaSiteOf 없음', !T.G('JSON.stringify(EVENTS)').includes('atFamiliaSiteOf'));
+// 2026-12-05 C8 2단계 활성화(사용자 결정) 의도적 시험 변경: 1단계 데이터 자체는 키를 쓰지 않는다는 점은 C8 관문을 끈 사본으로 확인하고,
+// 디스크 기본값(켬)에서는 2단계 대상 3사건에만 키가 있다.
+test('C8S-3 [정적] 1단계 데이터는 사건에 키를 쓰지 않음 · 2단계(활성화) 대상에만 키', () => {
+  const { C8_OFF } = require('./lib_c8_approved.js');
+  const T0 = makeCtx({ patch: C8_OFF }), T = makeCtx();
+  check('C8S-3a C8 관문을 끈 사본: EVENTS 어디에도 atFamiliaSiteOf 없음', !T0.G('JSON.stringify(EVENTS)').includes('atFamiliaSiteOf'));
+  check('C8S-3b 디스크 기본값: 키를 가진 사건 = 듀얼 포션 · 깡총이 · 드롭 무기', J(T.G("EVENTS.filter(e => e.cond && 'atFamiliaSiteOf' in e.cond).map(e => e.id).sort()")) === J(['buy_dual_potion', 'buy_pyonkichi', 'craft_drop_weapon']));
 });
 
 R.finish('c8_sites_test');

@@ -11,7 +11,9 @@ const { c8tEvOk, c8tGOk, stripC8T, stripC8TG } = require('./lib_c8_text_approved
 const { koEvOk, koGOk, stripKoEv, stripKoG } = require('./lib_ko_terms_approved.js');   // C8 분리 제출 C(한국어판 표기, 사용자 지시 2026-12-04) 의도적 시험 변경: 승인된 표기 7값만 되돌린다
 const { r8EvOk, r8GOk, stripR8Ev, stripR8G } = require('./lib_canon_r8_text_approved.js');   // CANON r8 충돌 3건 문구(사용자 결정 2026-12-04) 의도적 시험 변경: 승인된 3값만 되돌린다
 const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
-const { P3N1_OFF } = require('./lib_p3n1_approved.js');   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
+const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF);   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
 const { p6Ok, stripP6 } = require('./lib_p6_approved.js');   // P6 D-ALIAS(2026-12-02 AL-1 ~ AL-6) 의도적 시험 변경: 승인된 aliases 문안 5개 · aliasPools 키만 되돌린다
 const R = makeReporter(); const { check, test } = R;
 const BASE = '2a11d7f';   // 직전 결과 기준선(logs/baseline_main_2a11d7f)의 게임 파일

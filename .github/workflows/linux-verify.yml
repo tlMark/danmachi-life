@@ -92,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [all, off, c8]   # c8(2026-12-05) = C8 2단계 관문 familiaSites 켠 측정 사본. 2026-12-04 활성화 뒤: all = 깨끗한 사본(기본값 켬)과 같아야 함(대조), off = 관문 모두 끈 사본(활성화 전 동작, 전후 차이를 역방향으로 봄)
+        variant: [all, off, c8]   # 2026-12-05 C8 활성화 뒤: c8 = P3N1 · C8 모두 켬(깨끗한 사본과 같아야 함, 대조) · all = P3N1 켬 · C8 끔(C8 활성화 전 동작, 전후 차이를 역방향으로 봄) · off = 모두 끔
     steps:
       - uses: actions/checkout@v4
         with:

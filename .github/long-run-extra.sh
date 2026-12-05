@@ -27,7 +27,10 @@ const fs=require("fs"),[f,a,b]=process.argv.slice(1);const s=fs.readFileSync(f,"
 if(n!==1){console.error("patch 일치 "+n+"회");process.exit(3)}fs.writeFileSync(f,s.replace(a,()=>b));'
 node -e "$PATCH" "$COPY/script.js" "$FROM" "$TO" || exit 3
 # C8 2단계 관문(기본 꺼짐). c8 변형에서만 켠다. 다른 변형은 디스크 값(꺼짐) 그대로.
-if [ "${C8ON:-0}" = 1 ]; then node -e "$PATCH" "$COPY/script.js" 'const C8_GATES = { familiaSites: false };' 'const C8_GATES = { familiaSites: true };' || exit 3; fi
+# 2026-12-05 활성화 뒤: 디스크 기본값은 켬. c8 변형 = 켬(깨끗한 사본과 같아야 함), off 변형 = P3N1 · C8 모두 끔, 나머지 변형은 C8 끔(활성화 전 측정과 같은 구성).
+C8FROM=$(grep -o 'const C8_GATES = {[^}]*};' "$COPY/script.js")
+if [ "${C8ON:-0}" = 1 ]; then C8TO='const C8_GATES = { familiaSites: true };'; else C8TO='const C8_GATES = { familiaSites: false };'; fi
+[ "$C8FROM" = "$C8TO" ] || node -e "$PATCH" "$COPY/script.js" "$C8FROM" "$C8TO" || exit 3
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다
