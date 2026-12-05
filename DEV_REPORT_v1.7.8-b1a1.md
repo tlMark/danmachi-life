@@ -1,7 +1,7 @@
-# 개발 보고서 v1.7.8-b1a1 — B1a-1: 선택지 효과 방향 · 육성 힌트 · 자동 기본 선택 표시
+# 개발 보고서 v1.7.8-b1a1 — B1a-1 · B1a-2: 선택지 효과 방향 · 육성 힌트 · 자동 기본 선택 표시 · 자동 진행 속도 · 일시정지
 
 - 작성: Claude(주 개발자) · 2026-12-05 · 작업 브랜치 `claude/project-thread-e8c4ey`(C8 2단계 커밋 위)
-- 근거: DECISION_LOG v52 · v54(순서 B+: B0 → **B1a** → W-1 …), D-DENOM_ORDER_r1 §4 · §5.2. 참고 게임 기능 #27 · #28 · #30.
+- 근거: DECISION_LOG v52 · v54(순서 B+: B0 → **B1a** → W-1 …), D-DENOM_ORDER_r1 §4 · §5.2. 참고 게임 기능 #27 · #28 · #30(B1a-1, 0b69d00) · #7(B1a-2).
 - 성격: **결과 불변 화면 기능(위임 범위 안).** 게임 상태 · 난수 · 버튼 글자를 바꾸지 않는다.
 
 ## 1. 바꾼 것
@@ -12,6 +12,18 @@
 | index.html | 진행 화면에 `육성 힌트` 확인란(기본 체크) |
 | style.css | `data-hint` → `::after`, `data-auto="default"` → `::before`("자동 결정 기본 · "), `#choices.hints-off` 면 둘 다 숨김 |
 | tests | `b1a_hint_test.js`(27) · `b1a_hint_mutation.js`(8종) · `b1a_browser_test.js`(Chromium 9, file:// · inline), p1_verify 등록(추가 항목) |
+
+## 1a. B1a-2(#7) 바꾼 것
+
+| 파일 | 내용 |
+|---|---|
+| script.js | `scheduleAuto` 의 기존 두 줄 끝에 일시정지 대기 · `autoDelay(ms)` 적용, `clearAutoTimers` 같은 줄에 대기열 비우기(줄 수 불변). 파일 끝에 `autoSpeed` · `setAutoSpeed` · `autoDelay` · `setAutoPaused` · 화면 연결 |
+| index.html | 진행 화면 속도 선택(느리게 2배 · 보통 1배(기본) · 빠르게 0.5배 · 아주 빠르게 0.25배) · 일시정지 버튼 |
+| style.css | 선택 상자 · 버튼 모양 |
+| tests | `b1a_speed_test.js`(24) · `b1a_speed_mutation.js`(7종) · `b1a_browser_test.js` 에 #7 확인 3개 추가(12개) |
+
+- 속도는 타이머 지연만 바꾼다. 일시정지는 울린 타이머의 본문(난수 · 클릭)을 대기열에 미뤄 두고, 재개하면 원래 순서대로 세대 · 정지 검사를 다시 거쳐 실행한다(B1S-3e: 본문이 받는 난수 값이 정지 없을 때와 같음). 새 생애 · 세대 변경 · 진행 정지 뒤에는 실행하지 않는다.
+- 기본값(보통 · 정지 안 함)에서는 지연 · 실행 경로가 이전과 같다.
 
 ## 2. 표시 규칙(게임 고유)
 
@@ -30,6 +42,7 @@
 - 기존 단위 · 비교 시험 묶음 + 변이 7종: 전부 exit 0
 - Chromium 자동 플레이 browser_test 24생애: file:// · inline 각각 exit 0
 - b1a_browser_test: file:// 9/9 · inline 9/9(합성 표시)
+- B1a-2 뒤 재실행(로컬): 시드 2개 기준선 tr 과 같음 · lifeDigest 10/10 동일 · rng_sites 139/139 · rng_timer 22/22 · 기존 시험 · 변이 47개 exit 0 · browser_test file:// · inline exit 0 · b1a_browser file:// 12/12 · inline 12/12 (`logs/v178_b1a/b1a2/`)
 - 48k · p1_verify 전체: CI 에서 실행(§4)
 - 원 로그: `logs/v178_b1a/`(스크린샷 3장 포함)
 

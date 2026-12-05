@@ -1,0 +1,14 @@
+ENV  chromium=158.0.8127.88 node=v22.23.5 load=inline
+PASS  B1B-1 진행 화면 "육성 힌트" 확인란 있음 · 기본 켜짐
+PASS  B1B-2 버튼 글자 = 라벨(힌트가 글자에 섞이지 않음)
+PASS  B1B-3 data-hint 가 ::after 로 보임(돈↓ 아이템)
+PASS  B1B-4 끄면 ::after 숨김(content none)
+PASS  B1B-5 끈 상태 저장(file:// 은 저장, inline 은 저장 실패해도 동작)
+PASS  B1B-6 다시 켜면 보임
+PASS  B1B-7 자동 기본 선택 버튼 1개에만 "자동 결정 기본" 표시(::before)
+PASS  B1B-8 표시가 나이 · 상태를 바꾸지 않음(나이 그대로)
+PASS  B1B-10 속도 선택 기본 "1"(보통) · 버튼 "일시정지"
+PASS  B1B-11 아주 빠르게 선택 → autoDelay(800) = 200
+PASS  B1B-12 일시정지 중 본문 미실행(대기 1) → 계속 누르면 1회 실행
+PASS  B1B-9 페이지 오류 · console.error 0
+RESULT: PASS 12/12 (b1a_browser_test inline)

@@ -30,12 +30,12 @@ function scheduleAuto(fn, ms) {
         fired = true;
         const i = autoTimers.indexOf(id); if (i >= 0) autoTimers.splice(i, 1);
         if (progressHalted || gen !== lifeGen) { followupDiag('stale_timer', { gen, lifeGen, halted: progressHalted }); return; }
-        fn();
-    }, ms);
+        if (autoPaused) { autoPausedQueue.push([gen, fn]); return; } fn();   // B1a #7: 일시정지 중이면 본문을 미뤄 둔다(난수 · 클릭은 재개 뒤에만)
+    }, autoDelay(ms));   // B1a #7: 속도 배율(기본 1 = 이전과 같음)
     if (!fired) autoTimers.push(id);
     return id;
 }
-function clearAutoTimers() { while (autoTimers.length) clearTimeout(autoTimers.pop()); }
+function clearAutoTimers() { while (autoTimers.length) clearTimeout(autoTimers.pop()); if (autoPausedQueue) autoPausedQueue.length = 0; }   // B1a #7: 미뤄 둔 본문도 버린다
 // R1 롤백(N1-6): 후속 선택 효과가 바꿀 수 있는 필드만 저장한다. 복사본은 원본 참조와 독립이다.
 // 2-i 기록(falnaState·falnaHolder·falnaTransitions·conversionPending·syncBaseline)과 application·소속·관계 내용은 복원 대상이 아니다(효과가 건드리지 않으며 테스트로 직접 확인).
 const ROLLBACK_VALUE_FIELDS = ['job', 'jobSince', 'valis', 'hp', 'bond', 'feat', 'potential', 'excelia', 'level', 'hidden', 'maxLevel', 'power', 'alias', 'nextRelationId'];
@@ -2547,3 +2547,34 @@ function applyChoiceHint(b, ch) {
     const t = $('hint-show');
     if (t) { t.checked = !hintsOff(); setHintsOff(hintsOff()); t.addEventListener('change', () => setHintsOff(!t.checked)); }
 }
+// ── B1a-2(결과 불변 화면 기능 #7): 자동 진행 속도 조절 · 일시정지. 타이머 지연과 실행 시점만 바꾸고, 본문(난수 · 클릭)의 순서와 내용은 그대로다. ──
+//   속도: 진행 화면 선택 상자(느리게 2배 · 보통 1배 · 빠르게 0.5배 · 아주 빠르게 0.25배). 브라우저 저장, 읽기 실패 · 잘못된 값 = 1배.
+//   일시정지: 예약된 타이머가 울려도 본문을 미뤄 두고, 재개하면 세대 · 정지 검사를 다시 거쳐 같은 순서로 실행한다. 새 생애 시작(clearAutoTimers) 때 버린다.
+var autoPaused = false;
+var autoPausedQueue = [];
+const AUTO_SPEED_KEY = 'danmachi.autoSpeed';
+const AUTO_SPEEDS = Object.freeze([2, 1, 0.5, 0.25]);
+let autoSpeedMemory = null;
+function autoSpeed() {
+    if (autoSpeedMemory !== null) return autoSpeedMemory;
+    try { const v = typeof localStorage !== 'undefined' ? Number(localStorage.getItem(AUTO_SPEED_KEY)) : NaN; return AUTO_SPEEDS.includes(v) ? v : 1; } catch (_) { return 1; }
+}
+function setAutoSpeed(v) {
+    const n = Number(v); autoSpeedMemory = AUTO_SPEEDS.includes(n) ? n : 1;
+    try { if (typeof localStorage !== 'undefined') { if (autoSpeedMemory === 1) localStorage.removeItem(AUTO_SPEED_KEY); else localStorage.setItem(AUTO_SPEED_KEY, String(autoSpeedMemory)); } } catch (_) {}
+    return autoSpeedMemory;
+}
+function autoDelay(ms) { const f = autoSpeed(); return f === 1 ? ms : Math.round(ms * f); }
+function setAutoPaused(on) {
+    autoPaused = !!on;
+    const b = $('auto-pause'); if (b) b.textContent = autoPaused ? '계속' : '일시정지';
+    if (autoPaused) return;
+    const q = autoPausedQueue.splice(0);
+    for (const [gen, fn] of q) scheduleAuto(() => { if (gen === lifeGen) fn(); }, 0);   // 재개: 원래 세대일 때만, 원래 순서대로(정지 검사는 scheduleAuto 가 다시 함)
+}
+{   // B1a #7: 진행 화면 속도 선택 · 일시정지 버튼(없으면 아무것도 하지 않음)
+    const sel = $('auto-speed'), pb = $('auto-pause');
+    if (sel && sel.addEventListener) { sel.value = String(autoSpeed()); sel.addEventListener('change', () => { sel.value = String(setAutoSpeed(sel.value)); }); }
+    if (pb && pb.addEventListener) pb.addEventListener('click', () => setAutoPaused(!autoPaused));
+}
+

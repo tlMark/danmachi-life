@@ -49,6 +49,22 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     check('B1B-7 자동 기본 선택 버튼 1개에만 "자동 결정 기본" 표시(::before)', def.length === 1 && def[0].before.includes('자동 결정 기본') && b.filter(x => x.before !== 'none').length === 1, b);
   } else check('B1B-7 autoChoice 사건 없음', false);
   check('B1B-8 표시가 나이 · 상태를 바꾸지 않음(나이 그대로)', tx === await page.evaluate(() => S.age));
+  // B1a-2 #7: 속도 · 일시정지(실제 타이머)
+  const sp = await page.evaluate(() => ({ sel: document.getElementById('auto-speed').value, btn: document.getElementById('auto-pause').textContent }));
+  check('B1B-10 속도 선택 기본 "1"(보통) · 버튼 "일시정지"', sp.sel === '1' && sp.btn === '일시정지', sp);
+  await page.selectOption('#auto-speed', '0.25');
+  check('B1B-11 아주 빠르게 선택 → autoDelay(800) = 200', await page.evaluate(() => autoDelay(800)) === 200);
+  const paused = await page.evaluate(async () => {
+    window.__n = 0; document.getElementById('auto-pause').click();
+    scheduleAuto(() => { window.__n++; }, 40);
+    await new Promise(r => setTimeout(r, 120));
+    const during = window.__n, btn = document.getElementById('auto-pause').textContent, q = autoPausedQueue.length;
+    document.getElementById('auto-pause').click();
+    await new Promise(r => setTimeout(r, 60));
+    return { during, btn, q, after: window.__n, btn2: document.getElementById('auto-pause').textContent };
+  });
+  check('B1B-12 일시정지 중 본문 미실행(대기 1) → 계속 누르면 1회 실행', paused.during === 0 && paused.q === 1 && paused.btn === '계속' && paused.after === 1 && paused.btn2 === '일시정지', paused);
+  await page.selectOption('#auto-speed', '1');
   check('B1B-9 페이지 오류 · console.error 0', errors.length === 0, errors);
   await browser.close();
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (b1a_browser_test ${LOAD})`);
