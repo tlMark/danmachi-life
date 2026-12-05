@@ -118,4 +118,4 @@ GitHub Actions run 47514866463 @ 28b362c(ubuntu-24.04). 원 작업 로그 `logs/
 - `logs/v178_w1/qa_r2_local/`(local_gates.sh · regress.txt · 원시 로그), Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88 · 2026-12-05T13:46:40Z ~ 13:58:26Z.
 - w1_test 57/57 · w1_mutation 12/12 · devabil 133/133 · b1a_life_test 56/56 · b1a_life_mutation 15/15 · 그 밖 회귀(p3n1_harness · rng_sites · rng_timer · n4b · a34_text · n3a · n3b · c8_* · canon_r8_text · p3n1_gates · jobsince · b1a speed/hint 시험 · 변이 · Chromium file/inline) 모두 exit 0.
 - tr 20261104 · 777: exit 0, 기준선 3a502b8 와 본문 바이트 동일. digest10 STRICT PASS 10/10.
-- CI: (실행 뒤 채움)
+- CI(run 47527961946 @ ebe938a): p1_verify 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선 3a502b8 과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공. run48k 기준선 3a502b8 와 32/32 같음. measure w1a · w1 의 w1_stats · compare48k 표가 이전 run 47514866463 과 같음(직업 기록 나이 검사는 실제 생애 결과를 바꾸지 않음). 원 로그 `logs/v178_w1/ci_r2/`.
