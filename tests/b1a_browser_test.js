@@ -1,0 +1,56 @@
+// B1a-1 화면 확인(#27 효과 방향 · #28 육성 힌트 켜기/끄기 · #30 자동 결정 기본 표시). 실제 Chromium 에서 index.html 을 연다(Mock DOM 아님).
+// 표기: [합성] 상태를 시험이 만들고 showEvent 로 사건을 띄운다. 실제 생애 결과가 아니다(결과 불변은 tr · lifeDigest · 48k 로 따로 확인).
+// 사용: node tests/b1a_browser_test.js — BROWSER_LOAD=file(기본) | inline. 실패 1건 이상이면 종료 코드 1.
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
+function inlineHtml() {
+  let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(root, href), 'utf8') + '</style>');
+  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, s) => '<script>' + fs.readFileSync(path.join(root, s), 'utf8') + '\n</script>');
+  return html;
+}
+let fail = 0, total = 0;
+const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${note !== undefined && !ok ? '  | ' + JSON.stringify(note) : ''}`); };
+(async () => {
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  console.log(`ENV  chromium=${browser.version()} node=${process.version} load=${LOAD}`);
+  const errors = [];
+  const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
+  if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html');
+  const show = id => page.evaluate(id => {
+    document.getElementById('auto').checked = false; if (!S || !S.race) startLife();
+    document.getElementById('choices').innerHTML = ''; S.pendingFollowup = null; S.currentEventId = null;
+    S.job = 'adventurer'; S.valis = 5000;
+    showEvent(EVENTS.find(e => e.id === id));
+    return [...document.querySelectorAll('#choices button.choice')].map(b => ({ t: b.textContent, hint: b.dataset.hint || '', auto: b.dataset.auto || '',
+      after: getComputedStyle(b, '::after').content, before: getComputedStyle(b, '::before').content }));
+  }, id);
+  const st = await page.evaluate(() => ({ el: !!document.getElementById('hint-show'), checked: document.getElementById('hint-show').checked }));
+  check('B1B-1 진행 화면 "육성 힌트" 확인란 있음 · 기본 켜짐', st.el && st.checked, st);
+  const a = await show('buy_dual_potion');
+  check('B1B-2 버튼 글자 = 라벨(힌트가 글자에 섞이지 않음)', a.length === 2 && a[0].t === '비상용으로 듀얼 포션을 대량 구매한다', a.map(x => x.t));
+  check('B1B-3 data-hint 가 ::after 로 보임(돈↓ 아이템)', a[0].hint === '돈↓ 아이템' && a[0].after === '"돈↓ 아이템"', a[0]);
+  const tx = await page.evaluate(() => S.age);
+  await page.click('#hint-show');
+  const off = await page.evaluate(() => [...document.querySelectorAll('#choices button.choice')].map(b => getComputedStyle(b, '::after').content));
+  check('B1B-4 끄면 ::after 숨김(content none)', off.every(c => c === 'none'), off);
+  const saved = await page.evaluate(() => { try { return localStorage.getItem('danmachi.hintsOff'); } catch (_) { return 'ERR'; } });
+  check('B1B-5 끈 상태 저장(file:// 은 저장, inline 은 저장 실패해도 동작)', saved === '1' || (LOAD === 'inline' && (saved === null || saved === 'ERR')), saved);
+  await page.click('#hint-show');
+  const on = await page.evaluate(() => [...document.querySelectorAll('#choices button.choice')].map(b => getComputedStyle(b, '::after').content));
+  check('B1B-6 다시 켜면 보임', on[0] === '"돈↓ 아이템"', on);
+  const fz = await page.evaluate(() => { const e = EVENTS.find(x => Number.isInteger(x.autoChoice)); return e ? e.id : null; });
+  if (fz) {
+    const b = await show(fz);
+    const def = b.filter(x => x.auto === 'default');
+    check('B1B-7 자동 기본 선택 버튼 1개에만 "자동 결정 기본" 표시(::before)', def.length === 1 && def[0].before.includes('자동 결정 기본') && b.filter(x => x.before !== 'none').length === 1, b);
+  } else check('B1B-7 autoChoice 사건 없음', false);
+  check('B1B-8 표시가 나이 · 상태를 바꾸지 않음(나이 그대로)', tx === await page.evaluate(() => S.age));
+  check('B1B-9 페이지 오류 · console.error 0', errors.length === 0, errors);
+  await browser.close();
+  console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (b1a_browser_test ${LOAD})`);
+  process.exitCode = fail ? 1 : 0;
+})().catch(e => { console.log('ERROR ' + (e && e.stack || e)); process.exitCode = 1; });

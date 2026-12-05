@@ -127,3 +127,8 @@ button {
 .entry.reflection .reflect-question { margin-top: 6px; }
 .entry.reflection .reflect-input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 6px; }
 #screen-start .auto { display: block; margin-top: 12px; }
+/* B1a #27 · #28 · #30: 선택지 효과 방향 · 자동 기본 선택 표시(버튼 글자는 그대로, data 속성 + ::after/::before). "육성 힌트"를 끄면 #choices.hints-off 로 숨긴다 */
+#choices button.choice[data-hint]::after { content: attr(data-hint); display: block; font-size: .78em; color: #bbb; margin-top: 2px; }
+#choices button.choice[data-auto="default"]::before { content: '자동 결정 기본 · '; color: #e5a822; font-size: .8em; }
+#choices.hints-off button.choice::after, #choices.hints-off button.choice::before { content: none; display: none; }
+

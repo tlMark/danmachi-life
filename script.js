@@ -2114,7 +2114,7 @@ function showEvent(e) {
     if (S.recentEvents.length > 8) S.recentEvents.shift();
     vis.forEach(ch => {   // E-1.4: 보이는 선택지만 버튼으로 만든다
         const b = document.createElement('button');
-        b.className = 'choice'; b.textContent = ch.label;
+        b.className = 'choice'; b.textContent = ch.label; applyChoiceHint(b, ch);   // B1a #27 · #30: 효과 방향 · 자동 기본 표시(data 속성만, 글자 · 상태 · 난수 불변)
         if (Number.isInteger(e.autoChoice) && e.choices[e.autoChoice] === ch) (b.dataset || (b.dataset = {})).auto = 'default';   // F1D4A P-8(P8-D): 자동 진행 기본 선택 표식(난수 0)
         b.onclick = () => clickEventChoice(show, e, ch);   // P2 보완 4: 클릭 시 참조 재검증 후 choose()
         $('choices').appendChild(b);
@@ -2500,4 +2500,50 @@ function originBiasHint(originId) {
     const last = names[names.length - 1], code = last.charCodeAt(last.length - 1) - 0xAC00;
     const josa = code >= 0 && code <= 11171 && code % 28 !== 0 ? '이' : '가';
     return `<br>자란 땅의 영향: ${names.join(' · ')}${josa} 잘 오른다.`;
+}
+// ── B1a-1(DECISION_LOG v52 · v54 순서 B+, 결과 불변 화면 기능): #27 선택지 효과 방향 표시 · #28 육성 힌트 켜기/끄기 · #30 자동 결정 기본 선택 미리 보기 ──
+//   표시 전용: S 를 쓰지 않고 난수를 부르지 않는다. 버튼 글자(textContent)는 그대로 두고 data-hint 속성과 CSS(::after)로만 보인다.
+//   숨은 값(플래그 · 기질 · 확률 수치)은 보이지 않는다. 판정 선택지는 성공 · 실패 방향만 적는다. 문구는 게임 고유.
+const HINT_KEY = 'danmachi.hintsOff';
+let hintsOffMemory = null;
+function hintsOff() {
+    if (hintsOffMemory !== null) return hintsOffMemory;
+    try { return typeof localStorage !== 'undefined' && localStorage.getItem(HINT_KEY) === '1'; } catch (_) { return false; }   // 읽기 실패 = 켜짐
+}
+function setHintsOff(off) {
+    hintsOffMemory = !!off;
+    try { if (typeof localStorage !== 'undefined') { if (off) localStorage.setItem(HINT_KEY, '1'); else localStorage.removeItem(HINT_KEY); } } catch (_) {}
+    const c = $('choices'); if (c && c.classList) { if (off) c.classList.add('hints-off'); else c.classList.remove('hints-off'); }
+}
+const HINT_NUM = [['valis', '돈'], ['hp', '체력'], ['power', '힘'], ['bond', '인연'], ['feat', '위업']];
+function fxHintParts(fx) {
+    const out = [];
+    if (!fx || typeof fx !== 'object') return out;
+    if (fx.die) return ['죽음'];
+    for (const [k, label] of HINT_NUM) { const v = Number(fx[k]); if (Number.isFinite(v) && v !== 0) out.push(k === 'feat' ? (v > 0 ? '위업' : '위업↓') : label + (v > 0 ? '↑' : '↓')); }
+    if (fx.getItem) out.push('아이템');
+    if (fx.job !== undefined || fx.leaveEmployer || fx.organization) out.push('일');
+    if (fx.residence || fx.location) out.push('이동');
+    if (fx.relationship || fx.relationshipEnd) out.push('관계');
+    if (fx.recruit || fx.dropFamilia || fx.godReturn) out.push('파밀리아');
+    if (fx.falnaAccept) out.push('팔나 받음'); else if (fx.falnaRequest) out.push('팔나 청함'); else if (fx.falnaDecline) out.push('팔나 미룸');
+    return out;
+}
+function choiceHint(ch) {
+    if (!ch || typeof ch !== 'object') return '';
+    if (ch.chance && typeof ch.chance === 'object') {
+        const ok = fxHintParts(ch.chance.ok && ch.chance.ok.fx), fail = fxHintParts(ch.chance.fail && ch.chance.fail.fx);
+        return '판정 · 성공 ' + (ok.length ? ok.join(' ') : '변화 적음') + ' / 실패 ' + (fail.length ? fail.join(' ') : '변화 적음');
+    }
+    return fxHintParts(ch.fx).join(' ');
+}
+function applyChoiceHint(b, ch) {
+    try {
+        const ds = b.dataset || (b.dataset = {}), h = choiceHint(ch);
+        if (h) ds.hint = h;   // #30 자동 기본 선택 표시는 showEvent 가 붙이는 data-auto="default" 를 CSS 가 그대로 쓴다
+    } catch (_) {}   // 표시 실패는 진행에 영향 없음
+}
+{   // B1a #28: 진행 화면 "육성 힌트" 확인란(저장 값 반영, 저장 실패해도 동작)
+    const t = $('hint-show');
+    if (t) { t.checked = !hintsOff(); setHintsOff(hintsOff()); t.addEventListener('change', () => setHintsOff(!t.checked)); }
 }
