@@ -2401,6 +2401,7 @@ function endLife() {
         ? ABIL.map(([k, label]) => `${label} ${S.abil[k]}(${rankOf(S.abil[k])})`).join(' · ')
         : '';
     const lines = [
+        ...(playerName ? [`${playerName}의 일생`] : []),   // B1a #25: 이름(표시 전용, S 밖)
         ...aliasLines,
         '',
         `${S.origin.label} 출신 ${GameCore.Lineage.raceLabel(S)}`,
@@ -2419,8 +2420,10 @@ function endLife() {
     if (timeline) lines.push('', '주요 연표', timeline);
     if (S.raceSubtype && S.raceSubtype.canon === 'unverified') notes.push(`※ 수인 하위 유형 '${S.raceSubtype.label}'은 원작 근거가 확인되지 않은 비공식 게임 설정입니다.`);
     if (notes.length) lines.push('', ...notes);
+    { const lt = lifeTexture(S); if (lt) lines.push('', `삶의 결: ${lt.label}`, lt.reason); }   // B1a #13: 표시 전용(계산은 S 읽기만)
     if (Array.isArray(S.reflections) && S.reflections.length) lines.push('', '남긴 말', ...S.reflections.map(r => `- ${r.age}세: ${r.text == null ? '(마음에 담아 두었다)' : r.text}`));   // F1D4A N4B: 결과 화면 표시(innerText)
     $('result-content').innerText = lines.join('\n');
+    renderLifeMap(S);   // B1a #31: 인생 지도(연도 칸). 표시 전용
     switchScreen('screen-result');
     window.scrollTo(0, 0);
 }
@@ -2484,6 +2487,7 @@ function floorReachOk(v, event) {
 
 $('btn-start').addEventListener('click', () => {
     reflectionUiNext = true;   // F1D4A N4B: 시작 화면에서 연 생애(D-N4B r2 §1)
+    { const i = $('player-name'); setPlayerName(i ? i.value : ''); }   // B1a #25: 이름 칸을 읽는다(표시 전용, S 밖)
     switchScreen('screen-loading');
     setTimeout(startLife, 1500);
 });
@@ -2576,5 +2580,83 @@ function setAutoPaused(on) {
     const sel = $('auto-speed'), pb = $('auto-pause');
     if (sel && sel.addEventListener) { sel.value = String(autoSpeed()); sel.addEventListener('change', () => { sel.value = String(setAutoSpeed(sel.value)); }); }
     if (pb && pb.addEventListener) pb.addEventListener('click', () => setAutoPaused(!autoPaused));
+}
+// ── B1a-3(결과 불변 화면 기능): #25 이름 짓기 · #13 삶의 결 · #31 인생 지도. 표시 전용 — S 를 쓰지 않고 난수를 부르지 않는다. 분류 · 문구 · 색은 게임 고유. ──
+//   이름은 S 밖(playerName)에 두어 생애 기록 · lifeDigest 입력과 섞지 않는다. 비워 두면 이름 줄이 없다(이전과 같음).
+var playerName = '';
+const PLAYER_NAME_KEY = 'danmachi.playerName';
+function cleanPlayerName(v) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12); }
+function setPlayerName(v) {
+    playerName = cleanPlayerName(v);
+    try { if (typeof localStorage !== 'undefined') { if (playerName) localStorage.setItem(PLAYER_NAME_KEY, playerName); else localStorage.removeItem(PLAYER_NAME_KEY); } } catch (_) {}
+    return playerName;
+}
+{   // B1a #25: 시작 화면 이름 칸(저장 값 채움). 환생하기를 누를 때 btn-start 처리기가 읽는다
+    const inp = $('player-name');   // 환생하기 버튼의 기존 처리기가 읽는다(처리기를 하나 더 달지 않음 — 모의 DOM 은 처리기를 하나만 둔다)
+    if (inp) { try { if (typeof localStorage !== 'undefined') inp.value = cleanPlayerName(localStorage.getItem(PLAYER_NAME_KEY)); } catch (_) {} }
+}
+// #13 삶의 결: 다섯 갈래 점수 중 가장 큰 것(같으면 앞 순서). 모두 낮으면 "고요한 삶". 점수 기준은 게임 고유.
+const LIFE_TEXTURES = Object.freeze([
+    ['adventure', '모험으로 새긴 삶'], ['craft', '손으로 일군 삶'], ['people', '사람으로 이어진 삶'], ['wealth', '재물을 모은 삶'], ['road', '길 위의 삶']
+]);
+const CRAFT_JOBS = Object.freeze(['blacksmith', 'merchant', 'farmer', 'healer', 'guild_staff', 'waitstaff', 'soldier']);
+function lifeTexture(s) {
+    try {
+        if (!s || typeof s !== 'object') return null;
+        const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
+        const rel = Array.isArray(s.relations) ? s.relations : [];
+        const kids = rel.filter(r => r && r.subType === 'child').length;
+        const partner = (typeof GameCore !== 'undefined' && GameCore.Relations && GameCore.Relations.hasPartner(s)) ? 1 : 0;
+        const moves = Math.max(0, (Array.isArray(s.residenceHistory) ? s.residenceHistory.length : 0) - 1) + Math.max(0, (Array.isArray(s.locationHistory) ? s.locationHistory.length : 0) - 1);
+        const score = {
+            adventure: num(s.maxLevel) * 2 + num(s.feat) + (num(s.deepestFloor) > 0 ? 1 : 0),
+            craft: CRAFT_JOBS.includes(s.job) || (s.job === 'retired' && (s.logHistory || []).some(x => x && x.type === 'job')) ? 2 + Math.min(3, Math.floor(Math.max(0, num(s.age) - num(s.jobSince)) / 10)) : 0,
+            people: kids * 2 + partner * 2 + Math.floor(num(s.bond) / 25),
+            wealth: Math.floor(num(s.valis) / 20000),
+            road: moves
+        };
+        let best = null;
+        for (const [k] of LIFE_TEXTURES) if (best === null || score[k] > score[best]) best = k;
+        if (score[best] < 3) return { id: 'quiet', label: '고요한 삶', reason: '큰 굴곡 없이 하루하루를 살아 냈다.' };
+        const label = LIFE_TEXTURES.find(([k]) => k === best)[1];
+        const why = {
+            adventure: () => `최고 레벨 ${num(s.maxLevel) >= 1 ? 'Lv.' + num(s.maxLevel) : '없음'} · 위업 ${num(s.feat)}${num(s.deepestFloor) > 0 ? ' · 던전 ' + num(s.deepestFloor) + '층' : ''}`,
+            craft: () => `${JOB_LABELS[s.job] || s.job}의 길을 걸었다`,
+            people: () => `인연 ${num(s.bond)}${partner ? ' · 반려' : ''}${kids ? ' · 자녀 ' + kids + '명' : ''}`,
+            wealth: () => `남긴 발리스 ${num(s.valis)}`,
+            road: () => `거처 · 머문 곳을 ${moves}번 옮겼다`
+        }[best]();
+        return { id: best, label, reason: why };
+    } catch (_) { return null; }
+}
+// #31 인생 지도: 0세부터 향년까지 한 해 한 칸. 그해에 있었던 일로 칸 종류를 정한다(우선순위: 업적 > 레벨 > 사건 > 일 > 없음). 칸 제목에 그해 첫 사건 문구.
+function lifeMapCells(s) {
+    const cells = [];
+    try {
+        const last = Math.max(0, Math.min(200, Math.floor(Number(s && s.age) || 0)));
+        const at = (list, f) => { const m = new Map(); for (const x of (Array.isArray(list) ? list : [])) { if (!x || !Number.isFinite(Number(x.age))) continue; const a = Math.floor(Number(x.age)); if (!m.has(a)) m.set(a, f(x)); } return m; };
+        const ms = at(s.milestones, x => x.label), lv = at(s.levelHistory, () => true);
+        const ev = at((s.logHistory || []).filter(x => x && x.type === 'event'), x => x.text), jb = at((s.logHistory || []).filter(x => x && x.type === 'job'), x => x.text);
+        for (let a = 0; a <= last; a++) {
+            const kind = ms.has(a) ? 'milestone' : lv.has(a) ? 'level' : ev.has(a) ? 'event' : jb.has(a) ? 'job' : 'none';
+            cells.push({ age: a, kind, title: `${a}세` + (ms.has(a) ? ' · ' + ms.get(a) : ev.has(a) ? ' · ' + String(ev.get(a)).slice(0, 40) : jb.has(a) ? ' · ' + String(jb.get(a)).slice(0, 40) : '') });
+        }
+    } catch (_) {}
+    return cells;
+}
+function renderLifeMap(s) {
+    try {
+        const box = $('life-map'); if (!box) return;
+        box.innerHTML = '';
+        const cells = lifeMapCells(s);
+        if (!cells.length) return;
+        const head = document.createElement('div'); head.className = 'life-map-head'; head.textContent = '인생 지도'; box.appendChild(head);
+        const grid = document.createElement('div'); grid.className = 'life-map-grid';
+        for (const c of cells) { const d = document.createElement('span'); d.className = 'lm-cell lm-' + c.kind; d.title = c.title; (d.dataset || (d.dataset = {})).age = String(c.age); grid.appendChild(d); }
+        box.appendChild(grid);
+        const legend = document.createElement('div'); legend.className = 'life-map-legend';
+        for (const [k, t] of [['milestone', '업적'], ['level', '레벨'], ['event', '사건'], ['job', '일'], ['none', '조용한 해']]) { const i = document.createElement('span'); i.className = 'lm-cell lm-' + k; legend.appendChild(i); const l = document.createElement('span'); l.className = 'lm-label'; l.textContent = t; legend.appendChild(l); }
+        box.appendChild(legend);
+    } catch (_) {}
 }
 

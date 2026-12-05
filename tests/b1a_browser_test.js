@@ -65,6 +65,24 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   });
   check('B1B-12 일시정지 중 본문 미실행(대기 1) → 계속 누르면 1회 실행', paused.during === 0 && paused.q === 1 && paused.btn === '계속' && paused.after === 1 && paused.btn2 === '일시정지', paused);
   await page.selectOption('#auto-speed', '1');
+  // B1a-3 #25 · #13 · #31: 이름 · 삶의 결 · 인생 지도(실제 화면)
+  const life = await page.evaluate(() => {
+    document.getElementById('player-name').value = ' 류 ';
+    setPlayerName(document.getElementById('player-name').value);
+    startLife(); S.cause = '시험(화면 확인)'; S.age = 23; endLife();
+    const g = document.querySelector('#life-map .life-map-grid');
+    return { first: document.getElementById('result-content').innerText.split('\n')[0], texture: /삶의 결: /.test(document.getElementById('result-content').innerText),
+      cells: g ? g.children.length : -1, visible: !!(g && g.offsetParent), w: g ? g.children[0].getBoundingClientRect().width : 0 };
+  });
+  check('B1B-13 결과 첫 줄 "류의 일생" · 삶의 결 줄', life.first === '류의 일생' && life.texture, life);
+  check('B1B-14 인생 지도 24칸(0~23세) 보임 · 칸 크기 > 0', life.cells === 24 && life.visible && life.w > 0, life);
+  await page.evaluate(() => { switchScreen('screen-start'); document.getElementById('auto').checked = false; });
+  await page.fill('#player-name', '헤스티아');
+  await page.click('#btn-start');
+  await page.waitForFunction(() => document.getElementById('screen-play').classList.contains('active'), null, { timeout: 10000 });
+  const clicked = await page.evaluate(() => playerName);
+  check('B1B-15 이름 칸 입력 → 환생하기 클릭 → 이름 반영 · 진행 화면 전환', clicked === '헤스티아', clicked);
+  await page.evaluate(() => setPlayerName(''));
   check('B1B-9 페이지 오류 · console.error 0', errors.length === 0, errors);
   await browser.close();
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (b1a_browser_test ${LOAD})`);
