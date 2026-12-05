@@ -6,6 +6,7 @@ const fs = require('fs'), path = require('path');
 const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+const J = v => JSON.stringify(v);
 const store = "globalThis.__store = {}; globalThis.localStorage = { getItem: k => (k in __store ? __store[k] : null), setItem: (k, v) => { __store[k] = String(v); }, removeItem: k => { delete __store[k]; } };";
 
 test('B1S-1 [정적] 속도: 기본 1배 · 허용 값만 · 저장 · 잘못된 값은 1배', () => {
@@ -68,6 +69,26 @@ test('B1S-4 [합성] 정지 중 새 생애 · 진행 정지: 미룬 본문 버�
   W.G("globalThis.__n = 0; scheduleAuto(function () { __n++; }, 10); setAutoPaused(true)"); W.runTimer(0);
   W.G('progressHalted = true'); W.G('setAutoPaused(false)'); while (W.timers.length) W.runTimer(0);
   check('B1S-4e 진행 정지 뒤 재개 → 본문 미실행(stale_timer 진단)', W.G('__n') === 0);
+});
+
+// ChatGPT 1차(2026-12-05) 요청 3: 같은 시드에서 일시정지 전후 난수 호출 수 · 순서 · 결과 일치. [실제 진행] 자동 결정을 켠 한 생애를 모의 타이머로 끝까지 진행한다(합성 상태 주입 없음).
+//   대조: 일시정지 없이 / 타이머 3번째마다 정지 → 울림(대기) → 재개. 시드 3개. 난수 상태(같으면 이후 순서열도 같음) · 호출 수 · 최종 S · 연표가 같아야 한다.
+test('B1S-6 [실제 진행] 자동 결정 생애: 일시정지 반복해도 난수 호출 수 · 순서 · 결과 동일(시드 3개)', () => {
+  const run = (seed, every, speed) => {
+    const T = makeCtx({ timers: 'queue', seed });
+    T.G("document.getElementById('auto').checked = true"); if (speed) T.G(`setAutoSpeed(${speed})`); T.G('startLife()');
+    let n = 0, guard = 0, pauses = 0, seq = [];
+    while (!T.S().cause && guard++ < 20000 && T.timers.length) {
+      n++;
+      if (every && n % every === 0) { T.G('setAutoPaused(true)'); T.runTimer(0); pauses++; T.G('setAutoPaused(false)'); continue; }
+      T.runTimer(0); seq.push(T.rng().calls);
+    }
+    return { done: !!T.S().cause, rng: J(T.rng()), S: T.G('JSON.stringify(S)'), pauses };
+  };
+  for (const seed of [20261104, 777, 314159]) {
+    const a = run(seed, 0), b = run(seed, 3), c = run(seed, 0, 0.25);
+    check(`B1S-6 시드 ${seed}: 생애 완주 · 정지 ${b.pauses}회 · 난수 상태 · 호출 수 · 최종 S 동일(정지 없음 = 정지 반복 = 아주 빠르게)`, a.done && b.done && b.pauses > 0 && a.rng === b.rng && a.S === b.S && a.rng === c.rng && a.S === c.S, [a.rng, b.rng, c.rng]);
+  }
 });
 
 test('B1S-5 [정적] 화면 파일: 속도 선택 · 일시정지 버튼', () => {

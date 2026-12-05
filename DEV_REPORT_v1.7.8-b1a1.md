@@ -63,7 +63,52 @@
 
 ## 4. CI
 
-(CI 결과로 채움)
+- run 47491639635 @ 6500c54(B1a-1 · 2 · 3 전체, ubuntu-24.04 · Node v22.23.4): p1verify 작업 성공 — p1_verify 명령 자체는 역사적 비교 16건으로 exit 1, 실패 목록 기준선(36813b5)과 동일 · 신규 실패 0, 후처리 비교 통과. run48k: 기준선 36813b5 와 32/32 같음. measure all · off · c8 성공. 원 로그 `logs/v178_b1a/ci/`.
+- run 47489322424 @ 0b34532(B1a-1 · 2): 같은 판정(p1verify · run48k · measure 3종 성공).
+- B1a 시험은 p1_verify 에 등록되어 CI 에서도 실행됐다(10_b1a_* · 19*_b1a_* · 47/48_b1a_browser).
+
+## 4a. ChatGPT 1차(2026-12-05) 요청 4항목
+
+### (1) 힌트 표시 전후 화면 · 데이터 출력 차이
+
+| 구분 | 힌트 켬 | 힌트 끔 / 힌트 코드 제거 사본 | 근거 |
+|---|---|---|---|
+| 버튼 글자(textContent) | 라벨 그대로 | 같음 | B1H-3a · B1B-2 |
+| DOM 속성 | `data-hint="돈↓ 아이템"` 등 추가 | 끔: 속성은 남고 CSS 로 숨김 / 제거 사본: 없음 | B1B-3 · B1B-4 |
+| 화면 | 라벨 아래 작은 글씨로 방향, 기본 선택 앞 "자동 결정 기본 · " | 숨김 | 스크린샷 `logs/v178_b1a/b1a_hint_on.png` · `b1a_hint_off.png` · `b1a_auto.png` |
+| S · 난수 · Mock DOM 직렬화 | — | 힌트 코드 제거 사본과 같음 | B1H-3c [합성] |
+| 실제 생애 결과 | — | tr 2시드 기준선과 바이트 같음 · lifeDigest 10/10 · 48k 32/32 | §3 · §4 [실제 실행] |
+
+### (2) 확률 · 액수 · 내부 상태 노출 경로
+
+- DOM 속성 · `::after` 내용: 모든 사건 선택지(150개 이상)를 Chromium 에서 차례로 그려 숫자 0 · 내부 키 이름 0 · `title` · `aria-*` 추가 0 (B1B-16, file:// · inline 각각) [합성 표시].
+- 접근성 텍스트: CSS 생성 내용은 접근성 이름에 들어간다. `ariaSnapshot` 결과 `button "비상용으로 듀얼 포션을 대량 구매한다 돈↓ 아이템"` — 방향 힌트만, 숫자 없음(B1B-17, `logs/v178_b1a/aria_snapshot_buy_dual_potion.txt`).
+- 콘솔: 힌트 함수는 콘솔에 쓰지 않는다(B1B-16 에서 console.log 0, B1B-9 console.error 0).
+- 데이터 경로: `choiceHint` 는 방향 기호만 만든다(Node 정적 B1H-2b 전 선택지 숫자 0 · B1H-2c 숨은 키 0). 확률 `p` · `per` · 액수는 읽지 않는다(변이 M3 이 숫자 노출을 잡음).
+- 남는 경로: 게임 전역 변수(`EVENTS` 등)는 개발자 도구로 원래부터 볼 수 있다. B1a 가 새로 여는 경로는 없다.
+
+### (3) 일시정지 전후 같은 시드의 난수 호출 수 · 순서 · 결과
+
+- [실제 진행] B1S-6: 자동 결정을 켠 한 생애를 모의 타이머로 끝까지 진행. 시드 20261104 · 777 · 314159 각각 ① 정지 없음 ② 타이머 3번째마다 정지 → 울림(대기) → 재개(52 · 50 · 26회) ③ 아주 빠르게(0.25배). 세 경우의 난수 상태(LCG 상태가 같으면 그때까지의 순서열이 같음) · 호출 수 · 최종 S 직렬화가 모두 같다.
+- [합성] B1S-3e: 두 본문이 받는 난수 값 자체가 정지 없을 때와 같음.
+- [Chromium] rng_timer_test 22/22(자동 진행 Node 동기 · Chromium 비동기 사건 순서 · 지점 순서), B1B-12(실제 타이머로 정지 중 미실행 · 재개 뒤 1회).
+
+### (4) 명령 · 환경 · 종료 코드(실제 실행 / 합성 구분)
+
+| 명령 | 종류 | 환경 | 결과 |
+|---|---|---|---|
+| `SIM_SEED=20261104 node test_runner.js` · `SIM_SEED=777 …` | 실제 생애 3,000 × 2 | 로컬 Linux 6.18 · Node v22.23.5 | exit 0, 기준선 tr 와 같음 |
+| `node logs/v178_f1/tools/digest10.js` + `tests/digest10_strict.js` | 실제 생애 10구성 | 로컬 | STRICT PASS 10/10 |
+| linux-verify run48k | 실제 생애 48,000 | CI ubuntu-24.04 · Node v22.23.4 | 32/32 기준선 일치 |
+| `node tests/b1a_hint_test.js` | 정적 · 합성 | 로컬 | 27/27 exit 0 |
+| `node tests/b1a_speed_test.js` | 정적 · 합성 · 실제 진행(B1S-6) | 로컬 | 27/27 exit 0 |
+| `node tests/b1a_life_test.js` | 정적 · 합성 | 로컬 | 29/29 exit 0 |
+| `node tests/b1a_*_mutation.js` | 변이 | 로컬 | 8/8 · 7/7 · 9/9 exit 0 |
+| `node tests/b1a_browser_test.js` (BROWSER_LOAD=file / inline) | Chromium 합성 표시 + 실제 클릭 | 로컬 Chromium 158.0.8127.88 | 17/17 · 17/17 exit 0 |
+| `node tests/rng_timer_test.js` | Node · Chromium 실제 진행 | 로컬 | 22/22 exit 0 |
+| `bash tests/p1_verify.sh` | 전체 | CI | 명령 exit 1(역사적 비교 16건) · 실패 목록 기준선과 동일 · 작업 성공 |
+
+- B1S-6 · B1B-16 · B1B-17 은 ChatGPT 요청을 받고 추가했다(이 판의 CI 실행에는 아직 없음, 다음 CI 에 포함).
 
 ## 5. 10항목 자기 검토
 
@@ -80,4 +125,4 @@
 
 ## 6. 검수 상태
 
-- ChatGPT 1차: 미요청(이 보고서와 함께 요청) · Codex: 미요청
+- ChatGPT 1차: 미검수(C8 2단계 검수 때 B1a 는 보고서 · CI 로그 확인 전까지 미검수로 판정됨, 이번에 제출) · Codex: 미요청

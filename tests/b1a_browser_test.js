@@ -83,6 +83,31 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   const clicked = await page.evaluate(() => playerName);
   check('B1B-15 이름 칸 입력 → 환생하기 클릭 → 이름 반영 · 진행 화면 전환', clicked === '헤스티아', clicked);
   await page.evaluate(() => setPlayerName(''));
+  // ChatGPT 1차(2026-12-05) 요청 2: 확률 · 액수 · 내부 상태가 DOM 속성 · 접근성 이름 · 콘솔로 새는지. 모든 사건을 차례로 띄워(합성 표시) 버튼마다 확인한다.
+  const audit = await page.evaluate(() => {
+    const bad = [], logs = []; const ol = console.log; console.log = (...a) => { logs.push(a.join(' ')); ol.apply(console, a); };
+    let buttons = 0;
+    for (const e of EVENTS) {
+      document.getElementById('choices').innerHTML = ''; S.pendingFollowup = null; S.currentEventId = null;
+      for (const ch of e.choices) {
+        const b = document.createElement('button'); b.className = 'choice'; b.textContent = ch.label; applyChoiceHint(b, ch);
+        document.getElementById('choices').appendChild(b); buttons++;
+        const attrs = [...b.attributes].map(a => a.name + '=' + a.value).join(' ');
+        const after = getComputedStyle(b, '::after').content;
+        const extra = attrs.replace('class=choice', '');
+        if (/[0-9]/.test(extra) || /[0-9]/.test(after)) bad.push([e.id, 'digit', extra, after]);
+        if (/flag|temperament|falna_|p=|chance|valis|hp\b/i.test(extra + after)) bad.push([e.id, 'key', extra, after]);
+        if (b.title) bad.push([e.id, 'title', b.title]);
+        if (b.getAttribute('aria-label') || b.getAttribute('aria-description')) bad.push([e.id, 'aria']);
+      }
+    }
+    console.log = ol;
+    return { buttons, bad: bad.slice(0, 5), nbad: bad.length, logs: logs.length };
+  });
+  check('B1B-16 모든 사건 선택지 버튼: 속성 · ::after 에 숫자(확률 · 액수) · 내부 키 이름 없음 · title/aria 추가 없음 · 콘솔 출력 0', audit.buttons > 150 && audit.nbad === 0 && audit.logs === 0, audit);
+  const ax = await page.evaluate(() => { document.getElementById('auto').checked = false; document.getElementById('choices').innerHTML = ''; S.job = 'adventurer'; S.valis = 5000; S.pendingFollowup = null; S.currentEventId = null; showEvent(EVENTS.find(e => e.id === 'buy_dual_potion')); return true; });
+  const snap = ax && await page.locator('#choices').ariaSnapshot();
+  check('B1B-17 접근성 트리(ariaSnapshot): 버튼 이름 = 라벨 + 방향 힌트, 숫자 없음', /비상용으로 듀얼 포션을 대량 구매한다/.test(snap) && !/[0-9]/.test(snap), snap);
   check('B1B-9 페이지 오류 · console.error 0', errors.length === 0, errors);
   await browser.close();
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (b1a_browser_test ${LOAD})`);
