@@ -5,9 +5,10 @@ const root = path.resolve(__dirname, '..');
 const MUT = [
   ['M1 습득 관문 기본 켜짐', 'script.js', 'const W1_GATES = { acquire: false, growth: false, effect: false };', 'const W1_GATES = { acquire: true, growth: false, effect: false };'],
   ['M2 효과가 사건을 가리지 않음', 'script.js', 'if (list && list.includes(ev)) b +=', 'if (list) b +='],
-  ['M3 헌터 Lv.2 한정 무시', 'script.js', '    if (e.onlyAtLevel != null && toLevel !== e.onlyAtLevel) return false;\n', ''],
+  ['M3 수렵자 Lv.2 한정 무시', 'script.js', '    if (e.onlyAtLevel != null && toLevel !== e.onlyAtLevel) return false;\n', ''],
   ['M4 팔나 봉인에도 성장', 'script.js', '    if (!canUseFalna()) return;   // 팔나 봉인', '    if (false) return;   // 팔나 봉인'],
-  ['M5 랭크 문턱 한 칸 밀림', 'script.js', 'const DEVABIL_RANK_EXP = Object.freeze([0, 2, 4, 7, 10, 14, 18, 23, 28, 34]);', 'const DEVABIL_RANK_EXP = Object.freeze([0, 3, 4, 7, 10, 14, 18, 23, 28, 34]);'],
+  ['M5 랭크 문턱 한 칸 밀림', 'script.js', 'const DEVABIL_RANK_EXP = Object.freeze([0, 5, 10,', 'const DEVABIL_RANK_EXP = Object.freeze([0, 6, 10,'],
+  ['M17 랭크 문턱이 재조정 전(빠른 성장)으로 돌아감', 'script.js', 'const DEVABIL_RANK_EXP = Object.freeze([0, 5, 10, 17, 25, 35, 45, 57, 70, 85]);', 'const DEVABIL_RANK_EXP = Object.freeze([0, 2, 4, 7, 10, 14, 18, 23, 28, 34]);'],
   ['M6 직업 경력에 지난 기록을 안 봄', 'script.js', "        const m = /^직업이 (.+)\\(으\\)로 바뀌었다\\.$/.exec(x.text); if (m && byLabel.has(m[1])) out.add(byLabel.get(m[1]));", ''],
   ['M7 효과 크기 랭크 무관', 'script.js', 'b += (DEVABIL_RANKS.indexOf(r.rank) + 1) * 0.01;', 'b += 0.01;'],
   // (후보 단계의 !d.deferred 는 이중 방어: 검증이 미룬 정의의 자격을 null 로 강제하므로 자격 판정에서 이미 빠진다 — 등가 변이라 넣지 않음)
@@ -15,6 +16,10 @@ const MUT = [
   ['M9 성장 관문 무시', 'script.js', "if (!W1_GATES.growth || !S ||", "if (!S ||"],
   ['M11 나이 비정상 직업 기록도 자격 근거로 씀', 'script.js', "if (!Number.isFinite(a) || a < 0 || (Number.isFinite(Number(s.age)) && a > Number(s.age))) continue;   // 재검수 수정 3", "if (false) continue;   // 재검수 수정 3"],
   ['M12 고용 종료 기록도 직업 이력으로 셈', 'script.js', "        if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;\n        const a = Number(x.age);", "        if (!x || x.type !== 'job' || typeof x.text !== 'string') continue;\n        const a = Number(x.age);"],
+  ['M13 수렵자 전투 경험 조건 무시', 'script.js', "    if (e.eventsAtLeast && e.eventsAtLeast.ids.reduce(", "    if (false && e.eventsAtLeast && e.eventsAtLeast.ids.reduce("],
+  ['M14 내성 사건 경험 조건 무시', 'script.js', "    if (Array.isArray(e.events) && !e.events.some(", "    if (false && Array.isArray(e.events) && !e.events.some("],
+  ['M15 전투 횟수에 음수를 그대로 더함', 'script.js', "Math.max(0, Number(S.eventCounts[id]))", "Number(S.eventCounts[id])"],
+  ['M16 신비 학자 표지 조건 무시', 'script.js', "    if (Array.isArray(e.flags) && !e.flags.every(", "    if (false && Array.isArray(e.flags) && !e.flags.every("],
   ['M10 결과 화면 요약 누락', 'script.js', '{ const das = devAbilitySummary(S); if (das) lines.push(das); }', '']
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

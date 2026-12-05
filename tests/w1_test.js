@@ -13,6 +13,7 @@ const on = (a = true, g = true, e = true) => ({ patch: [['script.js', GATE_LINE,
 function falnaAt(T, level = 1, age = 20, job = 'adventurer') {
   T.G('startLife()'); const s = T.S(); setAge(s, age); s.hp = 100; s.pendingFollowup = null; s.currentEventId = null; T.G("$('choices').innerHTML = ''");
   if (!s.flags.includes('falna')) s.flags.push('falna');
+  if (!s.flags.includes('scholar')) s.flags.push('scholar');   // 2026-12-05 신비 자격 표지(신성문자 학자)를 준 합성 상태 — 표지 없는 경우는 W1-11
   s.falnaState = 'active'; s.level = level; s.feat = 50; s.abil = { str: 600, vit: 0, dex: 0, agi: 0, mag: 0 };
   T.G(`setJob(${J(job)})`);
   return s;
@@ -35,8 +36,9 @@ test('W1-1 [정적] 관문 기본 꺼짐 · 꺼지면 습득 · 성장 · 효과
 
 test('W1-2 [정적] 정의 데이터: DA-1 단야 · DA-4 가중치 · DA-3 자격 · 행운 W-2 미룸 · 검증 통과', () => {
   const T = makeCtx(); const d = T.G('gachaData.devAbilities');
-  check('W1-2a 이름 헌터 · 단야 · 조합 · 신비 · 행운', d.map(x => x.ko).join() === '헌터,단야,조합,신비,행운');
-  check('W1-2b 가중치 40 · 40 · 30 · 5 · (행운 null)', J(d.map(x => x.weight)) === J([40, 40, 30, 5, null]));
+  // 2026-12-05 의도적 변경: 헌터 → 수렵자(한국어판 2권 26~27쪽) · 내성 추가(DA-2)
+  check('W1-2a 이름 수렵자 · 단야 · 조합 · 신비 · 내성 · 행운', d.map(x => x.ko).join() === '수렵자,단야,조합,신비,내성,행운');
+  check('W1-2b 가중치 40 · 40 · 30 · 5 · 30 · (행운 null)', J(d.map(x => x.weight)) === J([40, 40, 30, 5, 30, null]));
   check('W1-2c 검증 통과', T.G('validateDevAbilityDefs(gachaData.devAbilities).ok') === true);
   const bad = [['자격 알 수 없는 키', { minLevel: 2, foo: 1 }], ['jobs 빈 배열', { minLevel: 2, jobs: [] }], ['jobs 알 수 없는 직업', { minLevel: 2, jobs: ['wizard'] }], ['jobs 유년기', { minLevel: 2, jobs: ['child'] }], ['jobs 중복', { minLevel: 2, jobs: ['healer', 'healer'] }], ['onlyAtLevel < minLevel', { minLevel: 3, onlyAtLevel: 2 }], ['onlyAtLevel 비정수', { minLevel: 2, onlyAtLevel: 2.5 }]];
   for (const [n, e] of bad) check('W1-2d 잘못된 자격 → 검증 실패: ' + n, T.G(`devAbilityEligibilityValid(${J(e)})`) === false);
@@ -44,11 +46,13 @@ test('W1-2 [정적] 정의 데이터: DA-1 단야 · DA-4 가중치 · DA-3 자�
 });
 
 test('W1-3 [합성 · 관문 acquire 켬] 자격: 레벨 + 그 생애 직업 경력(DA-3 나)', () => {
+  const COMBAT4 = "S.eventCounts.dive1 = 2; S.eventCounts.routine = 2;";   // 수렵자 전투 경험 4번(2026-12-05 조건)
   const cands = (job, from, extra = '') => { const T = makeCtx(on(true, false, false)); falnaAt(T, from, 25, job); if (extra) T.G(extra); return T.G(`devAbilityCandidates(gachaData.devAbilities, ${from + 1}).map(c => c.id)`).join(); };
-  check('W1-3a 모험자 Lv.1→2: 헌터 · 신비', cands('adventurer', 1) === 'hunter,mystery');
+  check('W1-3a 모험자 Lv.1→2 · 던전 전투 4번: 수렵자 · 신비', cands('adventurer', 1, COMBAT4) === 'hunter,mystery');
+  check('W1-3a2 모험자 Lv.1→2 · 던전 전투 3번: 신비만(수렵자 전투 경험 부족)', cands('adventurer', 1, 'S.eventCounts.dive1 = 3;') === 'mystery');
   check('W1-3b 모험자 Lv.2→3: 신비만(헌터는 Lv.2 승급 때만)', cands('adventurer', 2) === 'mystery');
   check('W1-3c 대장장이 Lv.1→2: 단야 · 신비', cands('blacksmith', 1) === 'blacksmith,mystery');
-  check('W1-3d 대장장이였다가 모험자(직업 기록) Lv.1→2: 단야 · 헌터 · 신비', cands('blacksmith', 1, "S.age = 30; setJob('adventurer')") === 'blacksmith,hunter,mystery');
+  check('W1-3d 대장장이였다가 모험자(직업 기록) Lv.1→2: 단야 · 헌터 · 신비', cands('blacksmith', 1, "S.age = 30; setJob('adventurer'); " + COMBAT4) === 'blacksmith,hunter,mystery');
   check('W1-3e 치유사 Lv.1→2: 조합 · 신비', cands('healer', 1) === 'mixing,mystery');
   check('W1-3f 상인 Lv.1→2: 신비만 · 행운은 어떤 경우에도 후보 아님', cands('merchant', 1) === 'mystery');
   check('W1-3g 근거 없는 직업 기록(문구 불명)은 경력으로 세지 않음', cands('merchant', 1, "S.logHistory.push({ age: 10, type: 'job', text: '대장장이 일을 했다' })") === 'mystery');
@@ -58,7 +62,7 @@ test('W1-3 [합성 · 관문 acquire 켬] 자격: 레벨 + 그 생애 직업 경
 
 test('W1-4 [정적] 문구(DA-6): 조사 · 랭크 상승', () => {
   const T = makeCtx();
-  check('W1-4a 단야가 · 헌터가 · 조합이 · 신비가', ['blacksmith', 'hunter', 'mixing', 'mystery'].map(id => T.G(`devAbilityChangeText({ kind: 'acquire', id: ${J(id)} })`)).join('|') === '발전 어빌리티 【단야】가 발현했다.|발전 어빌리티 【헌터】가 발현했다.|발전 어빌리티 【조합】이 발현했다.|발전 어빌리티 【신비】가 발현했다.');
+  check('W1-4a 단야가 · 수렵자가 · 조합이 · 신비가 · 내성이', ['blacksmith', 'hunter', 'mixing', 'mystery', 'resistance'].map(id => T.G(`devAbilityChangeText({ kind: 'acquire', id: ${J(id)} })`)).join('|') === '발전 어빌리티 【단야】가 발현했다.|발전 어빌리티 【수렵자】가 발현했다.|발전 어빌리티 【조합】이 발현했다.|발전 어빌리티 【신비】가 발현했다.|발전 어빌리티 【내성】이 발현했다.');
   check('W1-4b 랭크 상승 "I에서 H로"', T.G("devAbilityChangeText({ kind: 'rank_up', id: 'blacksmith', from: 'I', to: 'H' })") === '발전 어빌리티 【단야】의 랭크가 I에서 H로 올랐다.');
   check('W1-4c 그 밖의 변경 문구 없음', T.G("devAbilityChangeText({ kind: 'no_candidate' })") === null);
   check('W1-4d 결과 화면 요약 "발전 어빌리티: 단야 G · 신비 I" · 없으면 null', (() => { T.G('startLife()'); const n = T.G('devAbilitySummary(S)'); give(T, 'blacksmith', 'G', 4); give(T, 'mystery'); return n === null && T.G('devAbilitySummary(S)') === '발전 어빌리티: 단야 G · 신비 I'; })());
@@ -68,10 +72,11 @@ test('W1-5 [합성 · 관문 growth 켬] 랭크 성장: 연습한 해 exp +1 · 
   const T = makeCtx(on(false, true, false)); falnaAt(T, 2, 30, 'blacksmith'); give(T, 'blacksmith'); const c0 = T.calls();
   T.G('devAbilityYearlyGrowth()'); const r1 = T.S().devAbilities[0];
   check('W1-5a 1년: exp 1 · 랭크 I · 이력 0(exp 만 바뀜) · 동결 레코드', r1.exp === 1 && r1.rank === 'I' && T.S().devAbilityHistory.length === 0 && T.G('Object.isFrozen(S.devAbilities) && Object.isFrozen(S.devAbilities[0])'));
+  for (let i = 0; i < 3; i++) T.G('devAbilityYearlyGrowth()'); const r4 = T.S().devAbilities[0];
   T.G('devAbilityYearlyGrowth()'); const r2 = T.S().devAbilities[0], h = T.S().devAbilityHistory;
-  check('W1-5b 2년: exp 2 → 랭크 H · 이력 rank_up I→H · 연표 문구', r2.exp === 2 && r2.rank === 'H' && h.length === 1 && h[0].kind === 'rank_up' && h[0].from === 'I' && h[0].to === 'H' && T.S().logHistory.some(x => x.text === '발전 어빌리티 【단야】의 랭크가 I에서 H로 올랐다.'));
-  for (let i = 0; i < 40; i++) T.G('devAbilityYearlyGrowth()');
-  check('W1-5c 오래 연습해도 S 에서 멈춤(exp 42 · rank S)', T.S().devAbilities[0].rank === 'S' && T.S().devAbilities[0].exp === 42);
+  check('W1-5b 4년 exp 4 는 아직 I · 5년: exp 5 → 랭크 H · 이력 rank_up I→H · 연표 문구', r4.exp === 4 && r4.rank === 'I' && r2.exp === 5 && r2.rank === 'H' && h.length === 1 && h[0].kind === 'rank_up' && h[0].from === 'I' && h[0].to === 'H' && T.S().logHistory.some(x => x.text === '발전 어빌리티 【단야】의 랭크가 I에서 H로 올랐다.'));
+  for (let i = 0; i < 95; i++) T.G('devAbilityYearlyGrowth()');
+  check('W1-5c 오래 연습해도 S 에서 멈춤(exp 100 · rank S)', T.S().devAbilities[0].rank === 'S' && T.S().devAbilities[0].exp === 100);
   check('W1-5d 랭크 순서대로 9번 상승(I→H→…→S)', J(T.S().devAbilityHistory.map(x => x.to)) === J(['H', 'G', 'F', 'E', 'D', 'C', 'B', 'A', 'S']));
   check('W1-5e 성장 난수 0', T.calls() === c0);
   const U = makeCtx(on(false, true, false)); falnaAt(U, 2, 30, 'merchant'); give(U, 'blacksmith'); const b = J(U.S()); U.G('devAbilityYearlyGrowth()');
@@ -80,7 +85,7 @@ test('W1-5 [합성 · 관문 growth 켬] 랭크 성장: 연습한 해 exp +1 · 
   check('W1-5g 팔나 봉인: 성장 0 · 팔나 상태 그대로', J(V.S()) === b2 && V.S().falnaState === 'sealed');
   const M = makeCtx(on(false, true, false)); falnaAt(M, 2, 31, 'merchant'); give(M, 'mystery'); M.G('devAbilityYearlyGrowth()'); const odd = M.S().devAbilities[0].exp; M.G('S.age = 32'); M.G('devAbilityYearlyGrowth()');
   check('W1-5h 신비: 짝수 나이 해만 exp +1', odd === 0 && M.S().devAbilities[0].exp === 1);
-  check('W1-5i 문턱 표: H 2 · G 4 · F 7 · E 10 · D 14 · C 18 · B 23 · A 28 · S 34', J([0, 1, 2, 4, 7, 10, 14, 18, 23, 28, 34, 99].map(x => T.G(`devAbilityRankForExp(${x})`))) === J(['I', 'I', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S']));
+  check('W1-5i 문턱 표(2026-12-05 약 2.5배 재조정): H 5 · G 10 · F 17 · E 25 · D 35 · C 45 · B 57 · A 70 · S 85', J([0, 4, 5, 10, 17, 25, 35, 45, 57, 70, 85, 99].map(x => T.G(`devAbilityRankForExp(${x})`))) === J(['I', 'I', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S']));
 });
 
 test('W1-6 [합성 · 관문 effect 켬] 효과: 관련 사건만 · 랭크 비례 I +1%p ~ S +10%p · 상한 0.95 · 난수 0', () => {
@@ -112,7 +117,7 @@ test('W1-7 [실제 생애 · 관문 3개 켬(사본)] 시드 60개 완주: 예�
     if (da.length) holders++;
     rankUps += (s.devAbilityHistory || []).filter(h => h.kind === 'rank_up').length;
     for (const r of da) {
-      if (!['hunter', 'blacksmith', 'mixing', 'mystery'].includes(r.id)) bad.push([seed, 'id', r.id]);
+      if (!['hunter', 'blacksmith', 'mixing', 'mystery', 'resistance'].includes(r.id)) bad.push([seed, 'id', r.id]);
       if (!T.G('DEVABIL_RANKS').includes(r.rank) || T.G(`devAbilityRankForExp(${r.exp})`) !== r.rank) bad.push([seed, 'rank', r]);
       if (!Object.isFrozen(r)) bad.push([seed, 'frozen']);
     }
@@ -138,7 +143,7 @@ test('W1-8 [합성] 결과 화면: 보유자만 "발전 어빌리티:" 줄', () 
 // ChatGPT 1차 재검수(2026-12-05) 수정 3: DA-3 '그 생애의 경험' = 그 직업을 가진 적이 있음(A, 근속 기준 없음 — 원 결정 문구 대조는 보고서). 비정상 이력이 자격을 주지 않는지.
 test('W1-9 [합성] 직업 이력 경계: 복귀 · 나이 역전 · 같은 나이 · 누락 · 재취업 · 불일치 · 근거 없는 기록', () => {
   const JL = (age, label) => ({ age, type: 'job', text: `직업이 ${label}(으)로 바뀌었다.` });
-  const held = (job, age, logs) => { const T = makeCtx(on(true, false, false)); T.G('startLife()'); T.G(`S.job = ${J(job)}; S.age = ${age}; S.logHistory = ${J(logs)}`); const b = T.G('JSON.stringify(S)'), c0 = T.calls(); const h = T.G('[...devAbilityJobsHeld(S)].sort()'); const c = T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(x => x.id)'); return { h: h.join(), c: c.join(), same: b === T.G('JSON.stringify(S)'), rng0: T.calls() === c0 }; };
+  const held = (job, age, logs) => { const T = makeCtx(on(true, false, false)); T.G('startLife()'); T.G(`S.job = ${J(job)}; S.age = ${age}; S.logHistory = ${J(logs)}; S.eventCounts.dive1 = 4; S.flags.push('scholar')`); const b = T.G('JSON.stringify(S)'), c0 = T.calls(); const h = T.G('[...devAbilityJobsHeld(S)].sort()'); const c = T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(x => x.id)'); return { h: h.join(), c: c.join(), same: b === T.G('JSON.stringify(S)'), rng0: T.calls() === c0 }; };
   const r = [];
   const a = held('blacksmith', 40, [JL(15, '대장장이'), JL(20, '모험자'), JL(30, '대장장이')]); r.push(a);
   check('W1-9a 같은 직업 복귀: 대장장이 · 모험자 → 단야 · 헌터 · 신비', a.h === 'adventurer,blacksmith' && a.c === 'blacksmith,hunter,mystery', a);
@@ -157,6 +162,43 @@ test('W1-9 [합성] 직업 이력 경계: 복귀 · 나이 역전 · 같은 나�
   const h = held('merchant', 30, [JL(-1, '대장장이'), JL(45, '치유사'), JL('x', '모험자')]); r.push(h);
   check('W1-9h 나이 비정상 기록(음수 · 지금 나이 초과 · 숫자 아님): 자격 없음', h.h === 'merchant' && h.c === 'mystery', h);
   check('W1-9i 모든 경우 S 직렬화 불변 · 난수 0', r.every(x => x.same && x.rng0));
+});
+
+// 2026-12-05 루카 결정: 수렵자 전투 경험 조건(카드 "전투 경험 조건 추가") · 내성 후보(한국어판 2권 26쪽, DA-2)
+test('W1-10 [합성 · 관문 acquire 켬] 수렵자 전투 경험 · 내성 자격 · 효과 · 검증', () => {
+  const cand = (job, setup) => { const T = makeCtx(on(true, false, false)); falnaAt(T, 1, 25, job); T.G(setup); return T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(c => c.id)').join(); };
+  check('W1-10a 던전 전투 11사건의 합이 4 이상이면 수렵자(서로 다른 사건 합산)', cand('adventurer', 'S.eventCounts.minotaur = 1; S.eventCounts.expedition = 1; S.eventCounts.floor_boss_upper = 1; S.eventCounts.legend_clash = 1;') === 'hunter,mystery');
+  check('W1-10b 던전 밖 사건(sick 9번)은 전투 횟수에 들지 않음', cand('adventurer', 'S.eventCounts.sick = 9;') === 'mystery');
+  check('W1-10c 비정상 횟수(음수 · 문자)는 0으로', cand('adventurer', "S.eventCounts.dive1 = -9; S.eventCounts.routine = 'x'; S.eventCounts.minotaur = 3;") === 'mystery');
+  check('W1-10c2 음수는 0으로 보므로 다른 사건 4번이면 수렵자(음수가 합을 깎지 않음)', cand('adventurer', "S.eventCounts.dive1 = -1; S.eventCounts.minotaur = 4;") === 'hunter,mystery');
+  { const T3 = makeCtx(on(true, false, false)); falnaAt(T3, 2, 25, 'adventurer'); T3.G('S.eventCounts.dive1 = 9;'); check('W1-10l Lv.3 랭크 업에서는 전투 9번이어도 수렵자 후보 아님(Lv.2 한정)', T3.G('devAbilityCandidates(gachaData.devAbilities, 3).map(c => c.id)').join() === 'mystery'); }
+  check('W1-10d 전투 4번이어도 모험자 이력이 없으면 수렵자 아님', cand('merchant', 'S.eventCounts.dive1 = 4;') === 'mystery');
+  check('W1-10e 퍼플 모스를 겪었으면 내성 후보', cand('adventurer', 'S.eventCounts.purple_moth = 1;') === 'mystery,resistance');
+  check('W1-10f 퍼플 모스 + 전투 4번 → 수렵자 · 신비 · 내성', cand('adventurer', 'S.eventCounts.purple_moth = 1; S.eventCounts.dive1 = 4;') === 'hunter,mystery,resistance');
+  const T = makeCtx(on(false, false, true)); falnaAt(T, 2, 30); give(T, 'resistance', 'F', 7); T.G("S.currentEventId = 'purple_moth'");
+  check('W1-10g 내성 F 퍼플 모스: +0.04 · 다른 사건 0', Math.abs(T.G('devAbilityChanceBonus({ p: 0.55 })') - 0.04) < 1e-12 && (T.G("S.currentEventId = 'dive1'"), T.G('devAbilityChanceBonus({ p: 0.55 })') === 0));
+  const U = makeCtx(on(false, true, false)); falnaAt(U, 2, 30, 'adventurer'); give(U, 'resistance'); U.G('devAbilityYearlyGrowth()'); U.G('devAbilityYearlyGrowth()');
+  check('W1-10h 내성 성장: 모험자인 해 exp +1 → 2년에 exp 2 · 아직 I', U.S().devAbilities[0].exp === 2 && U.S().devAbilities[0].rank === 'I');
+  const V = makeCtx();
+  const bad = [['eventsAtLeast 키 누락', { minLevel: 2, eventsAtLeast: { ids: ['dive1'] } }], ['eventsAtLeast count 0', { minLevel: 2, eventsAtLeast: { ids: ['dive1'], count: 0 } }], ['eventsAtLeast 없는 사건', { minLevel: 2, eventsAtLeast: { ids: ['nope'], count: 1 } }], ['eventsAtLeast 중복', { minLevel: 2, eventsAtLeast: { ids: ['dive1', 'dive1'], count: 1 } }], ['eventsAtLeast 키 추가', { minLevel: 2, eventsAtLeast: { ids: ['dive1'], count: 1, x: 1 } }], ['events 없는 사건', { minLevel: 2, events: ['nope'] }], ['events 빈 배열', { minLevel: 2, events: [] }]];
+  for (const [n, e] of bad) check('W1-10i 잘못된 자격 → 검증 실패: ' + n, V.G(`devAbilityEligibilityValid(${J(e)})`) === false);
+  check('W1-10j 실제 정의 동결(eventsAtLeast · ids · events 포함)', V.G("gachaData.devAbilities.every(d => !d.eligibility || ((!d.eligibility.events || Object.isFrozen(d.eligibility.events)) && (!d.eligibility.eventsAtLeast || (Object.isFrozen(d.eligibility.eventsAtLeast) && Object.isFrozen(d.eligibility.eventsAtLeast.ids)))))") === true);
+  check('W1-10k 재능 문구 "발전 어빌리티: 수렵자/내성"', V.G("gachaData.talents.find(t => t.id === 'dev_ability_hunter').label") === '발전 어빌리티: 수렵자/내성');
+});
+
+// 2026-12-05 신비 희소화(게임 고유): 신성문자 학자 표지(scholar)가 있어야 후보 · 후보가 없으면 랭크 업해도 습득 0
+test('W1-11 [합성 · 관문 acquire 켬] 신비 자격 표지 · 후보 없음', () => {
+  const noSch = (job, setup = '') => { const T = makeCtx(on(true, false, false)); falnaAt(T, 1, 25, job); T.G("S.flags = S.flags.filter(f => f !== 'scholar')"); if (setup) T.G(setup); return T; };
+  const cl = T => T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(c => c.id)').join();
+  check('W1-11a 학자 표지 없는 상인: 후보 없음', cl(noSch('merchant')) === '');
+  check('W1-11b 학자 표지 없는 대장장이: 단야만', cl(noSch('blacksmith')) === 'blacksmith');
+  check('W1-11c 학자 표지 없는 모험자 · 전투 4번: 수렵자만', cl(noSch('adventurer', 'S.eventCounts.dive1 = 4;')) === 'hunter');
+  { const T = noSch('merchant'); const c0 = T.calls(); const up = lvUp(T); const s = T.S();
+    check('W1-11d 실제 레벨업(후보 없음): 레벨 2 · 발전 어빌리티 0 · 습득 선택 난수 0', s.level === 2 && (s.devAbilities || []).length === 0 && !s.logHistory.some(x => /^발전 어빌리티/.test(x.text || '')), { up, lv: s.level, da: s.devAbilities }); }
+  const V = makeCtx();
+  for (const [n, e] of [['flags 빈 배열', { minLevel: 2, flags: [] }], ['flags 중복', { minLevel: 2, flags: ['scholar', 'scholar'] }], ['flags 문자열 아님', { minLevel: 2, flags: [1] }], ['flags 배열 아님', { minLevel: 2, flags: 'scholar' }]])
+    check('W1-11e 잘못된 자격 → 검증 실패: ' + n, V.G(`devAbilityEligibilityValid(${J(e)})`) === false);
+  check('W1-11f 실제 신비 정의: flags ["scholar"] 동결', V.G("(() => { const d = gachaData.devAbilities.find(x => x.id === 'mystery'); return JSON.stringify(d.eligibility.flags) === '[\"scholar\"]' && Object.isFrozen(d.eligibility.flags); })()") === true);
 });
 
 R.finish('w1_test');

@@ -1334,7 +1334,7 @@ function devAbilityDiag(kind, data) { devAbilityDiagLog.push({ kind, at: S ? S.a
 (function freezeDevAbilityDefs() {
     const defs = gachaData.devAbilities;
     if (!Array.isArray(defs)) return;
-    defs.forEach(d => { if (d && typeof d === 'object') { if (d.source && typeof d.source === 'object') Object.freeze(d.source); if (d.eligibility && typeof d.eligibility === 'object') { if (Array.isArray(d.eligibility.jobs)) Object.freeze(d.eligibility.jobs); Object.freeze(d.eligibility); } Object.freeze(d); } });
+    defs.forEach(d => { if (d && typeof d === 'object') { if (d.source && typeof d.source === 'object') Object.freeze(d.source); if (d.eligibility && typeof d.eligibility === 'object') { if (Array.isArray(d.eligibility.jobs)) Object.freeze(d.eligibility.jobs); if (Array.isArray(d.eligibility.events)) Object.freeze(d.eligibility.events); if (Array.isArray(d.eligibility.flags)) Object.freeze(d.eligibility.flags); if (d.eligibility.eventsAtLeast && typeof d.eligibility.eventsAtLeast === 'object') { if (Array.isArray(d.eligibility.eventsAtLeast.ids)) Object.freeze(d.eligibility.eventsAtLeast.ids); Object.freeze(d.eligibility.eventsAtLeast); } Object.freeze(d.eligibility); } Object.freeze(d); } });
     Object.freeze(defs);
 })();
 // DEV-15: 정의 데이터 검증. 정의 배열 참조 단위로 1회 검증하고 결과를 캐시한다(배열은 동결되어 있어 같은 참조면 내용이 같다).
@@ -2708,7 +2708,10 @@ applyW1Gates(W1_GATES);
 const DEVABIL_JOB_KEYS = Object.freeze(Object.keys(JOB_LABELS).filter(k => k !== 'child' && k !== 'retired'));
 function devAbilityEligibilityValid(e) {
     if (!choiceIsPlainObj(e)) return false;
-    if (!Object.keys(e).every(k => ['minLevel', 'onlyAtLevel', 'jobs'].includes(k))) return false;
+    if (!Object.keys(e).every(k => ['minLevel', 'onlyAtLevel', 'jobs', 'events', 'eventsAtLeast', 'flags'].includes(k))) return false;
+    if ('flags' in e && (!Array.isArray(e.flags) || !e.flags.length || new Set(e.flags).size !== e.flags.length || !e.flags.every(f => typeof f === 'string' && /^[a-z_]+$/.test(f)))) return false;   // 신비: 그 생애에 얻은 표지(예: scholar = 신성문자를 읽음), 게임 고유 조건
+    if ('eventsAtLeast' in e) { const q = e.eventsAtLeast; if (!choiceIsPlainObj(q) || Object.keys(q).sort().join() !== 'count,ids' || !Number.isInteger(q.count) || q.count < 1 || !Array.isArray(q.ids) || !q.ids.length || new Set(q.ids).size !== q.ids.length || !q.ids.every(id => typeof id === 'string' && EVENTS.some(x => x.id === id))) return false; }   // 수렵자 전투 경험(루카 결정 2026-12-05)
+    if ('events' in e && (!Array.isArray(e.events) || !e.events.length || new Set(e.events).size !== e.events.length || !e.events.every(id => typeof id === 'string' && EVENTS.some(x => x.id === id)))) return false;   // 2권 26쪽 내성: 그 생애에 겪은 사건(사건 표에 있는 id 만)
     if (!Number.isInteger(e.minLevel) || e.minLevel < 2) return false;
     if ('onlyAtLevel' in e && (!Number.isInteger(e.onlyAtLevel) || e.onlyAtLevel < e.minLevel)) return false;
     if ('jobs' in e && (!Array.isArray(e.jobs) || !e.jobs.length || new Set(e.jobs).size !== e.jobs.length || !e.jobs.every(j => DEVABIL_JOB_KEYS.includes(j)))) return false;
@@ -2731,6 +2734,9 @@ function devAbilityEligible(e, toLevel) {
     if (!e || !(e.minLevel <= toLevel)) return false;
     if (e.onlyAtLevel != null && toLevel !== e.onlyAtLevel) return false;
     if (Array.isArray(e.jobs)) { const held = devAbilityJobsHeld(S); if (!e.jobs.some(j => held.has(j))) return false; }
+    if (Array.isArray(e.flags) && !e.flags.every(f => Array.isArray(S.flags) && S.flags.includes(f))) return false;   // 그 표지를 모두 지님(신비 = 신성문자를 읽는 학자, 게임 고유)
+    if (Array.isArray(e.events) && !e.events.some(id => S.eventCounts && Number(S.eventCounts[id]) > 0)) return false;   // 그 생애에 그 사건을 겪었음(사건 횟수 기록)
+    if (e.eventsAtLeast && e.eventsAtLeast.ids.reduce((a, id) => a + (S.eventCounts && Number.isFinite(Number(S.eventCounts[id])) ? Math.max(0, Number(S.eventCounts[id])) : 0), 0) < e.eventsAtLeast.count) return false;   // 그 사건들을 합쳐 count 번 이상 겪었음
     return true;
 }
 function devAbilityName(id) { const d = (gachaData.devAbilities || []).find(x => x && x.id === id); return d ? d.ko : String(id); }
@@ -2743,11 +2749,11 @@ function devAbilityChangeText(change) {
     return null;
 }
 // 랭크 문턱(누적 exp, 게임 고유): H 2 · G 4 · F 7 · E 10 · D 14 · C 18 · B 23 · A 28 · S 34
-const DEVABIL_RANK_EXP = Object.freeze([0, 2, 4, 7, 10, 14, 18, 23, 28, 34]);
+const DEVABIL_RANK_EXP = Object.freeze([0, 5, 10, 17, 25, 35, 45, 57, 70, 85]);   // 2026-12-05 재조정(게임 고유 수치): 성장이 매우 느리다는 2차 자료(나무위키, 미확인 — 아이즈 수렵자 Lv.2 I → Lv.6 G)를 참고해 이전 [0,2,4,7,10,14,18,23,28,34] 의 약 2.5배
 function devAbilityRankForExp(exp) { let r = 0; for (let i = 0; i < DEVABIL_RANK_EXP.length; i++) if (exp >= DEVABIL_RANK_EXP[i]) r = i; return DEVABIL_RANKS[r]; }
-// 연습 조건(그해, 게임 고유): 헌터 = 지금 모험자 · 단야 = 지금 대장장이 · 조합 = 지금 치유사 · 신비 = 짝수 나이 해마다(느린 성장)
+// 연습 조건(그해, 게임 고유): 수렵자 = 지금 모험자 · 내성 = 지금 모험자 · 단야 = 지금 대장장이 · 조합 = 지금 치유사 · 신비 = 짝수 나이 해마다(느린 성장)
 const DEVABIL_PRACTICE = Object.freeze({
-    hunter: s => s.job === 'adventurer', blacksmith: s => s.job === 'blacksmith', mixing: s => s.job === 'healer', mystery: s => Number.isInteger(s.age) && s.age % 2 === 0
+    hunter: s => s.job === 'adventurer', resistance: s => s.job === 'adventurer', blacksmith: s => s.job === 'blacksmith', mixing: s => s.job === 'healer', mystery: s => Number.isInteger(s.age) && s.age % 2 === 0
 });
 function devAbilityYearlyGrowth() {
     if (!W1_GATES.growth || !S || !Array.isArray(S.devAbilities) || !S.devAbilities.length) return;
@@ -2762,10 +2768,10 @@ function devAbilityYearlyGrowth() {
         else S.devAbilities = Object.freeze(next);   // exp 만 바뀜: 이력 · 문구 없음(copy-on-write)
     }
 }
-// 효과 대상 사건(게임 고유): 헌터 = 던전 전투 · 단야 = 단조 · 조합 = 질병 · 신비 = 신성문자 해독
+// 효과 대상 사건(게임 고유): 수렵자 = 던전 전투 · 내성 = 퍼플 모스(독) · 단야 = 단조 · 조합 = 질병 · 신비 = 신성문자 해독
 const DEVABIL_EFFECT_EVENTS = Object.freeze({
     hunter: Object.freeze(['dive1', 'routine', 'minotaur', 'expedition', 'encounter_goliath', 'daedalus_orb', 'floor_boss_upper', 'mid_floor_expedition', 'deep_floor_survey', 'floor_lord_hunt', 'legend_clash']),
-    blacksmith: Object.freeze(['blacksmith_forge']), mixing: Object.freeze(['sick']), mystery: Object.freeze(['hieroglyph_unlock'])
+    resistance: Object.freeze(['purple_moth']), blacksmith: Object.freeze(['blacksmith_forge']), mixing: Object.freeze(['sick']), mystery: Object.freeze(['hieroglyph_unlock'])
 });
 function devAbilityChanceBonus(chance) {
     if (!W1_GATES.effect || !S || !Array.isArray(S.devAbilities) || !S.devAbilities.length) return 0;

@@ -11,3 +11,4 @@
 QA1 fix lifeTexture craftCareer + G-04 revert evidence 2026-12-05T11:09:14Z
 W-1 (gates off) + measure w1a/w1 2026-12-05T11:31:01Z
 QA r2 (craftCareer age guard, jobsHeld age guard, docs) 2026-12-05T13:59:23Z
+w1 r3 2026-12-05T16:41:37Z

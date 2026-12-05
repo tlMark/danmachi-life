@@ -38,10 +38,11 @@ test('DA-1·비활성: 실제 데이터(U-D2 미정)에서는 레벨업해도 �
 test('DA-1d 실제 정의 데이터: 5종 이름·한자 분리 표기, 동결, W-1a 수치(행운은 W-2 로 미룸)', () => {
   // W-1a 의도적 시험 변경: 수치 null → DA-4 가중치 · DA-3 자격, blacksmith 표기 단야(DA-1), 행운 deferred 'W-2'
   const T = makeCtx(); const d = T.G('gachaData.devAbilities');
-  check('DA-1d', d.map(x => x.id).join() === 'hunter,blacksmith,mixing,mystery,luck' && d.map(x => x.kanji).join() === '狩人,鍛冶,調合,神秘,幸運'
-    && d.map(x => x.ko).join() === '헌터,단야,조합,신비,행운' && d.map(x => x.weight).join() === '40,40,30,5,'
-    && JSON.stringify(d.map(x => x.eligibility)) === JSON.stringify([{ minLevel: 2, onlyAtLevel: 2, jobs: ['adventurer'] }, { minLevel: 2, jobs: ['blacksmith'] }, { minLevel: 2, jobs: ['healer'] }, { minLevel: 2 }, null])
-    && d[4].deferred === 'W-2' && T.G('Object.isFrozen(gachaData.devAbilities) && gachaData.devAbilities.every(Object.isFrozen) && gachaData.devAbilities.every(x => !x.eligibility || !x.eligibility.jobs || Object.isFrozen(x.eligibility.jobs))'), d);
+  check('DA-1d', d.map(x => x.id).join() === 'hunter,blacksmith,mixing,mystery,resistance,luck' && d.map(x => x.kanji).join() === '狩人,鍛冶,調合,神秘,耐異常,幸運'
+    // 2026-12-05 의도적 변경: 헌터 → 수렵자 · 수렵자 전투 경험 조건 · 내성 추가 · 신비 자격에 학자 표지(scholar)
+    && d.map(x => x.ko).join() === '수렵자,단야,조합,신비,내성,행운' && d.map(x => x.weight).join() === '40,40,30,5,30,'
+    && JSON.stringify(d.map(x => x.eligibility)) === JSON.stringify([{ minLevel: 2, onlyAtLevel: 2, jobs: ['adventurer'], eventsAtLeast: { ids: ['dive1', 'routine', 'minotaur', 'expedition', 'encounter_goliath', 'daedalus_orb', 'floor_boss_upper', 'mid_floor_expedition', 'deep_floor_survey', 'floor_lord_hunt', 'legend_clash'], count: 4 } }, { minLevel: 2, jobs: ['blacksmith'] }, { minLevel: 2, jobs: ['healer'] }, { minLevel: 2, flags: ['scholar'] }, { minLevel: 2, events: ['purple_moth'] }, null])
+    && d[5].deferred === 'W-2' && T.G('Object.isFrozen(gachaData.devAbilities) && gachaData.devAbilities.every(Object.isFrozen) && gachaData.devAbilities.every(x => !x.eligibility || !x.eligibility.jobs || Object.isFrozen(x.eligibility.jobs))'), d);
   check('DA-1e 포괄적 craft 없음', !d.some(x => x.id === 'craft'));
 });
 
