@@ -409,7 +409,7 @@ function getChoiceProbability(chance = {}, extraPower = 0) {
     const statValue = Number.isFinite(Number(rawStat)) ? Number(rawStat) : 0;
     const baseChance = Number.isFinite(Number(chance.p)) ? Number(chance.p) : 0.5;
     const perStat = Number.isFinite(Number(chance.per)) ? Number(chance.per) : 0.005;
-    const computed = baseChance + statValue * perStat;
+    const computed = baseChance + statValue * perStat + devAbilityChanceBonus(chance);   // W-1d: 발전 어빌리티 효과(관문 W1_GATES.effect 꺼지면 0, 파일 끝)
     return Math.min(0.95, Math.max(0.05, Number.isFinite(computed) ? computed : baseChance));
 }
 
@@ -1326,7 +1326,7 @@ function convertExp() {
 // W-D1·W-D2(문안) 미승인 → DEVABIL_TEXT 는 null 이고, null 이면 연표·화면 문구를 남기지 않는다.
 const devAbilityDiagLog = [];        // 발전 어빌리티 전용 진단(S 밖). lifeDigest·RNG 에 관여하지 않으며 복원 대상이 아니다.
 let devAbilityAcquisitionEnabled = false;
-const DEVABIL_TEXT = { acquire: null };
+const DEVABIL_TEXT = { acquire: name => `발전 어빌리티 【${name}】${josa(name, '이가')} 발현했다.`, rankUp: (name, from, to) => `발전 어빌리티 【${name}】의 랭크가 ${from}에서 ${to}${josa(to, '으로로')} 올랐다.` };   // W-1a DA-6(루카 승인 2026-12-05, 게임 고유 문구)
 const DEVABIL_RANKS = ['I', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A', 'S'];
 const DEVABIL_HASH_TAG = 'devability-select-v1';
 function devAbilityDiag(kind, data) { devAbilityDiagLog.push({ kind, at: S ? S.age : null, level: S ? S.level : null, ...(data || {}) }); }
@@ -1334,7 +1334,7 @@ function devAbilityDiag(kind, data) { devAbilityDiagLog.push({ kind, at: S ? S.a
 (function freezeDevAbilityDefs() {
     const defs = gachaData.devAbilities;
     if (!Array.isArray(defs)) return;
-    defs.forEach(d => { if (d && typeof d === 'object') { if (d.source && typeof d.source === 'object') Object.freeze(d.source); if (d.eligibility && typeof d.eligibility === 'object') Object.freeze(d.eligibility); Object.freeze(d); } });
+    defs.forEach(d => { if (d && typeof d === 'object') { if (d.source && typeof d.source === 'object') Object.freeze(d.source); if (d.eligibility && typeof d.eligibility === 'object') { if (Array.isArray(d.eligibility.jobs)) Object.freeze(d.eligibility.jobs); Object.freeze(d.eligibility); } Object.freeze(d); } });
     Object.freeze(defs);
 })();
 // DEV-15: 정의 데이터 검증. 정의 배열 참조 단위로 1회 검증하고 결과를 캐시한다(배열은 동결되어 있어 같은 참조면 내용이 같다).
@@ -1350,9 +1350,9 @@ function validateDevAbilityDefs(defs) {
                 if (!choiceIsPlainObj(d)) { errors.push('def_not_plain:' + i); return; }
                 if (typeof d.id !== 'string' || !d.id) errors.push('id:' + i);
                 else if (ids.has(d.id)) errors.push('dup_id:' + d.id); else ids.add(d.id);
-                if (!Number.isInteger(d.weight) || d.weight < 1) errors.push('weight:' + d.id);
+                if (typeof d.deferred === 'string' && d.deferred) { if (d.weight !== null || d.eligibility !== null) errors.push('deferred_not_null:' + d.id); return; } if (!Number.isInteger(d.weight) || d.weight < 1) errors.push('weight:' + d.id);   // W-1a: 뒤 단계(W-2 행운)로 미룬 정의는 수치 null 이어야 하고 후보에서 빠진다
                 const e = d.eligibility;
-                if (!choiceIsPlainObj(e) || Object.keys(e).join() !== 'minLevel' || !Number.isInteger(e.minLevel) || e.minLevel < 2) errors.push('eligibility:' + d.id);
+                if (!devAbilityEligibilityValid(e)) errors.push('eligibility:' + d.id);   // W-1a DA-3 나: minLevel(필수) · onlyAtLevel · jobs(선택) 만 허용 — 검사 함수는 파일 끝
             });
             const W = defs.reduce((a, d) => a + (d && Number.isInteger(d.weight) ? d.weight : 0), 0);
             if (!(W < 2 ** 31)) errors.push('weight_total');
@@ -1370,7 +1370,7 @@ function devAbilitySeedValid() {
 // ① 후보 생성(순수): 자격(eligibility.minLevel ≤ toLevel), 보유 id 제외. 결과는 id 정렬된 [{ id, weight }].
 function devAbilityCandidates(defs, toLevel) {
     const held = new Set((Array.isArray(S.devAbilities) ? S.devAbilities : []).map(r => r && r.id));
-    return defs.filter(d => !held.has(d.id) && d.eligibility.minLevel <= toLevel).map(d => ({ id: d.id, weight: d.weight }))
+    return defs.filter(d => !d.deferred && !held.has(d.id) && devAbilityEligible(d.eligibility, toLevel)).map(d => ({ id: d.id, weight: d.weight }))   // W-1a: 미룬 정의 제외 · 자격(레벨 + 그 생애 직업 경력, 파일 끝)
         .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 // ② 선택(순수, 결정적): fnv(입력) % W 누적 버킷. Math.random·S 쓰기·진단·연표 없음.
@@ -1396,9 +1396,9 @@ function commitDevAbilityChange(change) {
     if (change.kind === 'acquire') {
         const rec = Object.freeze({ id: change.id, rank: 'I', exp: 0, acquiredAtLevel: S.level, age: S.age });
         nextArr = Object.freeze((Array.isArray(S.devAbilities) ? S.devAbilities : []).slice().concat([rec]));
-    }
+    } else if (change.kind === 'rank_up' && Array.isArray(change.nextArr)) nextArr = Object.freeze(change.nextArr.slice());   // W-1d 랭크 성장: 다음 배열(동결 레코드)을 copy-on-write 로
     const has = k => Object.prototype.hasOwnProperty.call(S, k);
-    const text = change.kind === 'acquire' ? DEVABIL_TEXT.acquire : null;       // W-D2 미승인: null 이면 연표·화면 문구 없음
+    const text = devAbilityChangeText(change);       // W-1a DA-6: 습득 · 랭크 상승 문구(파일 끝). 그 밖의 변경은 null(연표·화면 문구 없음)
     const willSay = typeof text === 'string' && !!text;
     const snap = { abHas: has('devAbilities'), abRef: S.devAbilities, hHas: has('devAbilityHistory'), hRef: S.devAbilityHistory,
         hLen: Array.isArray(S.devAbilityHistory) ? S.devAbilityHistory.length : null, logLen: Array.isArray(S.logHistory) ? S.logHistory.length : null,
@@ -2020,7 +2020,7 @@ function nextYear() {
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
         if (S.age >= 3 && S.age <= 11) recordTalentSign(S.age);   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음)
         markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
-        yearlyActivity();
+        yearlyActivity(); devAbilityYearlyGrowth();   // W-1d: 발전 어빌리티 랭크 성장(관문 W1_GATES.growth 꺼지면 아무것도 안 함, 난수 0)
         if (S.phase > 60) S.hp -= aging.rate;
         else recoverYearly(aging.rate);
         tryRescue();   // 연간 피해 직후, 사망 판정 전에 구조 포션 사용
@@ -2413,7 +2413,7 @@ function endLife() {
     ];
     lines.push(`최고 레벨: ${(S.maxLevel || 0) >= 1 ? 'Lv.' + S.maxLevel : '팔나 없음'}${(S.maxLevel || 0) >= 1 && !hasFalna() ? ' (생애 말 팔나 봉인)' : ''}`);
     if ((S.levelHistory || []).length) lines.push('레벨 이력: ' + S.levelHistory.map(h => h.kind === 'falna' ? `${h.age}세 팔나 취득(Lv.1)` : h.kind === 'falna_again' ? `${h.age}세 팔나 재취득(Lv.${h.to})` : `${h.age}세 Lv.${h.from}→Lv.${h.to}`).join(' · '));
-    if (S.level >= 1) lines.push(abilitySummary);
+    if (S.level >= 1) lines.push(abilitySummary); { const das = devAbilitySummary(S); if (das) lines.push(das); }   // W-1a DA-6: 보유 발전 어빌리티(없으면 줄 없음)
     lines.push('');
     lines.push(`향년 ${S.age}세${S.phase + 2 <= S.age ? ` (체감 ${S.phase}세)` : ''} — ${S.cause}`, `인연 ${S.bond} · 발리스 ${S.valis}`, '');
     lines.push(`소지품: ${S.items && S.items.length ? S.items.map(id => GameCore.Items.label(S, id)).join(', ') : '없음'}`, '', '일생의 업적', milestones);
@@ -2691,3 +2691,88 @@ function renderLifeMap(s) {
     } catch (_) {}
 }
 
+
+// ── W-1 발전 어빌리티(루카 결정 2026-12-05, D-DEVABIL_W1_REQUEST_r1 · DA-1 ~ DA-6, 진행 방식: 관문 끈 채 구현 → 측정 사본 48k → 활성화 · 기준선 한 번에 결정) ──
+// 관문 3개 모두 기본 꺼짐. 꺼진 상태에서는 습득 · 랭크 성장 · 효과가 모두 0 이라 결과 불변(관문 시험 w1_test).
+//   acquire: Lv.2 이상 실제 레벨업 직후 습득(기존 devAbilityAcquisitionEnabled 를 이 관문 값으로 둔다)
+//   growth : 매년 연습 조건을 채우면 exp +1, 누적 exp 로 랭크 I → S(레벨업 때 초기화 안 함). 원작 근거: 21권 691쪽 벨 Lv.5 "행운: F 내성: G 도주: G 연격: I"(랭크가 I 위로 오름). 연습 조건 · 문턱은 게임 고유
+//   effect : 관련 사건의 성공 확률(chance.p)에 랭크 비례 보정 I +1%p ~ S +10%p(게임 고유). 같은 판정의 문턱만 옮기며 난수 호출을 더하지 않는다
+const W1_GATES = { acquire: false, growth: false, effect: false };
+let w1Applied = false;
+function applyW1Gates(G) {
+    if (w1Applied) return; w1Applied = true;
+    for (const k of Object.keys(G)) if (!['acquire', 'growth', 'effect'].includes(k) || typeof G[k] !== 'boolean') throw new Error('W1: 관문 키 · 값 오류 ' + k);
+    devAbilityAcquisitionEnabled = G.acquire === true;
+}
+applyW1Gates(W1_GATES);
+const DEVABIL_JOB_KEYS = Object.freeze(Object.keys(JOB_LABELS).filter(k => k !== 'child' && k !== 'retired'));
+function devAbilityEligibilityValid(e) {
+    if (!choiceIsPlainObj(e)) return false;
+    if (!Object.keys(e).every(k => ['minLevel', 'onlyAtLevel', 'jobs'].includes(k))) return false;
+    if (!Number.isInteger(e.minLevel) || e.minLevel < 2) return false;
+    if ('onlyAtLevel' in e && (!Number.isInteger(e.onlyAtLevel) || e.onlyAtLevel < e.minLevel)) return false;
+    if ('jobs' in e && (!Array.isArray(e.jobs) || !e.jobs.length || new Set(e.jobs).size !== e.jobs.length || !e.jobs.every(j => DEVABIL_JOB_KEYS.includes(j)))) return false;
+    return true;
+}
+// 그 생애에 가졌던 직업(지금 직업 + setJob 직업 변경 기록). 문구를 알아볼 수 없는 기록은 근거 없음으로 뺀다. S 읽기만.
+function devAbilityJobsHeld(s) {
+    const out = new Set(); if (!s) return out;
+    if (typeof s.job === 'string') out.add(s.job);
+    const byLabel = new Map(Object.entries(JOB_LABELS).map(([k, v]) => [v, k]));
+    for (const x of (Array.isArray(s.logHistory) ? s.logHistory : [])) {
+        if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;
+        const m = /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(x.text); if (m && byLabel.has(m[1])) out.add(byLabel.get(m[1]));
+    }
+    return out;
+}
+function devAbilityEligible(e, toLevel) {
+    if (!e || !(e.minLevel <= toLevel)) return false;
+    if (e.onlyAtLevel != null && toLevel !== e.onlyAtLevel) return false;
+    if (Array.isArray(e.jobs)) { const held = devAbilityJobsHeld(S); if (!e.jobs.some(j => held.has(j))) return false; }
+    return true;
+}
+function devAbilityName(id) { const d = (gachaData.devAbilities || []).find(x => x && x.id === id); return d ? d.ko : String(id); }
+function devAbilityChangeText(change) {
+    try {
+        if (change.kind === 'acquire' && typeof DEVABIL_TEXT.acquire === 'function') return DEVABIL_TEXT.acquire(devAbilityName(change.id));
+        if (change.kind === 'acquire' && typeof DEVABIL_TEXT.acquire === 'string' && DEVABIL_TEXT.acquire) return DEVABIL_TEXT.acquire;   // 1단계 시험 호환(합성 고정 문구)
+        if (change.kind === 'rank_up' && typeof DEVABIL_TEXT.rankUp === 'function') return DEVABIL_TEXT.rankUp(devAbilityName(change.id), change.from, change.to);
+    } catch (_) {}
+    return null;
+}
+// 랭크 문턱(누적 exp, 게임 고유): H 2 · G 4 · F 7 · E 10 · D 14 · C 18 · B 23 · A 28 · S 34
+const DEVABIL_RANK_EXP = Object.freeze([0, 2, 4, 7, 10, 14, 18, 23, 28, 34]);
+function devAbilityRankForExp(exp) { let r = 0; for (let i = 0; i < DEVABIL_RANK_EXP.length; i++) if (exp >= DEVABIL_RANK_EXP[i]) r = i; return DEVABIL_RANKS[r]; }
+// 연습 조건(그해, 게임 고유): 헌터 = 지금 모험자 · 단야 = 지금 대장장이 · 조합 = 지금 치유사 · 신비 = 짝수 나이 해마다(느린 성장)
+const DEVABIL_PRACTICE = Object.freeze({
+    hunter: s => s.job === 'adventurer', blacksmith: s => s.job === 'blacksmith', mixing: s => s.job === 'healer', mystery: s => Number.isInteger(s.age) && s.age % 2 === 0
+});
+function devAbilityYearlyGrowth() {
+    if (!W1_GATES.growth || !S || !Array.isArray(S.devAbilities) || !S.devAbilities.length) return;
+    if (!canUseFalna()) return;   // 팔나 봉인 · 없음이면 성장 없음(팔나 상태는 바꾸지 않음)
+    for (const id of S.devAbilities.map(r => r && r.id)) {
+        const arr = S.devAbilities, i = arr.findIndex(r => r && r.id === id); if (i < 0) continue;
+        const rec = arr[i], prac = DEVABIL_PRACTICE[id];
+        if (!prac || !prac(S)) continue;
+        const exp = (Number.isInteger(rec.exp) ? rec.exp : 0) + 1, to = devAbilityRankForExp(exp);
+        const next = arr.slice(); next[i] = Object.freeze({ ...rec, exp, rank: DEVABIL_RANKS.indexOf(to) > DEVABIL_RANKS.indexOf(rec.rank) ? to : rec.rank });
+        if (next[i].rank !== rec.rank) commitDevAbilityChange({ kind: 'rank_up', id, from: rec.rank, to: next[i].rank, nextArr: next });
+        else S.devAbilities = Object.freeze(next);   // exp 만 바뀜: 이력 · 문구 없음(copy-on-write)
+    }
+}
+// 효과 대상 사건(게임 고유): 헌터 = 던전 전투 · 단야 = 단조 · 조합 = 질병 · 신비 = 신성문자 해독
+const DEVABIL_EFFECT_EVENTS = Object.freeze({
+    hunter: Object.freeze(['dive1', 'routine', 'minotaur', 'expedition', 'encounter_goliath', 'daedalus_orb', 'floor_boss_upper', 'mid_floor_expedition', 'deep_floor_survey', 'floor_lord_hunt', 'legend_clash']),
+    blacksmith: Object.freeze(['blacksmith_forge']), mixing: Object.freeze(['sick']), mystery: Object.freeze(['hieroglyph_unlock'])
+});
+function devAbilityChanceBonus(chance) {
+    if (!W1_GATES.effect || !S || !Array.isArray(S.devAbilities) || !S.devAbilities.length) return 0;
+    const ev = S.currentEventId; if (typeof ev !== 'string') return 0;
+    let b = 0;
+    for (const r of S.devAbilities) { const list = r && DEVABIL_EFFECT_EVENTS[r.id]; if (list && list.includes(ev)) b += (DEVABIL_RANKS.indexOf(r.rank) + 1) * 0.01; }
+    return b;
+}
+function devAbilitySummary(s) {
+    const a = s && Array.isArray(s.devAbilities) ? s.devAbilities.filter(r => r && r.id) : [];
+    return a.length ? '발전 어빌리티: ' + a.map(r => `${devAbilityName(r.id)} ${r.rank}`).join(' · ') : null;
+}

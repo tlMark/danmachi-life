@@ -1,0 +1,33 @@
+// W-1 발전 어빌리티 변이 시험: 게임 사본(임시 폴더)에 결함을 하나씩 넣고 w1_test 가 실패하는지 본다. 디스크의 게임 파일은 바꾸지 않는다.
+// 사용: node tests/w1_mutation.js — 모든 변이가 잡히면 종료 코드 0.
+const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
+const root = path.resolve(__dirname, '..');
+const MUT = [
+  ['M1 습득 관문 기본 켜짐', 'script.js', 'const W1_GATES = { acquire: false, growth: false, effect: false };', 'const W1_GATES = { acquire: true, growth: false, effect: false };'],
+  ['M2 효과가 사건을 가리지 않음', 'script.js', 'if (list && list.includes(ev)) b +=', 'if (list) b +='],
+  ['M3 헌터 Lv.2 한정 무시', 'script.js', '    if (e.onlyAtLevel != null && toLevel !== e.onlyAtLevel) return false;\n', ''],
+  ['M4 팔나 봉인에도 성장', 'script.js', '    if (!canUseFalna()) return;   // 팔나 봉인', '    if (false) return;   // 팔나 봉인'],
+  ['M5 랭크 문턱 한 칸 밀림', 'script.js', 'const DEVABIL_RANK_EXP = Object.freeze([0, 2, 4, 7, 10, 14, 18, 23, 28, 34]);', 'const DEVABIL_RANK_EXP = Object.freeze([0, 3, 4, 7, 10, 14, 18, 23, 28, 34]);'],
+  ['M6 직업 경력에 지난 기록을 안 봄', 'script.js', "        const m = /^직업이 (.+)\\(으\\)로 바뀌었다\\.$/.exec(x.text); if (m && byLabel.has(m[1])) out.add(byLabel.get(m[1]));", ''],
+  ['M7 효과 크기 랭크 무관', 'script.js', 'b += (DEVABIL_RANKS.indexOf(r.rank) + 1) * 0.01;', 'b += 0.01;'],
+  // (후보 단계의 !d.deferred 는 이중 방어: 검증이 미룬 정의의 자격을 null 로 강제하므로 자격 판정에서 이미 빠진다 — 등가 변이라 넣지 않음)
+  ['M8 미룬 정의의 수치 검사 생략', 'script.js', "if (d.weight !== null || d.eligibility !== null) errors.push('deferred_not_null:' + d.id); return; }", 'return; }'],
+  ['M9 성장 관문 무시', 'script.js', "if (!W1_GATES.growth || !S ||", "if (!S ||"],
+  ['M10 결과 화면 요약 누락', 'script.js', '{ const das = devAbilitySummary(S); if (das) lines.push(das); }', '']
+];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+let caught = 0;
+for (const [name, file, from, to] of MUT) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'w1mut-'));
+  for (const f of FILES) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+  const p = path.join(dir, file), src = fs.readFileSync(p, 'utf8'), n = src.split(from).length - 1;
+  if (n !== 1) { console.log(`FAIL ${name}: 치환 대상 ${n}회`); fs.rmSync(dir, { recursive: true, force: true }); continue; }
+  fs.writeFileSync(p, src.replace(from, () => to));
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'w1_test.js')], { env: { ...process.env, F1_GAME_ROOT: dir }, encoding: 'utf8' });
+  const res = (r.stdout.match(/RESULT: .*/) || ['(없음: ' + String(r.stderr).split('\n')[0].slice(0, 80) + ')'])[0], killed = r.status !== 0;
+  if (killed) caught++;
+  console.log(`${killed ? 'PASS' : 'FAIL'} ${name}: ${killed ? '잡힘' : '놓침'} — ${res}`);
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+console.log(`RESULT: ${caught === MUT.length ? 'PASS' : 'FAIL'} ${caught}/${MUT.length} (w1_mutation)`);
+process.exitCode = caught === MUT.length ? 0 : 1;

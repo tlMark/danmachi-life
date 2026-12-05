@@ -9,3 +9,4 @@
 2026-12-05 B1a-3(이름 · 삶의 결 · 인생 지도) 확인
 2026-12-05 C8 활성화 · G-04 새 기준선 3a502b8 확인
 QA1 fix lifeTexture craftCareer + G-04 revert evidence 2026-12-05T11:09:14Z
+W-1 (gates off) + measure w1a/w1 2026-12-05T11:31:01Z

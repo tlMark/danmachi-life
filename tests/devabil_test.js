@@ -32,12 +32,16 @@ test('DA-1·비활성: 실제 데이터(U-D2 미정)에서는 레벨업해도 �
   check('DA-1a 기본 비활성', T.G('devAbilityAcquisitionEnabled') === false);
   const r = T.G('tryLevelUp()');
   check('DA-1b 레벨업은 그대로(Lv.2) · 습득 0 · 이력 0 · 진단 0 · 난수 0', r === true && s.level === 2 && s.devAbilities.length === 0 && s.devAbilityHistory.length === 0 && T.G('devAbilityDiagLog.length') === 0 && T.calls() === c0);
-  check('DA-1c 실제 정의 데이터는 수치 미정이라 검증 실패(활성화해도 fail-closed 될 상태)', T.G('validateDevAbilityDefs(gachaData.devAbilities).ok') === false);
+  // W-1a(루카 결정 2026-12-05) 의도적 시험 변경: 실제 정의에 가중치 · 자격이 들어가 검증을 통과한다. 습득은 W1_GATES.acquire(기본 꺼짐)로만 켠다(DA-1a · 1b 그대로).
+  check('DA-1c 실제 정의 데이터 검증 통과(W-1a) · 관문 꺼짐', T.G('validateDevAbilityDefs(gachaData.devAbilities).ok') === true && T.G('W1_GATES.acquire') === false, T.G('validateDevAbilityDefs(gachaData.devAbilities).errors'));
 });
-test('DA-1d 실제 정의 데이터: 5종 이름·한자 분리 표기, 동결, 수치 null', () => {
+test('DA-1d 실제 정의 데이터: 5종 이름·한자 분리 표기, 동결, W-1a 수치(행운은 W-2 로 미룸)', () => {
+  // W-1a 의도적 시험 변경: 수치 null → DA-4 가중치 · DA-3 자격, blacksmith 표기 단야(DA-1), 행운 deferred 'W-2'
   const T = makeCtx(); const d = T.G('gachaData.devAbilities');
   check('DA-1d', d.map(x => x.id).join() === 'hunter,blacksmith,mixing,mystery,luck' && d.map(x => x.kanji).join() === '狩人,鍛冶,調合,神秘,幸運'
-    && d.every(x => x.weight === null && x.eligibility === null) && T.G('Object.isFrozen(gachaData.devAbilities) && gachaData.devAbilities.every(Object.isFrozen)'));
+    && d.map(x => x.ko).join() === '헌터,단야,조합,신비,행운' && d.map(x => x.weight).join() === '40,40,30,5,'
+    && JSON.stringify(d.map(x => x.eligibility)) === JSON.stringify([{ minLevel: 2, onlyAtLevel: 2, jobs: ['adventurer'] }, { minLevel: 2, jobs: ['blacksmith'] }, { minLevel: 2, jobs: ['healer'] }, { minLevel: 2 }, null])
+    && d[4].deferred === 'W-2' && T.G('Object.isFrozen(gachaData.devAbilities) && gachaData.devAbilities.every(Object.isFrozen) && gachaData.devAbilities.every(x => !x.eligibility || !x.eligibility.jobs || Object.isFrozen(x.eligibility.jobs))'), d);
   check('DA-1e 포괄적 craft 없음', !d.some(x => x.id === 'craft'));
 });
 

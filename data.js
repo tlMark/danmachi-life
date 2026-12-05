@@ -47,14 +47,19 @@ const gachaData = {
         { id: "hestia", label: "헤스티아 파밀리아", weight: 1, kind: "canon", official: true, desc: "변변한 홈조차 없었으나, 놀라운 성장을 기록하며 기적을 써내려가는 파밀리아." }
     ],
     // F1D4A D-DEVABIL 1단계(설계 r3): 발전 어빌리티 정의(정적, 로드 시 동결). 이름의 근거는 항목별 관리(모두 "조사 보고 기재 — 원작 출처 검증 대기").
-    //   weight·eligibility 는 U-D2(후보 자격·가중치) 미정 → null. null 인 동안 습득은 비활성(script.js devAbilityAcquisitionEnabled)이며 수치를 임의로 정하지 않는다.
+    //   (1단계 당시) weight·eligibility 는 U-D2 미정 → null 이었다.
+    // W-1a(루카 결정 2026-12-05, D-DEVABIL_W1_REQUEST_r1 DA-1 · DA-2 가 · DA-3 나 · DA-4): 4종에 가중치 · 자격(레벨 + 그 생애의 직업 경력)을 넣는다.
+    //   수치 · 자격 규칙은 모두 게임 고유 규칙(원작 수치 아님). 습득 자체는 script.js W1_GATES.acquire(기본 꺼짐)가 켤 때만 일어난다.
+    //   DA-1: blacksmith 표기 대장장이 → 단야(게임 안 다른 문구와 통일). 헌터 · 신비 · 행운은 한국어판 표기 확인 전 유지.
+    //   행운: W-2(행운) 단계에서 켠다 → deferred 'W-2' 인 동안 후보 · 검증에서 빠진다(weight · eligibility null 유지).
+    //   원작 근거(루카 제공 한국어판 21권 691쪽 스테이터스): 벨 Lv.5 발전 어빌리티 "행운: F 내성: G 도주: G 연격: I" — 발전 어빌리티 랭크가 I 위로 오른다.
     //   행운: 원작 근거 범위 = 본편 3권 에필로그 ~ 4권 1장(교회 스테이터스 갱신 장면), 페이지·전자판 위치·원문 인용 미확인. 확률 배율은 원작 수치 미확인.
     devAbilities: [
-        { id: "hunter", ko: "헌터", kanji: "狩人", rarity: "common", weight: null, eligibility: null, source: { name: "검증 대기", effect: "미정(1차 효과 없음)" } },
-        { id: "blacksmith", ko: "대장장이", kanji: "鍛冶", rarity: "common", weight: null, eligibility: null, source: { name: "검증 대기", effect: "미정(1차 효과 없음)" } },
-        { id: "mixing", ko: "조합", kanji: "調合", rarity: "common", weight: null, eligibility: null, source: { name: "검증 대기(보유자·최초 습득 레벨 검증 대기)", effect: "미정(1차 효과 없음)" } },
-        { id: "mystery", ko: "신비", kanji: "神秘", rarity: "rare", weight: null, eligibility: null, source: { name: "검증 대기", effect: "미정(1차 효과 없음)" } },
-        { id: "luck", ko: "행운", kanji: "幸運", rarity: "very_rare", weight: null, eligibility: null, source: { name: "검증 대기(본편 3권 에필로그~4권 1장, 위치·원문 미확인)", effect: "정성적 서술만, 원작 수치 미확인" } }
+        { id: "hunter", ko: "헌터", kanji: "狩人", rarity: "common", weight: 40, eligibility: { minLevel: 2, onlyAtLevel: 2, jobs: ["adventurer"] }, source: { name: "검증 대기(한국어판 표기 헌터/사냥꾼 확인 전)", effect: "던전 전투 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
+        { id: "blacksmith", ko: "단야", kanji: "鍛冶", rarity: "common", weight: 40, eligibility: { minLevel: 2, jobs: ["blacksmith"] }, source: { name: "검증 대기", effect: "단조 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
+        { id: "mixing", ko: "조합", kanji: "調合", rarity: "common", weight: 30, eligibility: { minLevel: 2, jobs: ["healer"] }, source: { name: "원작 4권 나자 Lv.2 조합(루카 스크린샷 메모, 쪽 미기재)", effect: "질병 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
+        { id: "mystery", ko: "신비", kanji: "神秘", rarity: "rare", weight: 5, eligibility: { minLevel: 2 }, source: { name: "검증 대기", effect: "신성문자 해독 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
+        { id: "luck", ko: "행운", kanji: "幸運", rarity: "very_rare", weight: null, eligibility: null, deferred: "W-2", source: { name: "원작 21권 691쪽 벨 행운 F(루카 제공) · 습득 장면 3권 에필로그~4권 1장(위치·원문 미확인)", effect: "정성적 서술만, 원작 수치 미확인(W-2 에서 정함)" } }
     ],
     talents: [
         { id: "none", label: "무재능", weight: 400, desc: "팔나를 받아도 타고난 마법이나 스킬이 발현되지 않는 평범한 그릇. 다만 마도서 같은 계기로 뒤늦게 마법을 얻는 길은 남아 있다." },
