@@ -20,6 +20,9 @@ const MUT = [
   ['M14 내성 사건 경험 조건 무시', 'script.js', "    if (Array.isArray(e.events) && !e.events.some(", "    if (false && Array.isArray(e.events) && !e.events.some("],
   ['M15 전투 횟수에 음수를 그대로 더함', 'script.js', "Math.max(0, Number(S.eventCounts[id]))", "Number(S.eventCounts[id])"],
   ['M16 신비 학자 표지 조건 무시', 'script.js', "    if (Array.isArray(e.flags) && !e.flags.every(", "    if (false && Array.isArray(e.flags) && !e.flags.every("],
+  ['M18 신비 발현 확률 무시', 'script.js', "    if (p == null) return true;\n", "    return true;\n"],
+  ['M19 신비 성장 2년 주기로 돌아감', 'script.js', "s.age % 4 === 0", "s.age % 2 === 0"],
+  ['M20 발현 확률 범위 검사 생략', 'script.js', "e.chancePermille < 1 || e.chancePermille > 999", "false"],
   ['M10 결과 화면 요약 누락', 'script.js', '{ const das = devAbilitySummary(S); if (das) lines.push(das); }', '']
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

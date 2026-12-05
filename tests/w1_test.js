@@ -10,10 +10,12 @@ const J = v => JSON.stringify(v);
 const GATE_LINE = 'const W1_GATES = { acquire: false, growth: false, effect: false };';
 const on = (a = true, g = true, e = true) => ({ patch: [['script.js', GATE_LINE, `const W1_GATES = { acquire: ${a}, growth: ${g}, effect: ${e} };`]] });
 // 합성 상태: 팔나 보유 Lv.N, 레벨업 조건(위업 ≥ 레벨, 능력치 하나 ≥ 500)
+const MYSTERY_SEED = "(() => { const d = gachaData.devAbilities.find(x => x.id === 'mystery'); for (let k = 0; k < 1000000; k++) { S.lineageSeed = k; if (devAbilityChanceOk(d, 2) && devAbilityChanceOk(d, 3)) return k; } throw new Error('no seed'); })()";
 function falnaAt(T, level = 1, age = 20, job = 'adventurer') {
   T.G('startLife()'); const s = T.S(); setAge(s, age); s.hp = 100; s.pendingFollowup = null; s.currentEventId = null; T.G("$('choices').innerHTML = ''");
   if (!s.flags.includes('falna')) s.flags.push('falna');
   if (!s.flags.includes('scholar')) s.flags.push('scholar');   // 2026-12-05 신비 자격 표지(신성문자 학자)를 준 합성 상태 — 표지 없는 경우는 W1-11
+  T.G(MYSTERY_SEED);   // 2026-12-05 신비 1% 발현(chancePermille)을 Lv.2 · Lv.3 승급에서 통과하는 가계 시드로 맞춘 합성 상태 — 통과 못 하는 경우는 W1-12
   s.falnaState = 'active'; s.level = level; s.feat = 50; s.abil = { str: 600, vit: 0, dex: 0, agi: 0, mag: 0 };
   T.G(`setJob(${J(job)})`);
   return s;
@@ -84,7 +86,7 @@ test('W1-5 [합성 · 관문 growth 켬] 랭크 성장: 연습한 해 exp +1 · 
   const V = makeCtx(on(false, true, false)); falnaAt(V, 2, 30, 'blacksmith'); give(V, 'blacksmith'); V.G("S.falnaState = 'sealed'"); const b2 = J(V.S()); V.G('devAbilityYearlyGrowth()');
   check('W1-5g 팔나 봉인: 성장 0 · 팔나 상태 그대로', J(V.S()) === b2 && V.S().falnaState === 'sealed');
   const M = makeCtx(on(false, true, false)); falnaAt(M, 2, 31, 'merchant'); give(M, 'mystery'); M.G('devAbilityYearlyGrowth()'); const odd = M.S().devAbilities[0].exp; M.G('S.age = 32'); M.G('devAbilityYearlyGrowth()');
-  check('W1-5h 신비: 짝수 나이 해만 exp +1', odd === 0 && M.S().devAbilities[0].exp === 1);
+  check('W1-5h 신비: 31세 0 · 32세 +1(4년 주기, W1-12h)', odd === 0 && M.S().devAbilities[0].exp === 1);
   check('W1-5i 문턱 표(2026-12-05 약 2.5배 재조정): H 5 · G 10 · F 17 · E 25 · D 35 · C 45 · B 57 · A 70 · S 85', J([0, 4, 5, 10, 17, 25, 35, 45, 57, 70, 85, 99].map(x => T.G(`devAbilityRankForExp(${x})`))) === J(['I', 'I', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'S']));
 });
 
@@ -143,7 +145,7 @@ test('W1-8 [합성] 결과 화면: 보유자만 "발전 어빌리티:" 줄', () 
 // ChatGPT 1차 재검수(2026-12-05) 수정 3: DA-3 '그 생애의 경험' = 그 직업을 가진 적이 있음(A, 근속 기준 없음 — 원 결정 문구 대조는 보고서). 비정상 이력이 자격을 주지 않는지.
 test('W1-9 [합성] 직업 이력 경계: 복귀 · 나이 역전 · 같은 나이 · 누락 · 재취업 · 불일치 · 근거 없는 기록', () => {
   const JL = (age, label) => ({ age, type: 'job', text: `직업이 ${label}(으)로 바뀌었다.` });
-  const held = (job, age, logs) => { const T = makeCtx(on(true, false, false)); T.G('startLife()'); T.G(`S.job = ${J(job)}; S.age = ${age}; S.logHistory = ${J(logs)}; S.eventCounts.dive1 = 4; S.flags.push('scholar')`); const b = T.G('JSON.stringify(S)'), c0 = T.calls(); const h = T.G('[...devAbilityJobsHeld(S)].sort()'); const c = T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(x => x.id)'); return { h: h.join(), c: c.join(), same: b === T.G('JSON.stringify(S)'), rng0: T.calls() === c0 }; };
+  const held = (job, age, logs) => { const T = makeCtx(on(true, false, false)); T.G('startLife()'); T.G(`S.job = ${J(job)}; S.age = ${age}; S.logHistory = ${J(logs)}; S.eventCounts.dive1 = 4; S.flags.push('scholar')`); T.G(MYSTERY_SEED); const b = T.G('JSON.stringify(S)'), c0 = T.calls(); const h = T.G('[...devAbilityJobsHeld(S)].sort()'); const c = T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(x => x.id)'); return { h: h.join(), c: c.join(), same: b === T.G('JSON.stringify(S)'), rng0: T.calls() === c0 }; };
   const r = [];
   const a = held('blacksmith', 40, [JL(15, '대장장이'), JL(20, '모험자'), JL(30, '대장장이')]); r.push(a);
   check('W1-9a 같은 직업 복귀: 대장장이 · 모험자 → 단야 · 헌터 · 신비', a.h === 'adventurer,blacksmith' && a.c === 'blacksmith,hunter,mystery', a);
@@ -199,6 +201,25 @@ test('W1-11 [합성 · 관문 acquire 켬] 신비 자격 표지 · 후보 없음
   for (const [n, e] of [['flags 빈 배열', { minLevel: 2, flags: [] }], ['flags 중복', { minLevel: 2, flags: ['scholar', 'scholar'] }], ['flags 문자열 아님', { minLevel: 2, flags: [1] }], ['flags 배열 아님', { minLevel: 2, flags: 'scholar' }]])
     check('W1-11e 잘못된 자격 → 검증 실패: ' + n, V.G(`devAbilityEligibilityValid(${J(e)})`) === false);
   check('W1-11f 실제 신비 정의: flags ["scholar"] 동결', V.G("(() => { const d = gachaData.devAbilities.find(x => x.id === 'mystery'); return JSON.stringify(d.eligibility.flags) === '[\"scholar\"]' && Object.isFrozen(d.eligibility.flags); })()") === true);
+});
+
+// 2026-12-05 루카: 신비는 "진짜 엄청 낮은 확률" — 승급마다 1%(chancePermille 10, 결정적 해시) · 성장 4년에 한 번(게임 고유)
+test('W1-12 [합성] 신비 발현 확률 · 성장 주기', () => {
+  const T = makeCtx(on(true, false, false)); falnaAt(T, 1, 25, 'merchant');
+  const fail = T.G("(() => { const d = gachaData.devAbilities.find(x => x.id === 'mystery'); for (let k = 0; k < 100000; k++) { S.lineageSeed = k; if (!devAbilityChanceOk(d, 2)) return k; } return -1; })()");
+  check('W1-12a 확률 통과 못 하는 시드: 학자 상인이어도 후보 없음', fail >= 0 && T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(c => c.id)').join() === '');
+  const c0 = T.calls(), b = T.G('JSON.stringify(S)');
+  const n = T.G("(() => { const d = gachaData.devAbilities.find(x => x.id === 'mystery'), keep = S.lineageSeed; let n = 0; for (let k = 0; k < 20000; k++) { S.lineageSeed = k; if (devAbilityChanceOk(d, 2)) n++; } S.lineageSeed = keep; return n; })()");
+  check('W1-12b 시드 2만 개 중 통과 비율 약 1%(0.7% ~ 1.3%)', n >= 140 && n <= 260, n);
+  check('W1-12c 판정은 난수 0 · S 그대로', T.calls() === c0 && T.G('JSON.stringify(S)') === b);
+  check('W1-12d 확률 키 없는 정의는 언제나 통과', T.G("devAbilityChanceOk(gachaData.devAbilities.find(x => x.id === 'blacksmith'), 2)") === true);
+  T.G("S.lineageSeed = -1"); check('W1-12e 가계 시드가 비정상이면 신비 확률 판정 실패', T.G("devAbilityChanceOk(gachaData.devAbilities.find(x => x.id === 'mystery'), 2)") === false);
+  const V = makeCtx();
+  for (const [nm, e] of [['chancePermille 0', { minLevel: 2, chancePermille: 0 }], ['chancePermille 1000', { minLevel: 2, chancePermille: 1000 }], ['chancePermille 소수', { minLevel: 2, chancePermille: 1.5 }], ['chancePermille 문자', { minLevel: 2, chancePermille: '10' }]])
+    check('W1-12f 잘못된 자격 → 검증 실패: ' + nm, V.G(`devAbilityEligibilityValid(${J(e)})`) === false);
+  check('W1-12g 실제 신비 정의: chancePermille 10', V.G("gachaData.devAbilities.find(x => x.id === 'mystery').eligibility.chancePermille") === 10);
+  const M = makeCtx(on(false, true, false)); falnaAt(M, 2, 30, 'merchant'); give(M, 'mystery'); M.G('devAbilityYearlyGrowth()'); const e30 = M.S().devAbilities[0].exp; M.G('S.age = 32'); M.G('devAbilityYearlyGrowth()');
+  check('W1-12h 신비 성장: 4의 배수 나이 해만 exp +1(30세 0 · 32세 1)', e30 === 0 && M.S().devAbilities[0].exp === 1);
 });
 
 R.finish('w1_test');

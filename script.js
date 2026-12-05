@@ -1370,7 +1370,7 @@ function devAbilitySeedValid() {
 // ① 후보 생성(순수): 자격(eligibility.minLevel ≤ toLevel), 보유 id 제외. 결과는 id 정렬된 [{ id, weight }].
 function devAbilityCandidates(defs, toLevel) {
     const held = new Set((Array.isArray(S.devAbilities) ? S.devAbilities : []).map(r => r && r.id));
-    return defs.filter(d => !d.deferred && !held.has(d.id) && devAbilityEligible(d.eligibility, toLevel)).map(d => ({ id: d.id, weight: d.weight }))   // W-1a: 미룬 정의 제외 · 자격(레벨 + 그 생애 직업 경력, 파일 끝)
+    return defs.filter(d => !d.deferred && !held.has(d.id) && devAbilityEligible(d.eligibility, toLevel) && devAbilityChanceOk(d, toLevel)).map(d => ({ id: d.id, weight: d.weight }))   // W-1a: 미룬 정의 제외 · 자격(레벨 + 그 생애 직업 경력, 파일 끝)
         .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 // ② 선택(순수, 결정적): fnv(입력) % W 누적 버킷. Math.random·S 쓰기·진단·연표 없음.
@@ -2708,7 +2708,8 @@ applyW1Gates(W1_GATES);
 const DEVABIL_JOB_KEYS = Object.freeze(Object.keys(JOB_LABELS).filter(k => k !== 'child' && k !== 'retired'));
 function devAbilityEligibilityValid(e) {
     if (!choiceIsPlainObj(e)) return false;
-    if (!Object.keys(e).every(k => ['minLevel', 'onlyAtLevel', 'jobs', 'events', 'eventsAtLeast', 'flags'].includes(k))) return false;
+    if (!Object.keys(e).every(k => ['minLevel', 'onlyAtLevel', 'jobs', 'events', 'eventsAtLeast', 'flags', 'chancePermille'].includes(k))) return false;
+    if ('chancePermille' in e && (!Number.isInteger(e.chancePermille) || e.chancePermille < 1 || e.chancePermille > 999)) return false;   // 발현 확률(천분율, 1~999) — 결정적 해시, 난수 호출 없음
     if ('flags' in e && (!Array.isArray(e.flags) || !e.flags.length || new Set(e.flags).size !== e.flags.length || !e.flags.every(f => typeof f === 'string' && /^[a-z_]+$/.test(f)))) return false;   // 신비: 그 생애에 얻은 표지(예: scholar = 신성문자를 읽음), 게임 고유 조건
     if ('eventsAtLeast' in e) { const q = e.eventsAtLeast; if (!choiceIsPlainObj(q) || Object.keys(q).sort().join() !== 'count,ids' || !Number.isInteger(q.count) || q.count < 1 || !Array.isArray(q.ids) || !q.ids.length || new Set(q.ids).size !== q.ids.length || !q.ids.every(id => typeof id === 'string' && EVENTS.some(x => x.id === id))) return false; }   // 수렵자 전투 경험(루카 결정 2026-12-05)
     if ('events' in e && (!Array.isArray(e.events) || !e.events.length || new Set(e.events).size !== e.events.length || !e.events.every(id => typeof id === 'string' && EVENTS.some(x => x.id === id)))) return false;   // 2권 26쪽 내성: 그 생애에 겪은 사건(사건 표에 있는 id 만)
@@ -2753,7 +2754,7 @@ const DEVABIL_RANK_EXP = Object.freeze([0, 5, 10, 17, 25, 35, 45, 57, 70, 85]); 
 function devAbilityRankForExp(exp) { let r = 0; for (let i = 0; i < DEVABIL_RANK_EXP.length; i++) if (exp >= DEVABIL_RANK_EXP[i]) r = i; return DEVABIL_RANKS[r]; }
 // 연습 조건(그해, 게임 고유): 수렵자 = 지금 모험자 · 내성 = 지금 모험자 · 단야 = 지금 대장장이 · 조합 = 지금 치유사 · 신비 = 짝수 나이 해마다(느린 성장)
 const DEVABIL_PRACTICE = Object.freeze({
-    hunter: s => s.job === 'adventurer', resistance: s => s.job === 'adventurer', blacksmith: s => s.job === 'blacksmith', mixing: s => s.job === 'healer', mystery: s => Number.isInteger(s.age) && s.age % 2 === 0
+    hunter: s => s.job === 'adventurer', resistance: s => s.job === 'adventurer', blacksmith: s => s.job === 'blacksmith', mixing: s => s.job === 'healer', mystery: s => Number.isInteger(s.age) && s.age % 4 === 0
 });
 function devAbilityYearlyGrowth() {
     if (!W1_GATES.growth || !S || !Array.isArray(S.devAbilities) || !S.devAbilities.length) return;
@@ -2783,4 +2784,15 @@ function devAbilityChanceBonus(chance) {
 function devAbilitySummary(s) {
     const a = s && Array.isArray(s.devAbilities) ? s.devAbilities.filter(r => r && r.id) : [];
     return a.length ? '발전 어빌리티: ' + a.map(r => `${devAbilityName(r.id)} ${r.rank}`).join(' · ') : null;
+}
+
+// 2026-12-05 루카: 신비는 조건·효과가 불명료하니 "진짜 엄청 낮은 확률"로만 발현. 자격 키 chancePermille(천분율)을
+// 결정적 해시(가계 시드 · 승급 레벨 · id)로 판정한다 — Math.random 호출 없음, S 쓰기 없음. 수치는 게임 고유.
+const DEVABIL_CHANCE_TAG = 'devability-chance-v1';
+function devAbilityChanceOk(d, toLevel) {
+    const p = d && d.eligibility && d.eligibility.chancePermille;
+    if (p == null) return true;
+    if (!S || !devAbilitySeedValid()) return false;
+    const h = GameCore.Lineage.fnv(2166136261, JSON.stringify([DEVABIL_CHANCE_TAG, S.lineageSeed, toLevel, d.id])) >>> 0;
+    return h % 1000 < p;
 }
