@@ -125,6 +125,12 @@ const FAMILIA_SITES = Object.freeze({
     hephaestus: Object.freeze([Object.freeze({ siteId: 'babel_shop', region: 'orario', kind: 'shop', label: '바벨의 헤파이스토스 파밀리아 무구점', grade: '원작 장면(루카 제공 한국어판 스크린샷 2026-12-04 · 쪽 미기재: 2권 바벨 상층의 【헤파이스토스 파밀리아】 매장 · 말단 기술자 작품 진열 · 깡총이 Mk.II 9,900발리스 구매 · 4권 「처음으로 【헤파이스토스 파밀리아】의 가게를 찾아갔던 날」)' }),
         Object.freeze({ siteId: 'northeast_workshops', region: 'orario', kind: 'workshop', label: '북동쪽 공업 구역의 헤파이스토스 파밀리아 공방', grade: '원작 장면(루카 제공 한국어판 4권 스크린샷 2026-12-04 · 쪽 미기재: 「우리는 지금 북동쪽 메인 스트리트를 걷고 있다」 · 「마석제품은 이곳 북동쪽 거리에서 만들어진다」 · 「【헤파이스토스 파밀리아】는 이 공업지대를 이용해 단원을 위한 공방을 수없이 마련해놓았다」)' })])
 });
+// C8 2단계(설계 C8_FACILITY_DESIGN_r1 §5-2 · §5-3): 문구가 그 파밀리아의 가게 · 대장장이를 직접 말하는 사건에 atFamiliaSiteOf 를 붙인다.
+//   결과가 바뀌는 데이터라 script.js 의 C8_GATES.familiaSites 를 켤 때만 applyC8Gates() 가 EVENTS 에 반영한다. 꺼져 있으면 EVENTS 는 이전과 바이트 같다.
+//   magic_sword_crozzo(판매자 불명) · buy_elemental_cloth(바벨 구매, 파밀리아 불명)는 시설 근거가 없어 넣지 않는다.
+const C8_DATA = Object.freeze({
+    familiaSiteTargets: Object.freeze([Object.freeze(['buy_dual_potion', 'miach']), Object.freeze(['buy_pyonkichi', 'hephaestus']), Object.freeze(['craft_drop_weapon', 'hephaestus'])])
+});
 // true = v1.7.1 방식(출생 직후 자녀가 부모 소속으로 즉시 입단·팔나 0세). false(기본) = 부모 소속과 자녀 입단을 분리.
 const NEWBORN_MEMBERSHIP = (typeof globalThis !== 'undefined' && globalThis.__NEWBORN_MEMBERSHIP) || false;
 

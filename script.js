@@ -1070,6 +1070,22 @@ function applyP3N1Gates(G = P3N1_GATES) {
     return true;
 }
 if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();
+// ── C8 2단계(설계 C8_FACILITY_DESIGN_r1 §5-2): 결과가 바뀌는 관문. 활성화 승인 전까지 끈다. 시험 · 48k 측정 사본에서만 켠다. ──
+//   familiaSites: events.js C8_DATA.familiaSiteTargets 의 사건(듀얼 포션 · 깡총이 · 드롭 무기)에 atFamiliaSiteOf 를 붙인다(현재 위치에 그 파밀리아 시설이 있을 때만).
+const C8_GATES = { familiaSites: false };
+let c8Applied = false;
+function applyC8Gates(G = C8_GATES) {
+    if (c8Applied) return false;
+    c8Applied = true;
+    if (G.familiaSites) for (const [id, fam] of C8_DATA.familiaSiteTargets) {
+        const e = EVENTS.find(x => x.id === id);
+        if (!e) throw new Error('C8: 사건 없음 ' + id);
+        if (!Object.prototype.hasOwnProperty.call(FAMILIA_SITES, fam)) throw new Error('C8: 시설 없는 파밀리아 ' + fam);
+        e.cond.atFamiliaSiteOf = fam;
+    }
+    return true;
+}
+if (Object.values(C8_GATES).some(Boolean)) applyC8Gates();
 // F1-d4a 퇴직금 고정액(C31). **액수는 사용자 미결** — 숫자가 정해지기 전에는 null 로 두고 지급하지 않는다(임의 금액 금지).
 const SEVERANCE_AMOUNT = null;
 // ── F1D4A P4(F-A2, D-REGION §8.5.2~§8.5.4): 오라리오 소재 파밀리아 입단 성공 직후의 이주 선택. ──
