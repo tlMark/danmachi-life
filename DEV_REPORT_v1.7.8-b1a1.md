@@ -101,7 +101,7 @@
 | `node logs/v178_f1/tools/digest10.js` + `tests/digest10_strict.js` | 실제 생애 10구성 | 로컬 | STRICT PASS 10/10 |
 | linux-verify run48k | 실제 생애 48,000 | CI ubuntu-24.04 · Node v22.23.4 | 32/32 기준선 일치 |
 | `node tests/b1a_hint_test.js` | 정적 · 합성 | 로컬 | 27/27 exit 0 |
-| `node tests/b1a_speed_test.js` | 정적 · 합성 · 실제 진행(B1S-6) | 로컬 | 27/27 exit 0 |
+| `node tests/b1a_speed_test.js` | 정적 · 합성 · 실제 진행(B1S-6) | 로컬 | 27/27 exit 0 — 로그 `logs/v178_b1a/b1a_speed_test_with_B1S6.log`(B1S-6 포함 최종 소스), 재실행 `logs/v178_b1a/qa1_fix/b1a_speed_test.log`. `logs/v178_b1a/b1a3/b1a_speed_test.log`(24/24)는 B1S-6 추가 전 판의 기록(§4b) |
 | `node tests/b1a_life_test.js` | 정적 · 합성 | 로컬 | 29/29 exit 0 |
 | `node tests/b1a_*_mutation.js` | 변이 | 로컬 | 8/8 · 7/7 · 9/9 exit 0 |
 | `node tests/b1a_browser_test.js` (BROWSER_LOAD=file / inline) | Chromium 합성 표시 + 실제 클릭 | 로컬 Chromium 158.0.8127.88 | 17/17 · 17/17 exit 0 |
@@ -121,8 +121,53 @@
 7. 저장소 실패 내성: 읽기 실패 = 켜짐(B1H-4f), inline 에서도 동작(B1B-5).
 8. Mock DOM 과 실제 Chromium 을 따로 시험했다.
 9. 기존 파일 삭제 · 축약 없음. 기존 시험 · 기준선 파일 미변경.
-10. 남은 것: B1a 나머지(#7 속도 · 일시정지 · #25 이름 짓기 · #13 삶의 결 · #31 인생 지도). 판정 선택지가 성공 · 실패 모두 같은 방향일 때(예: 감기 "그냥 버틴다" 체력↓ / 체력↓) 크기 차이는 숫자를 숨기는 규칙상 보이지 않는다.
+10. 남은 것: ~~B1a 나머지(#7 속도 · 일시정지 · #25 이름 짓기 · #13 삶의 결 · #31 인생 지도).~~ (정정 2026-12-05, ChatGPT 참고 3: 이 문구는 B1a-1 단계에서 쓴 것이다. #7 은 B1a-2, #25 · #13 · #31 은 B1a-3 에서 구현 완료 — §1a · §1b. B1a 화면 기능 6개는 모두 구현됨.) 판정 선택지가 성공 · 실패 모두 같은 방향일 때(예: 감기 "그냥 버틴다" 체력↓ / 체력↓) 크기 차이는 숫자를 숨기는 규칙상 보이지 않는다.
 
 ## 6. 검수 상태
 
 - ChatGPT 1차: 미검수(C8 2단계 검수 때 B1a 는 보고서 · CI 로그 확인 전까지 미검수로 판정됨, 이번에 제출) · Codex: 미요청
+
+## 4b. ChatGPT 1차(C8 활성화 + B1a, 2026-12-05) 반영
+
+판정: 1차 통과 · 차단 0 · 수정 1 · 참고 3.
+
+### 수정 1 — 삶의 결 은퇴자 손 점수
+
+- 문제: `lifeTexture()` 가 은퇴자이고 직업 기록이 하나라도 있으면 `나이 − jobSince` 로 근속을 셌다. `setJob()` 은 직업이 바뀔 때 `jobSince = S.age` 로 두므로 은퇴자의 jobSince 는 은퇴 시점 → 은퇴 뒤 지낸 기간이 근속이 되고, 전직 모험자도 손 점수를 받았다.
+- 수정: `craftCareer(s)`(script.js 끝, S 읽기만) 를 새로 두고 `setJob` 이 남기는 직업 변경 기록(type 'job', kind 없음, 문구 "직업이 {이름}(으)로 바뀌었다.")으로 구간을 되살린다. 손 직업(CRAFT_JOBS) 구간만 더하고, 은퇴 · 모험자 · 서포터 구간은 더하지 않는다. 지금 직업이 손 직업이면 이전과 같이 `나이 − jobSince`. 문구를 알아볼 수 없거나 나이가 이상한 기록, 고용 종료 기록(kind 있음)은 근거 없음 → 더하지 않는다. 마지막 기록이 지금 직업이 아니면(은퇴 기록 누락) jobSince 까지만 센다. 이유 줄은 가장 오래 한 손 직업과 햇수("대장장이의 길을 걸었다 · 40년").
+- 점수 규칙: 손 경력이 있으면 2 + min(3, ⌊손 경력 햇수 / 10⌋). 기준은 게임 고유(원작 설정 아님).
+- 시험(b1a_life_test 44/44, 이전 29 + 15):
+  - [합성 · 실제 setJob] B1L-6a 모험자 → 은퇴 · 6b 서포터 → 은퇴 · 6c 대장장이 40년 → 은퇴(40년, 은퇴 24년 제외) · 6d 은퇴 뒤 1년과 82년이 같은 점수 · 6e 손 · 모험자 · 손 혼합 · 6f 지금 손 직업(이전과 같음) · 6g 모험자 → 은퇴 → 서포터 → 은퇴 · 6h 모든 경우 S 변경 0 · 주 난수 0 · 6i 근거 없는 기록 · 6j 은퇴 기록 누락.
+  - [실제 생애] B1L-7 시드 1~40 시험 주행기 완주(40/40, 은퇴자로 끝난 생애 37): 은퇴자 손 경력 ≤ 은퇴 전 손 직업 기간 · ≤ 은퇴 나이, 분류 S 변경 0 · 난수 0.
+- 변이(b1a_life_mutation 14/14, 이전 9 + 5): M10 수정 전 로직 복원 · M11 은퇴 구간 더함 · M12 고용 종료 기록 셈 · M13 마지막 기록을 지금 나이까지 셈 · M14 200세 생략 표시 없음 — 모두 잡힘.
+- 결과 불변: 표시 전용(endLife 결과 문구 · 화면). lifeDigest 입력 · 난수 경로 미관여. 확인 로그 §4b 아래 표.
+
+### 참고 1 — 인생 지도 200세 초과
+
+- 200세 넘는 생애는 머리말을 "인생 지도 (200세까지 · 이후 N년 생략)" 으로 바꾼다(B1L-8a · 8b, 변이 M14). 칸 수 상한 200 은 그대로.
+
+### 참고 2 — B1S-6 포함 로그 연결
+
+- 최종 소스 `tests/b1a_speed_test.js` 는 B1S-6 을 포함한 27개. 로그 `logs/v178_b1a/b1a_speed_test_with_B1S6.log`(27/27) · 재실행 `logs/v178_b1a/qa1_fix/b1a_speed_test.log`. `logs/v178_b1a/b1a3/b1a_speed_test.log`(24/24)는 B1S-6 추가 전(6500c54 시점) 기록이며 파일은 지우지 않고 남긴다.
+
+### 참고 3 — §5.10 문구
+
+- §5.10 의 "남은 것" 문구를 정정(취소선 + 정정 메모, 원문 보존).
+
+### 실행 로그(수정 판)
+
+- `logs/v178_b1a/qa1_fix/` — 아래 표는 그 폴더의 원시 로그를 옮긴 것.
+
+| 명령(로컬 Linux 6.18 · Node v22.23.5 · Chromium 158.0.8127.88, `logs/v178_b1a/qa1_fix/local_gates.sh`) | 종류 | 결과 |
+|---|---|---|
+| `node tests/b1a_life_test.js` | 정적 · 합성 · 실제 생애(B1L-7, 40생애) | 44/44 exit 0 |
+| `node tests/b1a_life_mutation.js` | 변이 | 14/14 exit 0 |
+| `node tests/b1a_speed_test.js` · `b1a_hint_test.js` | 정적 · 합성 · 실제 진행(B1S-6) | 27/27 · 27/27 exit 0 |
+| `node tests/b1a_speed_mutation.js` · `b1a_hint_mutation.js` | 변이 | 7/7 · 8/8 exit 0 |
+| `node tests/b1a_browser_test.js` file / inline | Chromium | 17/17 · 17/17 exit 0 |
+| rng_sites · rng_timer · n4b · a34_text · n3a · n3b · c8_sites · c8_text · c8_step2 · canon_r8_text · p3n1_gates · jobsince | 회귀 | 139 · 22 · 42 · 23 · 92 · 91 · 22 · 8 · 20 · 16 · 100 · 39 모두 통과 exit 0 |
+| `SIM_SEED=20261104/777 node test_runner.js` | 실제 생애 3,000 × 2 | exit 0, 기준선 3a502b8 tr 와 본문 바이트 동일(기준선 파일 끝 `exit=0` 한 줄은 p1_verify 기록 형식) |
+| digest10 + `tests/digest10_strict.js` vs 3a502b8 | 실제 생애 10구성 | STRICT PASS 10/10 |
+
+- 결과 불변 판정: 이번 수정은 결과 화면 문구 · 인생 지도 머리말만 바꾼다. lifeDigest 10/10 · tr 2시드 동일. 48k · p1_verify 는 CI 에서 확인(§4b CI 줄은 실행 뒤 추가).
+- ChatGPT 1차: 수정 반영 · 재검수 요청 · Codex: 미요청

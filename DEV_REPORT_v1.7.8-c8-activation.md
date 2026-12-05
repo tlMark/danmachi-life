@@ -66,3 +66,23 @@
 ## 8. 검수 상태
 
 - ChatGPT 1차: 활성화 커밋은 미요청(이 보고서로 요청) · Codex: 미요청(전체 구현률 90% 때)
+
+## 보강(ChatGPT 1차 2026-12-05 요청): G-04 되돌림 격리 사본 실행 원본
+
+- 폴더 `logs/v178_c8/g04_revert/`: 실행 스크립트 `run_g04_revert.sh` · 정확한 패치 `g04_revert.patch` · 환경과 종료 코드 `env.txt` · 비교 도구 `compare_g04.js` · 비교 결과 `compare_g04.txt` · tr 원 로그 12개(A_default · A_extra · B_extra × 4구성) · 생애별 기록 해시 `SHA256SUMS_run.txt`(life JSON 원본은 크기 때문에 저장소 밖, 프로젝트 파일 zip 에 포함).
+- 사본 생성: A = `git archive 3a502b8`(새 기준선 코드 그대로). B = A 의 events.js `buy_elemental_cloth` [2] 실패 문구 한 줄만 '화염과 거센 물살에 …' → '화염과 극도의 추위에 노출되어 심각한 피해를 입었다.'(정확히 1회 일치 검사 후 치환). 다른 파일 차이 없음.
+- 명령: `SIM_RUNS=3000 SIM_SEED=<seed> SIM_HP_REGEN_MODE=<mode> SIM_LIFE_DUMP=<file> [SIM_LIFE_DUMP_EXTRA=1] node <사본>/test_runner.js`. A_default 는 기준선과 같은 기본 기록(해시 대조용), A_extra · B_extra 는 생애별 사망 사유를 덧붙인 기록(기본 출력 · lifeDigest 불변, 생애 대조용).
+- 환경: 로컬 Linux 6.18.44 x86_64 · Node v22.23.5 · nproc 4 · 2026-12-05T10:52:56Z ~ 10:57:39Z. 12실행 모두 exit 0.
+
+| 구성 | A(3a502b8) lifeDigest | 기준선 3a502b8 | B(G-04 되돌림) | CI measure c8(run 47477282623 @ 7a40093, G-04 이전) | 다른 생애 i | 마지막 사건 | 나이 · 직업 |
+|---|---|---|---|---|---|---|---|
+| calendar/314159 | 1198908727 | 1198908727 | 2734714056 | 2734714056 | 340 | buy_elemental_cloth | 54 · adventurer |
+| off/314159 | 1590050044 | 1590050044 | 1631849739 | 1631849739 | 2093 | buy_elemental_cloth | 48 · adventurer |
+| off/777 | 2728908258 | 2728908258 | 584074385 | 584074385 | 503 | buy_elemental_cloth | 42 · adventurer |
+| off/8675309 | 2631868303 | 2631868303 | 822886388 | 822886388 | 2707 | buy_elemental_cloth | 61 · adventurer |
+
+- 사망 사유(네 생애 모두 같은 꼴): A "화염과 거센 물살에 노출되어 심각한 피해를 입었다. 끝내 상처를 이겨 내지 못했다." / B "화염과 극도의 추위에 노출되어 심각한 피해를 입었다. 끝내 상처를 이겨 내지 못했다."
+- 다른 생애의 사건 목록은 A · B 같음, 생애별 기록에서 d(생애 해시) · cause 말고 다른 항목 차이 없음. 구성마다 다른 생애 1개(0부터 센 번호).
+- A_default 의 tr · life 해시 = 기준선 `48k_SHA256SUMS.txt` 4/4 · 4/4. A_extra 생애별 d = A_default 3000/3000(덧붙인 기록이 결과를 바꾸지 않음).
+- 비교 판정 `compare_g04.js` RESULT PASS(4/4). 첫 비교에서는 tr 해시 4건이 false 였고 원인은 끝 줄 형식뿐이었다(run48k.js `"\nexit=0\n"` / 이 스크립트 `"exit=0\n"`). 비교 도구에서 run48k 형식에 맞춰 다시 계산했다(`NOTE_first_compare.txt`). 본문 · life JSON 해시는 처음부터 일치.
+- 결론: 기준선 3a502b8 과 CI measure(c8) 의 4구성 차이는 G-04 문구가 사망 사유에 들어간 4생애뿐이다(실행 확인).

@@ -11,6 +11,11 @@ const MUT = [
   ['M6 지도 마지막 해 빠짐', 'script.js', 'for (let a = 0; a <= last; a++) {', 'for (let a = 0; a < last; a++) {'],
   ['M7 분류가 S 를 바꿈', 'script.js', '        const kids = rel.filter(r => r && r.subType === \'child\').length;', '        const kids = rel.filter(r => r && r.subType === \'child\').length; s.textureSeen = true;'],
   ['M9 환생하기 버튼이 이름을 안 읽음', 'script.js', "    { const i = $('player-name'); setPlayerName(i ? i.value : ''); }", ''],
+  ['M10 은퇴 뒤 기간을 근속으로 셈(수정 전 로직)', 'script.js', '            craft: cc.has ? 2 + Math.min(3, Math.floor(cc.years / 10)) : 0,', "            craft: CRAFT_JOBS.includes(s.job) || (s.job === 'retired' && (s.logHistory || []).some(x => x && x.type === 'job')) ? 2 + Math.min(3, Math.floor(Math.max(0, num(s.age) - num(s.jobSince)) / 10)) : 0,"],
+  ['M11 은퇴 구간도 손 경력에 더함', 'script.js', "    const add = (job, y) => { if (job && CRAFT_JOBS.includes(job) &&", "    const add = (job, y) => { if (job && (CRAFT_JOBS.includes(job) || job === 'retired') &&"],
+  ['M12 고용 종료 기록도 직업 구간으로 셈', 'script.js', "if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;", "if (!x || x.type !== 'job' || typeof x.text !== 'string') continue;"],
+  ['M13 마지막 기록을 지금 나이까지 셈', 'script.js', '        if (Number.isFinite(since) && since >= e.age) add(e.job, since - e.age);', '        if (Number.isFinite(nowAge) && nowAge >= e.age) add(e.job, nowAge - e.age);'],
+  ['M14 200세 초과 생략 표시 없음', 'script.js', "head.textContent = over > 0 ? `인생 지도 (200세까지 · 이후 ${over}년 생략)` : '인생 지도';", "head.textContent = '인생 지도';"],
   ['M8 이름 없을 때도 이름 줄', 'script.js', "        ...(playerName ? [`${playerName}의 일생`] : []),", "        ...[`${playerName || '이름 없는 자'}의 일생`],"]
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

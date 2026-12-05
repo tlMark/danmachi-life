@@ -70,4 +70,60 @@ test('B1L-5 [정적] 화면 파일: 이름 칸 · 인생 지도 칸', () => {
   check('B1L-5b 결과 화면 life-map 칸 1개', (html.match(/id="life-map"/g) || []).length === 1);
 });
 
+// ChatGPT 1차 수정(2026-12-05): 은퇴 뒤 jobSince 는 은퇴 시점이므로 은퇴 기간이 근속이 되면 안 된다.
+// [합성] 실제 setJob 으로 직업을 바꾸고 나이만 옮긴다(사건 진행 없음). 실제 생애 확인은 B1L-7.
+const careerOf = (steps, endAge) => {
+  const T = fresh(); T.G('S.maxLevel = 0; S.feat = 0; S.deepestFloor = 0; S.valis = 0; S.bond = 0; S.relations = []; S.residenceHistory = []; S.locationHistory = []; S.logHistory = [];');
+  for (const [age, job] of steps) T.G(`S.age = ${age}; setJob(${J(job)})`);
+  T.G(`S.age = ${endAge}`);
+  const b = T.G('JSON.stringify(S)'), c0 = T.rng().calls;
+  const v = T.G('lifeTexture(S)'), cc = T.G('craftCareer(S)');
+  return { v, cc, same: b === T.G('JSON.stringify(S)'), rng0: T.rng().calls === c0, T };
+};
+test('B1L-6 [합성 · 실제 setJob] 삶의 결 은퇴자: 은퇴 기간은 근속이 아님', () => {
+  const adv = careerOf([[15, 'adventurer'], [40, 'retired']], 90);
+  check('B1L-6a 모험자 25년 → 은퇴 50년: 손 경력 없음(점수 0)', adv.cc.has === false && adv.cc.years === 0 && adv.v.id !== 'craft', [adv.cc, adv.v]);
+  const sup = careerOf([[15, 'supporter'], [30, 'retired']], 95);
+  check('B1L-6b 서포터 → 은퇴 65년: 손 경력 없음', sup.cc.has === false && sup.v.id !== 'craft', [sup.cc, sup.v]);
+  const bs = careerOf([[16, 'blacksmith'], [56, 'retired']], 80);
+  check('B1L-6c 대장장이 40년 → 은퇴: 손으로 일군 삶 · 대장장이 40년(은퇴 24년 제외)', bs.v.id === 'craft' && bs.cc.years === 40 && bs.cc.main === 'blacksmith' && /대장장이의 길을 걸었다 · 40년/.test(bs.v.reason), [bs.cc, bs.v]);
+  const s1 = careerOf([[16, 'blacksmith'], [17, 'retired']], 18), s2 = careerOf([[16, 'blacksmith'], [17, 'retired']], 99);
+  check('B1L-6d 대장장이 1년 → 은퇴: 은퇴 뒤 1년과 82년의 손 경력 · 점수가 같음', s1.cc.years === 1 && s2.cc.years === 1 && J(s1.cc) === J(s2.cc), [s1.cc, s2.cc]);
+  const mix = careerOf([[15, 'farmer'], [25, 'adventurer'], [45, 'merchant'], [60, 'retired']], 99);
+  check('B1L-6e 농부 10 · 모험자 20 · 상인 15 → 은퇴: 손 25년 · 대표 상인(모험자 · 은퇴 구간 제외)', mix.cc.years === 25 && mix.cc.main === 'merchant', mix.cc);
+  const cur = careerOf([[20, 'healer']], 50);
+  check('B1L-6f 지금 치유사 30년(은퇴 아님): 이전과 같이 근속 = 나이 − jobSince', cur.cc.years === 30 && cur.cc.main === 'healer' && cur.v.id === 'craft', cur.cc);
+  const back = careerOf([[15, 'adventurer'], [40, 'retired'], [41, 'supporter'], [50, 'retired']], 90);
+  check('B1L-6g 모험자 → 은퇴 → 서포터 → 은퇴: 손 경력 없음', back.cc.has === false, back.cc);
+  check('B1L-6h 분류 중 S 변경 0 · 주 난수 호출 0(모든 경우)', [adv, sup, bs, s1, s2, mix, cur, back].every(x => x.same && x.rng0));
+  const odd = fresh(); odd.G("S.job = 'retired'; S.jobSince = 40; S.age = 90; S.logHistory = [{ age: 10, type: 'job', text: '알 수 없는 기록' }, { age: 'x', type: 'job', text: '직업이 대장장이(으)로 바뀌었다.' }, { age: 20, type: 'job', kind: 'employer_quit', text: '직업이 대장장이(으)로 바뀌었다.' }]");
+  const gap = fresh(); gap.G("S.job = 'retired'; S.jobSince = 30; S.age = 90; S.logHistory = [{ age: 20, type: 'job', text: '직업이 대장장이(으)로 바뀌었다.' }]");
+  check('B1L-6j 마지막 기록이 지금 직업이 아니면(은퇴 기록 누락) 은퇴 시점(jobSince)까지만 셈: 10년', gap.G('craftCareer(S).years') === 10, gap.G('craftCareer(S)'));
+  check('B1L-6i 근거 없는 기록(문구 불명 · 나이 이상 · 고용 종료 기록)은 근속으로 세지 않음', odd.G('craftCareer(S).has') === false && odd.G('craftCareer(S).years') === 0);
+});
+// [실제 생애] 시험 주행기로 끝까지 진행한 생애에서 은퇴자의 손 경력이 은퇴 기간을 포함하지 않는지 본다.
+test('B1L-7 [실제 생애] 시드 40개 완주: 손 경력 ≤ 은퇴 전 손 직업 기간 · 분류 S 변경 0 · 난수 0', () => {
+  const DRIVER = fs.readFileSync(path.join(__dirname, 'lib', 'driver_core.js'), 'utf8');
+  let done = 0, retired = 0, bad = [], dirty = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const T = makeCtx({ seed, timers: 'sync' }); require('vm').runInContext(DRIVER, T.ctx);
+    T.G('startLife()'); let g = 0;
+    while (!T.S().cause && g++ < 6000) { const u = T.buttons().filter(b => typeof b.onclick === 'function'); if (!u.length) break; T.ctx.__usable = u; const p = T.G('driverChoose(__usable, S.pendingFollowup)'); if (!p || !p.button) break; p.button.onclick(); }
+    if (!T.S().cause) continue; done++;
+    const b = T.G('JSON.stringify(S)'), c0 = T.rng().calls; const cc = T.G('craftCareer(S)'); T.G('lifeTexture(S)');
+    if (b !== T.G('JSON.stringify(S)') || T.rng().calls !== c0) dirty++;
+    if (T.S().job === 'retired') { retired++; const lim = T.G("(() => { const e = S.logHistory.filter(x => x && x.type === 'job' && x.kind == null); let y = 0; for (let i = 0; i + 1 < e.length; i++) if (CRAFT_JOBS.some(j => e[i].text === `직업이 ${JOB_LABELS[j]}(으)로 바뀌었다.`)) y += e[i + 1].age - e[i].age; return y; })()"); if (cc.years > lim || cc.years > T.S().jobSince) bad.push([seed, cc.years, lim, T.S().jobSince]); }
+  }
+  check('B1L-7a 40생애 완주', done === 40, done);
+  check('B1L-7b 은퇴자 손 경력 ≤ 은퇴 전 손 직업 기간 · ≤ 은퇴 나이', bad.length === 0, bad.slice(0, 5));
+  check('B1L-7c 분류 S 변경 0 · 난수 0', dirty === 0, dirty);
+  console.log(`  (참고) 은퇴자로 끝난 생애 ${retired}/${done}`);
+});
+test('B1L-8 [합성] 인생 지도 200세 초과: 머리말에 생략 사실', () => {
+  const T = fresh(); T.G('S.age = 260'); T.G('renderLifeMap(S)');
+  check('B1L-8a 머리말 "200세까지 · 이후 60년 생략"', T.el('life-map').kids[0].textContent === '인생 지도 (200세까지 · 이후 60년 생략)', T.el('life-map').kids[0].textContent);
+  const U = fresh(); U.G('S.age = 200'); U.G('renderLifeMap(S)');
+  check('B1L-8b 200세 이하면 "인생 지도" 그대로', U.el('life-map').kids[0].textContent === '인생 지도');
+});
+
 R.finish('b1a_life_test');

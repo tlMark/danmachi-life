@@ -2600,6 +2600,35 @@ const LIFE_TEXTURES = Object.freeze([
     ['adventure', '모험으로 새긴 삶'], ['craft', '손으로 일군 삶'], ['people', '사람으로 이어진 삶'], ['wealth', '재물을 모은 삶'], ['road', '길 위의 삶']
 ]);
 const CRAFT_JOBS = Object.freeze(['blacksmith', 'merchant', 'farmer', 'healer', 'guild_staff', 'waitstaff', 'soldier']);
+// 손의 경력(ChatGPT 1차 수정 2026-12-05): 은퇴 뒤 jobSince 는 은퇴 시점이라 근속이 아니다. 지난 직업은 setJob 이 남긴
+// 직업 변경 기록(type 'job', kind 없음, 문구 "직업이 {이름}(으)로 바뀌었다.")에서 구간을 되살려 손 직업 구간만 더한다.
+// 문구를 알아볼 수 없거나 나이가 이상한 기록은 근거 없음으로 보고 더하지 않는다. 은퇴 구간은 어떤 경우에도 더하지 않는다. S 읽기만.
+function craftCareer(s) {
+    const num = v => (Number.isFinite(Number(v)) ? Number(v) : NaN);
+    const byLabel = new Map(Object.entries(JOB_LABELS).map(([k, v]) => [v, k]));
+    const ent = [];
+    for (const x of (Array.isArray(s.logHistory) ? s.logHistory : [])) {
+        if (!x || x.type !== 'job' || x.kind != null || typeof x.text !== 'string') continue;
+        const m = /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(x.text); const a = num(x.age);
+        ent.push({ job: m && byLabel.has(m[1]) ? byLabel.get(m[1]) : null, age: a });
+    }
+    const years = {};
+    const add = (job, y) => { if (job && CRAFT_JOBS.includes(job) && Number.isFinite(y) && y > 0) years[job] = (years[job] || 0) + y; };
+    const nowAge = num(s.age), since = num(s.jobSince);
+    for (let i = 0; i < ent.length; i++) {
+        const e = ent[i];
+        if (!Number.isFinite(e.age)) continue;
+        if (i + 1 < ent.length) { const nx = ent[i + 1].age; if (Number.isFinite(nx) && nx >= e.age) add(e.job, nx - e.age); continue; }
+        if (e.job === s.job) continue;   // 마지막 기록 = 지금 직업 → 아래 jobSince 로 센다
+        if (Number.isFinite(since) && since >= e.age) add(e.job, since - e.age);
+    }
+    const current = CRAFT_JOBS.includes(s.job);
+    if (current && Number.isFinite(nowAge) && Number.isFinite(since) && nowAge >= since) years[s.job] = (years[s.job] || 0) + (nowAge - since);
+    const total = Object.values(years).reduce((a, b) => a + b, 0);
+    let main = current ? s.job : null;
+    for (const [k, y] of Object.entries(years)) if (main === null || y > (years[main] || 0)) main = k;
+    return { has: current || total > 0, years: total, main };
+}
 function lifeTexture(s) {
     try {
         if (!s || typeof s !== 'object') return null;
@@ -2607,10 +2636,11 @@ function lifeTexture(s) {
         const rel = Array.isArray(s.relations) ? s.relations : [];
         const kids = rel.filter(r => r && r.subType === 'child').length;
         const partner = (typeof GameCore !== 'undefined' && GameCore.Relations && GameCore.Relations.hasPartner(s)) ? 1 : 0;
+        const cc = craftCareer(s);
         const moves = Math.max(0, (Array.isArray(s.residenceHistory) ? s.residenceHistory.length : 0) - 1) + Math.max(0, (Array.isArray(s.locationHistory) ? s.locationHistory.length : 0) - 1);
         const score = {
             adventure: num(s.maxLevel) * 2 + num(s.feat) + (num(s.deepestFloor) > 0 ? 1 : 0),
-            craft: CRAFT_JOBS.includes(s.job) || (s.job === 'retired' && (s.logHistory || []).some(x => x && x.type === 'job')) ? 2 + Math.min(3, Math.floor(Math.max(0, num(s.age) - num(s.jobSince)) / 10)) : 0,
+            craft: cc.has ? 2 + Math.min(3, Math.floor(cc.years / 10)) : 0,
             people: kids * 2 + partner * 2 + Math.floor(num(s.bond) / 25),
             wealth: Math.floor(num(s.valis) / 20000),
             road: moves
@@ -2621,7 +2651,7 @@ function lifeTexture(s) {
         const label = LIFE_TEXTURES.find(([k]) => k === best)[1];
         const why = {
             adventure: () => `최고 레벨 ${num(s.maxLevel) >= 1 ? 'Lv.' + num(s.maxLevel) : '없음'} · 위업 ${num(s.feat)}${num(s.deepestFloor) > 0 ? ' · 던전 ' + num(s.deepestFloor) + '층' : ''}`,
-            craft: () => `${JOB_LABELS[s.job] || s.job}의 길을 걸었다`,
+            craft: () => `${JOB_LABELS[cc.main] || cc.main}의 길을 걸었다${cc.years >= 1 ? ' · ' + Math.floor(cc.years) + '년' : ''}`,
             people: () => `인연 ${num(s.bond)}${partner ? ' · 반려' : ''}${kids ? ' · 자녀 ' + kids + '명' : ''}`,
             wealth: () => `남긴 발리스 ${num(s.valis)}`,
             road: () => `거처 · 머문 곳을 ${moves}번 옮겼다`
@@ -2650,7 +2680,8 @@ function renderLifeMap(s) {
         box.innerHTML = '';
         const cells = lifeMapCells(s);
         if (!cells.length) return;
-        const head = document.createElement('div'); head.className = 'life-map-head'; head.textContent = '인생 지도'; box.appendChild(head);
+        const over = Math.floor(Number(s && s.age) || 0) - 200;   // ChatGPT 참고 1: 200세 넘는 생애는 생략 사실을 알린다
+        const head = document.createElement('div'); head.className = 'life-map-head'; head.textContent = over > 0 ? `인생 지도 (200세까지 · 이후 ${over}년 생략)` : '인생 지도'; box.appendChild(head);
         const grid = document.createElement('div'); grid.className = 'life-map-grid';
         for (const c of cells) { const d = document.createElement('span'); d.className = 'lm-cell lm-' + c.kind; d.title = c.title; (d.dataset || (d.dataset = {})).age = String(c.age); grid.appendChild(d); }
         box.appendChild(grid);
