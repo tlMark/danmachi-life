@@ -13,3 +13,4 @@ W-1 (gates off) + measure w1a/w1 2026-12-05T11:31:01Z
 QA r2 (craftCareer age guard, jobsHeld age guard, docs) 2026-12-05T13:59:23Z
 w1 r3 2026-12-05T16:41:37Z
 w1 r4 mystery chance 2026-12-05T18:16:06Z
+w1 r5 choicePicks 2026-12-06T03:17:03Z

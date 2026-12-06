@@ -23,6 +23,12 @@ const MUT = [
   ['M18 신비 발현 확률 무시', 'script.js', "    if (p == null) return true;\n", "    return true;\n"],
   ['M19 신비 성장 2년 주기로 돌아감', 'script.js', "s.age % 4 === 0", "s.age % 2 === 0"],
   ['M20 발현 확률 범위 검사 생략', 'script.js', "e.chancePermille < 1 || e.chancePermille > 999", "false"],
+  ['M21 고른 선택지를 기록하지 않음', 'script.js', "const k = ev.id + ':' + i; m[k] =", "return; const k = ev.id + ':' + i; m[k] ="],
+  ['M22 판정 결과(ok/fail)를 기록하지 않음', 'script.js', "if (ch.chance && (r === ch.chance.ok || r === ch.chance.fail)) {", "if (false) {"],
+  ['M23 내성 독 공격 경험 조건 무시', 'script.js', "    if (Array.isArray(e.picks) && !e.picks.some(", "    if (false && Array.isArray(e.picks) && !e.picks.some("],
+  ['M24 수렵자 싸우는 선택 횟수 조건 무시', 'script.js', "    if (e.picksAtLeast && e.picksAtLeast.picks.reduce(", "    if (false && e.picksAtLeast && e.picksAtLeast.picks.reduce("],
+  ['M25 선택 횟수 음수를 그대로 씀', 'script.js', "return Number.isInteger(v) && v > 0 ? v : 0;   // 음수", "return Number.isInteger(v) ? v : 0;   // 음수"],
+  ['M26 결과 접미사를 판정 없는 선택지에도 허용', 'script.js', "return !!ch && (!m[3] || !!ch.chance); });", "return !!ch; });"],
   ['M10 결과 화면 요약 누락', 'script.js', '{ const das = devAbilitySummary(S); if (das) lines.push(das); }', '']
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

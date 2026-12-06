@@ -1334,7 +1334,7 @@ function devAbilityDiag(kind, data) { devAbilityDiagLog.push({ kind, at: S ? S.a
 (function freezeDevAbilityDefs() {
     const defs = gachaData.devAbilities;
     if (!Array.isArray(defs)) return;
-    defs.forEach(d => { if (d && typeof d === 'object') { if (d.source && typeof d.source === 'object') Object.freeze(d.source); if (d.eligibility && typeof d.eligibility === 'object') { if (Array.isArray(d.eligibility.jobs)) Object.freeze(d.eligibility.jobs); if (Array.isArray(d.eligibility.events)) Object.freeze(d.eligibility.events); if (Array.isArray(d.eligibility.flags)) Object.freeze(d.eligibility.flags); if (d.eligibility.eventsAtLeast && typeof d.eligibility.eventsAtLeast === 'object') { if (Array.isArray(d.eligibility.eventsAtLeast.ids)) Object.freeze(d.eligibility.eventsAtLeast.ids); Object.freeze(d.eligibility.eventsAtLeast); } Object.freeze(d.eligibility); } Object.freeze(d); } });
+    defs.forEach(d => { if (d && typeof d === 'object') { if (d.source && typeof d.source === 'object') Object.freeze(d.source); if (d.eligibility && typeof d.eligibility === 'object') { if (Array.isArray(d.eligibility.jobs)) Object.freeze(d.eligibility.jobs); if (Array.isArray(d.eligibility.events)) Object.freeze(d.eligibility.events); if (Array.isArray(d.eligibility.flags)) Object.freeze(d.eligibility.flags); if (Array.isArray(d.eligibility.picks)) Object.freeze(d.eligibility.picks); if (d.eligibility.picksAtLeast && typeof d.eligibility.picksAtLeast === 'object') { if (Array.isArray(d.eligibility.picksAtLeast.picks)) Object.freeze(d.eligibility.picksAtLeast.picks); Object.freeze(d.eligibility.picksAtLeast); } if (d.eligibility.eventsAtLeast && typeof d.eligibility.eventsAtLeast === 'object') { if (Array.isArray(d.eligibility.eventsAtLeast.ids)) Object.freeze(d.eligibility.eventsAtLeast.ids); Object.freeze(d.eligibility.eventsAtLeast); } Object.freeze(d.eligibility); } Object.freeze(d); } });
     Object.freeze(defs);
 })();
 // DEV-15: 정의 데이터 검증. 정의 배열 참조 단위로 1회 검증하고 결과를 캐시한다(배열은 동결되어 있어 같은 참조면 내용이 같다).
@@ -2156,7 +2156,7 @@ function chooseBody(ch) {
         }
         r = Math.random() < p ? c.ok : c.fail;
     }
-    const bad = r.fx && (r.fx.die || r.fx.hp < -30);
+    const bad = r.fx && (r.fx.die || r.fx.hp < -30); recordChoicePick(ch, r);   // W-1 r5: 고른 선택지 · 판정 결과 횟수(난수 0, 발전 어빌리티 자격 전용)
     say(r.text, 'result' + (bad ? ' bad' : ''));
     apply(r.fx);
     if (!(r.fx && r.fx.die)) tryRescue();
@@ -2708,7 +2708,9 @@ applyW1Gates(W1_GATES);
 const DEVABIL_JOB_KEYS = Object.freeze(Object.keys(JOB_LABELS).filter(k => k !== 'child' && k !== 'retired'));
 function devAbilityEligibilityValid(e) {
     if (!choiceIsPlainObj(e)) return false;
-    if (!Object.keys(e).every(k => ['minLevel', 'onlyAtLevel', 'jobs', 'events', 'eventsAtLeast', 'flags', 'chancePermille'].includes(k))) return false;
+    if (!Object.keys(e).every(k => ['minLevel', 'onlyAtLevel', 'jobs', 'events', 'eventsAtLeast', 'flags', 'chancePermille', 'picks', 'picksAtLeast'].includes(k))) return false;
+    if ('picks' in e && !devAbilityPickListValid(e.picks)) return false;   // W-1 r5 내성: 고른 선택지(· 판정 결과) 경험
+    if ('picksAtLeast' in e) { const q = e.picksAtLeast; if (!choiceIsPlainObj(q) || Object.keys(q).sort().join() !== 'count,picks' || !Number.isInteger(q.count) || q.count < 1 || !devAbilityPickListValid(q.picks)) return false; }   // W-1 r5 수렵자: 싸우는 선택지를 고른 횟수 합
     if ('chancePermille' in e && (!Number.isInteger(e.chancePermille) || e.chancePermille < 1 || e.chancePermille > 999)) return false;   // 발현 확률(천분율, 1~999) — 결정적 해시, 난수 호출 없음
     if ('flags' in e && (!Array.isArray(e.flags) || !e.flags.length || new Set(e.flags).size !== e.flags.length || !e.flags.every(f => typeof f === 'string' && /^[a-z_]+$/.test(f)))) return false;   // 신비: 그 생애에 얻은 표지(예: scholar = 신성문자를 읽음), 게임 고유 조건
     if ('eventsAtLeast' in e) { const q = e.eventsAtLeast; if (!choiceIsPlainObj(q) || Object.keys(q).sort().join() !== 'count,ids' || !Number.isInteger(q.count) || q.count < 1 || !Array.isArray(q.ids) || !q.ids.length || new Set(q.ids).size !== q.ids.length || !q.ids.every(id => typeof id === 'string' && EVENTS.some(x => x.id === id))) return false; }   // 수렵자 전투 경험(루카 결정 2026-12-05)
@@ -2735,6 +2737,8 @@ function devAbilityEligible(e, toLevel) {
     if (!e || !(e.minLevel <= toLevel)) return false;
     if (e.onlyAtLevel != null && toLevel !== e.onlyAtLevel) return false;
     if (Array.isArray(e.jobs)) { const held = devAbilityJobsHeld(S); if (!e.jobs.some(j => held.has(j))) return false; }
+    if (Array.isArray(e.picks) && !e.picks.some(k => devAbilityPickCount(k) > 0)) return false;   // 그 선택(· 결과)을 한 번이라도 겪었음
+    if (e.picksAtLeast && e.picksAtLeast.picks.reduce((a, k) => a + devAbilityPickCount(k), 0) < e.picksAtLeast.count) return false;   // 그 선택들을 합쳐 count 번 이상
     if (Array.isArray(e.flags) && !e.flags.every(f => Array.isArray(S.flags) && S.flags.includes(f))) return false;   // 그 표지를 모두 지님(신비 = 신성문자를 읽는 학자, 게임 고유)
     if (Array.isArray(e.events) && !e.events.some(id => S.eventCounts && Number(S.eventCounts[id]) > 0)) return false;   // 그 생애에 그 사건을 겪었음(사건 횟수 기록)
     if (e.eventsAtLeast && e.eventsAtLeast.ids.reduce((a, id) => a + (S.eventCounts && Number.isFinite(Number(S.eventCounts[id])) ? Math.max(0, Number(S.eventCounts[id])) : 0), 0) < e.eventsAtLeast.count) return false;   // 그 사건들을 합쳐 count 번 이상 겪었음
@@ -2795,4 +2799,28 @@ function devAbilityChanceOk(d, toLevel) {
     if (!S || !devAbilitySeedValid()) return false;
     const h = GameCore.Lineage.fnv(2166136261, JSON.stringify([DEVABIL_CHANCE_TAG, S.lineageSeed, toLevel, d.id])) >>> 0;
     return h % 1000 < p;
+}
+
+// W-1 r5(2026-12-06, ChatGPT 1차 수정 1 · 루카 내성 지적): 사건 발생 횟수가 아니라 '무엇을 골랐는지'를 센다.
+// S.choicePicks['사건id:선택지번호'] = 고른 횟수, 판정이 있는 선택지는 'id:번호:ok' · 'id:번호:fail' 도 함께. 난수 0, 다른 상태 불변.
+// 지금은 발전 어빌리티 자격(관문 W1_GATES.acquire)만 읽는다. 사건 표에 없는 선택지(후속 선택 등)는 세지 않는다.
+const DEVABIL_PICK_RE = /^([a-z0-9_]+):(\d+)(?::(ok|fail))?$/;
+function recordChoicePick(ch, r) {
+    try {
+        const ev = EVENTS.find(x => x.id === S.currentEventId); if (!ev || !Array.isArray(ev.choices)) return;
+        const i = ev.choices.indexOf(ch); if (i < 0) return;
+        const m = (S.choicePicks && typeof S.choicePicks === 'object' && !Array.isArray(S.choicePicks)) ? S.choicePicks : (S.choicePicks = {});
+        const k = ev.id + ':' + i; m[k] = (Number.isInteger(m[k]) && m[k] > 0 ? m[k] : 0) + 1;
+        if (ch.chance && (r === ch.chance.ok || r === ch.chance.fail)) { const k2 = k + (r === ch.chance.ok ? ':ok' : ':fail'); m[k2] = (Number.isInteger(m[k2]) && m[k2] > 0 ? m[k2] : 0) + 1; }
+    } catch (err) { devAbilityDiag('choice_pick_record_failed', { message: String(err && err.message) }); }   // 기록 실패가 사건 진행을 막지 않음
+}
+function devAbilityPickCount(k) {
+    const m = S && S.choicePicks; if (!m || typeof m !== 'object' || Array.isArray(m)) return 0;
+    const v = m[k]; return Number.isInteger(v) && v > 0 ? v : 0;   // 음수 · 문자 · 소수는 0
+}
+function devAbilityPickListValid(list) {
+    if (!Array.isArray(list) || !list.length || new Set(list).size !== list.length) return false;
+    return list.every(k => { if (typeof k !== 'string') return false; const m = DEVABIL_PICK_RE.exec(k); if (!m) return false;
+        const ev = EVENTS.find(x => x.id === m[1]); const ch = ev && Array.isArray(ev.choices) ? ev.choices[Number(m[2])] : null;
+        return !!ch && (!m[3] || !!ch.chance); });   // 사건 · 선택지가 있어야 하고, 결과(ok/fail)는 판정 있는 선택지만
 }

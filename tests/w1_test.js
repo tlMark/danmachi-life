@@ -48,10 +48,10 @@ test('W1-2 [정적] 정의 데이터: DA-1 단야 · DA-4 가중치 · DA-3 자�
 });
 
 test('W1-3 [합성 · 관문 acquire 켬] 자격: 레벨 + 그 생애 직업 경력(DA-3 나)', () => {
-  const COMBAT4 = "S.eventCounts.dive1 = 2; S.eventCounts.routine = 2;";   // 수렵자 전투 경험 4번(2026-12-05 조건)
+  const COMBAT4 = "S.choicePicks = { 'dive1:1': 2, 'routine:1': 2 };";   // 수렵자: 싸우는 선택 4번(2026-12-06 r5 — 사건 횟수 대신 고른 선택지)
   const cands = (job, from, extra = '') => { const T = makeCtx(on(true, false, false)); falnaAt(T, from, 25, job); if (extra) T.G(extra); return T.G(`devAbilityCandidates(gachaData.devAbilities, ${from + 1}).map(c => c.id)`).join(); };
   check('W1-3a 모험자 Lv.1→2 · 던전 전투 4번: 수렵자 · 신비', cands('adventurer', 1, COMBAT4) === 'hunter,mystery');
-  check('W1-3a2 모험자 Lv.1→2 · 던전 전투 3번: 신비만(수렵자 전투 경험 부족)', cands('adventurer', 1, 'S.eventCounts.dive1 = 3;') === 'mystery');
+  check('W1-3a2 모험자 Lv.1→2 · 던전 전투 3번: 신비만(수렵자 전투 경험 부족)', cands('adventurer', 1, "S.choicePicks = { 'dive1:1': 3 };") === 'mystery');
   check('W1-3b 모험자 Lv.2→3: 신비만(헌터는 Lv.2 승급 때만)', cands('adventurer', 2) === 'mystery');
   check('W1-3c 대장장이 Lv.1→2: 단야 · 신비', cands('blacksmith', 1) === 'blacksmith,mystery');
   check('W1-3d 대장장이였다가 모험자(직업 기록) Lv.1→2: 단야 · 헌터 · 신비', cands('blacksmith', 1, "S.age = 30; setJob('adventurer'); " + COMBAT4) === 'blacksmith,hunter,mystery');
@@ -145,7 +145,7 @@ test('W1-8 [합성] 결과 화면: 보유자만 "발전 어빌리티:" 줄', () 
 // ChatGPT 1차 재검수(2026-12-05) 수정 3: DA-3 '그 생애의 경험' = 그 직업을 가진 적이 있음(A, 근속 기준 없음 — 원 결정 문구 대조는 보고서). 비정상 이력이 자격을 주지 않는지.
 test('W1-9 [합성] 직업 이력 경계: 복귀 · 나이 역전 · 같은 나이 · 누락 · 재취업 · 불일치 · 근거 없는 기록', () => {
   const JL = (age, label) => ({ age, type: 'job', text: `직업이 ${label}(으)로 바뀌었다.` });
-  const held = (job, age, logs) => { const T = makeCtx(on(true, false, false)); T.G('startLife()'); T.G(`S.job = ${J(job)}; S.age = ${age}; S.logHistory = ${J(logs)}; S.eventCounts.dive1 = 4; S.flags.push('scholar')`); T.G(MYSTERY_SEED); const b = T.G('JSON.stringify(S)'), c0 = T.calls(); const h = T.G('[...devAbilityJobsHeld(S)].sort()'); const c = T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(x => x.id)'); return { h: h.join(), c: c.join(), same: b === T.G('JSON.stringify(S)'), rng0: T.calls() === c0 }; };
+  const held = (job, age, logs) => { const T = makeCtx(on(true, false, false)); T.G('startLife()'); T.G(`S.job = ${J(job)}; S.age = ${age}; S.logHistory = ${J(logs)}; S.choicePicks = { 'dive1:0': 4 }; S.flags.push('scholar')`); T.G(MYSTERY_SEED); const b = T.G('JSON.stringify(S)'), c0 = T.calls(); const h = T.G('[...devAbilityJobsHeld(S)].sort()'); const c = T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(x => x.id)'); return { h: h.join(), c: c.join(), same: b === T.G('JSON.stringify(S)'), rng0: T.calls() === c0 }; };
   const r = [];
   const a = held('blacksmith', 40, [JL(15, '대장장이'), JL(20, '모험자'), JL(30, '대장장이')]); r.push(a);
   check('W1-9a 같은 직업 복귀: 대장장이 · 모험자 → 단야 · 헌터 · 신비', a.h === 'adventurer,blacksmith' && a.c === 'blacksmith,hunter,mystery', a);
@@ -169,14 +169,14 @@ test('W1-9 [합성] 직업 이력 경계: 복귀 · 나이 역전 · 같은 나�
 // 2026-12-05 루카 결정: 수렵자 전투 경험 조건(카드 "전투 경험 조건 추가") · 내성 후보(한국어판 2권 26쪽, DA-2)
 test('W1-10 [합성 · 관문 acquire 켬] 수렵자 전투 경험 · 내성 자격 · 효과 · 검증', () => {
   const cand = (job, setup) => { const T = makeCtx(on(true, false, false)); falnaAt(T, 1, 25, job); T.G(setup); return T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(c => c.id)').join(); };
-  check('W1-10a 던전 전투 11사건의 합이 4 이상이면 수렵자(서로 다른 사건 합산)', cand('adventurer', 'S.eventCounts.minotaur = 1; S.eventCounts.expedition = 1; S.eventCounts.floor_boss_upper = 1; S.eventCounts.legend_clash = 1;') === 'hunter,mystery');
-  check('W1-10b 던전 밖 사건(sick 9번)은 전투 횟수에 들지 않음', cand('adventurer', 'S.eventCounts.sick = 9;') === 'mystery');
-  check('W1-10c 비정상 횟수(음수 · 문자)는 0으로', cand('adventurer', "S.eventCounts.dive1 = -9; S.eventCounts.routine = 'x'; S.eventCounts.minotaur = 3;") === 'mystery');
-  check('W1-10c2 음수는 0으로 보므로 다른 사건 4번이면 수렵자(음수가 합을 깎지 않음)', cand('adventurer', "S.eventCounts.dive1 = -1; S.eventCounts.minotaur = 4;") === 'hunter,mystery');
-  { const T3 = makeCtx(on(true, false, false)); falnaAt(T3, 2, 25, 'adventurer'); T3.G('S.eventCounts.dive1 = 9;'); check('W1-10l Lv.3 랭크 업에서는 전투 9번이어도 수렵자 후보 아님(Lv.2 한정)', T3.G('devAbilityCandidates(gachaData.devAbilities, 3).map(c => c.id)').join() === 'mystery'); }
-  check('W1-10d 전투 4번이어도 모험자 이력이 없으면 수렵자 아님', cand('merchant', 'S.eventCounts.dive1 = 4;') === 'mystery');
-  check('W1-10e 퍼플 모스를 겪었으면 내성 후보', cand('adventurer', 'S.eventCounts.purple_moth = 1;') === 'mystery,resistance');
-  check('W1-10f 퍼플 모스 + 전투 4번 → 수렵자 · 신비 · 내성', cand('adventurer', 'S.eventCounts.purple_moth = 1; S.eventCounts.dive1 = 4;') === 'hunter,mystery,resistance');
+  check('W1-10a 싸우는 선택 12종의 합이 4 이상이면 수렵자(서로 다른 사건 합산)', cand('adventurer', "S.choicePicks = { 'minotaur:1': 1, 'expedition:0': 1, 'floor_boss_upper:0': 1, 'legend_clash:0': 1 };") === 'hunter,mystery');
+  check('W1-10b 던전 밖 사건 선택(sick 9번)은 전투 횟수에 들지 않음', cand('adventurer', "S.choicePicks = { 'sick:0': 9 };") === 'mystery');
+  check('W1-10c 비정상 횟수(음수 · 문자)는 0으로', cand('adventurer', "S.choicePicks = { 'dive1:1': -9, 'routine:1': 'x', 'minotaur:1': 3 };") === 'mystery');
+  check('W1-10c2 음수는 0으로 보므로 다른 사건 4번이면 수렵자(음수가 합을 깎지 않음)', cand('adventurer', "S.choicePicks = { 'dive1:1': -1, 'minotaur:1': 4 };") === 'hunter,mystery');
+  { const T3 = makeCtx(on(true, false, false)); falnaAt(T3, 2, 25, 'adventurer'); T3.G("S.choicePicks = { 'dive1:1': 9 };"); check('W1-10l Lv.3 랭크 업에서는 전투 9번이어도 수렵자 후보 아님(Lv.2 한정)', T3.G('devAbilityCandidates(gachaData.devAbilities, 3).map(c => c.id)').join() === 'mystery'); }
+  check('W1-10d 전투 4번이어도 모험자 이력이 없으면 수렵자 아님', cand('merchant', "S.choicePicks = { 'dive1:1': 4 };") === 'mystery');
+  check('W1-10e 퍼플 모스에 맞섰으면(독 몬스터에게 공격받음) 내성 후보', cand('adventurer', "S.choicePicks = { 'purple_moth:1': 1 };") === 'mystery,resistance');
+  check('W1-10f 퍼플 모스에 맞섬 + 싸우는 선택 4번 → 수렵자 · 신비 · 내성', cand('adventurer', "S.choicePicks = { 'purple_moth:1': 1, 'dive1:1': 4 };") === 'hunter,mystery,resistance');
   const T = makeCtx(on(false, false, true)); falnaAt(T, 2, 30); give(T, 'resistance', 'F', 7); T.G("S.currentEventId = 'purple_moth'");
   check('W1-10g 내성 F 퍼플 모스: +0.04 · 다른 사건 0', Math.abs(T.G('devAbilityChanceBonus({ p: 0.55 })') - 0.04) < 1e-12 && (T.G("S.currentEventId = 'dive1'"), T.G('devAbilityChanceBonus({ p: 0.55 })') === 0));
   const U = makeCtx(on(false, true, false)); falnaAt(U, 2, 30, 'adventurer'); give(U, 'resistance'); U.G('devAbilityYearlyGrowth()'); U.G('devAbilityYearlyGrowth()');
@@ -194,7 +194,7 @@ test('W1-11 [합성 · 관문 acquire 켬] 신비 자격 표지 · 후보 없음
   const cl = T => T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(c => c.id)').join();
   check('W1-11a 학자 표지 없는 상인: 후보 없음', cl(noSch('merchant')) === '');
   check('W1-11b 학자 표지 없는 대장장이: 단야만', cl(noSch('blacksmith')) === 'blacksmith');
-  check('W1-11c 학자 표지 없는 모험자 · 전투 4번: 수렵자만', cl(noSch('adventurer', 'S.eventCounts.dive1 = 4;')) === 'hunter');
+  check('W1-11c 학자 표지 없는 모험자 · 전투 4번: 수렵자만', cl(noSch('adventurer', "S.choicePicks = { 'dive1:1': 4 };")) === 'hunter');
   { const T = noSch('merchant'); const c0 = T.calls(); const up = lvUp(T); const s = T.S();
     check('W1-11d 실제 레벨업(후보 없음): 레벨 2 · 발전 어빌리티 0 · 습득 선택 난수 0', s.level === 2 && (s.devAbilities || []).length === 0 && !s.logHistory.some(x => /^발전 어빌리티/.test(x.text || '')), { up, lv: s.level, da: s.devAbilities }); }
   const V = makeCtx();
@@ -220,6 +220,47 @@ test('W1-12 [합성] 신비 발현 확률 · 성장 주기', () => {
   check('W1-12g 실제 신비 정의: chancePermille 10', V.G("gachaData.devAbilities.find(x => x.id === 'mystery').eligibility.chancePermille") === 10);
   const M = makeCtx(on(false, true, false)); falnaAt(M, 2, 30, 'merchant'); give(M, 'mystery'); M.G('devAbilityYearlyGrowth()'); const e30 = M.S().devAbilities[0].exp; M.G('S.age = 32'); M.G('devAbilityYearlyGrowth()');
   check('W1-12h 신비 성장: 4의 배수 나이 해만 exp +1(30세 0 · 32세 1)', e30 === 0 && M.S().devAbilities[0].exp === 1);
+});
+
+// 2026-12-06 r5: ChatGPT 1차 수정 1(수렵자 = 싸우는 선택 횟수) · 수정 2(확률 탈락 실제 레벨업) · 시험 보완 · 루카 내성 지적(독 몬스터에게 공격받은 경험)
+test('W1-13 [합성 · 관문 acquire 켬] 고른 선택지 기록 · 수렵자 · 내성 · 확률 탈락 레벨업 · 검증 보완', () => {
+  const cand = (job, setup) => { const T = makeCtx(on(true, false, false)); falnaAt(T, 1, 25, job); T.G(setup); return T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(c => c.id)').join(); };
+  check('W1-13a 도망 · 지상 잔류 · 안전 구간 · 후방 · 정찰 · 회피만 9번씩: 수렵자 아님', cand('adventurer', "S.choicePicks = { 'minotaur:0': 9, 'expedition:1': 9, 'routine:0': 9, 'floor_boss_upper:1': 9, 'deep_floor_survey:1': 9, 'encounter_goliath:1': 9 };") === 'mystery');
+  check('W1-13b 사건 발생 횟수만 많고 고른 기록 없음: 수렵자 · 내성 아님', cand('adventurer', 'S.eventCounts.dive1 = 9; S.eventCounts.purple_moth = 1;') === 'mystery');
+  check('W1-13c 퍼플 모스에서 해독약 쓰고 물러남: 내성 아님', cand('adventurer', "S.choicePicks = { 'purple_moth:0': 1 };") === 'mystery');
+  check('W1-13d 크노소스 탐색 실패(독 포자 몬스터에게 당함): 내성 후보', cand('adventurer', "S.choicePicks = { 'daedalus_orb:0': 1, 'daedalus_orb:0:fail': 1 };") === 'mystery,resistance');
+  check('W1-13e 크노소스 탐색 성공(독에 당하지 않음): 내성 아님 · 싸우는 선택 1번', cand('adventurer', "S.choicePicks = { 'daedalus_orb:0': 1, 'daedalus_orb:0:ok': 1 };") === 'mystery');
+  check('W1-13f choicePicks 가 배열 · 문자열이면 0으로', cand('adventurer', "S.choicePicks = ['dive1:1'];") === 'mystery' && cand('adventurer', "S.choicePicks = 'dive1:1';") === 'mystery');
+  // 실제 choose() 경로가 기록하는지: 사건을 띄우고 선택지를 고른다
+  { const T = makeCtx(); falnaAt(T, 1, 25, 'adventurer'); const ev = T.G("EVENTS.find(e => e.id === 'minotaur')"); T.G("showEvent(EVENTS.find(e => e.id === 'minotaur'))"); T.G("choose(EVENTS.find(e => e.id === 'minotaur').choices[1])"); const m = T.S().choicePicks || {};
+    check('W1-13g 실제 선택(미노타우로스 맞서 싸운다): minotaur:1 = 1 · 결과 ok/fail 중 하나 1', m['minotaur:1'] === 1 && ((m['minotaur:1:ok'] || 0) + (m['minotaur:1:fail'] || 0)) === 1 && !!ev, m); }
+  { const A = makeCtx(), B = makeCtx(); for (const T of [A, B]) { falnaAt(T, 1, 25, 'adventurer'); T.G("showEvent(EVENTS.find(e => e.id === 'expedition'))"); } const a0 = A.calls(); A.G("choose(EVENTS.find(e => e.id === 'expedition').choices[0])"); const a1 = A.calls();
+    B.G("recordChoicePick = function () {}"); const b0 = B.calls(); B.G("choose(EVENTS.find(e => e.id === 'expedition').choices[0])"); const b1 = B.calls();
+    const sa = A.S(), sb = B.S(); const pa = sa.choicePicks; delete sa.choicePicks; delete sb.choicePicks;
+    check('W1-13h 판정 있는 선택(원정 참가): 기록은 난수 0(호출 수 같음) · 기록을 뺀 상태는 기록 없는 판과 같음', (a1 - a0) === (b1 - b0) && J(sa) === J(sb) && pa['expedition:0'] === 1 && ((pa['expedition:0:ok'] || 0) + (pa['expedition:0:fail'] || 0)) === 1 && (a1 - a0) >= 1, { pa, rng: a1 - a0 }); }
+  // 수정 2: 신비 1% 확률에서 떨어진 실제 레벨업 — 레벨업 완료 · 미습득 · 주 난수 0 · 감사 이력 no_candidate 1건만 · 그 밖의 진행 상태는 관문 끈 판과 같음
+  { const seedFail = (T) => T.G("(() => { const d = gachaData.devAbilities.find(x => x.id === 'mystery'); for (let k = 0; k < 100000; k++) { S.lineageSeed = k; if (!devAbilityChanceOk(d, 2)) return k; } return -1; })()");
+    const ON = makeCtx(on(true, false, false)), OFF = makeCtx(on(false, false, false));
+    for (const T of [ON, OFF]) { falnaAt(T, 1, 25, 'merchant'); seedFail(T); }
+    const h0 = (ON.S().devAbilityHistory || []).length, c0 = ON.calls(), d0 = OFF.calls(); lvUp(ON); lvUp(OFF); const c1 = ON.calls(), d1 = OFF.calls();
+    const so = ON.S(), sf = OFF.S(), hist = (so.devAbilityHistory || []).slice(h0);
+    check('W1-13i 확률 탈락 레벨업: 레벨 2 · 발전 어빌리티 0 · 연표 발전 어빌리티 줄 0', so.level === 2 && (so.devAbilities || []).length === 0 && !so.logHistory.some(x => /^발전 어빌리티/.test(x.text || '')), { lv: so.level, da: so.devAbilities });
+    check('W1-13j 감사 이력은 no_candidate 1건만 추가', hist.length === 1 && hist[0].kind === 'no_candidate', hist);
+    check('W1-13k 주 난수 호출 수가 관문 끈 판과 같음(습득 판정 난수 0)', (c1 - c0) === (d1 - d0), { on: c1 - c0, off: d1 - d0 });
+    const strip = x => { const y = JSON.parse(J(x)); delete y.devAbilityHistory; return J(y); };
+    check('W1-13l 감사 이력을 뺀 게임 진행 상태는 관문 끈 판과 같음', strip(so) === strip(sf)); }
+  // 시험 보완(ChatGPT): eventsAtLeast.count 음수 · 문자 · events 중복 · picks 형식
+  const V = makeCtx();
+  const bad = [['eventsAtLeast count 음수', { minLevel: 2, eventsAtLeast: { ids: ['dive1'], count: -1 } }], ['eventsAtLeast count 문자', { minLevel: 2, eventsAtLeast: { ids: ['dive1'], count: '4' } }], ['events 중복', { minLevel: 2, events: ['purple_moth', 'purple_moth'] }],
+    ['picks 없는 사건', { minLevel: 2, picks: ['nope:0'] }], ['picks 없는 선택지 번호', { minLevel: 2, picks: ['minotaur:7'] }], ['picks 판정 없는 선택지에 결과', { minLevel: 2, picks: ['expedition:1:ok'] }], ['picks 형식', { minLevel: 2, picks: ['minotaur'] }], ['picks 중복', { minLevel: 2, picks: ['minotaur:1', 'minotaur:1'] }], ['picks 빈 배열', { minLevel: 2, picks: [] }],
+    ['picksAtLeast count 0', { minLevel: 2, picksAtLeast: { picks: ['dive1:1'], count: 0 } }], ['picksAtLeast count 문자', { minLevel: 2, picksAtLeast: { picks: ['dive1:1'], count: '4' } }], ['picksAtLeast 키 추가', { minLevel: 2, picksAtLeast: { picks: ['dive1:1'], count: 1, x: 1 } }], ['picksAtLeast 키 누락', { minLevel: 2, picksAtLeast: { picks: ['dive1:1'] } }]];
+  for (const [n, e] of bad) check('W1-13m 잘못된 자격 → 검증 실패: ' + n, V.G(`devAbilityEligibilityValid(${J(e)})`) === false);
+  { const T = makeCtx(on(true, false, false)); falnaAt(T, 1, 25, 'adventurer'); const E = (e) => T.G(`devAbilityEligible(${J(e)}, 2)`);
+    const ev = { minLevel: 2, events: ['purple_moth'] }, al = { minLevel: 2, eventsAtLeast: { ids: ['dive1', 'minotaur'], count: 4 } };
+    const r0 = [E(ev), E(al)]; T.G("S.eventCounts.purple_moth = 1; S.eventCounts.dive1 = -1; S.eventCounts.minotaur = 4;"); const r1 = [E(ev), E(al)]; T.G("S.eventCounts.minotaur = 3; S.eventCounts.dive1 = 'x';"); const r2 = E(al);
+    check('W1-13p [합성 정의] events · eventsAtLeast 키는 계속 동작(사건 발생 횟수 의미, 음수 · 문자 0)', J(r0) === J([false, false]) && J(r1) === J([true, true]) && r2 === false, { r0, r1, r2 }); }
+  check('W1-13n 올바른 picks · picksAtLeast 는 통과', V.G(`devAbilityEligibilityValid(${J({ minLevel: 2, picks: ['purple_moth:1', 'daedalus_orb:0:fail'], picksAtLeast: { picks: ['dive1:1'], count: 2 } })})`) === true);
+  check('W1-13o 실제 정의: 수렵자 picksAtLeast 12종 4회 · 내성 picks 2종 · 동결', V.G("(() => { const d = gachaData.devAbilities; const h = d.find(x => x.id === 'hunter').eligibility, r = d.find(x => x.id === 'resistance').eligibility; return h.picksAtLeast.picks.length === 12 && h.picksAtLeast.count === 4 && !('eventsAtLeast' in h) && JSON.stringify(r.picks) === '[\"purple_moth:1\",\"daedalus_orb:0:fail\"]' && Object.isFrozen(h.picksAtLeast) && Object.isFrozen(h.picksAtLeast.picks) && Object.isFrozen(r.picks); })()") === true);
 });
 
 R.finish('w1_test');
