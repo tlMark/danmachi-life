@@ -20,7 +20,7 @@ test('N4C-T2 [합성] 선택 → 기질 기록, 그 밖의 상태 불변(능력�
   IDS.forEach((id, i) => {
     const T = makeCtx(); const s = child(T, 2);
     T.G("showEvent(EVENTS.find(e => e.id === 'temperament'))");
-    const KEEP = ['temperament', 'logHistory', 'currentEventId', 'eventCounts', 'done', 'recentEvents', 'lastEventPhase', 'choicePicks'];   // 2026-12-06 W-1 r5 의도적 시험 변경: 고른 선택지 기록(choicePicks)은 사건 기록류로 제외
+    const KEEP = ['temperament', 'logHistory', 'currentEventId', 'eventCounts', 'done', 'recentEvents', 'lastEventPhase'];
     const b = snap(s, KEEP);
     T.G(`choose(EVENTS.find(e => e.id === 'temperament').choices[${i}])`);
     check(`N4C-T2 [${i}] → temperament = ${id} · at 2`, s.temperament && s.temperament.id === id && s.temperament.at === 2, s.temperament);
