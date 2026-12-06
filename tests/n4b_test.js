@@ -27,7 +27,7 @@ const keep = (T, card) => card.find(b => b.dataset.reflection === 'keep').onclic
 function runLife(T, { ui, onCard = keep, maxAge = 1e9, guardMax = 6000 } = {}) {
   const shown = [];
   const wrapped = (TT, card) => { shown.push({ age: TT.S().age, phase: TT.S().phase, ev: J(TT.S().eventCounts), pending: TT.S().currentEventId }); onCard(TT, card); };
-  if (ui) T.el('btn-start').click(); else T.G('startLife()');
+  if (ui) { T.G('b1bPrepareSeed = () => null'); T.el('btn-start').click(); } else T.G('startLife()');   // B1b-2(#26, 2026-12-06 의도적 시험 변경): 환생하기는 시드 생성기를 Math.random 에 설치한다. 이 비교는 성찰 카드 화면이 결과를 바꾸지 않는지만 보므로 시드 설치를 빼고 두 경로가 같은 하네스 난수원을 쓰게 한다(시드 설치 자체는 b1b_seed_test).
   let guard = 0;
   while (!T.S().cause && T.S().age <= maxAge && guard++ < guardMax) { if (!step(T, wrapped)) break; }
   return shown;
