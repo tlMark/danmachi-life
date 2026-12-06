@@ -1,0 +1,12 @@
+commit=d9380343fa452e60cfd46994beff883661a70413 head=6852f11d14ee6fbfe5786f7decb72e6a0683daa8 node=v22.23.5 os=Linux 6.18.44-fc-v1252 vcpu=4 start=2026-12-06T11:10:16Z
+copy_script_sha256=ddcac1bc25981ee0f99c5c711ae96a7bd7a972d89d766c14ae4ec668e64ee7db w1=const W1_GATES = { acquire: true, growth: true, effect: true }
+cmd[tr_20261104]=bash -c cd '/tmp/tmp.jLpRbVYeWu' && env SIM_SEED=20261104 node test_runner.js > '/tmp/w1repro/tr_20261104.log' 2>&1; r=$?; printf 'exit=%s\n' $r >> '/tmp/w1repro/tr_20261104.log'; exit $r
+exit[tr_20261104]=0 end=2026-12-06T11:11:41Z
+cmd[tr_777]=bash -c cd '/tmp/tmp.jLpRbVYeWu' && env SIM_SEED=777 node test_runner.js > '/tmp/w1repro/tr_777.log' 2>&1; r=$?; printf 'exit=%s\n' $r >> '/tmp/w1repro/tr_777.log'; exit $r
+exit[tr_777]=0 end=2026-12-06T11:13:01Z
+cmd[digest10]=bash -c node '/tmp/tmp.jLpRbVYeWu/logs/v178_f1/tools/digest10.js' '/tmp/tmp.jLpRbVYeWu' '/tmp/w1repro/digest10.json' > '/tmp/w1repro/digest10_run.log' 2>&1
+exit[digest10]=0 end=2026-12-06T11:19:38Z
+cmd[run48k]=bash -c MAX_PARALLEL=${MAX_PARALLEL:-2} node '/tmp/tmp.NBVsokCZ6O/logs/v178_f1/tools/run48k.js' '/tmp/tmp.NBVsokCZ6O' '/tmp/w1repro/48k' > '/tmp/w1repro/48k_run.out' 2>&1
+exit[run48k]=0 end=2026-12-06T11:30:05Z
+run48k 하위 exit=0 수: 16/16
+end=2026-12-06T11:30:05Z
