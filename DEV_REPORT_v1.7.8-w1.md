@@ -169,3 +169,9 @@ GitHub Actions run 47514866463 @ 28b362c(ubuntu-24.04). 원 작업 로그 `logs/
 - 수정 3(키 형식 · 경계): 번호 정규식 `(0|[1-9]\d*)` — dive1:01 · minotaur:0001 · daedalus_orb:00:fail 등 거부(W1-14l). picksAtLeast.count 음수 · 소수 · 0 · 문자 · null 거부, 1 · 4 통과(W1-14n).
 - 실행 · 로그 보완: local_gates.sh 가 `node_exit`(명령 실제 종료 코드)와 `body_cmp_vs_3a502b8`(기준선 로그 끝 exit 표기 줄을 뺀 본문 비교)를 따로 기록, env.txt 에 HEAD · 작업 트리 상태 · diff sha256 기록(logs/v178_w1/r5b_local). p1_verify 단위 · 변이 시험 53개 로컬 전부 node_exit=0(logs/v178_w1/r5b_p1units).
 - 시험: w1_test 232/232 · w1_mutation 28/28(M21 · M22 갱신, M27 안 쓰는 선택도 기록 · M28 선행 0 허용 추가) · devabil 133/133 · a34 24/24 · rng_sites 139/139 · feat_p5 235/235 · n4c 50/50.
+
+## 13. 신비 발현 확률 0.5%(2026-12-06, r5c, 관문 꺼짐)
+
+- 루카(r5b 측정 보고 뒤): "지금이 적당해 보이고 신비는 살짝 낮추거나 수렵자와 비슷하게" → 수렵자 4회 유지, 신비 chancePermille 10 → **5**(승급마다 0.5%, 게임 고유). r5b 켠 측정에서 신비 44 · 수렵자 18 → 신비 약 절반 예상, CI 재측정으로 확인.
+- 시험: W1-12b(시드 2만 개 통과 0.3%~0.7%) · W1-12g(값 5) · DA-1d · lib_w1_approved 갱신. 합성 상태용 MYSTERY_SEED 는 0.5% 에서 Lv.2 · Lv.3 동시 통과 시드가 100만 안에 없어 **다음 승급 레벨(S.level + 1) 하나만** 통과하는 시드로 바꿈(W1-9 held 는 S.level = 1 로 맞춤). w1_test 232/232 · w1_mutation 28/28 · devabil 133/133 · a34 24/24.
+- 로컬 관문: logs/v178_w1/r5c_local.

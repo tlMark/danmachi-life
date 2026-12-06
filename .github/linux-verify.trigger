@@ -16,3 +16,4 @@ w1 r4 mystery chance 2026-12-05T18:16:06Z
 w1 r5 choicePicks 2026-12-06T03:17:03Z
 w1 r5 fix feat_p5/n4c 2026-12-06T05:31:44Z
 w1 r5b scope+combat8 2026-12-06T06:15:09Z
+w1 r5c mystery 0.5% 2026-12-06T08:42:57Z
