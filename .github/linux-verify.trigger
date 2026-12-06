@@ -18,3 +18,4 @@ w1 r5 fix feat_p5/n4c 2026-12-06T05:31:44Z
 w1 r5b scope+combat8 2026-12-06T06:15:09Z
 w1 r5c mystery 0.5% 2026-12-06T08:42:57Z
 W-1 activation baseline d938034 2026-12-06T09:05:20Z
+2026-12-06 W-1 ChatGPT 1차 QA 보완 B1~B3 시험 · 증거(2026-12-06T11:16:59Z)

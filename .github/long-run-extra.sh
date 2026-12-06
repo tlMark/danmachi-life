@@ -48,6 +48,7 @@ if grep -Eq 'exit=[1-9]|exit=null' "$OUT/48k_run.out" || [ "$(grep -c 'exit=0' "
 node "$ROOT/logs/v178_f1/tools/compare48k.js" "$CLEAN" "$OUT/48k" > "$OUT/compare48k.txt" 2>&1; r=$?; echo "compare48k exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
 STATS_EVS_EXTRA=buy_dual_potion,buy_pyonkichi,craft_drop_weapon,magic_sword_crozzo,buy_elemental_cloth,blacksmith_forge,sick,hieroglyph_unlock,minotaur node "$ROOT/logs/v178_b2/tools/p3n1_stats.js" "$CLEAN" "$OUT/48k" "$OUT/p3n1_stats.json" > "$OUT/p3n1_stats.txt" 2>&1; r=$?; echo "p3n1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
 if [ -n "${W1:-}" ]; then node "$ROOT/logs/v178_w1/tools/w1_stats.js" "$OUT/48k" > "$OUT/w1_stats.txt" 2>&1; r=$?; echo "w1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1; echo "===== w1_stats ($V) ====="; cat "$OUT/w1_stats.txt"; fi
+if [ -n "${W1:-}" ]; then node "$ROOT/logs/v178_w1/tools/w1_level_stats.js" "$OUT/48k" > "$OUT/w1_level_stats.txt" 2>&1; r=$?; echo "w1_level_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1; echo "===== w1_level_stats ($V) ====="; cat "$OUT/w1_level_stats.txt"; fi   # 2026-12-06 ChatGPT QA B1: 신비 보유자 수 + 전체 승급 횟수
 echo "===== compare48k ($V) ====="; cat "$OUT/compare48k.txt"
 echo "===== p3n1_stats ($V) ====="; cat "$OUT/p3n1_stats.txt"
 echo "end=$(date -u +%FT%TZ)" | tee -a "$OUT/env.txt"
