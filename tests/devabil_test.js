@@ -4,6 +4,8 @@
 // 사용: node tests/devabil_test.js — 실패 1건 이상이면 종료 코드 1.
 const { makeCtx, makeReporter, setAge, snap } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
+// 2026-12-06 W-1 활성화(루카 승인) 의도적 시험 변경: '비활성' 시험(DA-1a · 1b · 1c · DEV-21)은 관문을 끈 사본(W1_OFF)에서 본다
+const { W1_OFF } = require('./lib_w1_gates.js');
 
 // 합성 상태: 팔나 보유 Lv.N, 레벨업 조건(위업 ≥ 레벨, 능력치 하나 ≥ 500)을 만족시킨다.
 function falnaAt(T, level = 1, age = 20) {
@@ -28,7 +30,7 @@ test('DA-0 생애 시작: devAbilities 동결 빈 배열, devAbilityHistory 빈 
   check('DA-0b 새 생애는 초기화(습득 상태 승계 없음)', had === 1 && u.devAbilities.length === 0 && u.devAbilityHistory.length === 0);
 });
 test('DA-1·비활성: 실제 데이터(U-D2 미정)에서는 레벨업해도 습득·이력·진단 0(보유자 0명 구성)', () => {
-  const T = makeCtx(); const s = falnaAt(T, 1); const c0 = T.calls();
+  const T = makeCtx({ patch: W1_OFF }); const s = falnaAt(T, 1); const c0 = T.calls();   // 2026-12-06: 끈 사본
   check('DA-1a 기본 비활성', T.G('devAbilityAcquisitionEnabled') === false);
   const r = T.G('tryLevelUp()');
   check('DA-1b 레벨업은 그대로(Lv.2) · 습득 0 · 이력 0 · 진단 0 · 난수 0', r === true && s.level === 2 && s.devAbilities.length === 0 && s.devAbilityHistory.length === 0 && T.G('devAbilityDiagLog.length') === 0 && T.calls() === c0);
@@ -38,10 +40,11 @@ test('DA-1·비활성: 실제 데이터(U-D2 미정)에서는 레벨업해도 �
 test('DA-1d 실제 정의 데이터: 5종 이름·한자 분리 표기, 동결, W-1a 수치(행운은 W-2 로 미룸)', () => {
   // W-1a 의도적 시험 변경: 수치 null → DA-4 가중치 · DA-3 자격, blacksmith 표기 단야(DA-1), 행운 deferred 'W-2'
   const T = makeCtx(); const d = T.G('gachaData.devAbilities');
-  check('DA-1d', d.map(x => x.id).join() === 'hunter,blacksmith,mixing,mystery,luck' && d.map(x => x.kanji).join() === '狩人,鍛冶,調合,神秘,幸運'
-    && d.map(x => x.ko).join() === '헌터,단야,조합,신비,행운' && d.map(x => x.weight).join() === '40,40,30,5,'
-    && JSON.stringify(d.map(x => x.eligibility)) === JSON.stringify([{ minLevel: 2, onlyAtLevel: 2, jobs: ['adventurer'] }, { minLevel: 2, jobs: ['blacksmith'] }, { minLevel: 2, jobs: ['healer'] }, { minLevel: 2 }, null])
-    && d[4].deferred === 'W-2' && T.G('Object.isFrozen(gachaData.devAbilities) && gachaData.devAbilities.every(Object.isFrozen) && gachaData.devAbilities.every(x => !x.eligibility || !x.eligibility.jobs || Object.isFrozen(x.eligibility.jobs))'), d);
+  check('DA-1d', d.map(x => x.id).join() === 'hunter,blacksmith,mixing,mystery,resistance,luck' && d.map(x => x.kanji).join() === '狩人,鍛冶,調合,神秘,耐異常,幸運'
+    // 2026-12-05 의도적 변경: 헌터 → 수렵자 · 수렵자 전투 경험 조건 · 내성 추가 · 신비 자격에 학자 표지(scholar) · 발현 1%(chancePermille) · 2026-12-06 수렵자 = 명시 전투 선택 8종 횟수(picksAtLeast, r5b) · 내성 = 독 몬스터에게 공격받은 경험(picks)
+    && d.map(x => x.ko).join() === '수렵자,단야,조합,신비,내성,행운' && d.map(x => x.weight).join() === '40,40,30,5,30,'
+    && JSON.stringify(d.map(x => x.eligibility)) === JSON.stringify([{ minLevel: 2, onlyAtLevel: 2, jobs: ['adventurer'], picksAtLeast: { picks: ['minotaur:1', 'purple_moth:1', 'high_excelia:0', 'high_excelia:1', 'encounter_goliath:0', 'floor_boss_upper:0', 'floor_lord_hunt:0', 'legend_clash:0'], count: 4 } }, { minLevel: 2, jobs: ['blacksmith'] }, { minLevel: 2, jobs: ['healer'] }, { minLevel: 2, flags: ['scholar'], chancePermille: 5 }, { minLevel: 2, picks: ['purple_moth:1', 'daedalus_orb:0:fail'] }, null])
+    && d[5].deferred === 'W-2' && T.G('Object.isFrozen(gachaData.devAbilities) && gachaData.devAbilities.every(Object.isFrozen) && gachaData.devAbilities.every(x => !x.eligibility || !x.eligibility.jobs || Object.isFrozen(x.eligibility.jobs))'), d);
   check('DA-1e 포괄적 craft 없음', !d.some(x => x.id === 'craft'));
 });
 
@@ -299,8 +302,11 @@ falnaCase('기록 unbound / flag 없음·팔나 이력 있음(불일치, 원천 
 falnaCase('sealed 일치(flag 없음·이력 있음)', s => { s.flags = s.flags.filter(f => f !== 'falna'); s.falnaHistory = [{ familiaId: 'loki' }]; s.falnaState = 'sealed'; }, false);
 falnaCase('none 일치(flag 없음·이력 없음)', s => { s.flags = s.flags.filter(f => f !== 'falna'); s.falnaHistory = []; s.falnaState = 'none'; }, false);
 test('DEV-21 비활성(실제 구성)에서는 팔나 판정·진단도 하지 않음(결과 중립)', () => {
-  const T = makeCtx(); const s = falnaAt(T, 1); s.falnaState = 'sealed'; T.G('tryLevelUp()');
+  const T = makeCtx({ patch: W1_OFF }); const s = falnaAt(T, 1); s.falnaState = 'sealed'; T.G('tryLevelUp()');   // 2026-12-06: 끈 사본
   check('DEV-21z', s.level === 2 && T.G('devAbilityDiagLog.length') === 0);
 });
 
+test('DA-1z 활성화(2026-12-06 루카 승인): 디스크 기본값은 습득 켜짐 · 실제 정의로 레벨업하면 후보가 있을 때 습득 경로를 탄다', () => {
+  const T = makeCtx(); check('DA-1z1 W1_GATES.acquire true · devAbilityAcquisitionEnabled true', T.G('W1_GATES.acquire') === true && T.G('devAbilityAcquisitionEnabled') === true);
+});
 R.finish('devabil_test');

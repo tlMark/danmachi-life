@@ -3,7 +3,7 @@
 # 사용: bash .github/long-run-extra.sh <변형> <출력 폴더> <깨끗한 사본 48k 폴더(life_*.json · tr_*.log)>
 #   변형: b2(regionFilter · localTavern · lostChildLocal) | b3(rakia) | b4(employEnd) | all(5개 모두) | off(5개 모두 끔, 활성화 뒤 대조용)
 #         | c8(P3N1 5개 켬 + C8_GATES.familiaSites 켬, C8 2단계 측정 2026-12-05)
-#         | w1a(현재 기준 c8 + W1_GATES.acquire 만 켬) · w1(현재 기준 c8 + W1_GATES 3개 모두 켬) — W-1 발전 어빌리티 측정(루카 결정 2026-12-05: 켠 결과를 보고 활성화 · 기준선 결정)
+#         | w1a(현재 기준 c8 + W1_GATES.acquire 만 켬) · w1(현재 기준 c8 + W1_GATES 3개 모두 켬 = 2026-12-06 활성화 뒤 깨끗한 사본과 같아야 함) — W-1 발전 어빌리티 측정(루카 결정 2026-12-05: 켠 결과를 보고 활성화 · 기준선 결정)
 # 저장소의 게임 파일은 바꾸지 않는다. git archive 로 만든 사본의 P3N1_GATES 한 줄만 치환한다(정확히 1회 일치해야 진행).
 set -u
 V=${1:?variant}; OUT=${2:?out}; CLEAN=${3:?clean dir}
@@ -34,7 +34,10 @@ node -e "$PATCH" "$COPY/script.js" "$FROM" "$TO" || exit 3
 C8FROM=$(grep -o 'const C8_GATES = {[^}]*};' "$COPY/script.js")
 if [ "${C8ON:-0}" = 1 ]; then C8TO='const C8_GATES = { familiaSites: true };'; else C8TO='const C8_GATES = { familiaSites: false };'; fi
 [ "$C8FROM" = "$C8TO" ] || node -e "$PATCH" "$COPY/script.js" "$C8FROM" "$C8TO" || exit 3
-if [ -n "${W1:-}" ]; then node -e "$PATCH" "$COPY/script.js" 'const W1_GATES = { acquire: false, growth: false, effect: false };' "$W1" || exit 3; fi
+# 2026-12-06 W-1 활성화 뒤(루카 승인): 디스크 기본값은 3개 모두 켬. w1a · w1 변형은 각자 값, 나머지 변형은 W-1 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
+W1FROM=$(grep -o 'const W1_GATES = {[^}]*};' "$COPY/script.js")
+W1TO=${W1:-'const W1_GATES = { acquire: false, growth: false, effect: false };'}
+[ "$W1FROM" = "$W1TO" ] || node -e "$PATCH" "$COPY/script.js" "$W1FROM" "$W1TO" || exit 3
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다

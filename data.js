@@ -50,20 +50,24 @@ const gachaData = {
     //   (1단계 당시) weight·eligibility 는 U-D2 미정 → null 이었다.
     // W-1a(루카 결정 2026-12-05, D-DEVABIL_W1_REQUEST_r1 DA-1 · DA-2 가 · DA-3 나 · DA-4): 4종에 가중치 · 자격(레벨 + 그 생애의 직업 경력)을 넣는다.
     //   수치 · 자격 규칙은 모두 게임 고유 규칙(원작 수치 아님). 습득 자체는 script.js W1_GATES.acquire(기본 꺼짐)가 켤 때만 일어난다.
-    //   DA-1: blacksmith 표기 대장장이 → 단야(게임 안 다른 문구와 통일). 헌터 · 신비 · 행운은 한국어판 표기 확인 전 유지.
+    //   DA-1: blacksmith 표기 대장장이 → 단야(게임 안 다른 문구와 통일). 신비 · 행운은 한국어판 표기 확인 전 유지.
+    //   hunter 표기 헌터 → 수렵자(루카 제공 한국어판 2권 26~27쪽, 2026-12-05). 같은 쪽: 랭크 업 한 번에 하나 · 후보 여러 개 중 선택, 수렵자는 Lv.2 랭크 업 때에만 발현(원작 확정),
+    //   수렵자 자격(루카 결정 카드 2026-12-05 "전투 경험 조건 추가"): Lv.2 승급까지 던전 전투 사건을 4번 이상 겪었을 것(원작 "단기간 대량 격퇴"를 옮긴 게임 고유 규칙, 횟수 4 는 측정으로 제안 — 시드 1~400 Lv.2 모험자 56명 중 7%).
+    //   내성 = 독 등 이상 효과를 막음 · 퍼플 모스 때문에 오라리오 모험자는 비교적 일찍 얻음(원작 확정) → DA-2(근거가 생기는 대로 추가)로 resistance 를 더한다. 자격 · 가중치 · 효과 수치는 게임 고유.
     //   행운: W-2(행운) 단계에서 켠다 → deferred 'W-2' 인 동안 후보 · 검증에서 빠진다(weight · eligibility null 유지).
     //   원작 근거(루카 제공 한국어판 21권 691쪽 스테이터스): 벨 Lv.5 발전 어빌리티 "행운: F 내성: G 도주: G 연격: I" — 발전 어빌리티 랭크가 I 위로 오른다.
     //   행운: 원작 근거 범위 = 본편 3권 에필로그 ~ 4권 1장(교회 스테이터스 갱신 장면), 페이지·전자판 위치·원문 인용 미확인. 확률 배율은 원작 수치 미확인.
     devAbilities: [
-        { id: "hunter", ko: "헌터", kanji: "狩人", rarity: "common", weight: 40, eligibility: { minLevel: 2, onlyAtLevel: 2, jobs: ["adventurer"] }, source: { name: "검증 대기(한국어판 표기 헌터/사냥꾼 확인 전)", effect: "던전 전투 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
+        { id: "hunter", ko: "수렵자", kanji: "狩人", rarity: "common", weight: 40, eligibility: { minLevel: 2, onlyAtLevel: 2, jobs: ["adventurer"], picksAtLeast: { picks: ["minotaur:1", "purple_moth:1", "high_excelia:0", "high_excelia:1", "encounter_goliath:0", "floor_boss_upper:0", "floor_lord_hunt:0", "legend_clash:0"], count: 4 } }, source: { name: "원작 2권 26~27쪽(한국어판 표기 수렵자 · Lv.2 랭크 업 때에만 발현 · 단기간 대량 격퇴 조건으로 입수 매우 어려움)", effect: "던전 전투 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)", note: "2026-12-06 횟수 = 몬스터와 명시적으로 싸우는 선택지 8종을 고른 횟수(탐색 · 원정 · 도망 · 후방 · 지상 대결 제외, 표는 W1_R5B_COMBAT_LIST), 4회는 게임 고유" } },
         { id: "blacksmith", ko: "단야", kanji: "鍛冶", rarity: "common", weight: 40, eligibility: { minLevel: 2, jobs: ["blacksmith"] }, source: { name: "검증 대기", effect: "단조 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
         { id: "mixing", ko: "조합", kanji: "調合", rarity: "common", weight: 30, eligibility: { minLevel: 2, jobs: ["healer"] }, source: { name: "원작 4권 나자 Lv.2 조합(루카 스크린샷 메모, 쪽 미기재)", effect: "질병 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
-        { id: "mystery", ko: "신비", kanji: "神秘", rarity: "rare", weight: 5, eligibility: { minLevel: 2 }, source: { name: "검증 대기", effect: "신성문자 해독 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)" } },
+        { id: "mystery", ko: "신비", kanji: "神秘", rarity: "rare", weight: 5, eligibility: { minLevel: 2, flags: ["scholar"], chancePermille: 5 }, source: { name: "검증 대기", effect: "신성문자 해독 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)", note: "2026-12-05 자격에 신성문자 학자 표지(scholar) + 승급마다 0.5% 발현(chancePermille 5, 2026-12-06 루카: 수렵자와 비슷하게) — 극히 드묾(2차 자료, 미확인)을 반영한 게임 고유 조건, 성장은 4년에 한 번" } },
+        { id: "resistance", ko: "내성", kanji: "耐異常", rarity: "common", weight: 30, eligibility: { minLevel: 2, picks: ["purple_moth:1", "daedalus_orb:0:fail"] }, source: { name: "원작 2권 26쪽(독 등 이상 효과 방지 · 퍼플 모스 독가루로 비교적 일찍 입수) · 21권 691쪽 벨 내성 G(한자 표기는 작성자 기억, 미확인)", effect: "퍼플 모스 판정 소폭 보정(게임 고유, 관문 W1_GATES.effect)", note: "2026-12-06 자격 = 독 몬스터에게 공격받은 경험(퍼플 모스에 맞섬 · 크노소스 독 포자 몬스터에게 당함) — 루카 지적, 선택지 대응은 게임 고유" } },
         { id: "luck", ko: "행운", kanji: "幸運", rarity: "very_rare", weight: null, eligibility: null, deferred: "W-2", source: { name: "원작 21권 691쪽 벨 행운 F(루카 제공) · 습득 장면 3권 에필로그~4권 1장(위치·원문 미확인)", effect: "정성적 서술만, 원작 수치 미확인(W-2 에서 정함)" } }
     ],
     talents: [
         { id: "none", label: "무재능", weight: 400, desc: "팔나를 받아도 타고난 마법이나 스킬이 발현되지 않는 평범한 그릇. 다만 마도서 같은 계기로 뒤늦게 마법을 얻는 길은 남아 있다." },
-        { id: "dev_ability_hunter", label: "발전 어빌리티: 사냥꾼/내성", weight: 180, desc: "오랜 전투 경험을 통해 독에 저항하거나 몬스터의 약점을 찌르는 기술을 터득했습니다." },
+        { id: "dev_ability_hunter", label: "발전 어빌리티: 수렵자/내성", weight: 180, desc: "오랜 전투 경험을 통해 독에 저항하거나 몬스터의 약점을 찌르는 기술을 터득했습니다." },
         { id: "dev_ability_craft", label: "발전 어빌리티: 단야/조합", weight: 120, desc: "전투보다는 무기를 벼려내거나 포션을 제조하는 생산직의 재능을 개화했습니다." },
         { id: "basic_magic", label: "일반 마법", weight: 100, desc: "긴 영창을 외워야 하지만, 확실한 위력을 보장하는 정통파 마법을 습득했습니다." },
         { id: "curse", label: "저주 (Curse)", weight: 30, desc: "일반적인 회복 마법으로는 치유되지 않거나 대상을 파멸시키는 끔찍한 주술적 힘을 발현했습니다." },

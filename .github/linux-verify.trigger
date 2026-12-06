@@ -11,3 +11,10 @@
 QA1 fix lifeTexture craftCareer + G-04 revert evidence 2026-12-05T11:09:14Z
 W-1 (gates off) + measure w1a/w1 2026-12-05T11:31:01Z
 QA r2 (craftCareer age guard, jobsHeld age guard, docs) 2026-12-05T13:59:23Z
+w1 r3 2026-12-05T16:41:37Z
+w1 r4 mystery chance 2026-12-05T18:16:06Z
+w1 r5 choicePicks 2026-12-06T03:17:03Z
+w1 r5 fix feat_p5/n4c 2026-12-06T05:31:44Z
+w1 r5b scope+combat8 2026-12-06T06:15:09Z
+w1 r5c mystery 0.5% 2026-12-06T08:42:57Z
+W-1 activation baseline d938034 2026-12-06T09:05:20Z
