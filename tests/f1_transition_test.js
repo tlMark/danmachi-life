@@ -137,9 +137,10 @@ for (const [id, [name, where, inject, fields, o]] of Object.entries(RBF)) {
     const changed = fields(n.s).filter(k => JSON.stringify(n.s[k], (kk, v) => (typeof v === 'number' && !Number.isFinite(v)) ? String(v) : v) !== JSON.stringify(before[k]));
     check('RB-' + id + ' a 정상 실행에서 대상 필드가 실제로 바뀜(' + fields(n.s).join(',') + ')', changed.length === fields(n.s).length, { changed });
     if (id === 'M7' || id === 'M8') {
+      // W-1 활성화(루카 승인 2026-12-06) 의도적 시험 변경: Lv.2 승급에서 발전 어빌리티를 얻으면 연표 '발전 어빌리티 【…】' 1줄이 더해질 수 있다 → 그 줄을 뺀 수가 4, 그 줄은 0 또는 1
       // P6 D-ALIAS(사용자 승인 2026-12-02) 의도적 시험 변경: 이명 기대값 rookie(옛 레벨 단계) → P6 첫 부여(재료 = 최고 능력치 str, 결정적 선택 stat.str.0). 나머지 기대값 · 로그 수 그대로
       check('RB-' + id + ' b 실측: level 1→2, maxLevel 1→2, hidden 0→60, alias none→stat.str.0(P6 첫 부여), power 15→28, logHistory +2(레벨업·이명) + 전직 1 + L-2 1',
-        before.level === 1 && n.s.level === 2 && before.maxLevel === 1 && n.s.maxLevel === 2 && before.hidden === 0 && n.s.hidden === 60 && before.alias.id === 'none' && n.s.alias.id === 'stat.str.0' && n.s.alias.key === 'stat:str' && before.power === 15 && n.s.power === 28 && n.s.logHistory.length - log0 === 4,
+        before.level === 1 && n.s.level === 2 && before.maxLevel === 1 && n.s.maxLevel === 2 && before.hidden === 0 && n.s.hidden === 60 && before.alias.id === 'none' && n.s.alias.id === 'stat.str.0' && n.s.alias.key === 'stat:str' && before.power === 15 && n.s.power === 28 && (n.s.logHistory.length - log0 - n.s.logHistory.slice(log0).filter(x => /^발전 어빌리티 【/.test(x.text || '')).length) === 4 && n.s.logHistory.slice(log0).filter(x => /^발전 어빌리티 【/.test(x.text || '')).length <= 1,
         { level: [before.level, n.s.level], maxLevel: [before.maxLevel, n.s.maxLevel], hidden: [before.hidden, n.s.hidden], alias: [before.alias && before.alias.id, n.s.alias && n.s.alias.id], power: [before.power, n.s.power], log: n.s.logHistory.length - log0, kinds: n.s.logHistory.slice(log0).map(x => x.type + ':' + x.text.slice(0, 20)) });
     }
     const r = rbRun(opts, where, (T) => { if (inject) T.G(inject); });

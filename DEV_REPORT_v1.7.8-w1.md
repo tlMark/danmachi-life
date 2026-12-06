@@ -175,3 +175,13 @@ GitHub Actions run 47514866463 @ 28b362c(ubuntu-24.04). 원 작업 로그 `logs/
 - 루카(r5b 측정 보고 뒤): "지금이 적당해 보이고 신비는 살짝 낮추거나 수렵자와 비슷하게" → 수렵자 4회 유지, 신비 chancePermille 10 → **5**(승급마다 0.5%, 게임 고유). r5b 켠 측정에서 신비 44 · 수렵자 18 → 신비 약 절반 예상, CI 재측정으로 확인.
 - 시험: W1-12b(시드 2만 개 통과 0.3%~0.7%) · W1-12g(값 5) · DA-1d · lib_w1_approved 갱신. 합성 상태용 MYSTERY_SEED 는 0.5% 에서 Lv.2 · Lv.3 동시 통과 시드가 100만 안에 없어 **다음 승급 레벨(S.level + 1) 하나만** 통과하는 시드로 바꿈(W1-9 held 는 S.level = 1 로 맞춤). w1_test 232/232 · w1_mutation 28/28 · devabil 133/133 · a34 24/24.
 - 로컬 관문: logs/v178_w1/r5c_local.
+
+## 14. W-1 활성화 · 새 기준선(2026-12-06, d938034)
+
+- 승인: 루카 "W-1 기능을 활성화하고 기준선 갱신해주며, 수렵자는 현 조건 그대로 유지해주세요!"(ChatGPT 1차 r5b 6da6f92 통과 · 차단 0 · 수정 0 · 참고 2). 신비 0.5%(r5c 012d35f)는 루카 지시로 함께 포함 — **6da6f92 검수 범위 밖의 의도적 변경**(재검수 대상).
+- 게임 파일 변경: script.js `W1_GATES = { acquire: true, growth: true, effect: true }` 한 줄(d938034).
+- 의도적 시험 변경: tests/lib_w1_gates.js(W1_OFF · w1GatePatch, 현재 줄을 읽어 치환) · w1_test W1-1(기본 켜짐 W1-1z, 꺼짐 검사는 끈 사본) · devabil DA-1 · DEV-21 끈 사본 + DA-1z · w1_mutation M1 반대 · f1_transition RB-M7/M8(Lv.2 승급의 '발전 어빌리티 【…】' 연표 줄 0~1 허용) · long-run-extra.sh(W1 줄 읽어 치환, w1/w1a 외 변형은 W-1 끔).
+- 새 기준선 logs/baseline_main_d938034(PROVENANCE · SHA256SUMS): **산출물이 3a502b8 과 바이트 단위로 같다** — tr 2시드 cmp 동일, digest10 10/10, 48k 32파일 해시 · 16구성 lifeDigest 모두 동일. lifeDigest 입력과 48k 기록에 발전 어빌리티 상태가 없고, 판정 보정이 이 시드들에서 결과를 뒤집지 않음(CI measure w1 @ 6da6f92 도 16/16 같음 · 사망 차이 0). 활성화는 화면 · 연표 · 결과 요약 · S 상태를 바꾼다.
+- p1_verify: 05f_w1_byte_compare · 06f_digest10_strict_w1 추가(05e · 06e 재정의 없음). 예상 실패 목록 = 3a502b8 의 18개 그대로. CI BL 경로 d938034.
+- 로컬: 켠 상태 p1_verify 단위 · 변이 시험 53개(logs/v178_w1/act_p1units; 처음 실행에서 f1_transition · f1_mutation 실패 → RB-M7/M8 의도적 시험 변경 뒤 145/145 · 40/40).
+- ChatGPT r5b 참고 반영: 통계 원자료 hunt_picks_rows.json · 명령 · 종료 코드 · 커밋 · 작업 트리 해시를 logs/v178_w1/act_hunt/RUN.txt 에 함께 보존(이전 hunt_picks_dist.out 은 저장소에 내용이 있었음: 6da6f92 판 logs/v178_w1/r5b_local, 106바이트).

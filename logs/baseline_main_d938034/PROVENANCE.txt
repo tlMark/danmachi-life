@@ -1,0 +1,18 @@
+W-1 발전 어빌리티 활성화 기준선 — d938034 (루카 승인 2026-12-06: "W-1 기능을 활성화하고 기준선 갱신해주며, 수렵자는 현 조건 그대로 유지해주세요!" ChatGPT 1차 r5b(6da6f92) 통과, 차단 0 · 수정 0)
+기준 커밋: d938034 (3a502b8 구성 + W1_GATES { acquire, growth, effect } 모두 true). 게임 데이터는 r5c(012d35f, 신비 chancePermille 5 — 루카 지시, 6da6f92 검수 범위 밖의 의도적 변경)까지 포함. 이후 커밋은 시험 · 기록 · p1_verify 항목 · CI 설정만 바꾼다(게임 파일 script.js · events.js · data.js · core/* · index.html · style.css · test_runner.js 는 d938034 와 같다).
+포함된 의도적 변경: W-1 발전 어빌리티 습득(Lv.2 이상 승급, 수렵자 · 단야 · 조합 · 신비 · 내성) · 랭크 성장 · 관련 사건 판정 소폭 보정(모두 게임 고유 수치), 고른 선택지 기록(S.choicePicks, 자격 키만).
+측정 결과(작성자 실행): 이 기준선의 산출물은 이전 기준선 3a502b8 과 **바이트 단위로 같다** — tr_20261104 · tr_777 cmp 동일, digest10 10/10 동일(digest10_strict PASS), 48k 32개 파일 해시 모두 동일, 16구성 lifeDigest 모두 동일.
+  해석: lifeDigest 입력(나이 · 육체 나이 · 레벨 · 직업 · 파밀리아 · hp · 발리스 · 인연 · 힘 · 사망 사유 · 사건 목록)과 48k 기록 JSON 에 발전 어빌리티 상태가 들어가지 않고, 효과(판정 보정)가 걸리는 사건(수렵자 8종 전투 · 퍼플 모스 · 단조 · 질병 · 신성문자)이 보유 뒤에 판정으로 나오는 경우가 이 시드들에서 결과를 뒤집지 않았다. CI 측정(measure w1, run 47616999259 @ 6da6f92)도 16/16 구성 digest 같음 · 사망 차이 0 이었다(r4 · r5 에서는 일부 구성이 달랐음 — 보유자 수가 줄며 효과가 걸리는 생애가 거의 없어짐).
+  즉 이번 활성화는 화면 · 연표 · 결과 화면(발전 어빌리티 습득 · 랭크 문구, 요약 줄)과 S 상태를 바꾸지만, 이 기준 구성의 시뮬레이션 산출물은 바꾸지 않는다.
+기존 기준선 logs/v178_f1 · baseline_main_f63c851 · 3859123 · 605fdf4 · 2a11d7f · 571ff95 · 8f94cc0 · 40a7c7a · 36813b5 · 3a502b8 은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive d938034 | tar -x" 로 꺼낸 깨끗한 사본 두 개(tr · digest10 용, 48k 용)에서 실행.
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, digest10 exit=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 다른 깨끗한 사본에서 MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js 로 만든 32개 산출물 해시와 16구성 lifeDigest(16구성 모두 exit=0)
+  실행 시각: 2026-12-06T08:46:54Z 시작, tr 2026-12-06T08:49:32Z, digest10 2026-12-06T08:58:56Z, 48k 2026-12-06T08:59:51Z 종료
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44-fc-v1252, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = 3a502b8 기준선의 역사적 비교 실패 18개 그대로(산출물이 3a502b8 과 같으므로 05e · 06e 는 계속 통과 예상). 첫 CI p1_verify 결과로 확인한다(다르면 CI 가 실패로 끝난다).
+사용처: tests/p1_verify.sh 의 05f_w1_byte_compare(로그 바이트 비교), 06f_digest10_strict_w1(digest 엄격 대조). .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL). 05e · 06e 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).
