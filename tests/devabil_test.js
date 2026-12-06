@@ -39,9 +39,9 @@ test('DA-1d 실제 정의 데이터: 5종 이름·한자 분리 표기, 동결, 
   // W-1a 의도적 시험 변경: 수치 null → DA-4 가중치 · DA-3 자격, blacksmith 표기 단야(DA-1), 행운 deferred 'W-2'
   const T = makeCtx(); const d = T.G('gachaData.devAbilities');
   check('DA-1d', d.map(x => x.id).join() === 'hunter,blacksmith,mixing,mystery,resistance,luck' && d.map(x => x.kanji).join() === '狩人,鍛冶,調合,神秘,耐異常,幸運'
-    // 2026-12-05 의도적 변경: 헌터 → 수렵자 · 수렵자 전투 경험 조건 · 내성 추가 · 신비 자격에 학자 표지(scholar) · 발현 1%(chancePermille) · 2026-12-06 수렵자 = 싸우는 선택 횟수(picksAtLeast) · 내성 = 독 몬스터에게 공격받은 경험(picks)
+    // 2026-12-05 의도적 변경: 헌터 → 수렵자 · 수렵자 전투 경험 조건 · 내성 추가 · 신비 자격에 학자 표지(scholar) · 발현 1%(chancePermille) · 2026-12-06 수렵자 = 명시 전투 선택 8종 횟수(picksAtLeast, r5b) · 내성 = 독 몬스터에게 공격받은 경험(picks)
     && d.map(x => x.ko).join() === '수렵자,단야,조합,신비,내성,행운' && d.map(x => x.weight).join() === '40,40,30,5,30,'
-    && JSON.stringify(d.map(x => x.eligibility)) === JSON.stringify([{ minLevel: 2, onlyAtLevel: 2, jobs: ['adventurer'], picksAtLeast: { picks: ['dive1:0', 'dive1:1', 'routine:1', 'minotaur:1', 'expedition:0', 'encounter_goliath:0', 'daedalus_orb:0', 'floor_boss_upper:0', 'mid_floor_expedition:0', 'deep_floor_survey:0', 'floor_lord_hunt:0', 'legend_clash:0'], count: 4 } }, { minLevel: 2, jobs: ['blacksmith'] }, { minLevel: 2, jobs: ['healer'] }, { minLevel: 2, flags: ['scholar'], chancePermille: 10 }, { minLevel: 2, picks: ['purple_moth:1', 'daedalus_orb:0:fail'] }, null])
+    && JSON.stringify(d.map(x => x.eligibility)) === JSON.stringify([{ minLevel: 2, onlyAtLevel: 2, jobs: ['adventurer'], picksAtLeast: { picks: ['minotaur:1', 'purple_moth:1', 'high_excelia:0', 'high_excelia:1', 'encounter_goliath:0', 'floor_boss_upper:0', 'floor_lord_hunt:0', 'legend_clash:0'], count: 4 } }, { minLevel: 2, jobs: ['blacksmith'] }, { minLevel: 2, jobs: ['healer'] }, { minLevel: 2, flags: ['scholar'], chancePermille: 10 }, { minLevel: 2, picks: ['purple_moth:1', 'daedalus_orb:0:fail'] }, null])
     && d[5].deferred === 'W-2' && T.G('Object.isFrozen(gachaData.devAbilities) && gachaData.devAbilities.every(Object.isFrozen) && gachaData.devAbilities.every(x => !x.eligibility || !x.eligibility.jobs || Object.isFrozen(x.eligibility.jobs))'), d);
   check('DA-1e 포괄적 craft 없음', !d.some(x => x.id === 'craft'));
 });

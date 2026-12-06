@@ -160,3 +160,12 @@ GitHub Actions run 47514866463 @ 28b362c(ubuntu-24.04). 원 작업 로그 `logs/
 - 시험: w1_test 125/125, w1_mutation 26/26(M21 기록 안 함 · M22 결과 기록 안 함 · M23 내성 조건 무시 · M24 수렵자 조건 무시 · M25 음수 그대로 · M26 결과 접미사 검사 생략 추가), devabil 133/133 · a34 24/24(의도적 변경 · 승인 값 갱신), rng_sites 139/139(새 코드는 파일 끝, 기존 줄은 같은 줄에 덧붙임).
 - 로컬 관문 원시 로그: `logs/v178_w1/r5_local/`.
 - **r5 CI p1_verify(59fab7b) 신규 실패 2건 → 수정**: 10_feat_p5_test(FD-5) · 10_n4c_test(N4C-T2)가 선택 전후 S 를 비교하는데 새 기록 choicePicks 가 잡힘(FD-5 는 복제 쌍 때문에 원본 [1] · 지금 [2] 로 키도 다름). 게임 결과 · 라벨 · 결과 문구 · 난수 호출 수는 같음. 의도적 시험 변경: 두 시험의 상태 비교에서 choicePicks 제외(사건 기록류). 로컬 로그 logs/v178_w1/r5_fix(p1_verify 의 단위 · 변이 시험 53개 전부 exit 0). 교훈: 새 S 필드를 추가하면 로컬 관문 묶음만으로는 부족 — p1_verify 단위 시험 목록 전체를 로컬에서 돌린다.
+
+## 12. ChatGPT r5 · a65e9c7 검수 반영(2026-12-06, r5b, 관문 꺼짐)
+
+- 판정: r5 차단 0 / 수정 3 / 참고 2, a65e9c7 차단 0 / 수정 2 / 참고 2(보류: CI).
+- 수정 1(기록 범위): `recordChoicePick` 은 이제 **실제 발전 어빌리티 정의의 picks · picksAtLeast 키(devAbilityPickWatch)만** 기록한다. 그 밖의 선택(temperament · ritual · soldier_patrol 등)은 S.choicePicks 를 만들지도 바꾸지도 않는다. 판정 결과 키(ok/fail)도 자격이 쓸 때만. → a65e9c7 의 feat_p5 · n4c 시험 변경을 **되돌렸고** 원래 시험 그대로 통과(235/235 · 50/50). 시험 W1-14g~k(안 쓰는 선택 8종 · 기존 기록 보존 · 크노소스 실패만 :fail · 성공은 기록 없음 · 기록 대상 = 10키).
+- 수정 2(수렵자 목록): 라벨이 몬스터와 싸우는 행동인 **8종**으로 재확정 — minotaur:1 · purple_moth:1 · high_excelia:0 · high_excelia:1 · encounter_goliath:0 · floor_boss_upper:0 · floor_lord_hunt:0 · legend_clash:0. 탐색 · 원정(dive1:0·1, routine:1, guild_advisor:0·1, expedition:0, mid_floor_expedition:0, deep_floor_survey:0, daedalus_orb:0)은 **애매 → 제외**로 표시. 크노소스 탐색은 수렵자에서 빠지고 내성의 daedalus_orb:0:fail 과 분리. 전체 후보 표: W1_R5B_COMBAT_LIST.md(후보 추출 원본 logs/v178_w1/r5b_local/combat_candidates.txt). 선택지별 시험 W1-14a~f. 4회 유지(시드 1~400 실제 진행: Lv.2 승급 모험자 56명 중 ≥4 1.8%).
+- 수정 3(키 형식 · 경계): 번호 정규식 `(0|[1-9]\d*)` — dive1:01 · minotaur:0001 · daedalus_orb:00:fail 등 거부(W1-14l). picksAtLeast.count 음수 · 소수 · 0 · 문자 · null 거부, 1 · 4 통과(W1-14n).
+- 실행 · 로그 보완: local_gates.sh 가 `node_exit`(명령 실제 종료 코드)와 `body_cmp_vs_3a502b8`(기준선 로그 끝 exit 표기 줄을 뺀 본문 비교)를 따로 기록, env.txt 에 HEAD · 작업 트리 상태 · diff sha256 기록(logs/v178_w1/r5b_local). p1_verify 단위 · 변이 시험 53개 로컬 전부 node_exit=0(logs/v178_w1/r5b_p1units).
+- 시험: w1_test 232/232 · w1_mutation 28/28(M21 · M22 갱신, M27 안 쓰는 선택도 기록 · M28 선행 0 허용 추가) · devabil 133/133 · a34 24/24 · rng_sites 139/139 · feat_p5 235/235 · n4c 50/50.

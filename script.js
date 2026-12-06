@@ -2804,14 +2804,16 @@ function devAbilityChanceOk(d, toLevel) {
 // W-1 r5(2026-12-06, ChatGPT 1차 수정 1 · 루카 내성 지적): 사건 발생 횟수가 아니라 '무엇을 골랐는지'를 센다.
 // S.choicePicks['사건id:선택지번호'] = 고른 횟수, 판정이 있는 선택지는 'id:번호:ok' · 'id:번호:fail' 도 함께. 난수 0, 다른 상태 불변.
 // 지금은 발전 어빌리티 자격(관문 W1_GATES.acquire)만 읽는다. 사건 표에 없는 선택지(후속 선택 등)는 세지 않는다.
-const DEVABIL_PICK_RE = /^([a-z0-9_]+):(\d+)(?::(ok|fail))?$/;
+const DEVABIL_PICK_RE = /^([a-z0-9_]+):(0|[1-9]\d*)(?::(ok|fail))?$/;   // r5b: 번호는 기록 키와 같은 정규 형식만(선행 0 거부)
 function recordChoicePick(ch, r) {
     try {
         const ev = EVENTS.find(x => x.id === S.currentEventId); if (!ev || !Array.isArray(ev.choices)) return;
         const i = ev.choices.indexOf(ch); if (i < 0) return;
+        const w = devAbilityPickWatch(), k = ev.id + ':' + i, k2 = (ch.chance && (r === ch.chance.ok || r === ch.chance.fail)) ? k + (r === ch.chance.ok ? ':ok' : ':fail') : null;
+        if (!w.has(k) && !(k2 && w.has(k2))) return;   // r5b(ChatGPT 수정 1): 발전 어빌리티 자격이 쓰는 키만 기록 — 그 밖의 선택은 S 를 건드리지 않음
         const m = (S.choicePicks && typeof S.choicePicks === 'object' && !Array.isArray(S.choicePicks)) ? S.choicePicks : (S.choicePicks = {});
-        const k = ev.id + ':' + i; m[k] = (Number.isInteger(m[k]) && m[k] > 0 ? m[k] : 0) + 1;
-        if (ch.chance && (r === ch.chance.ok || r === ch.chance.fail)) { const k2 = k + (r === ch.chance.ok ? ':ok' : ':fail'); m[k2] = (Number.isInteger(m[k2]) && m[k2] > 0 ? m[k2] : 0) + 1; }
+        if (w.has(k)) m[k] = (Number.isInteger(m[k]) && m[k] > 0 ? m[k] : 0) + 1;
+        if (k2 && w.has(k2)) m[k2] = (Number.isInteger(m[k2]) && m[k2] > 0 ? m[k2] : 0) + 1;
     } catch (err) { devAbilityDiag('choice_pick_record_failed', { message: String(err && err.message) }); }   // 기록 실패가 사건 진행을 막지 않음
 }
 function devAbilityPickCount(k) {
@@ -2823,4 +2825,14 @@ function devAbilityPickListValid(list) {
     return list.every(k => { if (typeof k !== 'string') return false; const m = DEVABIL_PICK_RE.exec(k); if (!m) return false;
         const ev = EVENTS.find(x => x.id === m[1]); const ch = ev && Array.isArray(ev.choices) ? ev.choices[Number(m[2])] : null;
         return !!ch && (!m[3] || !!ch.chance); });   // 사건 · 선택지가 있어야 하고, 결과(ok/fail)는 판정 있는 선택지만
+}
+// r5b: 기록 대상 = 실제 발전 어빌리티 정의(검증 통과한 것)의 picks · picksAtLeast 키 합집합. 처음 쓸 때 한 번 만든다(정의는 동결).
+let devAbilityPickWatchCache = null;
+function devAbilityPickWatch() {
+    if (devAbilityPickWatchCache) return devAbilityPickWatchCache;
+    const out = new Set(), defs = (typeof gachaData === 'object' && gachaData && Array.isArray(gachaData.devAbilities)) ? gachaData.devAbilities : [];
+    for (const d of defs) { const e = d && d.eligibility; if (!e || d.deferred) continue;
+        if (Array.isArray(e.picks) && devAbilityPickListValid(e.picks)) e.picks.forEach(k => out.add(k));
+        if (e.picksAtLeast && devAbilityPickListValid(e.picksAtLeast.picks)) e.picksAtLeast.picks.forEach(k => out.add(k)); }
+    return (devAbilityPickWatchCache = out);
 }
