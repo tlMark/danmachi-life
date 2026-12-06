@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['M1 습득 관문 기본 켜짐', 'script.js', 'const W1_GATES = { acquire: false, growth: false, effect: false };', 'const W1_GATES = { acquire: true, growth: false, effect: false };'],
+  ['M1 습득 관문 기본 꺼짐(활성화 되돌림)', 'script.js', 'const W1_GATES = { acquire: true, growth: true, effect: true };', 'const W1_GATES = { acquire: false, growth: true, effect: true };'],   // 2026-12-06 활성화 뒤 의도적 변경: 이전 M1(기본 켜짐)의 반대
   ['M2 효과가 사건을 가리지 않음', 'script.js', 'if (list && list.includes(ev)) b +=', 'if (list) b +='],
   ['M3 수렵자 Lv.2 한정 무시', 'script.js', '    if (e.onlyAtLevel != null && toLevel !== e.onlyAtLevel) return false;\n', ''],
   ['M4 팔나 봉인에도 성장', 'script.js', '    if (!canUseFalna()) return;   // 팔나 봉인', '    if (false) return;   // 팔나 봉인'],

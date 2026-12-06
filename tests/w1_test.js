@@ -7,8 +7,10 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeCtx, makeReporter, setAge } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
 const J = v => JSON.stringify(v);
-const GATE_LINE = 'const W1_GATES = { acquire: false, growth: false, effect: false };';
-const on = (a = true, g = true, e = true) => ({ patch: [['script.js', GATE_LINE, `const W1_GATES = { acquire: ${a}, growth: ${g}, effect: ${e} };`]] });
+// 2026-12-06 활성화(루카 승인) 의도적 시험 변경: 디스크 기본값이 모두 켜짐 → 관문 조합은 현재 줄을 읽어 바꾸는 lib_w1_gates 로 만든다
+const { W1_OFF, w1GatePatch, w1LineOf } = require('./lib_w1_gates.js');
+const GATE_LINE = w1LineOf();
+const on = (a = true, g = true, e = true) => ({ patch: w1GatePatch(a, g, e) });
 // 합성 상태: 팔나 보유 Lv.N, 레벨업 조건(위업 ≥ 레벨, 능력치 하나 ≥ 500)
 // 2026-12-06 r5c: 신비 0.5% 로 낮춘 뒤 Lv.2 · Lv.3 를 동시에 통과하는 시드가 100만 안에 없어, 다음 승급 레벨(S.level + 1) 하나만 통과하는 시드로 맞춘다
 const MYSTERY_SEED = "(() => { const d = gachaData.devAbilities.find(x => x.id === 'mystery'), L = (Number.isInteger(S.level) ? S.level : 1) + 1; for (let k = 0; k < 1000000; k++) { S.lineageSeed = k; if (devAbilityChanceOk(d, L)) return k; } throw new Error('no seed'); })()";
@@ -24,9 +26,10 @@ function falnaAt(T, level = 1, age = 20, job = 'adventurer') {
 const lvUp = (T) => { const s = T.S(); s.feat = 50; s.abil = { str: 600, vit: 0, dex: 0, agi: 0, mag: 0 }; return T.G('tryLevelUp()'); };
 const give = (T, id, rank = 'I', exp = 0) => T.G(`S.devAbilities = Object.freeze((S.devAbilities || []).concat([Object.freeze({ id: ${J(id)}, rank: ${J(rank)}, exp: ${exp}, acquiredAtLevel: 2, age: S.age })]))`);
 
-test('W1-1 [정적] 관문 기본 꺼짐 · 꺼지면 습득 · 성장 · 효과 0', () => {
-  const T = makeCtx(); const s = falnaAt(T, 1);
-  check('W1-1a W1_GATES 모두 false · devAbilityAcquisitionEnabled false', J(T.G('W1_GATES')) === J({ acquire: false, growth: false, effect: false }) && T.G('devAbilityAcquisitionEnabled') === false);
+test('W1-1 [정적] 관문 기본 켜짐(활성화) · 끈 사본에서는 습득 · 성장 · 효과 0', () => {
+  { const D = makeCtx(); check('W1-1z 디스크 기본값: W1_GATES 3개 모두 true · devAbilityAcquisitionEnabled true(2026-12-06 활성화, 루카 승인)', J(D.G('W1_GATES')) === J({ acquire: true, growth: true, effect: true }) && D.G('devAbilityAcquisitionEnabled') === true); }
+  const T = makeCtx({ patch: W1_OFF }); const s = falnaAt(T, 1);
+  check('W1-1a [끈 사본] W1_GATES 모두 false · devAbilityAcquisitionEnabled false', J(T.G('W1_GATES')) === J({ acquire: false, growth: false, effect: false }) && T.G('devAbilityAcquisitionEnabled') === false);
   const c0 = T.calls(); lvUp(T);
   check('W1-1b 레벨업 Lv.2 · 습득 0 · 이력 0 · 문구 0', s.level === 2 && s.devAbilities.length === 0 && s.devAbilityHistory.length === 0 && !s.logHistory.some(x => /발전 어빌리티 【/.test(x.text || '')));
   give(T, 'blacksmith'); T.G("S.job = 'blacksmith'"); const b = J(T.S()); T.G('devAbilityYearlyGrowth()');

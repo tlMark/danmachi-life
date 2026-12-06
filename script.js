@@ -2697,7 +2697,7 @@ function renderLifeMap(s) {
 //   acquire: Lv.2 이상 실제 레벨업 직후 습득(기존 devAbilityAcquisitionEnabled 를 이 관문 값으로 둔다)
 //   growth : 매년 연습 조건을 채우면 exp +1, 누적 exp 로 랭크 I → S(레벨업 때 초기화 안 함). 원작 근거: 21권 691쪽 벨 Lv.5 "행운: F 내성: G 도주: G 연격: I"(랭크가 I 위로 오름). 연습 조건 · 문턱은 게임 고유
 //   effect : 관련 사건의 성공 확률(chance.p)에 랭크 비례 보정 I +1%p ~ S +10%p(게임 고유). 같은 판정의 문턱만 옮기며 난수 호출을 더하지 않는다
-const W1_GATES = { acquire: false, growth: false, effect: false };
+const W1_GATES = { acquire: true, growth: true, effect: true };
 let w1Applied = false;
 function applyW1Gates(G) {
     if (w1Applied) return; w1Applied = true;
