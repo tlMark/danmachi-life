@@ -253,6 +253,7 @@ const PATROL_ORIG = `        { label: '부대를 이끌고 길목을 지킨다',
 `;
 const ORIG_PATCH = [['events.js', RITUAL_NEW, RITUAL_ORIG], ['events.js', PATROL_NEW, PATROL_ORIG]];
 
+// 2026-12-06 W-1 r5 의도적 시험 변경: 고른 선택지 기록(choicePicks)은 데이터 인덱스로 키를 만들어, 복제 쌍(원본 [1] → 지금 [2])에서 키가 달라진다 → 상태 비교에서 제외(라벨 · 결과 · 난수 호출 수 비교는 그대로)
 function r2Run(orig, st, id, v) {
   const T = makeCtx({ timers: 'queue', patch: orig ? ORIG_PATCH : [] });
   const s = life(T, st, { job: id === 'soldier_patrol' ? 'soldier' : undefined });
@@ -265,7 +266,7 @@ function r2Run(orig, st, id, v) {
   T.G(`var __rn = 0, __mr = Math.random; Math.random = () => { __rn++; return ${v}; }`);
   try { T.runTimer(ti); } finally { T.G('Math.random = __mr'); }
   const log = T.el('log').kids.map(k => k.html + '|' + k.textContent + '|' + k.className);
-  return { labels, picked: labels[Math.floor(v * labels.length)], rn: T.G('__rn'), log, feat: s.feat, snapNoFeat: snap(s, ['feat']), choicesLeft: T.buttons().length };
+  return { labels, picked: labels[Math.floor(v * labels.length)], rn: T.G('__rn'), log, feat: s.feat, snapNoFeat: snap(s, ['feat', 'choicePicks']), choicesLeft: T.buttons().length };
 }
 
 test('FD-5 R2 매핑(자동 진행 실제 실행): 4 상태 × 2 사건 × 난수 21개 — 원본과 같은 라벨·결과 문구·난수 호출 수·상태(feat 제외)', () => {

@@ -159,3 +159,4 @@ GitHub Actions run 47514866463 @ 28b362c(ubuntu-24.04). 원 작업 로그 `logs/
 - 시험 보완: eventsAtLeast.count 음수 · 문자, events 중복, picks · picksAtLeast 형식 11종(W1-13m), events · eventsAtLeast 키 합성 정의 동작(W1-13p).
 - 시험: w1_test 125/125, w1_mutation 26/26(M21 기록 안 함 · M22 결과 기록 안 함 · M23 내성 조건 무시 · M24 수렵자 조건 무시 · M25 음수 그대로 · M26 결과 접미사 검사 생략 추가), devabil 133/133 · a34 24/24(의도적 변경 · 승인 값 갱신), rng_sites 139/139(새 코드는 파일 끝, 기존 줄은 같은 줄에 덧붙임).
 - 로컬 관문 원시 로그: `logs/v178_w1/r5_local/`.
+- **r5 CI p1_verify(59fab7b) 신규 실패 2건 → 수정**: 10_feat_p5_test(FD-5) · 10_n4c_test(N4C-T2)가 선택 전후 S 를 비교하는데 새 기록 choicePicks 가 잡힘(FD-5 는 복제 쌍 때문에 원본 [1] · 지금 [2] 로 키도 다름). 게임 결과 · 라벨 · 결과 문구 · 난수 호출 수는 같음. 의도적 시험 변경: 두 시험의 상태 비교에서 choicePicks 제외(사건 기록류). 로컬 로그 logs/v178_w1/r5_fix(p1_verify 의 단위 · 변이 시험 53개 전부 exit 0). 교훈: 새 S 필드를 추가하면 로컬 관문 묶음만으로는 부족 — p1_verify 단위 시험 목록 전체를 로컬에서 돌린다.
