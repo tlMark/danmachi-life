@@ -1,5 +1,5 @@
 // B1b-2 ~ B1b-4 변이 시험: 게임 사본(임시 폴더)의 #26 시드 · #20 태어날 곳 · #15 무거운 장면 요약 · #14 출처 표기 코드에 결함을 하나씩 넣고
-// 해당 시험(b1b_seed_test · b1b_birth_test · b1b_heavy_test · b1b_source_test)이 실패하는지 본다. 디스크의 게임 파일은 바꾸지 않는다.
+// 해당 시험(b1b_seed_test · b1b_birth_test · b1b_heavy_test · b1b_source_test · QA1 수정 1 의 b1b_storage_test)이 실패하는지 본다. 디스크의 게임 파일은 바꾸지 않는다.
 // 사용: node tests/b1b_features_mutation.js — 모든 변이가 잡히면 종료 코드 0.
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
@@ -21,7 +21,15 @@ const MUT = [
   ['FM14 지난 소속 파밀리아 빠짐', 'b1b_source_test', 'script.js', "for (const m of (Array.isArray(s.familiaHistory) ? s.familiaHistory : []))", "for (const m of [])"],
   ['FM15 표에 없는 id 를 원작 확정으로', 'b1b_source_test', 'script.js', ": { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '등급 미조사' };", ": { grade: 'canon', label: SOURCE_GRADE_LABELS.canon, basis: '등급 미조사' };"],
   ['FM16 결과 화면이 출처 칸을 그리지 않음', 'b1b_source_test', 'script.js', " renderB1bSources(S);", ""],
-  ['FM17 수치 게임 고유 안내 빠짐', 'b1b_source_test', 'script.js', "        out.push('확률 · 나이 · 가격 · 성장 수치는 모두 게임 고유 규칙입니다. 등급은 원작 고증 등록부(r8) 기준이며, 새로 확인되면 바뀝니다.');\n", ""]
+  ['FM17 수치 게임 고유 안내 빠짐', 'b1b_source_test', 'script.js', "        out.push('확률 · 나이 · 가격 · 성장 수치는 모두 게임 고유 규칙입니다. 등급은 원작 고증 등록부(r8) 기준이며, 새로 확인되면 바뀝니다.');\n", ""],
+  // QA1 수정 1(2026-12-06): 저장소 쓰기 실패 처리 → b1b_storage_test
+  ['FM18 쓰기 결과 무시(늘 저장됨으로 봄)', 'b1b_storage_test', 'script.js', "const saved = { past: b1bWrite(PAST_LIVES_KEY, past) === true, col: b1bWrite(COLLECTION_KEY, m.col) === true };", "b1bWrite(PAST_LIVES_KEY, past); b1bWrite(COLLECTION_KEY, m.col); const saved = { past: true, col: true };"],
+  ['FM19 저장소 객체 존재로 안내 판정(QA 지적 원래 결함)', 'b1b_storage_test', 'script.js', "const stored = !!(saved && saved.col);", "const stored = b1bStore() !== null;"],
+  ['FM20 전생 기록 저장 실패인데 이전 기록 표시', 'b1b_storage_test', 'script.js', "    if (!saved.past) past = [rec];\n", ""],
+  ['FM21 도감 저장 실패인데 이전 도감 표시', 'b1b_storage_test', 'script.js', "    if (!saved.col) m = mergeCollection({}, rec);\n", ""],
+  ['FM22 전생 기록 저장 실패 안내 빠짐', 'b1b_storage_test', 'script.js', "(saved && saved.past ? '' : '\\n(이 브라우저에 전생 기록을 저장할 수 없어 이번 생애만 보여 줍니다)')", "''"],
+  ['FM23 같은 생애 다시 그리기 때 처음 결과를 쓰지 않음', 'b1b_storage_test', 'script.js', "if (rec && b1bRecordedGen === lifeGen && b1bLastRecord && b1bLastRecord.gen === lifeGen) return b1bLastRecord.out;", "if (false) return null;"],
+  ['FM24 부분 실패 키 혼동(도감 실패로 전생 기록을 줄임)', 'b1b_storage_test', 'script.js', "if (!saved.past) past = [rec];", "if (!saved.col) past = [rec];"]
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', 'docs/canon'];
 let caught = 0;

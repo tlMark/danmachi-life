@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['BM1 같은 생애를 그릴 때마다 기록', 'script.js', "    if (!rec || b1bRecordedGen === lifeGen) return", "    if (!rec) return"],
+  ['BM1 같은 생애를 그릴 때마다 기록', 'script.js', "    if (!rec || b1bRecordedGen === lifeGen) return", "    if (!rec) return", ["if (rec && b1bRecordedGen === lifeGen && b1bLastRecord && b1bLastRecord.gen === lifeGen) return b1bLastRecord.out;", "if (false) return null;"]],   // QA1 수정 1 뒤 같은 생애 처음 결과 재사용 줄도 같은 막음이라 둘 다 뺀다(하나만 빼면 동치 변이)
   ['BM2 전생 기록 상한 없음', 'script.js', ".slice(0, PAST_LIVES_MAX);", ";"],
   ['BM3 기록하며 S 에 표시를 남김', 'script.js', "    b1bRecordedGen = lifeGen;\n", "    b1bRecordedGen = lifeGen; S.b1bRecorded = true;\n"],
   ['BM4 지우기 한 번에 실행', 'script.js', "            if (!armed) { armed = true;", "            if (false) { armed = true;"],

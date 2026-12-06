@@ -2842,6 +2842,7 @@ function devAbilityPickWatch() {
 // 기록 형식 · 개수 상한 · 문구는 게임 고유. 시뮬레이터(test_runner)에는 localStorage 가 없어 저장 쓰기가 일어나지 않는다.
 const PAST_LIVES_KEY = 'danmachi.pastLives', COLLECTION_KEY = 'danmachi.collection', PAST_LIVES_MAX = 30;
 let b1bRecordedGen = 0;   // 같은 생애를 두 번 기록하지 않는다(S 밖)
+let b1bLastRecord = null;   // 마지막으로 기록한 생애의 화면 값(S 밖)
 function b1bStore() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (_) { return null; } }
 function b1bRead(key, fallback) {
     const st = b1bStore(); if (!st) return fallback;
@@ -2896,13 +2897,19 @@ function mergeCollection(col, rec) {
 }
 function recordLifeOnce(s) {
     const rec = lifeRecord(s);
-    if (!rec || b1bRecordedGen === lifeGen) return { rec, past: b1bRead(PAST_LIVES_KEY, []), col: mergeCollection(b1bRead(COLLECTION_KEY, {}), null).col, fresh: {} };
+    if (rec && b1bRecordedGen === lifeGen && b1bLastRecord && b1bLastRecord.gen === lifeGen) return b1bLastRecord.out;   // 같은 생애 다시 그리기: 처음 결과(저장 성공 여부 포함) 그대로
+    if (!rec || b1bRecordedGen === lifeGen) return { rec, past: b1bRead(PAST_LIVES_KEY, []), col: mergeCollection(b1bRead(COLLECTION_KEY, {}), null).col, fresh: {}, saved: { past: false, col: false } };
     b1bRecordedGen = lifeGen;
     const past0 = b1bRead(PAST_LIVES_KEY, []);
-    const past = [rec].concat(Array.isArray(past0) ? past0.filter(x => x && typeof x === 'object') : []).slice(0, PAST_LIVES_MAX);
-    const m = mergeCollection(b1bRead(COLLECTION_KEY, {}), rec);
-    b1bWrite(PAST_LIVES_KEY, past); b1bWrite(COLLECTION_KEY, m.col);
-    return { rec, past, col: m.col, fresh: m.fresh };
+    let past = [rec].concat(Array.isArray(past0) ? past0.filter(x => x && typeof x === 'object') : []).slice(0, PAST_LIVES_MAX);
+    let m = mergeCollection(b1bRead(COLLECTION_KEY, {}), rec);
+    // QA1 수정 1(2026-12-06): 쓰기 결과(setItem 성공 여부)를 화면에 반영한다. 실패한 쪽은 이번 생애만 보여 준다(저장된 이전 값을 저장된 것처럼 보이지 않게). 키마다 따로(부분 실패).
+    const saved = { past: b1bWrite(PAST_LIVES_KEY, past) === true, col: b1bWrite(COLLECTION_KEY, m.col) === true };
+    if (!saved.past) past = [rec];
+    if (!saved.col) m = mergeCollection({}, rec);
+    const out = { rec, past, col: m.col, fresh: m.fresh, saved };
+    b1bLastRecord = { gen: lifeGen, out };
+    return out;
 }
 function b1bEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function pastLifeLine(r, i) { return `${i + 1}. ${r.name ? b1bText(r.name, 12) + ' · ' : ''}${b1bText(r.origin)} ${b1bText(r.race)} · 향년 ${Number(r.age) || 0}세 · ${Number(r.maxLevel) >= 1 ? 'Lv.' + Number(r.maxLevel) : '팔나 없음'}${r.texture ? ' · ' + b1bText(r.texture) : ''} — ${b1bText(r.cause, 50)}`; }
@@ -2917,7 +2924,7 @@ function renderB1bResult(s) {
     try {
         const box = $('b1b-result'); if (!box) return;
         box.innerHTML = '';
-        const { rec, past, col, fresh } = recordLifeOnce(s);
+        const { rec, past, col, fresh, saved } = recordLifeOnce(s);
         const card = shareCardText(rec);
         box.appendChild(b1bEl('div', 'b1b-head', '공유 카드'));
         const pre = b1bEl('pre', 'b1b-card', card); box.appendChild(pre);
@@ -2930,11 +2937,11 @@ function renderB1bResult(s) {
         const bonds = bondListLines(s);
         box.appendChild(b1bEl('div', 'b1b-head', `이번 삶의 인연 (${bonds.length}명)`));
         box.appendChild(b1bEl('pre', 'b1b-list', bonds.length ? bonds.join('\n') : '가까운 인연 없이 살았다.'));
-        const stored = b1bStore() !== null;
+        const stored = !!(saved && saved.col);   // QA1 수정 1: 저장소 객체가 있는지가 아니라 이번 쓰기가 성공했는지
         box.appendChild(b1bEl('div', 'b1b-head', `도감 · 업적 수집 (환생 ${col.lives}번)`));
         box.appendChild(b1bEl('pre', 'b1b-list', collectionLines(col, fresh).join('\n') + (stored ? '' : '\n(이 브라우저에 저장할 수 없어 이번 생애만 셉니다)')));
         box.appendChild(b1bEl('div', 'b1b-head', `전생 기록 · 추모관 (최근 ${Math.min(10, past.length)} / ${past.length})`));
-        box.appendChild(b1bEl('pre', 'b1b-list', past.slice(0, 10).map(pastLifeLine).join('\n') || '기록 없음'));
+        box.appendChild(b1bEl('pre', 'b1b-list', (past.slice(0, 10).map(pastLifeLine).join('\n') || '기록 없음') + (saved && saved.past ? '' : '\n(이 브라우저에 전생 기록을 저장할 수 없어 이번 생애만 보여 줍니다)')));
     } catch (_) {}
 }
 // 시작 화면: 지난 생애 목록(추모관)과 기록 지우기(두 번 눌러야 지움 — 확인 창을 띄우지 않는다).

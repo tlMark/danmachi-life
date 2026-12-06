@@ -85,6 +85,12 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   const hv = await page.evaluate(() => { const t = EVENTS.find(e => e.id === 'conscript').text; const n0 = S.logHistory.length; say(t, 'event', 18); const last = document.getElementById('log').lastChild.textContent; return { last, hist: S.logHistory[n0] && S.logHistory[n0].text, t }; });
   check('B1BB-16 요약 켬: 화면 글은 요약 · 연표 기록은 원문(실제 DOM)', hv.last === '18세(무거운 장면 요약) 위험하고 힘든 일이 닥쳤다.' && hv.hist === hv.t, hv);
   await page.click('#btn-retry'); await page.uncheck('#heavy-soft');
+  // ChatGPT 1차 QA 수정 1: 실제 Chromium 에서 도감 쓰기만 실패(부분 실패) → 도감은 이번 생애만 · 안내, 전생 기록은 저장 환경이면 정상
+  await page.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'danmachi.collection') throw new DOMException('quota', 'QuotaExceededError'); return o.call(this, k, v); }; });
+  await runLife();
+  const q = await page.evaluate(() => { const t = [...document.getElementById('b1b-result').children].map(e => e.textContent); return { col: t.find(x => /^도감 · 업적 수집/.test(x)) || '', all: t.join('\n') }; });
+  const colNote = q.all.includes('(이 브라우저에 저장할 수 없어 이번 생애만 셉니다)'), pastNote = q.all.includes('(이 브라우저에 전생 기록을 저장할 수 없어 이번 생애만 보여 줍니다)');
+  check('B1BB-17 도감 쓰기 실패(실제 Chromium): 도감 환생 1번 · 도감 안내' + (canStore ? ' · 전생 기록은 저장됨(안내 없음)' : ' · 저장 불가 환경이라 전생 안내도 있음'), /환생 1번/.test(q.col) && colNote && (canStore ? !pastNote : pastNote), [q.col, colNote, pastNote]);
   check('B1BB-10 페이지 오류 · 콘솔 오류 0', errors.length === 0, errors);
   await browser.close();
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (b1b_browser_test ${LOAD} storage=${canStore})`);
