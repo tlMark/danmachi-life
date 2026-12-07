@@ -144,3 +144,11 @@
 - 집계: CI 47744912717(10‰ 판)의 measure w2 작업 로그와 줄 단위로 같다. 정렬 비교로 확인한 범위는 어빌리티 집계, compare48k 표, p3n1_stats 표다. 수치: 행운 42 · 습득 레벨 Lv.2 11 · 3 11 · 4 11 · 5 8 · 6 1 · 랭크 I 12 · H 6 · G 2 · F 4 · D 4 · C 2 · B 3 · A 3 · S 6 · 내성 1,174 · 단야 309 · 조합 99 · 신비 25 · 수렵자 18.
 - tr 로그 중 관문 꺼짐과 다른 것은 calendar/8675309 하나다(§6 의 결과 차이 1생애와 같음). life_*.json 16개가 다른 것은 측정용 추가 기록(SIM_LIFE_DUMP_EXTRA) 때문이다.
 - 집계 · 해시 · 실행 출력은 logs/v178_w2/qa1/measure_w2_local/ 에 있다. 원시 48k(life · tr 32개, 49 MB)는 /mnt/project-files/w2/qa1/measure_w2_local_48k_raw.tar.gz 에 있다.
+
+### 7.6 CI(run 47756560998, 77baf80 = 수정 ef90327 + 실행 표시)
+
+- run48k: 16구성 모두 exit 0, 48k 는 기준선 d938034 와 32/32 같다(관문 꺼짐 결과 불변).
+- p1verify: 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 항목 124개 = 이전 123 + w2_gate_combo_test, 기록 실패 0), 후처리 비교 통과로 CI p1verify 작업 성공.
+- measure 6종(all · off · c8 · w1a · w1 · w2) 모두 성공. measure w2 의 어빌리티 집계 · compare48k · p3n1_stats 는 CI 47744912717(§6)과 같다. measure w1 은 깨끗한 사본과 16/16 lifeDigest 같다.
+- 작업 로그: logs/v178_w2/qa1/ci/(run48k · p1verify · measure_w2 · measure_w1).
+- 독립 검수: ChatGPT 재검수 대기 · Codex 미요청.
