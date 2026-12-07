@@ -409,7 +409,7 @@ function getChoiceProbability(chance = {}, extraPower = 0) {
     const statValue = Number.isFinite(Number(rawStat)) ? Number(rawStat) : 0;
     const baseChance = Number.isFinite(Number(chance.p)) ? Number(chance.p) : 0.5;
     const perStat = Number.isFinite(Number(chance.per)) ? Number(chance.per) : 0.005;
-    const computed = baseChance + statValue * perStat + devAbilityChanceBonus(chance);   // W-1d: 발전 어빌리티 효과(관문 W1_GATES.effect 꺼지면 0, 파일 끝)
+    const computed = baseChance + statValue * perStat + devAbilityChanceBonus(chance) + w2LuckChanceBonus(chance);   // W-1d: 발전 어빌리티 효과(관문 W1_GATES.effect 꺼지면 0, 파일 끝)
     return Math.min(0.95, Math.max(0.05, Number.isFinite(computed) ? computed : baseChance));
 }
 
@@ -2765,7 +2765,7 @@ function devAbilityYearlyGrowth() {
     if (!canUseFalna()) return;   // 팔나 봉인 · 없음이면 성장 없음(팔나 상태는 바꾸지 않음)
     for (const id of S.devAbilities.map(r => r && r.id)) {
         const arr = S.devAbilities, i = arr.findIndex(r => r && r.id === id); if (i < 0) continue;
-        const rec = arr[i], prac = DEVABIL_PRACTICE[id];
+        const rec = arr[i], prac = DEVABIL_PRACTICE[id] || (id === 'luck' && W2_GATES.luck ? W2_LUCK_PRACTICE : null);   // W-2: 행운 연습 조건(관문 W2_GATES.luck 꺼지면 없음)
         if (!prac || !prac(S)) continue;
         const exp = (Number.isInteger(rec.exp) ? rec.exp : 0) + 1, to = devAbilityRankForExp(exp);
         const next = arr.slice(); next[i] = Object.freeze({ ...rec, exp, rank: DEVABIL_RANKS.indexOf(to) > DEVABIL_RANKS.indexOf(rec.rank) ? to : rec.rank });
@@ -3077,7 +3077,7 @@ const SOURCE_GRADES = Object.freeze({
         ganesha: ['unverified', '2차 자료'], loki: ['unverified', '2차 자료'], freya: ['unverified', '2차 자료 · 대파벌전 이전 시점'], kali: ['unverified', '2차 인용'], hermes: ['unverified', '2차 자료'], demeter: ['unverified', '2차 자료'], miach: ['unverified', '2차 자료(가게 · 듀얼 포션 장면은 원작 확인, 시설 표)'], soma: ['unverified', '2차 자료'], astraea: ['unverified', '2차 자료'], hestia: ['unverified', '2차 인용'] }),
     talents: Object.freeze({ none: ['original', '분류용 항목'], liaris: ['canon', '이름 · 효과 지속(G-16 · G-17), 경험치 표현은 추론(G-18)'], dev_ability_hunter: ['original', '묶음 분류(G-27), 각 어빌리티 이름은 원작'], dev_ability_craft: ['original', '묶음 분류(G-27), 각 어빌리티 이름은 원작'],
         basic_magic: ['original', '설명 요약(G-28)'], curse: ['original', '설명 요약(G-28)'], chantless: ['original', '설명 요약(G-28)'], rare_skill: ['original', '설명 요약(G-28)'] }),
-    devAbilities: Object.freeze({ hunter: ['canon', '원작 2권 26~27쪽'], resistance: ['canon', '원작 2권 26쪽'], mixing: ['canon', '원작 4권(쪽 미기재)'], blacksmith: ['unverified', '검증 대기'], mystery: ['unverified', '검증 대기'], luck: ['canon', '원작 21권 691쪽(이름), 효과 수치 미확인'] })
+    devAbilities: Object.freeze({ hunter: ['canon', '원작 2권 26~27쪽'], resistance: ['canon', '원작 2권 26쪽'], mixing: ['canon', '원작 4권(쪽 미기재)'], blacksmith: ['unverified', '검증 대기'], mystery: ['unverified', '검증 대기'], luck: ['canon', '원작 4권 25~46쪽(Lv.2 랭크 업 때 습득) · 21권 691쪽(랭크), 효과 수치 미확인'] })
 });
 function sourceGradeOf(kind, id) {
     const t = SOURCE_GRADES[kind], g = t && id != null && Object.prototype.hasOwnProperty.call(t, id) ? t[id] : null;
@@ -3108,4 +3108,39 @@ function renderB1bSources(s) {
         box.appendChild(b1bEl('div', 'b1b-head', '출처 표기 — 원작 확정 / 추론 / 미확인 / 게임 고유'));
         box.appendChild(b1bEl('pre', 'b1b-list', lines.join('\n')));
     } catch (_) {}
+}
+
+// ── W-2 발전 어빌리티 '행운'(루카 결정 카드 2026-12-07 "권장안으로 진행", 요청서 docs/f1d4a/D-LUCK_W2_REQUEST_r1.md LK-1 나 · LK-2 나 · LK-3 나 · LK-4) ──
+// 관문 W2_GATES.luck 기본 꺼짐. 꺼지면 data.js 의 luck 정의(deferred 'W-2', 수치 null)를 그대로 두고 아래 효과 · 성장도 0 이라 결과 불변.
+// 원작 근거(루카 제공 2026-12-07): 습득 장면 = 한국어판 4권 25~46쪽(3권은 Lv.1, 랭크 업 언급만) — 원작 확정. 효과 · 확률은 원작 미확인.
+// 켜면(활성화는 별도 승인) 불러올 때 한 번 luck 정의를 아래 수치로 바꿔 후보에 넣는다. 수치는 모두 게임 고유(원작 미확인): 확률은 50‰ 측정(200/48k) 뒤 루카 결정으로 10‰.
+//   LK-1 나 습득: Lv.2 이상 승급 때마다, 그 생애에 격이 높은 적을 이긴 경험(판정 성공) 1회 이상 + 결정적 해시 10‰(난수 호출 없음).
+//   LK-2 나 효과: '우연'이 좌우하는 선택지 4개의 성공 확률에 랭크 비례 보정 I +1%p ~ S +10%p(다른 발전 어빌리티와 같은 폭, 난수 호출 없음). 전투 · 사망 판정 제외.
+//   LK-3 나 성장: 팔나를 쓸 수 있는 짝수 나이 해마다 exp +1(2년에 1), 문턱은 W-1 표.
+const W2_GATES = { luck: true };   // 2026-12-07 루카 승인(ChatGPT 재검수 1차 통과 fa5d46d: "행운 게이트 활성화와 기준선 갱신의 승인을 허가합니다")으로 켬. 되돌리려면 false
+const W2_LUCK = Object.freeze({ weight: 5, eligibility: Object.freeze({ minLevel: 2, picks: Object.freeze(['minotaur:0:ok', 'minotaur:1:ok', 'high_excelia:0:ok', 'encounter_goliath:0:ok', 'floor_lord_hunt:0:ok', 'legend_clash:0:ok']), chancePermille: 10 }) });   // 2026-12-07 루카 결정 카드 "모든 승급, 확률 1%"(50‰ 측정 200/48k → 10‰)
+const W2_LUCK_EFFECT = Object.freeze({ gods_whim: 0, craft_drop_weapon: 0, merchant_trade: 1, farm_season: 1 });   // 사건 id → 선택지 번호
+const W2_LUCK_PRACTICE = s => !!s && Number.isInteger(s.age) && s.age % 2 === 0;
+let w2Applied = false;
+function applyW2Gates(G) {
+    if (w2Applied) return false; w2Applied = true;
+    for (const k of Object.keys(G)) if (k !== 'luck' || typeof G[k] !== 'boolean') throw new Error('W2: 관문 키 · 값 오류 ' + k);
+    if (G.luck !== true) return false;
+    const arr = Array.isArray(gachaData.devAbilities) ? gachaData.devAbilities : [], i = arr.findIndex(d => d && d.id === 'luck');
+    if (i < 0) throw new Error('W2: luck 정의 없음');
+    const next = { ...arr[i], weight: W2_LUCK.weight, eligibility: W2_LUCK.eligibility }; delete next.deferred;
+    gachaData.devAbilities = Object.freeze(arr.slice(0, i).concat([Object.freeze(next)], arr.slice(i + 1)));
+    devAbilityPickWatchCache = null;   // 기록 대상 선택 키를 새 정의로 다시 만든다
+    return true;
+}
+applyW2Gates(W2_GATES);
+function w2LuckChanceBonus(chance) {
+    try {
+        if (!W2_GATES.luck || !S || !Array.isArray(S.devAbilities) || !chance) return 0;
+        const r = S.devAbilities.find(x => x && x.id === 'luck'); if (!r) return 0;
+        const ev = S.currentEventId; if (typeof ev !== 'string' || !Object.prototype.hasOwnProperty.call(W2_LUCK_EFFECT, ev)) return 0;
+        const e = EVENTS.find(x => x.id === ev), ch = e && Array.isArray(e.choices) ? e.choices[W2_LUCK_EFFECT[ev]] : null;
+        if (!ch || ch.chance !== chance) return 0;   // 그 선택지의 판정만
+        const k = DEVABIL_RANKS.indexOf(r.rank); return k < 0 ? 0 : (k + 1) * 0.01;
+    } catch (_) { return 0; }
 }

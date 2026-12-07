@@ -1,0 +1,20 @@
+W-2 행운 활성화 기준선 — 875fb92 (루카 승인 2026-12-07: "행운 게이트 활성화와 기준선 갱신의 승인을 허가합니다". ChatGPT 재검수 1차 통과(fa5d46d), 차단 0 · 수정 0 · 참고 2)
+기준 커밋: 875fb92 (d938034 구성 + W2_GATES.luck = true). 게임 데이터 · 규칙은 W-2 제출본(습득 = Lv.2 이상 모든 승급에서 강적 이긴 경험 6키 :ok 1회 이상 + 결정적 10‰, 루카 결정 카드 2026-12-07 "모든 승급, 확률 1%" · 효과 = 우연 선택지 4개 랭크 I +1%p ~ S +10%p · 성장 = 짝수 나이, 모두 게임 고유 수치). 이후 커밋은 시험 · 기록 · p1_verify 항목 · CI 설정만 바꾼다(게임 파일 script.js · events.js · data.js · core/* · index.html · style.css · test_runner.js 는 875fb92 와 같다).
+포함된 의도적 변경: 행운 발전 어빌리티 습득 · 랭크 성장 · 우연 선택지 4개 판정 소폭 보정, 고른 선택지 기록 대상에 강적 이긴 경험 6키 추가(S.choicePicks).
+측정 결과(작성자 실행):
+  tr_20261104 · tr_777: 이전 기준선 d938034 와 바이트 단위로 같다(cmp).
+  digest10: d938034 와 10/10 같다(digest10_strict PASS).
+  48k: 32개 파일 중 30개 같고 2개(life_calendar_8675309.json · tr_calendar_8675309.log)가 다르다. lifeDigest 는 calendar/8675309 하나만 2780202897 → 1355848413, 나머지 15구성 같음.
+  이 차이는 켠 사본 측정(CI 47744912717 · 47756560998 measure w2, 작성자 로컬 재측정)에서 본 "결과 차이 1생애(calendar/8675309)"와 같다.
+기존 기준선 logs/v178_f1 · baseline_main_f63c851 · 3859123 · 605fdf4 · 2a11d7f · 571ff95 · 8f94cc0 · 40a7c7a · 36813b5 · 3a502b8 · d938034 는 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive 875fb92 | tar -x" 로 꺼낸 깨끗한 사본 두 개(tr · digest10 용, 48k 용)에서 실행(/tmp/mkbase.sh, 사본은 logs/v178_w2/act/mkbase.sh).
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, digest10 exit=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 다른 깨끗한 사본에서 MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js 로 만든 32개 산출물 해시와 16구성 lifeDigest(16구성 모두 exit=0)
+  실행 시각: 2026-12-07T07:14:59Z 시작, tr 07:17:35Z, digest10 07:23:46Z, 48k 07:26:35Z 종료
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44-fc-v1252, Ubuntu 24.04.5, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = d938034 기준선의 역사적 비교 실패 18개 그대로(tr · digest10 이 d938034 와 같으므로 05f · 06f 는 계속 통과 예상, 새 05h · 06h 도 통과 예상). 첫 CI p1_verify 결과로 확인한다(다르면 CI 가 실패로 끝난다).
+사용처: tests/p1_verify.sh 의 05h_w2_byte_compare(로그 바이트 비교), 06h_digest10_strict_w2(digest 엄격 대조). .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL). 05f · 06f 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).

@@ -1,0 +1,166 @@
+variant=w2 on=[regionFilter localTavern lostChildLocal rakia employEnd] head=77baf8061a77b5a755e37df9cddb9ce9ae418ca5 node=v22.23.5 start=2026-12-07T05:35:00Z
+patched: 687:const P3N1_GATES = { regionFilter: true, localTavern: true, lostChildLocal: true, rakia: true, employEnd: true };
+c8: 1075:const C8_GATES = { familiaSites: true };   // 2026-12-05 사용자 승인(결정 카드 "ChatGPT 통과 뒤 켜기(G-04 함께)", ChatGPT 1차 통과 2026-12-05)으로 켬. 되돌리려면 false
+w1: 2700:const W1_GATES = { acquire: true, growth: true, effect: true };
+w2: 3120:const W2_GATES = { luck: true };
+script.js sha256 원본 7880c968b5558d43b51b287e0c39659e7d79f13c9063c0e1e9b4c6cdf98c8677 / 사본 f372e239c6b8e65a01a64d49260d88eb7dda657b561759de0ac7fda066c0e1a9
+run48k exit=0
+compare48k exit=0
+p3n1_stats exit=0
+w1_stats exit=0
+===== w1_stats (w2) =====
+구성 | 생애 | Lv.2 이상 | 보유 | 보유/Lv.2 이상
+calendar_20261104 | 3000 | 471 | 102 | 21.7%
+calendar_314159 | 3000 | 488 | 105 | 21.5%
+calendar_777 | 3000 | 497 | 103 | 20.7%
+calendar_8675309 | 3000 | 449 | 97 | 21.6%
+newborn_parent_familia_20261104 | 3000 | 649 | 133 | 20.5%
+newborn_parent_familia_314159 | 3000 | 610 | 108 | 17.7%
+newborn_parent_familia_777 | 3000 | 590 | 104 | 17.6%
+newborn_parent_familia_8675309 | 3000 | 593 | 119 | 20.1%
+off_20261104 | 3000 | 484 | 94 | 19.4%
+off_314159 | 3000 | 429 | 95 | 22.1%
+off_777 | 3000 | 458 | 107 | 23.4%
+off_8675309 | 3000 | 442 | 81 | 18.3%
+physical_20261104 | 3000 | 506 | 89 | 17.6%
+physical_314159 | 3000 | 451 | 97 | 21.5%
+physical_777 | 3000 | 476 | 98 | 20.6%
+physical_8675309 | 3000 | 479 | 111 | 23.2%
+전체 | 48000 | 8072 | 1643 | 20.4%
+
+1인 보유 수 분포: {"0":46357,"1":1619,"2":24}
+종류별 보유 생애: {"resistance":1174,"mixing":99,"mystery":25,"blacksmith":309,"hunter":18,"luck":42}
+랭크 분포 blacksmith: I 174 · H 48 · G 41 · F 25 · E 9 · D 2 · S 10
+랭크 분포 hunter: I 4 · H 4 · G 6 · F 2 · E 1 · D 1
+랭크 분포 luck: I 12 · H 6 · G 2 · F 4 · D 4 · C 2 · B 3 · A 3 · S 6
+랭크 분포 mixing: I 63 · H 6 · G 12 · F 7 · E 1 · S 10
+랭크 분포 mystery: I 7 · H 1 · G 10 · F 3 · E 1 · D 1 · C 1 · B 1
+랭크 분포 resistance: I 265 · H 192 · G 228 · F 183 · E 155 · D 87 · C 31 · B 8 · A 7 · S 18
+w1_level_stats exit=0
+===== w1_level_stats (w2) =====
+파일 16 · 생애 48000 · Lv.2 이상 생애 8072 · 전체 승급 횟수 13218
+학자 표지(생애 끝) 생애 24628 · 그중 Lv.2 이상 4021 · 그 생애들의 승급 횟수 6578(신비 판정 기회의 상한)
+종류별 습득 생애: {"resistance":1174,"mixing":99,"mystery":25,"blacksmith":309,"hunter":18,"luck":42}
+습득 레벨 분포 blacksmith: {"2":309}
+습득 레벨 분포 hunter: {"2":18}
+습득 레벨 분포 luck: {"2":11,"3":11,"4":11,"5":8,"6":1}
+습득 레벨 분포 mixing: {"2":99}
+습득 레벨 분포 mystery: {"2":19,"3":3,"4":2,"5":1}
+습득 레벨 분포 resistance: {"2":639,"3":365,"4":118,"5":41,"6":10,"7":1}
+신비 보유 25 · 학자 표지 없는 신비 보유 0
+신비 / 전체 승급 = 0.189% · 신비 / 학자 생애 승급(상한 분모) = 0.380% · 신비 / 학자 Lv.2 이상 생애 = 0.622%
+===== compare48k (w2) =====
+# 48,000생애 전후 비교 — A = js1 기준(base_instr), B = F-1 구현(impl). 4시드(20261104, 777, 314159, 8675309) × 4모드(physical, calendar, off, newborn_parent_familia) × 3,000
+
+## 구성별 lifeDigest·생애별 대조
+구성 | A lifeDigest | B lifeDigest | 첫 거절·차단 생애(A) | 첫 불일치 생애 | 그 이전 전부 동일 | 첫 불일치 = 첫 거절·차단 | 순번 동일 생애 수
+physical/20261104 | 135624439 | 135624439 | 10 | -1 | true | false | 3000/3000
+physical/777 | 4149952792 | 4149952792 | 13 | -1 | true | false | 3000/3000
+physical/314159 | 2657172173 | 2657172173 | 39 | -1 | true | false | 3000/3000
+physical/8675309 | 2430675230 | 2430675230 | 4 | -1 | true | false | 3000/3000
+calendar/20261104 | 2490763440 | 2490763440 | 10 | -1 | true | false | 3000/3000
+calendar/777 | 3684038989 | 3684038989 | 13 | -1 | true | false | 3000/3000
+calendar/314159 | 1198908727 | 1198908727 | 39 | -1 | true | false | 3000/3000
+calendar/8675309 | 2780202897 | 1355848413 | 4 | 390 | true | false | 2999/3000
+off/20261104 | 2652365792 | 2652365792 | 18 | -1 | true | false | 3000/3000
+off/777 | 2728908258 | 2728908258 | 11 | -1 | true | false | 3000/3000
+off/314159 | 1590050044 | 1590050044 | 6 | -1 | true | false | 3000/3000
+off/8675309 | 2631868303 | 2631868303 | 4 | -1 | true | false | 3000/3000
+newborn_parent_familia/20261104 | 850681226 | 850681226 | 8 | -1 | true | false | 3000/3000
+newborn_parent_familia/777 | 433060221 | 433060221 | 38 | -1 | true | false | 3000/3000
+newborn_parent_familia/314159 | 4212946405 | 4212946405 | 17 | -1 | true | false | 3000/3000
+newborn_parent_familia/8675309 | 4220125215 | 4220125215 | 36 | -1 | true | false | 3000/3000
+
+## 통합 지표(§3.6)
+지표 | A(js1) | B(F-1)
+생애 수(완료) | 48000 (48000) | 48000 (48000)
+런타임 예외 / 불변식 통과 구성 | 0 / 16/16 | 0 / 16/16
+소속 이력 생애 | 26389 (54.98%) | 26389 (54.98%)
+팔나 이력 생애 | 26303 (54.80%) | 26303 (54.80%)
+일반 지원 생애 / 거절 경험 생애 | 24092 / 5510 (22.87%) | 24092 / 5510 (22.87%)
+일반 지원 건수 / scout 직접 입단 | 24488 / 5793 | 24488 / 5793
+차단 cooldown / lifetime_cap | 312 / 0 | 312 / 0
+join_hard 거절·차단 경험 생애 | 3522 | 3522
+생애 말 supporter 직업 / supporter 플래그 | 563 / 611 | 563 / 611
+사건 발생 생애: join_hard | 22969 | 22969
+사건 발생 생애: join | 21324 | 21324
+사건 발생 생애: career_choice | 15854 | 15854
+사건 발생 생애: latejoin | 11758 | 11758
+사건 발생 생애: supporter_scorn | 14618 | 14618
+사건 발생 생애: free_supporter_route | 4263 | 4263
+사건 발생 생애: buy_dual_potion | 3003 | 3003
+후속 선택 표시(러너는 stay 고정) / 서포터 선택지 노출 | 3522 / 3391 | 3522 / 3391
+F-1 러너 불변식 위반 합계 | 0 | 0
+
+## 생애 말 직업 분포
+직업 | A | B | 차이
+adventurer | 2566 | 2566 | 0
+blacksmith | 119 | 119 | 0
+child | 97 | 97 | 0
+farmer | 98 | 98 | 0
+guild_staff | 7 | 7 | 0
+healer | 69 | 69 | 0
+merchant | 1311 | 1311 | 0
+retired | 43019 | 43019 | 0
+soldier | 143 | 143 | 0
+supporter | 563 | 563 | 0
+waitstaff | 8 | 8 | 0
+===== p3n1_stats (w2) =====
+항목                                             A 깨끗     B 측정     차이
+lives                                         48000    48000        0
+completed                                     48000    48000        0
+exc                                               0        0        0
+invOk                                            16       16        0
+gateViol                                          0        0        0
+falnaLives                                    26303    26303        0
+famLives                                      26389    26389        0
+ev 생애수 tavern                                 21809    21809        0
+ev 생애수 local_tavern                           33969    33969        0
+ev 생애수 lost_child                             45529    45529        0
+ev 생애수 conscript                               6383     6383        0
+ev 생애수 soldier_patrol                          5118     5118        0
+ev 생애수 ares_mobilization                       1708     1708        0
+ev 생애수 retire                                 43796    43796        0
+ev 생애수 career_pivot                           44615    44615        0
+ev 생애수 join                                   21324    21324        0
+ev 생애수 join_hard                              22969    22969        0
+ev 생애수 career_choice                          15854    15854        0
+ev 생애수 gods_whim                              24125    24125        0
+ev 생애수 merchant_trade                         14810    14810        0
+ev 생애수 farm_season                             3301     3301        0
+ev 생애수 buy_dual_potion                         3003     3003        0
+ev 생애수 buy_pyonkichi                            944      944        0
+ev 생애수 craft_drop_weapon                        932      932        0
+ev 생애수 magic_sword_crozzo                       641      641        0
+ev 생애수 buy_elemental_cloth                     1072     1072        0
+ev 생애수 blacksmith_forge                        4049     4049        0
+ev 생애수 sick                                   47951    47951        0
+ev 생애수 hieroglyph_unlock                      23279    23279        0
+ev 생애수 minotaur                                 784      784        0
+입단(familiaJoins) ares                          4158     4158        0
+입단(familiaJoins) freya                         2444     2444        0
+입단(familiaJoins) ganesha                       5186     5186        0
+입단(familiaJoins) hephaestus                    3737     3737        0
+입단(familiaJoins) hestia                          44       44        0
+입단(familiaJoins) kali                          1220     1220        0
+입단(familiaJoins) loki                          2434     2434        0
+최종 직업 adventurer                               2566     2566        0
+최종 직업 blacksmith                                119      119        0
+최종 직업 child                                      97       97        0
+최종 직업 farmer                                     98       98        0
+최종 직업 guild_staff                                 7        7        0
+최종 직업 healer                                     69       69        0
+최종 직업 merchant                                 1311     1311        0
+최종 직업 retired                                 43019    43019        0
+최종 직업 soldier                                   143      143        0
+최종 직업 supporter                                 563      563        0
+최종 직업 waitstaff                                   8        8        0
+종료 사유 event                                    1219     1219        0
+종료 사유 hp                                       4016     4016        0
+종료 사유 natural                                 42765    42765        0
+조직 합류 guild:guild_staff->guild_staff            749      749        0
+조직 합류 hostess:waitstaff->waitstaff              769      769        0
+미발생(파일 수) curse_awaken                            1        1        0
+미발생(파일 수) falna_request                          16       16        0
+end=2026-12-07T05:40:28Z
+long-run-extra 판정 RC=0

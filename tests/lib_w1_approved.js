@@ -7,6 +7,10 @@ const W1_DEVABIL_OLD = [{"id":"hunter","ko":"헌터","kanji":"狩人","rarity":"
 // 재능 문구(2026-12-05, 한국어판 2권 26~27쪽 '수렵자'): dev_ability_hunter.label 사냥꾼/내성 → 수렵자/내성. 승인 값일 때만 되돌린다.
 const W1_TALENT_NEW = '발전 어빌리티: 수렵자/내성', W1_TALENT_OLD = '발전 어빌리티: 사냥꾼/내성';
 const talentOf = G => (Array.isArray(G.talents) ? G.talents.find(t => t && t.id === 'dev_ability_hunter') : null);
-function w1Ok(G) { const t = !!G && talentOf(G); return !!G && J(G.devAbilities) === J(W1_DEVABIL_NEW) && !!t && t.label === W1_TALENT_NEW; }
+// 2026-12-07 W-2 ChatGPT 1차 수정 1(의도적 시험 변경): luck.source 를 4권 25~46쪽으로 통일. 승인 값과 정확히 같을 때만 W-1 승인 값(이전 문구)으로 되돌린 뒤 비교한다.
+const W2_LUCK_SRC_NEW = { name: '원작 21권 691쪽 벨 행운 F(루카 제공) · 습득 장면 한국어판 4권 25~46쪽(Lv.2 랭크 업 때 습득, 루카 제공 2026-12-07 — 3권은 Lv.1, 랭크 업 언급만)', effect: '효과 · 확률 · 성장 수치는 게임 고유(W-2, 관문 W2_GATES.luck) · 원작의 실제 효과 수치는 미확인' };
+const W2_LUCK_SRC_OLD = { name: '원작 21권 691쪽 벨 행운 F(루카 제공) · 습득 장면 3권 에필로그~4권 1장(위치·원문 미확인)', effect: '정성적 서술만, 원작 수치 미확인(W-2 에서 정함)' };
+function unW2(list) { if (!Array.isArray(list)) return list; return list.map(d => (d && d.id === 'luck' && d.source && J(d.source) === J(W2_LUCK_SRC_NEW)) ? { ...d, source: { ...W2_LUCK_SRC_OLD } } : d); }
+function w1Ok(G) { const t = !!G && talentOf(G); return !!G && J(unW2(G.devAbilities)) === J(W1_DEVABIL_NEW) && !!t && t.label === W1_TALENT_NEW; }
 function stripW1(G) { const g = JSON.parse(J(G)); if (w1Ok(g)) { g.devAbilities = JSON.parse(J(W1_DEVABIL_OLD)); talentOf(g).label = W1_TALENT_OLD; } return g; }
-module.exports = { w1Ok, stripW1, W1_DEVABIL_NEW, W1_DEVABIL_OLD, W1_TALENT_NEW, W1_TALENT_OLD };
+module.exports = { W2_LUCK_SRC_NEW, W2_LUCK_SRC_OLD, unW2, w1Ok, stripW1, W1_DEVABIL_NEW, W1_DEVABIL_OLD, W1_TALENT_NEW, W1_TALENT_OLD };
