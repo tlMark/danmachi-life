@@ -18,6 +18,7 @@ case "$V" in
   w1) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };' ;;
   w2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };' ;;
   b2s) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };'; B2F='const B2F_GATES = { household: true, inheritance: true, orphan: true };' ;;
+  b2t) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: false, school: false, treatment: true, focus: false };' ;;   # 2026-12-07 B2 QA1: 치료 카드(+15)만 단독 측정
   b2a) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };' ;;   # B2 앞 4항목만(가족 3항목 끔)
   *) echo "unknown variant $V"; exit 2 ;;
 esac

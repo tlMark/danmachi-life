@@ -1,0 +1,54 @@
+# 명령: node tests/n4c_test.js
+# 환경: head=a6314a0 dirty=5 node=v22.23.5 os=Linux 6.18.44-fc-v1300 date=2026-12-07T20:56:05Z
+PASS N4C-T1a once · 육체 나이 2~4 · 선택지 4개
+PASS N4C-T1b 선택지 효과는 temperament 키 하나씩(4종 1:1)
+PASS N4C-T1c EVENT_AREA surface
+PASS N4C-T1d 기질 표 4종(게임 고유)
+PASS N4C-T2 [0] → temperament = curious · at 2
+PASS N4C-T2 [0] 그 밖의 S 필드 불변(능력치·power·hp·feat·level·bond·valis·flags 포함)
+PASS N4C-T2 [0] 기록 한 줄(note, growth 아님)
+PASS N4C-T2 [1] → temperament = active · at 2
+PASS N4C-T2 [1] 그 밖의 S 필드 불변(능력치·power·hp·feat·level·bond·valis·flags 포함)
+PASS N4C-T2 [1] 기록 한 줄(note, growth 아님)
+PASS N4C-T2 [2] → temperament = gentle · at 2
+PASS N4C-T2 [2] 그 밖의 S 필드 불변(능력치·power·hp·feat·level·bond·valis·flags 포함)
+PASS N4C-T2 [2] 기록 한 줄(note, growth 아님)
+PASS N4C-T2 [3] → temperament = tenacious · at 2
+PASS N4C-T2 [3] 그 밖의 S 필드 불변(능력치·power·hp·feat·level·bond·valis·flags 포함)
+PASS N4C-T2 [3] 기록 한 줄(note, growth 아님)
+PASS N4C-T3a 이미 정해진 뒤 다시 → false · 기질 그대로
+PASS N4C-T3b 알 수 없는 id → false · 기질 없음
+PASS N4C-T3c 진단 기록 temperament_invalid
+PASS N4C-T4 육체 1 · 달력 1 → false
+PASS N4C-T4 육체 2 · 달력 2 → true
+PASS N4C-T4 육체 3 · 달력 3 → true
+PASS N4C-T4 육체 4 · 달력 4 → true
+PASS N4C-T4 육체 5 · 달력 5 → false
+PASS N4C-T4 육체 2 · 달력 9 → true
+PASS N4C-T4 육체 5 · 달력 3 → false
+PASS N4C-T5a 재능 8종 모두 문구 2종
+PASS N4C-T5 none seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 none seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 dev_ability_hunter seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 dev_ability_hunter seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 dev_ability_craft seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 dev_ability_craft seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 basic_magic seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 basic_magic seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 curse seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 curse seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 chantless seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 chantless seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 rare_skill seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 rare_skill seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 liaris seed1 나이 9(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T5 liaris seed7 나이 4(3~11) 한 번 · 문구 변형 · 주 난수 0
+PASS N4C-T6a 상태 줄에 "기질: 끈기 있는"
+PASS N4C-T6b 기질 없으면 상태 줄에 기질 없음
+PASS N4C-T7a 성장·판정 함수 9개에서 참조 0
+PASS N4C-T7b core/growth.js 참조 0
+PASS N4C-T7c 롤백 대상 등록 · 새 생애 초기화
+PASS N4C-T8 실제 진행 40생애(지정 나이까지 산 40생애) 위반 0
+PASS N4C-T9 첫 호출 true · 두 번째 false · 기록 1줄
+RESULT: PASS 50/50 (n4c_test)
+# 종료 코드: 0

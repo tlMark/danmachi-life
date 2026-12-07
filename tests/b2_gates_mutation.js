@@ -12,6 +12,8 @@ const MUT = [
   ['BGM7 휴식이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (f === 'rest') return (tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1) * g;", "", ['B2G-6e']],
   ['BGM8 가중치 연결 빠짐', 'b2_gates_test', 'script.js', " * b2FocusWeight(e) };", " };", ['B2G-1c']],
   ['BGM9 관문 키 검사 빠짐', 'b2_gates_test', 'script.js', "if (!['market', 'school', 'treatment', 'focus'].includes(k) || typeof G[k] !== 'boolean') throw", "if (false) throw", ['B2G-3']],
+  ['BGM11 자동 초점이 예전 규칙(모험자 자동 던전)', 'b2_gates_test', 'script.js', "function b2FocusAuto() {   // 자동 초점 = 가중치 보정 없음(루카 2026-12-07 B2-C: 직접 고른 초점만 가중치 적용. 예전 '모험자 자동 던전' 규칙 제거)\n    return null;", "function b2FocusAuto() {\n    if (S.job === 'adventurer' && S.age < 50) return 'dungeon'; return null;", ['B2G-6c2']],
+  ['BGM12 치료 회복량 +25 로 되돌림', 'b2_gates_test', 'script.js', "fx: { valis: -1500, hp: 15 } },", "fx: { valis: -1500, hp: 25 } },", ['B2G-5j']],
   ['BGM10 진학 나이 12~13', 'b2_gates_test', 'script.js', "cond: { cage: [12, 12], job: ['child'], locationIn: ['orario'] }", "cond: { cage: [12, 13], job: ['child'], locationIn: ['orario'] }", ['B2G-5c']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

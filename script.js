@@ -3185,7 +3185,7 @@ function b2AutoReflectionMark() {
 // 수치 · 문구 · 확률은 모두 게임 고유 규칙(원작 근거 아님). 학구의 입학 나이 · 비용은 원작 미확인.
 //   market    = B2-3 #32 시장 들르기(오라리오 거주 모험자, 기존 아이템만 · 판매처는 FAMILIA_SITES 근거가 있는 곳)
 //   school    = B2-2 #5 진학 결정 카드(12세 오라리오 아이, 학구 → 신성문자 강의 합격 확률 +15%p)
-//   treatment = B2-2 #5 치료 결정 카드(hp 40 이하 · 치료원 → hp 회복. 부상 판정 자체는 바꾸지 않는다 — 루카 "전부 권장으로" 2026-12-07, 작성자 해석: 회복량만 바뀌므로 부상 판정 게이트 밖)
+//   treatment = B2-2 #5 치료 결정 카드(hp 40 이하 · 치료원 → hp +15. 판정 공식은 그대로지만 hp 사망 결과를 바꾸므로 부상 · 사망 판정 게이트 대상으로 다룬다 — ChatGPT 1차 2026-12-07 차단 1, 활성화는 루카 별도 승인. 회복량 +25 → +15 = 루카 2026-12-07)
 //   focus     = B2-4 #4 올해의 초점(12세부터, 그해 사건 가중치만 바꾼다. 능력치 · 레벨업 공식 불변)
 const B2_GATES = { market: false, school: false, treatment: false, focus: false };
 const B2_DATA = Object.freeze({
@@ -3197,7 +3197,7 @@ const B2_DATA = Object.freeze({
         { label: '학구에 간다', text: '책과 강의에 둘러싸인 몇 해를 보내며 글과 셈을 익혔다.', fx: { flags: ['b2_academy'], bond: 1 } },
         { label: '집에서 일을 돕는다', text: '배움 대신 집안일과 가게 일을 거들며 손에 익은 기술을 쌓았다.', fx: { valis: 300 } }] },
     treatment: { id: 'b2_treatment', w: 30, cool: 2, cond: { cage: [15, 90], locationIn: ['orario'], max: { hp: 40 }, min: { valis: 1500 } }, text: '몸 여기저기가 성치 않다. 치료원에 가 볼지 고민이 된다.', choices: [
-        { label: '치료원에서 치료를 받는다', text: '치유사의 손길과 약으로 몸이 한결 나아졌다.', fx: { valis: -1500, hp: 25 } },
+        { label: '치료원에서 치료를 받는다', text: '치유사의 손길과 약으로 몸이 한결 나아졌다.', fx: { valis: -1500, hp: 15 } },
         { label: '돈을 아끼고 참는다', text: '쉬면 낫겠지 하고 버티기로 했다.' }] },
     schoolBonus: Object.freeze({ event: 'theology', choice: 0, add: 0.15 }),
     focusFrom: 12, focusMul: 1.5, focusRestDungeon: 0.7,
@@ -3238,11 +3238,11 @@ function b2ChanceBonus(chance) {   // B2-2 진학: 학구 표지가 있으면 �
         return ch && ch.chance === chance ? B.add : 0;
     } catch (_) { return 0; }
 }
-function b2FocusAuto() {   // 자동 초점(결정적 규칙, 난수 0)
-    if (S.job === 'child') return 'training';
-    if (S.job === 'adventurer' && S.age < 50) return 'dungeon';
-    if (S.job === 'retired' || S.age >= 60) return 'rest';
-    return 'work';
+function b2FocusAuto() {   // 자동 초점 = 가중치 보정 없음(루카 2026-12-07 B2-C: 직접 고른 초점만 가중치 적용. 예전 '모험자 자동 던전' 규칙 제거)
+    return null;
+    // (줄 수 유지용 빈 줄: 예전 규칙 child→training · 모험자 50세 미만→dungeon · 은퇴/60세+→rest · 그 밖→work 는 쓰지 않는다)
+    // 자동이면 b2FocusNow 가 null → b2FocusWeight 는 보호자 가중치(가족 관문)만 돌려준다
+    // 비모험자의 던전 사건 자격은 기존 사건 조건 그대로(가중치는 자격을 만들지 않는다)
 }
 function b2FocusNow() {   // 올해 초점. 관문 꺼짐 · 12세 전 = null
     if (!B2_GATES.focus || !S || !Number.isInteger(S.age) || S.age < B2_DATA.focusFrom) return null;
