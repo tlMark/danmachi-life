@@ -74,3 +74,73 @@
 
 - 해석: 습득 42 는 수렵자 18 보다 많지만, 요청서 표의 "약 40(추정)"과 맞는다. 게임 결과 영향은 48k 에서 1생애다.
 - 활성화 요청 조건: ChatGPT 1차 통과 → 루카 승인(활성화 + 기준선 갱신). 활성화하면 S 상태 · 연표 · 결과 화면(행운 습득 · 랭크 문구)이 바뀌고, calendar/8675309 의 lifeDigest 가 바뀐다(새 기준선 필요).
+
+## 7. ChatGPT 1차 검수 반영(2026-12-07, "수정 후 재검수 요청")
+
+범위: 지적 4항목만 고쳤다. W2_GATES.luck 는 꺼진 채이고, 활성화와 기준선 갱신은 하지 않았다. W-1 관문과 다른 발전 어빌리티 성장 정책은 바꾸지 않았다. 커밋 ef90327(수정) · 77baf80(CI 실행). diff 는 /mnt/project-files/w2/qa1/W2_QA1_FIX.diff.
+
+### 7.1 수정 1 — 행운 출처 문구 통일(data.js)
+
+| 위치 | 이전 | 이후 |
+|---|---|---|
+| luck.source.name | 습득 장면 3권 에필로그~4권 1장(위치·원문 미확인) | 습득 장면 한국어판 4권 25~46쪽(Lv.2 랭크 업 때 습득, 루카 제공 2026-12-07 — 3권은 Lv.1, 랭크 업 언급만) |
+| luck.source.effect | 정성적 서술만, 원작 수치 미확인(W-2 에서 정함) | 효과 · 확률 · 성장 수치는 게임 고유(W-2, 관문 W2_GATES.luck) · 원작의 실제 효과 수치는 미확인 |
+| data.js 주석 59행 | 3권 에필로그 ~ 4권 1장, 위치 미확인 | 4권 25~46쪽(원작 확정), 이전 기재는 대체됐다고 적음 |
+
+- 등급: 존재 · 습득 장면 = 원작 확정. 효과 · 확률 · 성장 수치 = 게임 고유. 원작의 실제 효과 수치 = 미확인. script.js SOURCE_GRADES(이미 4권 25~46쪽)와 같은 근거를 가리킨다.
+- 의도적 시험 변경: tests/lib_w1_approved.js 의 승인값 되돌림에 이 문구 변경(W2_LUCK_SRC_NEW → OLD)을 더했다. 그래야 a34 · n3a · n3b · p3n1_gates 의 데이터 바이트 비교가 이전 승인값과 계속 맞는다.
+- 문구는 S 상태나 난수에 들어가지 않는다. 결과 불변은 §7.4 에서 실행으로 확인했다.
+
+### 7.2 수정 2 — W1_GATES.growth × W2_GATES.luck 4조합(tests/w2_gate_combo_test.js, 14항목)
+
+격리 사본에서 W1 줄을 `{ acquire: true, growth: X, effect: true }`, W2 줄을 `{ luck: Y }` 로 바꾼다. 합성 상태(팔나 활성 · 모험자 · 22세 · 행운 I exp 4 · 내성 I exp 4)를 넣고 한 해 성장, 효과 보정, 습득 후보를 잰다. 실제 생애가 아니라 합성 주입이다.
+
+| growth | luck | 행운 exp | 내성 exp | 행운 효과 | 습득 후보(1,500 시드) |
+|---|---|---|---|---|---|
+| 끔 | 끔 | 4 | 4 | 0 | 0 |
+| 끔 | 켬 | 4 | 4 | +0.01 | 12 |
+| 켬 | 끔 | 4 | 5 | 0 | 0 |
+| 켬 | 켬 | 5 | 5 | +0.02(성장으로 랭크 H) | 12 |
+
+설계 의도:
+- 행운 성장은 W1_GATES.growth 를 따른다. W-2 가 W-1 성장 관문을 우회하지 않는다(growth 끔이면 luck 을 켜도 자라지 않음).
+- 행운 습득과 효과는 W2_GATES.luck 만 본다. luck 끔이면 후보도 효과도 0 이다.
+- 내성 등 다른 어빌리티의 성장은 W2_GATES.luck 와 무관하다.
+- 네 조합 모두 성장 · 효과 · 후보 판정에 난수 호출 0.
+- 참고(바꾸지 않음): 행운 효과는 W1_GATES.effect 를 보지 않는다. W1_GATES.effect 는 W-1 어빌리티 4종의 효과 관문이고, 행운 효과는 W-2 관문 하나로 켜고 끈다는 설계다. 바꾸려면 별도 결정이 필요하다.
+
+### 7.3 수정 3 — 변이 하네스 판정 강화(tests/w2_luck_mutation.js)
+
+- 변이마다 기대 실패 항목을 적었다(예: WM4 → W2-3a · W2-3d).
+- 판정:
+  - 오류: 실행 실패 · 신호 · 시간 초과 · 종료 코드 ≠ 1 · 마지막 줄이 `RESULT: FAIL n/m (w2_luck_test)` 가 아님 · `— 예외` 줄이 있음.
+  - 놓침: 기대 항목이 하나도 실패하지 않음.
+  - 그 밖은 잡힘.
+- 판정기 대조: 불러올 때 예외를 던지는 변이를 넣어, 이것이 '잡힘'이 아니라 '오류'로 분류되는지 확인한다.
+- 결과: `RESULT: PASS 11/11 (w2_luck_mutation) 오류 0 · 판정기 대조 통과`.
+
+### 7.4 수정 4 — 실행 증거
+
+환경(작성자 로컬): Linux 6.18 · Ubuntu 24.04.5 LTS · Node v22.23.5 · 4 vCPU(logs/v178_w2/qa1/ENV.txt). Chromium 시험은 화면 코드를 바꾸지 않아 미실행.
+
+| 항목 | 명령 | 종료 코드 · 결과 | 로그 |
+|---|---|---|---|
+| 결과 불변 tr 2시드 | `SIM_SEED=20261104/777 node test_runner.js` → `cmp` 기준선 d938034 | exit 0, 두 시드 바이트 동일 | qa1/off/RUN.txt |
+| lifeDigest 10 | digest10.js → digest10_strict.js | exit 0, STRICT PASS 10/10, 문제 0 | qa1/off/strict.out |
+| 48k 관문 꺼짐 | run48k.js(MAX_PARALLEL=2) | exit 0, 하위 16/16 exit 0, SHA256 32/32 기준선과 같음 | qa1/off/48k_run.out · 48k_SHA256SUMS.txt |
+| 4조합 | node tests/w2_gate_combo_test.js | exit 0, 14/14 | qa1/w2_gate_combo_test_run.log |
+| 변이 | node tests/w2_luck_mutation.js | exit 0, 11/11, 오류 0 | qa1/w2_luck_mutation_run.log |
+| 단위 회귀 16종 | w2_luck 27 · combo 14 · 변이 11 · a34 24 · n3a 92 · n3b 91 · devabil 134 · rng_sites 140 · rng_timer 22 · b1b_source 19 · w1 233 · w1_chance 18 · w1_rollback 45 · w1_mutation 28 · p3n1_gates 100 | 모두 exit 0 · 신규 실패 0 | qa1/unit/SUMMARY.txt |
+
+- 결과 불변 실행은 수정 diff(ef90327 직전 작업 사본)에서 했다. 그 뒤 바뀐 것은 data.js 주석 한 줄뿐이라 실행 코드는 같다. 커밋 판은 CI(§7.5)가 다시 확인한다.
+- 기존 48k 수치는 고치지 않았다. §3(50‰, CI 47734859165)과 §6(10‰, CI 47744912717)은 그대로 둔다. 원시 작업 로그는 logs/v178_w2/ci(50‰)와 logs/v178_w2/ci_r2(10‰: measure_w2 · measure_w1 · run48k · p1verify)에 있다.
+- p1verify(10‰ 판, CI 47744912717): 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 123개), 후처리 비교 통과로 CI p1verify 작업 성공.
+
+### 7.5 켠 사본 48k 재측정(작성자 로컬, 기존 CI 수치와 구분)
+
+원시 로그를 함께 내기 위해 수정 판(77baf80)으로 measure w2 를 로컬에서 다시 돌렸다. 기존 §6 수치를 대체하지 않는 별도 실행이다.
+
+- 명령: `bash .github/long-run-extra.sh w2 /tmp/w2m /tmp/b1bf/48k`(비교 기준 = §7.4 관문 꺼짐 48k), 05:35~05:40Z, RC=0(run48k · compare48k · p3n1_stats · w1_stats · w1_level_stats 모두 exit 0).
+- 집계: CI 47744912717(10‰ 판)의 measure w2 작업 로그와 줄 단위로 같다. 정렬 비교로 확인한 범위는 어빌리티 집계, compare48k 표, p3n1_stats 표다. 수치: 행운 42 · 습득 레벨 Lv.2 11 · 3 11 · 4 11 · 5 8 · 6 1 · 랭크 I 12 · H 6 · G 2 · F 4 · D 4 · C 2 · B 3 · A 3 · S 6 · 내성 1,174 · 단야 309 · 조합 99 · 신비 25 · 수렵자 18.
+- tr 로그 중 관문 꺼짐과 다른 것은 calendar/8675309 하나다(§6 의 결과 차이 1생애와 같음). life_*.json 16개가 다른 것은 측정용 추가 기록(SIM_LIFE_DUMP_EXTRA) 때문이다.
+- 집계 · 해시 · 실행 출력은 logs/v178_w2/qa1/measure_w2_local/ 에 있다. 원시 48k(life · tr 32개, 49 MB)는 /mnt/project-files/w2/qa1/measure_w2_local_48k_raw.tar.gz 에 있다.
