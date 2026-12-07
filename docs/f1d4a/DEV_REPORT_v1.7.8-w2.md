@@ -152,3 +152,44 @@
 - measure 6종(all · off · c8 · w1a · w1 · w2) 모두 성공. measure w2 의 어빌리티 집계 · compare48k · p3n1_stats 는 CI 47744912717(§6)과 같다. measure w1 은 깨끗한 사본과 16/16 lifeDigest 같다.
 - 작업 로그: logs/v178_w2/qa1/ci/(run48k · p1verify · measure_w2 · measure_w1).
 - 독립 검수: ChatGPT 재검수 대기 · Codex 미요청.
+
+## 8. 활성화 · 기준선 갱신(루카 승인 2026-12-07)
+
+- 승인: 루카 "행운 게이트 활성화와 기준선 갱신의 승인을 허가합니다"(ChatGPT 재검수 1차 통과 뒤). main 병합은 이 승인에 포함되지 않는다(별도 승인 대기).
+- 활성화 875fb92: script.js `W2_GATES = { luck: true }` 한 줄(같은 줄 주석). 게임 파일 변경은 이것뿐이다.
+- 의도적 시험 변경(875fb92):
+  - tests/lib_w2_gates.js(W2_OFF · w2GatePatch) 추가.
+  - w2_luck W2-1a 는 기본 켬을 확인하고, W2-2 는 끈 사본에서 본다.
+  - w2_luck_mutation 의 WM1 과 대조 변이를 반대로 바꿨다.
+  - w2_gate_combo W2C-0a 는 디스크 W2 = 켬을 확인한다.
+  - w1_test: W1-2 · W1-14k 는 W-2 끈 사본에서 보고, W1-2z · W1-14l(켠 상태)을 추가했다.
+  - devabil: DA-1d 는 끈 사본에서 보고, DA-1d2 를 추가했다.
+  - a34: 활성화 전 대조에 W2_OFF 를 더했다.
+  - long-run-extra.sh: w2 외 변형은 W-2 를 끈다.
+- 로컬 시험(작성자, 활성화 뒤):
+  - 1차 실행에서 단위 68종 중 3종(a34 · devabil · w1)이 실패했다. 위 의도적 시험 변경 뒤 모두 통과했다.
+  - 변이 17종 모두 통과했다.
+  - 로그: logs/v178_w2/act/units_SUMMARY.txt · mutations_SUMMARY.txt
+- 새 기준선 logs/baseline_main_875fb92. git archive 875fb92 깨끗한 사본 두 개에서 만들었다.
+
+| 항목 | 이전 기준선 d938034 대비 |
+|---|---|
+| tr_20261104 · tr_777 | 바이트 동일 |
+| digest10 | 10/10 같음(STRICT PASS) |
+| 48k 파일 32개 | 30 같음 · 2 다름(life_calendar_8675309.json · tr_calendar_8675309.log) |
+| 48k lifeDigest 16구성 | 15 같음 · calendar/8675309 2780202897 → 1355848413 |
+
+- 해석: 켠 사본 측정에서 본 "결과 차이 1생애(calendar/8675309)"와 같다.
+- tr · digest10 이 같으므로 예상 실패 목록은 d938034 의 역사적 비교 18개 그대로다. 05f · 06f 는 계속 통과하고, 새 05h · 06h 도 통과할 것으로 예상한다.
+- p1_verify: 05h_w2_byte_compare · 06h_digest10_strict_w2 를 추가했다. CI 의 기준선 경로는 875fb92 로 바꿨다(aec2b50).
+- CI run 47772935360(aec2b50): 결과는 §8.1 에 적는다.
+
+### 8.1 CI(run 47772935360, aec2b50)
+
+- run48k: 16구성 모두 exit 0, 새 기준선 875fb92 와 32/32 같다.
+- p1verify: 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 항목 126개, 기록 실패 0), 후처리 비교 통과로 CI p1verify 작업 성공. 05f · 06f(d938034) · 05h · 06h(875fb92) 모두 통과.
+- measure 6종 성공.
+  - w2 변형(= 활성화된 깨끗한 사본)은 16/16 같다. 행운 42 · 랭크 · 습득 레벨 분포는 §6 과 같다.
+  - off 등 W-2 를 끈 변형의 calendar/8675309 는 새 기준선과 다르다. 활성화 전 구성이므로 예상대로다.
+- 작업 로그: logs/v178_w2/act/ci/(run48k · p1verify · measure_w2 · measure_w1 · measure_off).
+- 독립 검수: ChatGPT 1차(활성화분) 미요청 상태 · Codex 미요청.
