@@ -9,7 +9,7 @@ const MUT = [
   ['BGM4 보정이 모든 판정에', 'b2_gates_test', 'script.js', "return ch && ch.chance === chance ? B.add : 0;", "return B.add;", ['B2G-5e2']],
   ['BGM5 시장이 비모험자에게도', 'b2_gates_test', 'script.js', "cond: { cage: [15, 70], job: ['adventurer'], locationIn: ['orario'], min: { valis: 2000 } }", "cond: { cage: [15, 70], locationIn: ['orario'], min: { valis: 2000 } }", ['B2G-4c']],
   ['BGM6 초점 시작 나이 0', 'b2_gates_test', 'script.js', "focusFrom: 12,", "focusFrom: 0,", ['B2G-6b']],
-  ['BGM7 휴식이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (f === 'rest') return tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1;", "", ['B2G-6e']],
+  ['BGM7 휴식이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (f === 'rest') return (tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1) * g;", "", ['B2G-6e']],
   ['BGM8 가중치 연결 빠짐', 'b2_gates_test', 'script.js', " * b2FocusWeight(e) };", " };", ['B2G-1c']],
   ['BGM9 관문 키 검사 빠짐', 'b2_gates_test', 'script.js', "if (!['market', 'school', 'treatment', 'focus'].includes(k) || typeof G[k] !== 'boolean') throw", "if (false) throw", ['B2G-3']],
   ['BGM10 진학 나이 12~13', 'b2_gates_test', 'script.js', "cond: { cage: [12, 12], job: ['child'], locationIn: ['orario'] }", "cond: { cage: [12, 13], job: ['child'], locationIn: ['orario'] }", ['B2G-5c']],

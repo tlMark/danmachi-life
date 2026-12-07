@@ -1472,7 +1472,7 @@ function apply(fx = {}) {
 }
 function applyEffects(fx, token) {
     for (const k of ['hp', 'bond', 'valis', 'feat']) {
-        const delta = Number(fx[k]);
+        const delta = b2fChildShare(k, Number(fx[k]));   // B2 가족 #3: 아이 시기 발리스 지출 집안 분담(관문 꺼지면 값 그대로)
         if (Number.isFinite(delta)) S[k] = (Number.isFinite(S[k]) ? S[k] : 0) + delta;
     }
     if (Number.isFinite(Number(fx.power))) GameCore.Growth.addExperience(S, Number(fx.power));
@@ -1768,7 +1768,7 @@ function startLife() {
     const parents = family.filter(r => r.subType === 'parent').length, elder = family.filter(r => r.subType === 'sibling').length;
     say(parents || elder ? `곁에는 ${[parents ? `부모 ${parents}명` : '', elder ? `손위 형제 ${elder}명` : ''].filter(Boolean).join('과 ')}이(가) 있었다.` : '의지할 가족 없이 홀로 태어났다.', 'result', 0);
     // 가족 생성 후의 상태로 파생 시드를 확정하고, 수인이면 하위 유형을 정한다(게임 난수열 미사용).
-    S.lineageSeed = GameCore.Lineage.lifeSeed(S);
+    S.lineageSeed = GameCore.Lineage.lifeSeed(S); b2fInitHousehold();   // B2 가족(#3 · #22): 관문 B2F_GATES 꺼지면 아무것도 안 함(난수 0)
     if (S.race.id === 'beastman') {
         S.raceSubtype = GameCore.Lineage.pickBeastmanSubtype(S.lineageSeed);
         say(`수인 중에서도 <b>${S.raceSubtype.label}</b>의 특징을 지니고 태어났다.${S.raceSubtype.canon === 'unverified' ? ' <small>(비공식 게임 설정)</small>' : ''}`, 'result', 0);
@@ -2016,7 +2016,7 @@ function nextYear() {
     while (true) {
       if (!resume) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
-        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS));
+        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
         if (S.age >= 3 && S.age <= 11) recordTalentSign(S.age);   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음)
         markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
@@ -3250,10 +3250,10 @@ function b2FocusNow() {   // 올해 초점. 관문 꺼짐 · 12세 전 = null
 }
 function b2FocusWeight(e) {   // 사건 가중치 배율. 관문 꺼짐이면 언제나 1(곱해도 값 그대로)
     try {
-        const f = b2FocusNow(); if (!f || !b2FocusCat || !e) return 1;
-        const tags = b2FocusCat.get(e.id); if (!tags) return 1;
-        if (f === 'rest') return tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1;
-        return tags.has(f) ? B2_DATA.focusMul : 1;
+        const g = b2fGuardianWeight(e), f = b2FocusNow(); if (!f || !b2FocusCat || !e) return g;   // B2 가족 #22 OR-3: 신이 거둔 아이의 입단 사건 가중치(꺼지면 1)
+        const tags = b2FocusCat.get(e.id); if (!tags) return g;
+        if (f === 'rest') return (tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1) * g;
+        return (tags.has(f) ? B2_DATA.focusMul : 1) * g;
     } catch (_) { return 1; }
 }
 if (B2_GATES.focus && typeof document !== 'undefined') {   // 초점 선택 칸(관문 켤 때만 만든다). 바꾸면 그다음 사건 추첨부터 반영
@@ -3265,4 +3265,98 @@ if (B2_GATES.focus && typeof document !== 'undefined') {   // 초점 선택 칸(
         sel.addEventListener('change', () => { b2FocusUi = B2_DATA.focusList.includes(sel.value) ? sel.value : 'auto'; });
         lab.appendChild(sel); if (host) host.appendChild(lab); b2FocusSelect = sel;
     } catch (_) {}
+}
+
+// ── B2 가족 3항목(D-B2_FAMILY_r1, 루카 결정 카드 2026-12-07 "권장안 승인": 가족 상태 모델에 S.household 추가) ──
+// 관문을 모두 끈 채 둔다(켜기 · 기준선 갱신은 켠 사본 48k · ChatGPT 1차 뒤 루카 승인). 꺼지면 S.household 를 만들지 않고, 기존 줄 4곳 연결은 값을 그대로 돌려준다.
+// 난수: 형편 등급 · 보호자는 S.lineageSeed 결정적 해시(GameCore.Lineage.fnv)로 고른다 → 게임 난수 호출 0, 기존 난수열 불변.
+// 상태 독립: S.household 만 쓴다. 파밀리아 · 직업 · 연애 · 팔나 상태는 읽지도 바꾸지도 않는다(신이 거둔 아이도 입단이 아니다, OR-3).
+// 사망 · 부상 판정 불변: 형편 · 빚은 사망 · 부상 판정에 들어가지 않는다. 발리스는 0 미만이 되지 않는다(DB-2).
+// 수치는 모두 게임 고유. 보호 시설의 원작 근거(다이달로스 거리 고아원 등)는 미확인 → 이름 없이 '보호 시설'(OR-4).
+//   household   = #3 가계(HH-1 3단계 · HH-2 출신지 표 · HH-3 18세 전 지출 분담 · HH-5 표시)
+//   inheritance = #21 유산(IN-1 · IN-2) · 빌린 돈(DB-1 부모에게 빌리는 사건 · DB-3 자동 상환 · DB-4 5년 미상환 인연 −5)
+//   orphan      = #22 고아 · 보호 경로(OR-1 12세 전 부모 0명 · OR-2 보호자 · OR-3 입단 사건 ×1.5 · OR-5 형편 '어려움')
+const B2F_GATES = { household: false, inheritance: false, orphan: false };
+const B2F_DATA = Object.freeze({
+    tiers: Object.freeze(['rich', 'normal', 'poor']),
+    tierLabel: Object.freeze({ rich: '넉넉', normal: '보통', poor: '어려움' }),
+    tierWeights: Object.freeze({ orario: [20, 55, 25], rakia: [10, 50, 40], melen: [15, 60, 25], far_east: [15, 55, 30], telskyura: [5, 45, 50], elven_forest: [25, 60, 15], unknown: [5, 35, 60] }),
+    adultAge: 18, childShare: Object.freeze({ rich: 0, normal: 0.5, poor: 1 }),
+    inherit: Object.freeze({ rich: 5000, normal: 1500, poor: 0 }),
+    borrowAmount: 1500, borrowRepayMul: 2, debtPenaltyYears: 5, debtPenaltyBond: 5,
+    orphanBefore: 12, guardianLabel: Object.freeze({ relative: '친척', facility: '보호 시설', god: '신' }), recruitMul: 1.5,
+    borrow: { id: 'b2_borrow', w: 25, cool: 3, cond: { cage: [18, 45], flags: ['b2_can_borrow'], max: { valis: 999 } }, text: '돈이 바닥났다. 부모에게 사정을 이야기해 볼까 하는 생각이 든다.', choices: [
+        { label: '부모에게 돈을 빌린다', text: '부모는 잔소리를 하면서도 돈주머니를 건네주었다.', fx: { valis: 1500, flags: ['b2_borrowed'] } },
+        { label: '스스로 버텨 본다', text: '도움을 청하지 않고 허리띠를 졸라매기로 했다.' }] },
+});
+let b2fApplied = false, b2fRecruitIds = null;   // S 밖
+const b2fOn = () => B2F_GATES.household || B2F_GATES.inheritance || B2F_GATES.orphan;
+function b2fHash(tag, extra) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['b2f', tag, S.lineageSeed, extra == null ? null : extra])) >>> 0; }
+function b2fPickTier(originId) {
+    const w = B2F_DATA.tierWeights[originId] || B2F_DATA.tierWeights.orario, sum = w[0] + w[1] + w[2];
+    let r = b2fHash('tier') % sum;
+    for (let i = 0; i < 3; i++) { if (r < w[i]) return B2F_DATA.tiers[i]; r -= w[i]; }
+    return 'normal';
+}
+function b2fLivingParents() { return (S.relations || []).filter(r => r && r.isFamily === true && r.subType === 'parent' && r.alive !== false); }
+function applyB2FGates(G) {
+    if (b2fApplied) return false; b2fApplied = true;
+    for (const k of Object.keys(G)) if (!['household', 'inheritance', 'orphan'].includes(k) || typeof G[k] !== 'boolean') throw new Error('B2F: 관문 키 · 값 오류 ' + k);
+    if (G.inheritance) { const D = p3n1Copy(B2F_DATA.borrow); if (EVENTS.some(x => x.id === D.id)) throw new Error('B2F: 사건 중복'); EVENTS.push(D); EVENT_AREA[D.id] = ['surface']; }
+    if (G.orphan) b2fRecruitIds = new Set(EVENTS.filter(e => b2EventFx(e).some(fx => fx && fx.recruit)).map(e => e.id));
+    return b2fOn();
+}
+applyB2FGates(B2F_GATES);
+function b2fInitHousehold() {   // 출생 직후(lineageSeed 확정 뒤) 한 번
+    try {
+        if (!b2fOn() || !S) return false;
+        const tier = b2fPickTier(S.origin && S.origin.id);
+        S.household = { tier, debt: 0, debtSince: null, debtPenalized: false, inheritedFrom: [], pendingInherit: 0, guardian: null };
+        if (B2F_GATES.household) say(`집안 형편: <b>${B2F_DATA.tierLabel[tier]}</b>`, 'result');
+        b2fOrphanCheck();
+        return true;
+    } catch (_) { return false; }
+}
+function b2fChildShare(k, d) {   // 18세 전 발리스 지출을 집안이 나눠 낸다. 관문 꺼짐 · 다른 값 · 성인 = 그대로
+    try {
+        if (!B2F_GATES.household || k !== 'valis' || !Number.isFinite(d) || d >= 0 || !S || !S.household || !(S.age < B2F_DATA.adultAge)) return d;
+        const share = B2F_DATA.childShare[S.household.tier];
+        return share == null ? d : Math.trunc(d * share);
+    } catch (_) { return d; }
+}
+function b2fOrphanCheck() {   // OR-1 · OR-2 · OR-5
+    if (!B2F_GATES.orphan || !S.household || S.household.guardian || !(S.age < B2F_DATA.orphanBefore) || b2fLivingParents().length) return false;
+    const kin = (S.relations || []).some(r => r && r.isFamily === true && r.alive !== false && ['sibling', 'grandparent', 'relative'].includes(r.subType));
+    const g = kin ? 'relative' : (b2fHash('guardian') % 2 === 0 ? 'facility' : 'god');
+    S.household.guardian = g;
+    if (g !== 'god') S.household.tier = 'poor';
+    say(g === 'god' ? '부모를 잃은 아이를 어느 신이 거두어 홈에서 키우게 되었다. (입단은 아니다)' : `부모를 잃은 아이는 ${B2F_DATA.guardianLabel[g]}의 보호 아래 자라게 되었다.`, 'result', S.age);
+    return true;
+}
+function b2fYearly() {   // 해마다 1번(가족 나이 진행 직후). 난수 0
+    try {
+        if (!b2fOn() || !S || !S.household) return;
+        const H = S.household, adult = S.age >= B2F_DATA.adultAge;
+        if (B2F_GATES.orphan) { b2fOrphanCheck(); if (adult && H.guardian) { H.guardian = null; say('보호를 받던 시절이 끝나고 스스로 서게 되었다.', 'result', S.age); } }
+        if (!B2F_GATES.inheritance) return;
+        if (S.flags.includes('b2_borrowed')) { H.debt += B2F_DATA.borrowAmount; if (H.debtSince == null) H.debtSince = S.age; S.flags.splice(S.flags.indexOf('b2_borrowed'), 1); }
+        for (const r of (S.relations || [])) {   // IN-1: 별세한 부모 몫 1회
+            if (!r || r.isFamily !== true || r.subType !== 'parent' || r.alive !== false || H.inheritedFrom.includes(r.id)) continue;
+            H.inheritedFrom.push(r.id);
+            let amt = B2F_DATA.inherit[H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.debt -= cut; if (!H.debt) H.debtSince = null;
+            if (adult) { S.valis += amt; if (amt || cut) say(`${r.name || '부모'}이(가) 남긴 것을 정리했다(${amt}발리스${cut ? `, 빌린 돈 ${cut}발리스를 갚음` : ''}).`, 'result', S.age); }
+            else H.pendingInherit += amt;
+        }
+        if (adult && H.pendingInherit) { S.valis += H.pendingInherit; say(`어른이 되어 부모가 남긴 ${H.pendingInherit}발리스를 받았다.`, 'result', S.age); H.pendingInherit = 0; }
+        if (H.debt > 0 && S.valis >= H.debt * B2F_DATA.borrowRepayMul) { S.valis -= H.debt; say(`부모에게 빌린 ${H.debt}발리스를 갚았다.`, 'result', S.age); H.debt = 0; H.debtSince = null; H.debtPenalized = false; }
+        if (H.debt > 0 && !H.debtPenalized && H.debtSince != null && S.age - H.debtSince >= B2F_DATA.debtPenaltyYears) { H.debtPenalized = true; S.bond = Math.max(0, S.bond - B2F_DATA.debtPenaltyBond); say('빌린 돈을 오래 갚지 못해 부모와 서먹해졌다.', 'result bad', S.age); }
+        const can = adult && H.tier !== 'poor' && !H.debt && b2fLivingParents().length > 0, has = S.flags.includes('b2_can_borrow');
+        if (can && !has) S.flags.push('b2_can_borrow'); else if (!can && has) S.flags.splice(S.flags.indexOf('b2_can_borrow'), 1);
+    } catch (_) {}
+}
+function b2fGuardianWeight(e) {   // OR-3: 신이 거둔 아이(성인 전) → 입단 사건 ×1.5. 꺼지면 1
+    try {
+        if (!B2F_GATES.orphan || !S || !S.household || S.household.guardian !== 'god' || !b2fRecruitIds || !e) return 1;
+        return b2fRecruitIds.has(e.id) ? B2F_DATA.recruitMul : 1;
+    } catch (_) { return 1; }
 }

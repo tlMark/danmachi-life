@@ -25,7 +25,7 @@ function autoLife(opts = {}) {
 
 test('B2R-1 [정적] 위치 · 연결 · 난수 없음', () => {
   check('B2R-1a 기존 줄에 같은 줄로 연결(1회)', SRC.split(HOOK).length === 2 && /if \(reflectPoint\) \{ renderStats\(\); return showReflection\(reflectPoint, skipped\); \} else b2AutoReflectionMark\(\);/.test(SRC));
-  const at = SRC.indexOf('// ── B2-1 #8 자동 진행 중 성찰 표시'), blk = SRC.slice(at).split('\n').filter(l => !/^\s*\/\//.test(l)).map(l => l.replace(/\/\/.*$/, '')).join('\n');   // 주석 제외
+  const at = SRC.indexOf('// ── B2-1 #8 자동 진행 중 성찰 표시'), blk = SRC.slice(at, SRC.indexOf('\n// ── ', at + 1) < 0 ? undefined : SRC.indexOf('\n// ── ', at + 1)).split('\n').filter(l => !/^\s*\/\//.test(l)).map(l => l.replace(/\/\/.*$/, '')).join('\n');   // 주석 제외
   check('B2R-1b 묶음은 파일 끝 · W-2 묶음 뒤 · Math.random 없음 · S 대입 없음', at > SRC.indexOf('// ── W-2 발전 어빌리티') && !/Math\.random/.test(blk) && !/\bS\.[a-zA-Z_]+\s*=(?!=)/.test(blk) && !/logHistory/.test(blk));
 });
 

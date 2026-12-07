@@ -26,3 +26,4 @@ W-1 activation baseline d938034 2026-12-06T09:05:20Z
 2026-12-07 W-2 QA1 수정 ef90327 (관문 꺼짐)
 2026-12-07 W-2 activation baseline 875fb92
 2026-12-07 B2 341ad72 (관문 꺼짐, measure b2)
+2026-12-07 B2 가족 3항목 (관문 꺼짐)

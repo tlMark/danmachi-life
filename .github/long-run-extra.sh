@@ -17,7 +17,7 @@ case "$V" in
   w1a) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: false, effect: false };' ;;
   w1) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };' ;;
   w2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };' ;;
-  b2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };' ;;
+  b2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };'; B2F='const B2F_GATES = { household: true, inheritance: true, orphan: true };' ;;
   *) echo "unknown variant $V"; exit 2 ;;
 esac
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -46,7 +46,8 @@ W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); W2TO=${W2:-'con
 [ "$W2FROM" = "$W2TO" ] || node -e "$PATCH" "$COPY/script.js" "$W2FROM" "$W2TO" || exit 3
 # 2026-12-07 B2(루카 결정 "결정 요청 전부 권장으로"): 디스크 기본값은 모두 꺼짐. b2 변형만 켠다(= 현재 기준 w2 구성 + B2 관문 4개). 다른 변형은 디스크 값(꺼짐) 그대로.
 if [ -n "${B2:-}" ]; then B2FROM=$(grep -o 'const B2_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FROM" "$B2" || exit 3; fi
-{ echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")";
+if [ -n "${B2F:-}" ]; then B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2F" || exit 3; fi   # 2026-12-07 B2 가족 3항목(루카 승인) — b2 변형만
+{ echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다
 MAX_PARALLEL=$(nproc) SIM_LIFE_DUMP_EXTRA=${W1:+1} node "$ROOT/logs/v178_f1/tools/run48k.js" "$COPY" "$OUT/48k" > "$OUT/48k_run.out" 2>&1; r=$?; echo "run48k exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
@@ -54,7 +55,7 @@ MAX_PARALLEL=$(nproc) SIM_LIFE_DUMP_EXTRA=${W1:+1} node "$ROOT/logs/v178_f1/tool
 if grep -Eq 'exit=[1-9]|exit=null' "$OUT/48k_run.out" || [ "$(grep -c 'exit=0' "$OUT/48k_run.out")" != 16 ]; then echo "run48k 하위 실행 실패" | tee -a "$OUT/env.txt"; RC=1; fi
 (cd "$OUT/48k" && sha256sum life_*.json tr_*.log | sort -k2) > "$OUT/48k_SHA256SUMS.txt"
 node "$ROOT/logs/v178_f1/tools/compare48k.js" "$CLEAN" "$OUT/48k" > "$OUT/compare48k.txt" 2>&1; r=$?; echo "compare48k exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
-STATS_EVS_EXTRA=b2_market,b2_school,b2_treatment,theology,gods_whim,merchant_trade,farm_season,buy_dual_potion,buy_pyonkichi,craft_drop_weapon,magic_sword_crozzo,buy_elemental_cloth,blacksmith_forge,sick,hieroglyph_unlock,minotaur node "$ROOT/logs/v178_b2/tools/p3n1_stats.js" "$CLEAN" "$OUT/48k" "$OUT/p3n1_stats.json" > "$OUT/p3n1_stats.txt" 2>&1; r=$?; echo "p3n1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
+STATS_EVS_EXTRA=b2_borrow,b2_market,b2_school,b2_treatment,theology,gods_whim,merchant_trade,farm_season,buy_dual_potion,buy_pyonkichi,craft_drop_weapon,magic_sword_crozzo,buy_elemental_cloth,blacksmith_forge,sick,hieroglyph_unlock,minotaur node "$ROOT/logs/v178_b2/tools/p3n1_stats.js" "$CLEAN" "$OUT/48k" "$OUT/p3n1_stats.json" > "$OUT/p3n1_stats.txt" 2>&1; r=$?; echo "p3n1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
 if [ -n "${W1:-}" ]; then node "$ROOT/logs/v178_w1/tools/w1_stats.js" "$OUT/48k" > "$OUT/w1_stats.txt" 2>&1; r=$?; echo "w1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1; echo "===== w1_stats ($V) ====="; cat "$OUT/w1_stats.txt"; fi
 if [ -n "${W1:-}" ]; then node "$ROOT/logs/v178_w1/tools/w1_level_stats.js" "$OUT/48k" > "$OUT/w1_level_stats.txt" 2>&1; r=$?; echo "w1_level_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1; echo "===== w1_level_stats ($V) ====="; cat "$OUT/w1_level_stats.txt"; fi   # 2026-12-06 ChatGPT QA B1: 신비 보유자 수 + 전체 승급 횟수
 echo "===== compare48k ($V) ====="; cat "$OUT/compare48k.txt"
