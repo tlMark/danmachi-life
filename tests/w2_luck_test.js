@@ -1,4 +1,5 @@
 // W-2 발전 어빌리티 '행운' 시험(루카 결정 카드 2026-12-07 "권장안으로 진행", 요청서 D-LUCK_W2_REQUEST_r1 LK-1 나 · LK-2 나 · LK-3 나 · LK-4).
+// 2026-12-07 루카 결정 카드 "모든 승급, 확률 1%": chancePermille 50 → 10.
 // 표기: [정적] 파일 검사. [합성 · Mock] 상태 주입(실제 생애 아님). 관문 켠 동작은 격리 사본 패치로만 본다(디스크 기본값 = 꺼짐).
 // 실제 생애 결과(켠 사본 48k)는 logs/v178_w2 측정으로 따로 본다. 사용: node tests/w2_luck_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
@@ -40,11 +41,11 @@ test('W2-2 [합성] 꺼짐: 후보 · 효과 · 성장 모두 0', () => {
 test('W2-3 [합성 · 켠 사본] 습득 자격(LK-1 나): 이긴 경험 + 결정적 50‰', () => {
   const T = onCtx(); prep(T, { 'minotaur:1:ok': 1 }, 0);
   const d = T.G("gachaData.devAbilities.find(d => d.id === 'luck')");
-  check('W2-3a 정의 교체: deferred 없음 · weight 5 · 검증 통과 · 자격 = 이긴 경험 6종 + 50‰', d.deferred === undefined && d.weight === 5 && T.G('validateDevAbilityDefs(gachaData.devAbilities).ok') === true && J(d.eligibility.picks) === J(LUCK_PICKS) && d.eligibility.chancePermille === 50 && d.eligibility.minLevel === 2);
+  check('W2-3a 정의 교체: deferred 없음 · weight 5 · 검증 통과 · 자격 = 이긴 경험 6종 + 10‰(루카 결정 2026-12-07)', d.deferred === undefined && d.weight === 5 && T.G('validateDevAbilityDefs(gachaData.devAbilities).ok') === true && J(d.eligibility.picks) === J(LUCK_PICKS) && d.eligibility.chancePermille === 10 && d.eligibility.minLevel === 2);
   check('W2-3b 다른 정의 5종은 그대로', T.G("gachaData.devAbilities.filter(d => d.id !== 'luck').map(d => d.id + d.weight).join()") === 'hunter40,blacksmith40,mixing30,mystery5,resistance30');
-  let hit = 0; const N = 2000;
+  let hit = 0; const N = 6000;
   for (let s = 0; s < N; s++) { T.G(`S.lineageSeed = ${s}`); if (candIds(T).includes('luck')) hit++; }
-  check('W2-3c 시드 2,000개 중 후보 비율 ≈ 5%(3~7%)', hit / N > 0.03 && hit / N < 0.07, hit);
+  check('W2-3c 시드 6,000개 중 후보 비율 ≈ 1%(0.5~1.6%)', hit / N > 0.005 && hit / N < 0.016, hit);
   T.G('S.choicePicks = { "minotaur:1:fail": 3, "minotaur:1": 3 }'); let hit2 = 0; for (let s = 0; s < 400; s++) { T.G(`S.lineageSeed = ${s}`); if (candIds(T).includes('luck')) hit2++; }
   check('W2-3d 이긴 경험 없음(실패 · 선택만) → 후보 0', hit2 === 0, hit2);
   check('W2-3e Lv.1 승급(toLevel 1)은 후보 아님', T.G('devAbilityCandidates(gachaData.devAbilities, 1).some(c => c.id === "luck")') === false);

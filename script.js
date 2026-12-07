@@ -3113,12 +3113,12 @@ function renderB1bSources(s) {
 // ── W-2 발전 어빌리티 '행운'(루카 결정 카드 2026-12-07 "권장안으로 진행", 요청서 docs/f1d4a/D-LUCK_W2_REQUEST_r1.md LK-1 나 · LK-2 나 · LK-3 나 · LK-4) ──
 // 관문 W2_GATES.luck 기본 꺼짐. 꺼지면 data.js 의 luck 정의(deferred 'W-2', 수치 null)를 그대로 두고 아래 효과 · 성장도 0 이라 결과 불변.
 // 원작 근거(루카 제공 2026-12-07): 습득 장면 = 한국어판 4권 25~46쪽(3권은 Lv.1, 랭크 업 언급만) — 원작 확정. 효과 · 확률은 원작 미확인.
-// 켜면(활성화는 별도 승인) 불러올 때 한 번 luck 정의를 아래 수치로 바꿔 후보에 넣는다. 수치는 모두 게임 고유(원작 미확인): 확률 50‰ 은 측정 뒤 다시 제안.
-//   LK-1 나 습득: Lv.2 이상 승급 때, 그 생애에 격이 높은 적을 이긴 경험(판정 성공) 1회 이상 + 결정적 해시 50‰(난수 호출 없음).
+// 켜면(활성화는 별도 승인) 불러올 때 한 번 luck 정의를 아래 수치로 바꿔 후보에 넣는다. 수치는 모두 게임 고유(원작 미확인): 확률은 50‰ 측정(200/48k) 뒤 루카 결정으로 10‰.
+//   LK-1 나 습득: Lv.2 이상 승급 때마다, 그 생애에 격이 높은 적을 이긴 경험(판정 성공) 1회 이상 + 결정적 해시 10‰(난수 호출 없음).
 //   LK-2 나 효과: '우연'이 좌우하는 선택지 4개의 성공 확률에 랭크 비례 보정 I +1%p ~ S +10%p(다른 발전 어빌리티와 같은 폭, 난수 호출 없음). 전투 · 사망 판정 제외.
 //   LK-3 나 성장: 팔나를 쓸 수 있는 짝수 나이 해마다 exp +1(2년에 1), 문턱은 W-1 표.
 const W2_GATES = { luck: false };
-const W2_LUCK = Object.freeze({ weight: 5, eligibility: Object.freeze({ minLevel: 2, picks: Object.freeze(['minotaur:0:ok', 'minotaur:1:ok', 'high_excelia:0:ok', 'encounter_goliath:0:ok', 'floor_lord_hunt:0:ok', 'legend_clash:0:ok']), chancePermille: 50 }) });
+const W2_LUCK = Object.freeze({ weight: 5, eligibility: Object.freeze({ minLevel: 2, picks: Object.freeze(['minotaur:0:ok', 'minotaur:1:ok', 'high_excelia:0:ok', 'encounter_goliath:0:ok', 'floor_lord_hunt:0:ok', 'legend_clash:0:ok']), chancePermille: 10 }) });   // 2026-12-07 루카 결정 카드 "모든 승급, 확률 1%"(50‰ 측정 200/48k → 10‰)
 const W2_LUCK_EFFECT = Object.freeze({ gods_whim: 0, craft_drop_weapon: 0, merchant_trade: 1, farm_season: 1 });   // 사건 id → 선택지 번호
 const W2_LUCK_PRACTICE = s => !!s && Number.isInteger(s.age) && s.age % 2 === 0;
 let w2Applied = false;

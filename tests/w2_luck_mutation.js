@@ -7,7 +7,7 @@ const MUT = [
   ['WM2 효과가 관문을 보지 않음', 'w2_luck_test', 'script.js', "if (!W2_GATES.luck || !S || !Array.isArray(S.devAbilities) || !chance) return 0;", "if (!S || !Array.isArray(S.devAbilities) || !chance) return 0;"],
   ['WM3 성장이 관문을 보지 않음', 'w2_luck_test', 'script.js', "(id === 'luck' && W2_GATES.luck ? W2_LUCK_PRACTICE : null)", "(id === 'luck' ? W2_LUCK_PRACTICE : null)"],
   ['WM4 이긴 경험 대신 선택만 셈', 'w2_luck_test', 'script.js', "picks: Object.freeze(['minotaur:0:ok', 'minotaur:1:ok',", "picks: Object.freeze(['minotaur:0:ok', 'minotaur:1',"],
-  ['WM5 확률 10배(500‰)', 'w2_luck_test', 'script.js', "'legend_clash:0:ok']), chancePermille: 50 })", "'legend_clash:0:ok']), chancePermille: 500 })"],
+  ['WM5 확률 5배(50‰, 결정 전 값)', 'w2_luck_test', 'script.js', "'legend_clash:0:ok']), chancePermille: 10 })", "'legend_clash:0:ok']), chancePermille: 50 })"],
   ['WM6 대상 사건의 아무 판정에나 효과', 'w2_luck_test', 'script.js', "        if (!ch || ch.chance !== chance) return 0;   // 그 선택지의 판정만\n", ""],
   ['WM7 랭크 비례 빠짐', 'w2_luck_test', 'script.js', "return k < 0 ? 0 : (k + 1) * 0.01;", "return k < 0 ? 0 : 0.01;"],
   ['WM8 해마다 성장', 'w2_luck_test', 'script.js', "Number.isInteger(s.age) && s.age % 2 === 0;", "Number.isInteger(s.age);"],
