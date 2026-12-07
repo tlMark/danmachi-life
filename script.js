@@ -656,7 +656,7 @@ function visibleChoices(e) { return e.choices.filter(ch => choiceVisible(ch, e))
 function say(text, cls = '', age) {
     const d = document.createElement('div');
     d.className = 'entry ' + cls;
-    d.innerHTML = (age != null ? `<span class="age">${age}세</span>` : '') + text;
+    d.innerHTML = (age != null ? `<span class="age">${age}세</span>` : '') + (typeof heavySoften === 'function' ? heavySoften(text) : text);   // B1b-3 #15: 화면 글만 요약(연표 기록 · S 는 원문 그대로)
     $('log').appendChild(d);
     if (S && S.logHistory) S.logHistory.push({ age: age == null ? S.age : age, type: cls.includes('event') ? 'event' : (cls.includes('growth') ? 'growth' : 'note'), text: String(text).replace(/<[^>]*>/g, '') });
     d.scrollIntoView({ block: 'nearest' });
@@ -1737,7 +1737,7 @@ function startLife() {
     S = { age: 0, chronologicalAge: 0, physicalAge: 0, phase: 0, hp: 70, power: 0,
           potential: 0, excelia: 0, feat: 0, level: 0, hidden: 0, bond: 0, valis: 0,
           abil: { str: 0, vit: 0, dex: 0, agi: 0, mag: 0 }, flags: [], done: [], familia: null, falnaAt: null, familiaAt: null, familiaHistory: [], falnaHistory: [], aspiration: null, aspirationHistory: [], employer: null, parentFamilia: null,
-          alias: null, origin, race, talent, cause: '', job: 'child', jobSince: 0,
+          alias: null, origin: b1bBirthOrigin(origin), race, talent, cause: '', job: 'child', jobSince: 0,
           pendingFollowup: null, followupSeq: 0,   // T1-F: 후속 선택 보류 상태(생애 시작 시 초기화)·생애 내 일련번호
           eventCounts: {}, lastEventPhase: {}, recentEvents: [], milestones: [], logHistory: [],
           items: [], itemUses: {}, itemsConsumed: [], relations: [], partnerId: null, nextRelationId: 1,
@@ -2415,7 +2415,7 @@ function endLife() {
     if ((S.levelHistory || []).length) lines.push('레벨 이력: ' + S.levelHistory.map(h => h.kind === 'falna' ? `${h.age}세 팔나 취득(Lv.1)` : h.kind === 'falna_again' ? `${h.age}세 팔나 재취득(Lv.${h.to})` : `${h.age}세 Lv.${h.from}→Lv.${h.to}`).join(' · '));
     if (S.level >= 1) lines.push(abilitySummary); { const das = devAbilitySummary(S); if (das) lines.push(das); }   // W-1a DA-6: 보유 발전 어빌리티(없으면 줄 없음)
     lines.push('');
-    lines.push(`향년 ${S.age}세${S.phase + 2 <= S.age ? ` (체감 ${S.phase}세)` : ''} — ${S.cause}`, `인연 ${S.bond} · 발리스 ${S.valis}`, '');
+    lines.push(`향년 ${S.age}세${S.phase + 2 <= S.age ? ` (체감 ${S.phase}세)` : ''} — ${heavyCause(S.cause)}`, `인연 ${S.bond} · 발리스 ${S.valis}`, '');
     lines.push(`소지품: ${S.items && S.items.length ? S.items.map(id => GameCore.Items.label(S, id)).join(', ') : '없음'}`, '', '일생의 업적', milestones);
     if (timeline) lines.push('', '주요 연표', timeline);
     if (S.raceSubtype && S.raceSubtype.canon === 'unverified') notes.push(`※ 수인 하위 유형 '${S.raceSubtype.label}'은 원작 근거가 확인되지 않은 비공식 게임 설정입니다.`);
@@ -2423,7 +2423,7 @@ function endLife() {
     { const lt = lifeTexture(S); if (lt) lines.push('', `삶의 결: ${lt.label}`, lt.reason); }   // B1a #13: 표시 전용(계산은 S 읽기만)
     if (Array.isArray(S.reflections) && S.reflections.length) lines.push('', '남긴 말', ...S.reflections.map(r => `- ${r.age}세: ${r.text == null ? '(마음에 담아 두었다)' : r.text}`));   // F1D4A N4B: 결과 화면 표시(innerText)
     $('result-content').innerText = lines.join('\n');
-    renderLifeMap(S);   // B1a #31: 인생 지도(연도 칸). 표시 전용
+    renderLifeMap(S); renderB1bResult(S); renderB1bSeed(); renderHeavyNotice(); renderB1bSources(S);   // B1a #31: 인생 지도(연도 칸). 표시 전용 · B1b-1 #12 · #23 · #24(파일 끝)
     switchScreen('screen-result');
     window.scrollTo(0, 0);
 }
@@ -2487,11 +2487,11 @@ function floorReachOk(v, event) {
 
 $('btn-start').addEventListener('click', () => {
     reflectionUiNext = true;   // F1D4A N4B: 시작 화면에서 연 생애(D-N4B r2 §1)
-    { const i = $('player-name'); setPlayerName(i ? i.value : ''); }   // B1a #25: 이름 칸을 읽는다(표시 전용, S 밖)
+    { const i = $('player-name'); setPlayerName(i ? i.value : ''); } b1bPrepareSeed(); b1bPrepareBirth();   // B1a #25: 이름 칸을 읽는다(표시 전용, S 밖) · B1b-2 #26: 이 생애 시드(파일 끝)
     switchScreen('screen-loading');
     setTimeout(startLife, 1500);
 });
-$('btn-retry').addEventListener('click', () => switchScreen('screen-start'));
+$('btn-retry').addEventListener('click', () => { switchScreen('screen-start'); renderB1bStart(); });   // B1b-1: 추모관 다시 그림
 {   // F1D4A N4B-6: 시작 화면 "성찰 지점 보기" 확인란(저장 값 반영, 저장 실패해도 동작)
     const t = $('reflect-show');
     if (t) { t.checked = !reflectionOff(); t.addEventListener('change', () => setReflectionOff(!t.checked)); }
@@ -2835,4 +2835,277 @@ function devAbilityPickWatch() {
         if (Array.isArray(e.picks) && devAbilityPickListValid(e.picks)) e.picks.forEach(k => out.add(k));
         if (e.picksAtLeast && devAbilityPickListValid(e.picksAtLeast.picks)) e.picksAtLeast.picks.forEach(k => out.add(k)); }
     return (devAbilityPickWatchCache = out);
+}
+
+// ── B1b-1(결과 불변 화면 기능 2, 루카 승인 2026-12-06 "순서는 괜찮을 거 같아요! 진행해주세요!"): #12 공유 카드 · 전생 기록 · 추모관 · #23 인연 목록 · 도감 · #24 업적 수집 ──
+// 표시 전용: S 를 읽기만 하고 쓰지 않으며 난수를 부르지 않는다. 생애를 넘는 기록은 브라우저 저장(localStorage)에만 둔다 — 저장이 없거나 실패하면 이번 생애 표시만 한다.
+// 기록 형식 · 개수 상한 · 문구는 게임 고유. 시뮬레이터(test_runner)에는 localStorage 가 없어 저장 쓰기가 일어나지 않는다.
+const PAST_LIVES_KEY = 'danmachi.pastLives', COLLECTION_KEY = 'danmachi.collection', PAST_LIVES_MAX = 30;
+let b1bRecordedGen = 0;   // 같은 생애를 두 번 기록하지 않는다(S 밖)
+let b1bLastRecord = null;   // 마지막으로 기록한 생애의 화면 값(S 밖)
+function b1bStore() { try { return typeof localStorage !== 'undefined' && localStorage ? localStorage : null; } catch (_) { return null; } }
+function b1bRead(key, fallback) {
+    const st = b1bStore(); if (!st) return fallback;
+    try { const v = JSON.parse(st.getItem(key)); return v == null ? fallback : v; } catch (_) { return fallback; }
+}
+function b1bWrite(key, v) { const st = b1bStore(); if (!st) return false; try { st.setItem(key, JSON.stringify(v)); return true; } catch (_) { return false; } }
+function b1bText(v, n = 60) { return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n); }
+function raceLabelOf(id) { const r = (gachaData.races || []).find(x => x && x.id === id); return r ? r.label : (id ? String(id) : '알 수 없음'); }
+// 이번 생애 요약(저장 · 공유 카드 공통). S 읽기만.
+function lifeRecord(s) {
+    try {
+        const lt = lifeTexture(s), al = hasAliasValue(s.alias) ? aliasText(s.alias) : null;
+        return {
+            name: b1bText(playerName, 12), origin: s.origin ? b1bText(s.origin.label) : '', originId: s.origin ? s.origin.id : null,
+            race: b1bText(GameCore.Lineage.raceLabel(s)), raceId: s.race ? s.race.id : null,
+            familia: s.familia ? b1bText(s.familia.label) : null, familiaId: s.familia ? s.familia.id : null,
+            job: b1bText(JOB_LABELS[s.job] || s.job), talent: s.talent ? b1bText(s.talent.label) : '', talentId: s.talent ? s.talent.id : null,
+            maxLevel: Number(s.maxLevel) || 0, age: Number(s.age) || 0, cause: b1bText(s.cause, 80), texture: lt ? lt.label : null, alias: al ? b1bText(al, 40) : null,
+            milestones: (Array.isArray(s.milestones) ? s.milestones : []).map(m => m && m.id).filter(Boolean), bornChosen: typeof b1bBirthChosen === 'function' ? b1bBirthChosen() : false, seed: typeof b1bLifeSeed === 'function' ? b1bLifeSeed() : null
+        };
+    } catch (_) { return null; }
+}
+// #12 공유 카드: 몇 줄짜리 글. 복사 버튼으로 클립보드에 담는다(실패하면 글을 골라 둔다).
+function shareCardText(rec) {
+    if (!rec) return '';
+    const head = (rec.name ? rec.name + ' · ' : '') + `${rec.origin} 출신 ${rec.race}`;
+    const lines = [`[던만추 환생 시뮬레이터] ${head}${rec.bornChosen ? ' (출신지 직접 고름)' : ''}`, `향년 ${rec.age}세 · ${rec.maxLevel >= 1 ? '최고 Lv.' + rec.maxLevel : '팔나 없음'}${rec.familia ? ' · ' + rec.familia : ''} · ${rec.job}`];
+    if (rec.alias) lines.push(`이명 『${rec.alias}』`);
+    if (rec.texture) lines.push(`삶의 결: ${rec.texture}`);
+    const ms = rec.milestones.map(id => { const e = gachaData.endings.find(x => x.id === id); return e ? e.label : id; });
+    if (ms.length) lines.push(`업적: ${b1bText(ms[0], 70)}${ms.length > 1 ? ` 외 ${ms.length - 1}개` : ''}`);
+    lines.push(`사인: ${heavyCause(rec.cause)}`);
+    if (rec.seed != null) lines.push(`시드: ${rec.seed}`);   // B1b-2 #26: 같은 생애를 다시 해 볼 수 있게
+    return lines.join('\n');
+}
+// #23 인연 목록(이번 생애): 가족 · 연인 · 자녀. 이름 · 종족 · 나이 · 떠남 여부.
+function bondListLines(s) {
+    const rel = Array.isArray(s && s.relations) ? s.relations : [];
+    const order = { parent: 0, sibling: 1, romance_candidate: 2, partner: 2, child: 3 };
+    return rel.filter(r => r && typeof r === 'object').slice().sort((a, b) => (order[a.subType] ?? 9) - (order[b.subType] ?? 9))
+        .map(r => `${b1bText(r.name || '인연', 12)}(${raceLabelOf(r.race)}${Number.isFinite(Number(r.age)) ? ', ' + Math.floor(Number(r.age)) + '세' : ''})${r.alive === false ? ' · 먼저 떠남' : ''}${r.isPartner ? ' · 반려' : ''}`);
+}
+// 생애를 넘는 수집(도감 · 업적). 새로 연 것은 이번 생애 표시에 '새' 를 붙인다.
+const COLLECTION_KINDS = Object.freeze([['races', '종족', () => gachaData.races], ['origins', '출신지', () => gachaData.origins], ['familias', '파밀리아', () => gachaData.familias], ['talents', '재능', () => gachaData.talents], ['endings', '업적', () => gachaData.endings]]);
+function mergeCollection(col, rec) {
+    const out = {}; const fresh = {};
+    for (const [k] of COLLECTION_KINDS) out[k] = Array.isArray(col && col[k]) ? col[k].filter(x => typeof x === 'string').slice(0, 200) : [];
+    const add = (k, id) => { if (id && !out[k].includes(id)) { out[k].push(id); (fresh[k] ||= []).push(id); } };
+    if (rec) { add('races', rec.raceId); add('origins', rec.originId); add('familias', rec.familiaId); add('talents', rec.talentId); rec.milestones.forEach(id => add('endings', id)); }
+    out.lives = (Number.isInteger(col && col.lives) && col.lives >= 0 ? col.lives : 0) + (rec ? 1 : 0);
+    return { col: out, fresh };
+}
+function recordLifeOnce(s) {
+    const rec = lifeRecord(s);
+    if (rec && b1bRecordedGen === lifeGen && b1bLastRecord && b1bLastRecord.gen === lifeGen) return b1bLastRecord.out;   // 같은 생애 다시 그리기: 처음 결과(저장 성공 여부 포함) 그대로
+    if (!rec || b1bRecordedGen === lifeGen) return { rec, past: b1bRead(PAST_LIVES_KEY, []), col: mergeCollection(b1bRead(COLLECTION_KEY, {}), null).col, fresh: {}, saved: { past: false, col: false } };
+    b1bRecordedGen = lifeGen;
+    const past0 = b1bRead(PAST_LIVES_KEY, []);
+    let past = [rec].concat(Array.isArray(past0) ? past0.filter(x => x && typeof x === 'object') : []).slice(0, PAST_LIVES_MAX);
+    let m = mergeCollection(b1bRead(COLLECTION_KEY, {}), rec);
+    // QA1 수정 1(2026-12-06): 쓰기 결과(setItem 성공 여부)를 화면에 반영한다. 실패한 쪽은 이번 생애만 보여 준다(저장된 이전 값을 저장된 것처럼 보이지 않게). 키마다 따로(부분 실패).
+    const saved = { past: b1bWrite(PAST_LIVES_KEY, past) === true, col: b1bWrite(COLLECTION_KEY, m.col) === true };
+    if (!saved.past) past = [rec];
+    if (!saved.col) m = mergeCollection({}, rec);
+    const out = { rec, past, col: m.col, fresh: m.fresh, saved };
+    b1bLastRecord = { gen: lifeGen, out };
+    return out;
+}
+function b1bEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function pastLifeLine(r, i) { return `${i + 1}. ${r.name ? b1bText(r.name, 12) + ' · ' : ''}${b1bText(r.origin)} ${b1bText(r.race)} · 향년 ${Number(r.age) || 0}세 · ${Number(r.maxLevel) >= 1 ? 'Lv.' + Number(r.maxLevel) : '팔나 없음'}${r.texture ? ' · ' + b1bText(r.texture) : ''} — ${b1bText(r.cause, 50)}`; }
+function collectionLines(col, fresh) {
+    return COLLECTION_KINDS.map(([k, label, all]) => {
+        const list = all() || [], got = col[k] || [];
+        const names = list.map(x => got.includes(x.id) ? ((fresh[k] || []).includes(x.id) ? '새 ' : '') + b1bText(x.label, k === 'endings' ? 24 : 20) : '???');
+        return `${label} ${list.filter(x => got.includes(x.id)).length}/${list.length}: ${names.join(' · ')}`;
+    });
+}
+function renderB1bResult(s) {
+    try {
+        const box = $('b1b-result'); if (!box) return;
+        box.innerHTML = '';
+        const { rec, past, col, fresh, saved } = recordLifeOnce(s);
+        const card = shareCardText(rec);
+        box.appendChild(b1bEl('div', 'b1b-head', '공유 카드'));
+        const pre = b1bEl('pre', 'b1b-card', card); box.appendChild(pre);
+        const btn = b1bEl('button', 'b1b-copy', '공유 카드 복사'); btn.type = 'button';
+        btn.addEventListener('click', () => {
+            try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(card).then(() => { btn.textContent = '복사했습니다'; }, () => { btn.textContent = '복사하지 못했습니다 — 글을 직접 골라 주세요'; }); return; } } catch (_) {}
+            btn.textContent = '복사하지 못했습니다 — 글을 직접 골라 주세요';
+        });
+        box.appendChild(btn);
+        const bonds = bondListLines(s);
+        box.appendChild(b1bEl('div', 'b1b-head', `이번 삶의 인연 (${bonds.length}명)`));
+        box.appendChild(b1bEl('pre', 'b1b-list', bonds.length ? bonds.join('\n') : '가까운 인연 없이 살았다.'));
+        const stored = !!(saved && saved.col);   // QA1 수정 1: 저장소 객체가 있는지가 아니라 이번 쓰기가 성공했는지
+        box.appendChild(b1bEl('div', 'b1b-head', `도감 · 업적 수집 (환생 ${col.lives}번)`));
+        box.appendChild(b1bEl('pre', 'b1b-list', collectionLines(col, fresh).join('\n') + (stored ? '' : '\n(이 브라우저에 저장할 수 없어 이번 생애만 셉니다)')));
+        box.appendChild(b1bEl('div', 'b1b-head', `전생 기록 · 추모관 (최근 ${Math.min(10, past.length)} / ${past.length})`));
+        box.appendChild(b1bEl('pre', 'b1b-list', (past.slice(0, 10).map(pastLifeLine).join('\n') || '기록 없음') + (saved && saved.past ? '' : '\n(이 브라우저에 전생 기록을 저장할 수 없어 이번 생애만 보여 줍니다)')));
+    } catch (_) {}
+}
+// 시작 화면: 지난 생애 목록(추모관)과 기록 지우기(두 번 눌러야 지움 — 확인 창을 띄우지 않는다).
+function renderB1bStart() {
+    try {
+        const box = $('b1b-start'); if (!box) return;
+        box.innerHTML = '';
+        const past = b1bRead(PAST_LIVES_KEY, []), col = mergeCollection(b1bRead(COLLECTION_KEY, {}), null).col;
+        if (!Array.isArray(past) || !past.length) return;
+        box.appendChild(b1bEl('div', 'b1b-head', `추모관 — 지난 생애 ${past.length}개 · 업적 ${col.endings.length}/${gachaData.endings.length}`));
+        box.appendChild(b1bEl('pre', 'b1b-list', past.slice(0, 10).map(pastLifeLine).join('\n')));
+        const del = b1bEl('button', 'b1b-clear', '전생 기록 지우기'); del.type = 'button'; let armed = false;
+        del.addEventListener('click', () => {
+            if (!armed) { armed = true; del.textContent = '한 번 더 누르면 전생 기록 · 도감을 지웁니다'; return; }
+            const st = b1bStore(); try { if (st) { st.removeItem(PAST_LIVES_KEY); st.removeItem(COLLECTION_KEY); } } catch (_) {}
+            renderB1bStart();
+        });
+        box.appendChild(del);
+    } catch (_) {}
+}
+renderB1bStart();
+
+// ── B1b-2(결과 불변 화면 기능 2): #26 시드 재도전 · 다시 뽑기 ──
+// 브라우저에서 "환생하기"를 누를 때만 그 생애의 난수원을 시드 고정 생성기(mulberry32, 32비트)로 바꾼다. 시드 칸이 비면 crypto 로 새 시드를 뽑는다(Math.random 을 부르지 않음).
+// 같은 시드 + 같은 선택이면 같은 생애가 된다(자동 결정도 같은 난수원을 쓰므로 같다). 시뮬레이터(test_runner) · 시험 하네스는 환생하기 처리기를 거치지 않으므로 난수원이 바뀌지 않는다.
+// 시드는 S 밖(b1bSeed)에 둔다 — lifeDigest 입력 · 생애 기록과 섞지 않는다. 생성기 · 시드 범위는 게임 고유.
+var b1bSeed = null, b1bSeedGen = -1;   // b1bSeedGen: 이 시드로 시작한 생애 세대(startLife 가 lifeGen 을 1 올린다). 다르면 이 생애 시드가 아니다
+function b1bLifeSeed() { return typeof b1bSeed === 'number' && b1bSeedGen === lifeGen ? b1bSeed : null; }
+function b1bCleanSeed(v) { const t = String(v == null ? '' : v).trim(); if (!/^\d{1,10}$/.test(t)) return null; const n = Number(t); return n <= 0xFFFFFFFF ? n >>> 0 : null; }
+function b1bNewSeed() {
+    try { if (typeof crypto !== 'undefined' && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] >>> 0; } } catch (_) {}
+    return ((Date.now() >>> 0) ^ Math.floor((typeof performance !== 'undefined' && performance.now ? performance.now() : 0) * 1000)) >>> 0;
+}
+function b1bSeededRandom(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function b1bPrepareSeed() {
+    try {
+        const inp = $('life-seed'), typed = b1bCleanSeed(inp ? inp.value : '');
+        b1bSeed = typed != null ? typed : b1bNewSeed();
+        Math.random = b1bSeededRandom(b1bSeed); b1bSeedGen = lifeGen + 1;
+        if (inp) inp.value = '';   // 다음 환생은 다시 무작위(같은 시드로 다시 버튼은 칸을 채우고 누른다)
+    } catch (_) { b1bSeed = null; b1bSeedGen = -1; }
+    return b1bSeed;
+}
+function renderB1bSeed() {
+    try {
+        const box = $('b1b-seed'); if (!box) return;
+        box.innerHTML = '';
+        const seed = b1bLifeSeed(); if (seed == null) return;
+        box.appendChild(b1bEl('div', 'b1b-head', `이 생애의 시드: ${seed}`));
+        box.appendChild(b1bEl('div', 'b1b-note', '같은 시드로 같은 선택을 하면 같은 생애가 됩니다(자동 결정 포함, 같은 화면 설정 — 성찰 지점 보기 등 — 일 때).'));
+        const again = b1bEl('button', 'b1b-again', '같은 시드로 다시 태어나기'); again.type = 'button';
+        again.addEventListener('click', () => { const inp = $('life-seed'); if (inp) inp.value = String(seed); switchScreen('screen-start'); renderB1bStart(); const s = $('btn-start'); if (s) s.click(); });
+        box.appendChild(again);
+    } catch (_) {}
+}
+
+// ── B1b-3(결과 불변 화면 기능 2): #20 태어날 곳 고르기(루카 결정 카드 2026-12-06 "넣기(기본은 운에 맡김)") ──
+// 시작 화면 선택 칸. 기본 "운에 맡김"이면 이전과 같다. 고르면 그 생애만 출신지를 바꾼다 — 출신지 추첨(난수 1회)은 그대로 하고 결과만 고른 값으로 둔다(뒤 난수 순서 유지).
+// 환생하기 처리기에서만 읽으므로 시뮬레이터 · 시험 하네스(startLife 직접)는 바뀌지 않는다. 선택 값은 S 밖(b1bBirthPick · b1bBirthGen).
+var b1bBirthPick = null, b1bBirthGen = -1;
+function b1bPrepareBirth() {
+    try { const sel = $('birth-origin'), id = sel ? String(sel.value || '') : ''; const o = (gachaData.origins || []).find(x => x && x.id === id);
+        b1bBirthPick = o ? o.id : null; b1bBirthGen = o ? lifeGen + 1 : -1; } catch (_) { b1bBirthPick = null; b1bBirthGen = -1; }
+    return b1bBirthPick;
+}
+function b1bBirthChosen() { return b1bBirthPick != null && b1bBirthGen === lifeGen; }
+function b1bBirthOrigin(drawn) {
+    try { if (b1bBirthPick != null && b1bBirthGen === lifeGen) { const o = gachaData.origins.find(x => x && x.id === b1bBirthPick); if (o) return o; } } catch (_) {}
+    return drawn;
+}
+{   // 시작 화면 출신지 선택 칸 채우기(없으면 아무것도 하지 않음)
+    const sel = $('birth-origin');
+    if (sel && typeof sel.appendChild === 'function' && typeof document.createElement === 'function') {
+        try { for (const o of gachaData.origins) { const op = document.createElement('option'); op.value = o.id; op.textContent = o.label; sel.appendChild(op); } } catch (_) {}
+    }
+}
+
+// ── B1b-3: #15 무거운 장면 요약(+ 안내). 사건을 빼지 않고 화면에 보이는 글만 짧은 요약으로 바꾼다 — 켜도 사건 · 판정 · 난수 · S(연표 기록 포함)는 그대로라 결과 불변.
+// 대상(게임 고유 분류): 전쟁 · 의식 · 재앙 사건의 도입 글(HEAVY_EVENT_IDS)과 모든 사건의 사망 결과 글(fx.die 또는 hp ≤ −20). 기본 꺼짐, 시작 화면 확인란 · 브라우저 저장.
+const HEAVY_KEY = 'danmachi.heavySoft', HEAVY_EVENT_IDS = Object.freeze(['conscript', 'ritual', 'hero_sacrifice']);
+const HEAVY_INTRO = '(무거운 장면 요약) 위험하고 힘든 일이 닥쳤다.', HEAVY_DEATH = '(무거운 장면 요약) 큰 위험을 끝내 넘지 못했다.';
+let heavySoftMemory = null, heavyTextsCache = null, heavyShownGen = -1;
+function heavySoftOn() { if (heavySoftMemory !== null) return heavySoftMemory; try { return typeof localStorage !== 'undefined' && localStorage.getItem(HEAVY_KEY) === '1'; } catch (_) { return false; } }
+function setHeavySoft(on) { heavySoftMemory = !!on; try { if (typeof localStorage !== 'undefined') { if (on) localStorage.setItem(HEAVY_KEY, '1'); else localStorage.removeItem(HEAVY_KEY); } } catch (_) {} return heavySoftMemory; }
+function heavyTexts() {
+    if (heavyTextsCache) return heavyTextsCache;
+    const intro = new Set(), death = new Set();
+    try {
+        const outs = c => [c, c && c.chance && c.chance.ok, c && c.chance && c.chance.fail, c && c.ok, c && c.fail].filter(Boolean);
+        for (const e of (typeof EVENTS !== 'undefined' ? EVENTS : [])) {
+            if (!e) continue;
+            if (HEAVY_EVENT_IDS.includes(e.id) && typeof e.text === 'string') intro.add(e.text);
+            for (const c of (e.choices || [])) for (const r of outs(c)) if (r && typeof r.text === 'string' && r.fx && (r.fx.die || (typeof r.fx.hp === 'number' && r.fx.hp <= -20))) death.add(r.text);
+        }
+    } catch (_) {}
+    return (heavyTextsCache = { intro, death });
+}
+function heavySoften(text) {
+    try {
+        if (!heavySoftOn() || typeof text !== 'string') return text;
+        const h = heavyTexts();
+        if (h.intro.has(text)) { heavyShownGen = lifeGen; return HEAVY_INTRO; }
+        if (h.death.has(text)) { heavyShownGen = lifeGen; return HEAVY_DEATH; }
+    } catch (_) {}
+    return text;
+}
+function heavyCause(cause) {
+    try {
+        if (!heavySoftOn() || typeof cause !== 'string') return cause;
+        for (const t of heavyTexts().death) if (cause === t || cause.startsWith(t + ' ')) { heavyShownGen = lifeGen; return HEAVY_DEATH; }
+    } catch (_) {}
+    return cause;
+}
+function renderHeavyNotice() {
+    try {
+        const box = $('b1b-heavy'); if (!box) return;
+        box.innerHTML = '';
+        if (!heavySoftOn() || heavyShownGen !== lifeGen) return;
+        box.appendChild(b1bEl('div', 'b1b-note', '이번 생애의 무거운 장면은 요약으로 보여 드렸습니다(게임 결과는 같습니다). 마음이 힘들면 믿을 수 있는 사람이나 전문 상담 기관에 이야기해 보세요.'));
+    } catch (_) {}
+}
+{   // 시작 화면 "무거운 장면 요약" 확인란(저장 값 반영, 저장 실패해도 동작)
+    const t = $('heavy-soft');
+    if (t && t.addEventListener) { t.checked = heavySoftOn(); t.addEventListener('change', () => { t.checked = setHeavySoft(!!t.checked); }); }
+}
+
+// ── B1b-4: #14 출처 표기(목표 ◐). 결과 화면에 이번 생애의 출신지 · 종족 · 파밀리아 · 재능 · 발전 어빌리티가 원작 확정 / 추론 / 미확인 / 게임 고유 중 무엇인지 적는다. 표시 전용(S · 난수 · 판정 불변).
+// 등급 출처: docs/canon/CANON_REGISTRY_r8.md(C-1 · C-3 · §11 G-16 · G-27 · G-28) 의 감사 등급을 옮김 — 일치 → 원작 확정, 충돌 해소 뒤 일치 → 원작 확정. 등록부에 없는 항목(종족 등)은 '미확인(등급 미조사)'로 둔다. 새 판정은 하지 않는다.
+const SOURCE_GRADE_LABELS = Object.freeze({ canon: '원작 확정', inferred: '추론', unverified: '미확인', original: '게임 고유' });
+const SOURCE_GRADES = Object.freeze({
+    origins: Object.freeze({ orario: ['canon', '작가 발언'], rakia: ['canon', '사용자 제시 원작 U-1'], far_east: ['canon', '사용자 제시 원작 U-4 · 문구 수정 D-1'], melen: ['unverified', '2차 자료'], telskyura: ['unverified', '2차 자료'], elven_forest: ['unverified', '2차 자료'], unknown: ['original', '용의 계곡은 사용자 제시 U-5 · U-6, "부근 출신"은 게임 고유'] }),
+    familias: Object.freeze({ civilian: ['original', '분류용 항목'], ares: ['canon', '사용자 제시 원작 U-1'], hephaestus: ['canon', '사용자 제시 원작 U-1'], takemikazuchi: ['canon', '사용자 제시 원작 U-3'],
+        ganesha: ['unverified', '2차 자료'], loki: ['unverified', '2차 자료'], freya: ['unverified', '2차 자료 · 대파벌전 이전 시점'], kali: ['unverified', '2차 인용'], hermes: ['unverified', '2차 자료'], demeter: ['unverified', '2차 자료'], miach: ['unverified', '2차 자료(가게 · 듀얼 포션 장면은 원작 확인, 시설 표)'], soma: ['unverified', '2차 자료'], astraea: ['unverified', '2차 자료'], hestia: ['unverified', '2차 인용'] }),
+    talents: Object.freeze({ none: ['original', '분류용 항목'], liaris: ['canon', '이름 · 효과 지속(G-16 · G-17), 경험치 표현은 추론(G-18)'], dev_ability_hunter: ['original', '묶음 분류(G-27), 각 어빌리티 이름은 원작'], dev_ability_craft: ['original', '묶음 분류(G-27), 각 어빌리티 이름은 원작'],
+        basic_magic: ['original', '설명 요약(G-28)'], curse: ['original', '설명 요약(G-28)'], chantless: ['original', '설명 요약(G-28)'], rare_skill: ['original', '설명 요약(G-28)'] }),
+    devAbilities: Object.freeze({ hunter: ['canon', '원작 2권 26~27쪽'], resistance: ['canon', '원작 2권 26쪽'], mixing: ['canon', '원작 4권(쪽 미기재)'], blacksmith: ['unverified', '검증 대기'], mystery: ['unverified', '검증 대기'], luck: ['canon', '원작 21권 691쪽(이름), 효과 수치 미확인'] })
+});
+function sourceGradeOf(kind, id) {
+    const t = SOURCE_GRADES[kind], g = t && id != null && Object.prototype.hasOwnProperty.call(t, id) ? t[id] : null;
+    return g ? { grade: g[0], label: SOURCE_GRADE_LABELS[g[0]], basis: g[1] } : { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '등급 미조사' };
+}
+function sourceLines(s) {
+    try {
+        if (!s) return [];
+        const out = [], line = (what, name, kind, id) => { const g = sourceGradeOf(kind, id); out.push(`${what} · ${b1bText(name, 40)} — ${g.label}(${b1bText(g.basis, 60)})`); };
+        if (s.origin) line('출신지', s.origin.label, 'origins', s.origin.id);
+        if (s.race) out.push(`종족 · ${b1bText(GameCore.Lineage.raceLabel(s), 40)} — ${SOURCE_GRADE_LABELS.unverified}(등급 미조사 · 종족 편향 수치는 게임 고유)`);
+        const fams = [], seen = new Set();
+        for (const m of (Array.isArray(s.familiaHistory) ? s.familiaHistory : [])) if (m && typeof m.familiaId === 'string' && !seen.has(m.familiaId)) { seen.add(m.familiaId); fams.push([m.familiaId, m.label]); }
+        if (s.familia && !seen.has(s.familia.id)) fams.push([s.familia.id, s.familia.label]);
+        if (!fams.length) line('파밀리아', '무소속 (일반 시민)', 'familias', 'civilian');
+        for (const [id, label] of fams) line('파밀리아', label, 'familias', id);
+        if (s.talent) line('재능', s.talent.label, 'talents', s.talent.id);
+        for (const d of (Array.isArray(s.devAbilities) ? s.devAbilities : [])) { if (!d || !d.id) continue; const def = (gachaData.devAbilities || []).find(x => x.id === d.id); line('발전 어빌리티', def ? def.ko : d.id, 'devAbilities', d.id); }
+        out.push('확률 · 나이 · 가격 · 성장 수치는 모두 게임 고유 규칙입니다. 등급은 원작 고증 등록부(r8) 기준이며, 새로 확인되면 바뀝니다.');
+        return out;
+    } catch (_) { return []; }
+}
+function renderB1bSources(s) {
+    try {
+        const box = $('b1b-source'); if (!box) return;
+        box.innerHTML = '';
+        const lines = sourceLines(s); if (!lines.length) return;
+        box.appendChild(b1bEl('div', 'b1b-head', '출처 표기 — 원작 확정 / 추론 / 미확인 / 게임 고유'));
+        box.appendChild(b1bEl('pre', 'b1b-list', lines.join('\n')));
+    } catch (_) {}
 }

@@ -133,8 +133,11 @@ const asTable = kind => { const o = {}; for (const s of src.filter(x => x.kind =
 check('지점 표: Math.random 표현 20곳(P-8 로 21→20)의 (파일, 줄, 분류)가 설계 §4.1.1 표와 같음', eq(asTable('direct'), EXPECT_DIRECT), JSON.stringify(asTable('direct')));
 check('지점 표: 공유·래퍼 함수 호출 10곳의 (파일, 줄, 분류)가 설계 표와 같음(R1 은 nextYear 1871 한 곳 — F1 885)', eq(asTable('call'), EXPECT_CALL), JSON.stringify(asTable('call')));
 {   // 독립 정적 검색: 주석을 뺀 줄에서 Math.random 을 센다
-    let n = 0; texts.forEach(t => t.split('\n').forEach(l => { const code = l.replace(/\/\/.*$/, ''); n += (code.match(/Math\.random/g) || []).length; }));
+    // 2026-12-06 B1b-2 #26(루카 승인 순서) 의도적 시험 변경: 환생하기 처리기의 난수원 교체 대입(`Math.random = b1bSeededRandom(...)`)은 호출 지점이 아니므로 세지 않는다.
+    //   대신 대입은 script.js 의 b1bPrepareSeed 안 한 곳뿐인지 따로 확인한다(아래 check). 호출 지점 수 20 은 그대로.
+    let n = 0, assigns = []; texts.forEach((t, ti) => t.split('\n').forEach((l, li) => { const code = l.replace(/\/\/.*$/, ''); n += (code.match(/Math\.random(?!\s*=[^=])/g) || []).length; if (/Math\.random\s*=[^=]/.test(code)) assigns.push(code.trim()); }));
     check('지점 표: 항목 수 = 독립 정적 검색 결과 수(Math.random 20)', n === 20 && src.filter(s => s.kind === 'direct').length === 20, 'grep=' + n);
+    check('지점 표: 게임 소스의 Math.random 대입은 B1b-2 시드 준비 한 곳뿐(시드 생성기로 교체, 호출 아님)', assigns.length === 1 && /^Math\.random = b1bSeededRandom\(b1bSeed\); b1bSeedGen = lifeGen \+ 1;$/.test(assigns[0]), assigns);
 }
 check('지점 표: 분류되지 않은 지점(UNKNOWN) 0, 지점 id 중복 0', sites.every(s => s.cls !== 'UNKNOWN') && new Set(sites.map(s => s.id)).size === sites.length);
 const hs = sites.filter(s => s.area === 'harness');

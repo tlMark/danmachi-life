@@ -24,6 +24,7 @@ const SEED = 4;
     page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html');
     await page.evaluate(seed => { let st = seed >>> 0; Math.random = () => { st += 0x6D2B79F5; let v = st; v = Math.imul(v ^ (v >>> 15), v | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; }; }, SEED);
+    await page.fill('#life-seed', String(SEED));   // B1b-2(#26, 2026-12-06 의도적 시험 변경): 환생하기가 시드 생성기를 설치하므로 같은 시드를 시드 칸에도 넣는다(시드 생성기는 위 함수와 같은 mulberry32 라 이전과 같은 난수열)
     return page;
   };
   const storage = async page => page.evaluate(() => { try { localStorage.setItem('__probe', '1'); localStorage.removeItem('__probe'); return 'ok'; } catch (e) { return 'blocked: ' + e.name; } });

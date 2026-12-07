@@ -13,8 +13,13 @@
             <h1>던만추 환생 시뮬레이터</h1>
             <p>당신의 오라리오에서의 운명은?</p>
             <input type="text" id="player-name" maxlength="12" placeholder="이름 (비워 두면 이름 없이)" autocomplete="off">
+            <label class="auto">태어날 곳 <select id="birth-origin"><option value="">운에 맡김</option></select></label>
+            <input type="text" id="life-seed" maxlength="10" inputmode="numeric" placeholder="시드 (비워 두면 무작위)" autocomplete="off">
             <button id="btn-start">환생하기</button>
             <label class="auto"><input type="checkbox" id="reflect-show" checked> 성찰 지점 보기</label>
+            <label class="auto"><input type="checkbox" id="heavy-soft"> 무거운 장면 요약해 보기</label>
+            <p class="b1b-note">전투 · 죽음 · 전쟁 묘사가 나옵니다. 위 확인란을 켜면 해당 장면을 짧은 요약으로 보여 줍니다(결과는 같음).</p>
+            <div id="b1b-start"></div>
         </div>
 
         <!-- 로딩 화면 -->
@@ -43,6 +48,10 @@
             <h2>일생의 끝</h2>
             <div id="result-content"></div>
             <div id="life-map"></div>
+            <div id="b1b-heavy"></div>
+            <div id="b1b-seed"></div>
+            <div id="b1b-result"></div>
+            <div id="b1b-source"></div>
             <button id="btn-retry">다시 환생하기</button>
         </div>
     </div>
