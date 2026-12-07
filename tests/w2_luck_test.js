@@ -10,7 +10,7 @@ const J = v => JSON.stringify(v);
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const GATE_LINE = (JS.match(/const W2_GATES = \{[^}]*\};/g) || [])[0];
-const ON = [['script.js', 'const W2_GATES = { luck: false };', 'const W2_GATES = { luck: true };']];
+const ON = GATE_LINE && GATE_LINE !== 'const W2_GATES = { luck: true };' ? [['script.js', GATE_LINE, 'const W2_GATES = { luck: true };']] : [];   // 2026-12-07 수정 3: 디스크 관문 줄을 읽어 켠다(변이로 기본값이 바뀌어도 패치 예외가 나지 않게)
 const onCtx = (o = {}) => makeCtx({ ...o, patch: ON });
 const LUCK_PICKS = ['minotaur:0:ok', 'minotaur:1:ok', 'high_excelia:0:ok', 'encounter_goliath:0:ok', 'floor_lord_hunt:0:ok', 'legend_clash:0:ok'];
 // 승급 후보 판정에 필요한 상태: Lv.2 승급 · 팔나 · 시드
@@ -84,9 +84,9 @@ test('W2-5 [합성 · 켠 사본] 성장(LK-3 나): 팔나 쓸 수 있는 짝수
 });
 
 test('W2-6 [합성] 관문 값 검증 · 한 번만 적용', () => {
-  let threw = ''; try { makeCtx({ patch: [['script.js', 'const W2_GATES = { luck: false };', 'const W2_GATES = { luck: 1 };']] }); } catch (e) { threw = String(e && e.message); }
+  let threw = ''; try { makeCtx({ patch: [['script.js', GATE_LINE, 'const W2_GATES = { luck: 1 };']] }); } catch (e) { threw = String(e && e.message); }
   check('W2-6a 값이 boolean 아님 → 불러올 때 오류', /W2: 관문 키 · 값 오류/.test(threw), threw);
-  threw = ''; try { makeCtx({ patch: [['script.js', 'const W2_GATES = { luck: false };', 'const W2_GATES = { luck: false, extra: true };']] }); } catch (e) { threw = String(e && e.message); }
+  threw = ''; try { makeCtx({ patch: [['script.js', GATE_LINE, 'const W2_GATES = { luck: false, extra: true };']] }); } catch (e) { threw = String(e && e.message); }
   check('W2-6b 모르는 키 → 오류', /W2: 관문 키 · 값 오류 extra/.test(threw), threw);
   const T = onCtx(); const ref = T.G('gachaData.devAbilities');
   check('W2-6c 두 번째 적용은 무시(false) · 정의 배열 그대로', T.G('applyW2Gates({ luck: true })') === false && T.G('gachaData.devAbilities') === ref);
