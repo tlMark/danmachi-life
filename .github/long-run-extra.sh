@@ -3,7 +3,7 @@
 # 사용: bash .github/long-run-extra.sh <변형> <출력 폴더> <깨끗한 사본 48k 폴더(life_*.json · tr_*.log)>
 #   변형: b2(regionFilter · localTavern · lostChildLocal) | b3(rakia) | b4(employEnd) | all(5개 모두) | off(5개 모두 끔, 활성화 뒤 대조용)
 #         | c8(P3N1 5개 켬 + C8_GATES.familiaSites 켬, C8 2단계 측정 2026-12-05)
-#         | b2(2026-12-07 B2 측정: w2 구성 + B2_GATES 4개 켬) | w2(2026-12-07 W-2 행운 측정: 현재 기준 w1 구성 + W2_GATES.luck 켬, 루카 결정 카드 권장안) | w1a(현재 기준 c8 + W1_GATES.acquire 만 켬) · w1(현재 기준 c8 + W1_GATES 3개 모두 켬 = 2026-12-06 활성화 뒤 깨끗한 사본과 같아야 함) — W-1 발전 어빌리티 측정(루카 결정 2026-12-05: 켠 결과를 보고 활성화 · 기준선 결정)
+#         | b2s(2026-12-07 B2 측정: w2 구성 + B2_GATES 4개 + B2F_GATES 3개 켬. 이름 b2 는 P3/N1 묶음 2 변형이 이미 씀) | w2(2026-12-07 W-2 행운 측정: 현재 기준 w1 구성 + W2_GATES.luck 켬, 루카 결정 카드 권장안) | w1a(현재 기준 c8 + W1_GATES.acquire 만 켬) · w1(현재 기준 c8 + W1_GATES 3개 모두 켬 = 2026-12-06 활성화 뒤 깨끗한 사본과 같아야 함) — W-1 발전 어빌리티 측정(루카 결정 2026-12-05: 켠 결과를 보고 활성화 · 기준선 결정)
 # 저장소의 게임 파일은 바꾸지 않는다. git archive 로 만든 사본의 P3N1_GATES 한 줄만 치환한다(정확히 1회 일치해야 진행).
 set -u
 V=${1:?variant}; OUT=${2:?out}; CLEAN=${3:?clean dir}
@@ -17,7 +17,8 @@ case "$V" in
   w1a) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: false, effect: false };' ;;
   w1) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };' ;;
   w2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };' ;;
-  b2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };'; B2F='const B2F_GATES = { household: true, inheritance: true, orphan: true };' ;;
+  b2s) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };'; B2F='const B2F_GATES = { household: true, inheritance: true, orphan: true };' ;;
+  b2a) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };' ;;   # B2 앞 4항목만(가족 3항목 끔)
   *) echo "unknown variant $V"; exit 2 ;;
 esac
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -44,9 +45,9 @@ W1TO=${W1:-'const W1_GATES = { acquire: false, growth: false, effect: false };'}
 # 2026-12-07 W-2 활성화 뒤(루카 승인): 디스크 기본값은 켬. w2 변형만 켜고, 나머지 변형은 W-2 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
 W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); W2TO=${W2:-'const W2_GATES = { luck: false };'}
 [ "$W2FROM" = "$W2TO" ] || node -e "$PATCH" "$COPY/script.js" "$W2FROM" "$W2TO" || exit 3
-# 2026-12-07 B2(루카 결정 "결정 요청 전부 권장으로"): 디스크 기본값은 모두 꺼짐. b2 변형만 켠다(= 현재 기준 w2 구성 + B2 관문 4개). 다른 변형은 디스크 값(꺼짐) 그대로.
+# 2026-12-07 B2(루카 결정 "결정 요청 전부 권장으로"): 디스크 기본값은 모두 꺼짐. b2s 변형만 켠다(= 현재 기준 w2 구성 + B2 관문 4개). 다른 변형은 디스크 값(꺼짐) 그대로.
 if [ -n "${B2:-}" ]; then B2FROM=$(grep -o 'const B2_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FROM" "$B2" || exit 3; fi
-if [ -n "${B2F:-}" ]; then B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2F" || exit 3; fi   # 2026-12-07 B2 가족 3항목(루카 승인) — b2 변형만
+if [ -n "${B2F:-}" ]; then B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2F" || exit 3; fi   # 2026-12-07 B2 가족 3항목(루카 승인) — b2s 변형만
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다
