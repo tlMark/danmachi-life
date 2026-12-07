@@ -409,7 +409,7 @@ function getChoiceProbability(chance = {}, extraPower = 0) {
     const statValue = Number.isFinite(Number(rawStat)) ? Number(rawStat) : 0;
     const baseChance = Number.isFinite(Number(chance.p)) ? Number(chance.p) : 0.5;
     const perStat = Number.isFinite(Number(chance.per)) ? Number(chance.per) : 0.005;
-    const computed = baseChance + statValue * perStat + devAbilityChanceBonus(chance) + w2LuckChanceBonus(chance);   // W-1d: 발전 어빌리티 효과(관문 W1_GATES.effect 꺼지면 0, 파일 끝)
+    const computed = baseChance + statValue * perStat + devAbilityChanceBonus(chance) + w2LuckChanceBonus(chance) + b2ChanceBonus(chance);   // W-1d: 발전 어빌리티 효과(관문 W1_GATES.effect 꺼지면 0, 파일 끝)
     return Math.min(0.95, Math.max(0.05, Number.isFinite(computed) ? computed : baseChance));
 }
 
@@ -2028,7 +2028,7 @@ function nextYear() {
         const naturalDeathChance = GameCore.Aging.naturalDeathChance(S.phase, aging.rate);
         if (S.phase > 65 && Math.random() < naturalDeathChance) { S.cause = '긴 생을 마치고 조용히 눈을 감았다.'; return endLife(); }
         const reflectPoint = reflectionDue();   // F1D4A N4B: 사람이 연 생애 · 자동 꺼짐 · 지점 나이에서만(하네스에서는 언제나 null, S 읽기만)
-        if (reflectPoint) { renderStats(); return showReflection(reflectPoint, skipped); }
+        if (reflectPoint) { renderStats(); return showReflection(reflectPoint, skipped); } else b2AutoReflectionMark();   // B2-1 #8(루카 결정 2026-12-07 B2-8 가): 자동 진행 중이면 멈추지 않고 표시 한 줄(DOM 전용, S · 난수 0)
       }
         resume = false;
         if (falnaOfferReady()) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 그해 사건 표시 단계에서 결정 카드(추첨 없음)
@@ -2046,7 +2046,7 @@ function nextYear() {
             if (!cs.ok) { noteEventCondMalformed(e, cs.reason); return false; }
             yearCondSnaps.set(e, cs.snap);   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다
             return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩: 보이는 선택지 0개 사건은 추첨 전에 제외
-        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });
+        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });
         const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w');
         if (!e.none) {
             // E-1.2 ⑫: 표시 전 재검사(정상 흐름에서는 ⑩ 과 같은 결과). 실패하면 진단을 남기고 "사건 없음"과 똑같이 처리한다.
@@ -3143,4 +3143,126 @@ function w2LuckChanceBonus(chance) {
         if (!ch || ch.chance !== chance) return 0;   // 그 선택지의 판정만
         const k = DEVABIL_RANKS.indexOf(r.rank); return k < 0 ? 0 : (k + 1) * 0.01;
     } catch (_) { return 0; }
+}
+
+// ── B2-1 #8 자동 진행 중 성찰 표시(D-B2_REQUEST_r1 B2-8 가, 루카 결정 카드 2026-12-07 "권장안으로 진행") ──
+// 사람이 '환생하기'로 연 생애에서 #auto 가 켜져 있을 때, 성찰 지점 나이(REFLECTION_POINTS)에 멈추지 않고 연표에 한 줄만 남긴다.
+// 결과 불변: S 를 쓰지 않고(S.reflections 그대로) 난수를 쓰지 않는다. logHistory 에도 넣지 않는다(DOM 전용). 하네스(startLife 직접 호출)에서는 조건이 맞지 않아 아무것도 하지 않는다.
+// '다음부터 띄우지 않기'(reflectionOff)를 고른 사람에게는 표시하지 않는다. 게임 고유 화면 규칙(원작 근거 아님).
+let b2AutoReflectSeen = null;   // S 밖: { gen, ids: Set } — 같은 생애 같은 지점은 한 번만
+function b2AutoReflectionDue() {   // 판정 전용: S 쓰기 0 · 난수 0. 예외는 null
+    try {
+        if (!S || reflectionUiLifeGen !== lifeGen || lifeGen === 0) return null;
+        const auto = $('auto'); if (!auto || !auto.checked) return null;
+        if (reflectionOff()) return null;
+        const p = reflectionPointAt(S.age);
+        if (!p) return null;
+        if (b2AutoReflectSeen && b2AutoReflectSeen.gen === lifeGen && b2AutoReflectSeen.ids.has(p.id)) return null;
+        return p;
+    } catch (_) { return null; }
+}
+function b2AutoReflectionMark() {
+    const p = b2AutoReflectionDue();
+    if (!p) return false;
+    try {
+        if (!b2AutoReflectSeen || b2AutoReflectSeen.gen !== lifeGen) b2AutoReflectSeen = { gen: lifeGen, ids: new Set() };
+        b2AutoReflectSeen.ids.add(p.id);
+        const box = document.createElement('div');
+        box.className = 'entry reflection reflection-auto';
+        const line = (text, cls) => { const d = document.createElement('div'); d.className = cls; d.textContent = text; box.appendChild(d); };
+        const sum = reflectionSummary();
+        line(`성찰 — ${S.age}세 (자동 진행 중이라 멈추지 않음)`, 'reflect-title');
+        line(sum.slice(1, 4).join(' · '), 'reflect-summary');
+        line(p.q, 'reflect-question');
+        $('log').appendChild(box);
+        return true;
+    } catch (_) { return false; }
+}
+
+// ── B2 결과가 바뀌는 화면 기능(D-B2_REQUEST_r1, 루카 결정 2026-12-07 "결정 요청 전부 권장으로") ──
+// 관문을 모두 끈 채 둔다. 켜는 일(활성화)과 기준선 갱신은 켠 사본 48k 측정 · ChatGPT 1차 뒤 루카 승인으로 따로 한다.
+// 관문이 꺼져 있으면 EVENTS · EVENT_AREA · 화면은 이전과 같고, 기존 줄 2곳(판정 확률 + b2ChanceBonus · 사건 가중치 × b2FocusWeight)은 0 · 1 을 돌려준다(난수 0).
+// 수치 · 문구 · 확률은 모두 게임 고유 규칙(원작 근거 아님). 학구의 입학 나이 · 비용은 원작 미확인.
+//   market    = B2-3 #32 시장 들르기(오라리오 거주 모험자, 기존 아이템만 · 판매처는 FAMILIA_SITES 근거가 있는 곳)
+//   school    = B2-2 #5 진학 결정 카드(12세 오라리오 아이, 학구 → 신성문자 강의 합격 확률 +15%p)
+//   treatment = B2-2 #5 치료 결정 카드(hp 40 이하 · 치료원 → hp 회복. 부상 판정 자체는 바꾸지 않는다 — 루카 "전부 권장으로" 2026-12-07, 작성자 해석: 회복량만 바뀌므로 부상 판정 게이트 밖)
+//   focus     = B2-4 #4 올해의 초점(12세부터, 그해 사건 가중치만 바꾼다. 능력치 · 레벨업 공식 불변)
+const B2_GATES = { market: false, school: false, treatment: false, focus: false };
+const B2_DATA = Object.freeze({
+    market: { id: 'b2_market', w: 12, cool: 3, cond: { cage: [15, 70], job: ['adventurer'], locationIn: ['orario'], min: { valis: 2000 } }, text: '오라리오 큰길의 상점가에 들렀다. 바벨의 매장과 뒷골목 약포가 손님을 부르고 있다.', choices: [
+        { label: '『푸른 약포』에서 듀얼 포션을 산다', cond: { noItem: ['dual_potion'] }, text: '미아흐 파밀리아의 약포에서 비상용 듀얼 포션을 챙겼다.', fx: { valis: -2000, getItem: 'dual_potion' } },
+        { label: '바벨 매장에서 장비를 손질 · 보강한다', text: '낡은 장비의 이음매를 손보고 보호구를 덧대어 몸이 한결 가벼워졌다.', fx: { valis: -1500, hp: 8 } },
+        { label: '둘러보기만 하고 돌아간다', text: '진열대를 구경하며 다음 원정에 필요한 것을 머릿속에 적어 두었다.' }] },
+    school: { id: 'b2_school', w: 40, once: true, cond: { cage: [12, 12], job: ['child'], locationIn: ['orario'] }, text: '열두 살이 되던 해, 집안 어른들이 학구에서 공부해 볼 생각이 없느냐고 물었다.', choices: [
+        { label: '학구에 간다', text: '책과 강의에 둘러싸인 몇 해를 보내며 글과 셈을 익혔다.', fx: { flags: ['b2_academy'], bond: 1 } },
+        { label: '집에서 일을 돕는다', text: '배움 대신 집안일과 가게 일을 거들며 손에 익은 기술을 쌓았다.', fx: { valis: 300 } }] },
+    treatment: { id: 'b2_treatment', w: 30, cool: 2, cond: { cage: [15, 90], locationIn: ['orario'], max: { hp: 40 }, min: { valis: 1500 } }, text: '몸 여기저기가 성치 않다. 치료원에 가 볼지 고민이 된다.', choices: [
+        { label: '치료원에서 치료를 받는다', text: '치유사의 손길과 약으로 몸이 한결 나아졌다.', fx: { valis: -1500, hp: 25 } },
+        { label: '돈을 아끼고 참는다', text: '쉬면 낫겠지 하고 버티기로 했다.' }] },
+    schoolBonus: Object.freeze({ event: 'theology', choice: 0, add: 0.15 }),
+    focusFrom: 12, focusMul: 1.5, focusRestDungeon: 0.7,
+    focusList: Object.freeze(['auto', 'training', 'work', 'family', 'rest', 'dungeon']),
+    focusLabel: Object.freeze({ auto: '자동', training: '수련', work: '일', family: '가족', rest: '휴식', dungeon: '던전' }),
+});
+const B2_ABILITY_FX = Object.freeze(['power', 'strength', 'endurance', 'dexterity', 'agility', 'magic']);
+let b2Applied = false, b2FocusCat = null, b2FocusUi = 'auto', b2FocusSelect = null;   // 모두 S 밖. b2FocusUi = 화면 선택(하네스는 언제나 auto)
+function b2EventFx(e) { const out = []; for (const c of (e && e.choices) || []) { if (c.fx) out.push(c.fx); if (c.chance) { if (c.chance.ok && c.chance.ok.fx) out.push(c.chance.ok.fx); if (c.chance.fail && c.chance.fail.fx) out.push(c.chance.fail.fx); } } return out; }
+function b2FocusCategories() {   // 사건 → 초점 분류(게임 고유). 관문을 켤 때 한 번 만든다
+    const m = new Map();
+    for (const e of EVENTS) {
+        const c = e.cond || {}, area = EVENT_AREA[e.id] || [], tags = new Set();
+        if (area.includes('dungeon') || c.dungeonReach || c.canEnterDungeon) tags.add('dungeon');
+        if (Array.isArray(c.job) && !c.job.includes('child') && !tags.has('dungeon')) tags.add('work');
+        if (c.relative || c.hasPartner || c.noRelative) tags.add('family');
+        if (!tags.has('dungeon') && b2EventFx(e).some(fx => B2_ABILITY_FX.some(k => typeof fx[k] === 'number' && fx[k] > 0))) tags.add('training');
+        m.set(e.id, tags);
+    }
+    return m;
+}
+function applyB2Gates(G) {
+    if (b2Applied) return false; b2Applied = true;
+    for (const k of Object.keys(G)) if (!['market', 'school', 'treatment', 'focus'].includes(k) || typeof G[k] !== 'boolean') throw new Error('B2: 관문 키 · 값 오류 ' + k);
+    const add = (key, after) => { const D = p3n1Copy(B2_DATA[key]); if (EVENTS.some(x => x.id === D.id)) throw new Error('B2: 사건 중복 ' + D.id); const i = EVENTS.findIndex(x => x.id === after); EVENTS.splice(i < 0 ? EVENTS.length : i + 1, 0, D); EVENT_AREA[D.id] = ['surface']; };
+    if (G.market) add('market', 'buy_dual_potion');
+    if (G.school) add('school', 'theology');
+    if (G.treatment) add('treatment', 'healer_shift');
+    if (G.focus) b2FocusCat = b2FocusCategories();
+    return !!(G.market || G.school || G.treatment || G.focus);
+}
+applyB2Gates(B2_GATES);
+function b2ChanceBonus(chance) {   // B2-2 진학: 학구 표지가 있으면 신성문자 강의(theology) 합격 확률 +15%p. 관문 꺼짐 · 다른 판정은 0
+    try {
+        if (!B2_GATES.school || !S || !chance || !Array.isArray(S.flags) || !S.flags.includes('b2_academy')) return 0;
+        const B = B2_DATA.schoolBonus; if (S.currentEventId !== B.event) return 0;
+        const e = EVENTS.find(x => x.id === B.event), ch = e && e.choices ? e.choices[B.choice] : null;
+        return ch && ch.chance === chance ? B.add : 0;
+    } catch (_) { return 0; }
+}
+function b2FocusAuto() {   // 자동 초점(결정적 규칙, 난수 0)
+    if (S.job === 'child') return 'training';
+    if (S.job === 'adventurer' && S.age < 50) return 'dungeon';
+    if (S.job === 'retired' || S.age >= 60) return 'rest';
+    return 'work';
+}
+function b2FocusNow() {   // 올해 초점. 관문 꺼짐 · 12세 전 = null
+    if (!B2_GATES.focus || !S || !Number.isInteger(S.age) || S.age < B2_DATA.focusFrom) return null;
+    return b2FocusUi !== 'auto' && B2_DATA.focusList.includes(b2FocusUi) ? b2FocusUi : b2FocusAuto();
+}
+function b2FocusWeight(e) {   // 사건 가중치 배율. 관문 꺼짐이면 언제나 1(곱해도 값 그대로)
+    try {
+        const f = b2FocusNow(); if (!f || !b2FocusCat || !e) return 1;
+        const tags = b2FocusCat.get(e.id); if (!tags) return 1;
+        if (f === 'rest') return tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1;
+        return tags.has(f) ? B2_DATA.focusMul : 1;
+    } catch (_) { return 1; }
+}
+if (B2_GATES.focus && typeof document !== 'undefined') {   // 초점 선택 칸(관문 켤 때만 만든다). 바꾸면 그다음 사건 추첨부터 반영
+    try {
+        const a = $('auto'), host = a && a.parentNode && a.parentNode.parentNode;   // 자동 결정 칸이 든 줄
+        const lab = document.createElement('label'); lab.className = 'auto b2-focus'; lab.textContent = '올해의 초점 ';
+        const sel = document.createElement('select'); sel.id = 'b2-focus';
+        for (const k of B2_DATA.focusList) { const o = document.createElement('option'); o.value = k; o.textContent = B2_DATA.focusLabel[k]; sel.appendChild(o); }
+        sel.addEventListener('change', () => { b2FocusUi = B2_DATA.focusList.includes(sel.value) ? sel.value : 'auto'; });
+        lab.appendChild(sel); if (host) host.appendChild(lab); b2FocusSelect = sel;
+    } catch (_) {}
 }

@@ -1,0 +1,95 @@
+// B2 결과가 바뀌는 화면 기능 관문 시험(D-B2_REQUEST_r1, 루카 결정 2026-12-07 "결정 요청 전부 권장으로").
+// 표기: [정적] 소스 검사. [합성] startLife() 상태에 값을 넣고 함수를 부른다(Mock DOM, 실제 생애 아님). 켠 동작은 격리 사본 패치로만 본다(디스크 기본값 = 모두 꺼짐).
+// 실제 생애 결과(켠 사본 48k)는 CI measure b2 로 따로 본다. 사용: node tests/b2_gates_test.js — 실패 1건 이상이면 종료 코드 1.
+'use strict';
+const fs = require('fs'), path = require('path');
+const { makeCtx, makeReporter, setAge } = require('./lib_f1_ctx.js');
+const R = makeReporter(); const { check, test } = R;
+const J = v => JSON.stringify(v);
+const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+const GATE_LINE = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];
+const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
+const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []; };
+const ALL = { market: true, school: true, treatment: true, focus: true };
+const ids = T => T.G('EVENTS.map(e => e.id)');
+const life = (T, o = {}) => { T.G('startLife()'); const s = T.S(); setAge(s, o.age == null ? 20 : o.age); T.G(`S.job = ${J(o.job || 'adventurer')}; S.valis = ${o.valis == null ? 5000 : o.valis}; S.hp = ${o.hp == null ? 80 : o.hp}; S.pendingFollowup = null; S.currentEventId = null`);
+  if (o.region) T.G(`S.location = { ...(S.location || {}), regionId: ${J(o.region)} }; S.residence = { ...(S.residence || {}), regionId: ${J(o.region)} }`); return s; };
+const ok = (T, id) => T.G(`match(EVENTS.find(e => e.id === ${J(id)}).cond || {}, EVENTS.find(e => e.id === ${J(id)}))`);
+
+test('B2G-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 2곳 · 난수 없음', () => {
+  check('B2G-1a 디스크 관문 줄 = 모두 꺼짐(1회)', GATE_LINE === OFF && (JS.match(/const B2_GATES = /g) || []).length === 1, GATE_LINE);
+  const at = JS.indexOf('// ── B2 결과가 바뀌는 화면 기능'), blk = JS.slice(at).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  check('B2G-1b 묶음은 파일 끝(B2-1 뒤) · Math.random 없음', at > JS.indexOf('// ── B2-1 #8 자동 진행 중 성찰 표시') && !/Math\.random/.test(blk));
+  check('B2G-1c 기존 줄 연결 2곳(판정 확률 + b2ChanceBonus · 가중치 × b2FocusWeight)', /w2LuckChanceBonus\(chance\) \+ b2ChanceBonus\(chance\);/.test(JS) && /\? 0\.12 : 1\) \* b2FocusWeight\(e\) \}/.test(JS));
+});
+
+test('B2G-2 [합성] 꺼짐: 사건 · 화면 · 보정 모두 그대로', () => {
+  const T = makeCtx(); life(T, { age: 20, region: 'orario' });
+  check('B2G-2a EVENTS 에 b2_ 사건 없음', !ids(T).some(x => /^b2_/.test(x)));
+  check('B2G-2b 초점 칸 없음 · 초점 null · 가중치 배율 1', T.G('b2FocusSelect') === null && T.G('b2FocusNow()') === null && T.G("EVENTS.every(e => b2FocusWeight(e) === 1)") === true);
+  T.G("S.flags.push('b2_academy'); S.currentEventId = 'theology'");
+  check('B2G-2c 학구 표지가 있어도 확률 보정 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'theology').choices[0].chance)") === 0);
+});
+
+test('B2G-3 [합성] 관문 키 · 값 검사', () => {
+  for (const bad of ['const B2_GATES = { market: 1, school: false, treatment: false, focus: false };', 'const B2_GATES = { market: false, school: false, treatment: false, focus: false, extra: true };']) {
+    let threw = ''; try { makeCtx({ patch: [['script.js', GATE_LINE, bad]] }); } catch (e) { threw = String(e && e.message); }
+    check(`B2G-3 잘못된 관문 → 불러올 때 예외: ${bad.slice(18, 60)}`, /B2: 관문 키/.test(threw), threw);
+  }
+});
+
+test('B2G-4 [합성 · 켠 사본] 시장 들르기(B2-3 #32)', () => {
+  const T = makeCtx({ patch: gate({ market: true }) }); const L = ids(T);
+  check('B2G-4a 시장 사건 1개 · buy_dual_potion 바로 뒤 · 지역 surface · 다른 b2_ 사건 없음', L.filter(x => x === 'b2_market').length === 1 && L[L.indexOf('buy_dual_potion') + 1] === 'b2_market' && J(T.G('EVENT_AREA.b2_market')) === J(['surface']) && L.filter(x => /^b2_/.test(x)).length === 1);
+  life(T, { age: 20, region: 'orario' });
+  check('B2G-4b 오라리오 모험자(발리스 5,000) → 자격 있음', ok(T, 'b2_market') === true);
+  T.G("S.job = 'farmer'"); check('B2G-4c 비모험자 → 자격 없음', ok(T, 'b2_market') === false);
+  T.G("S.job = 'adventurer'; S.location = { ...S.location, regionId: 'melen' }"); check('B2G-4d 오라리오 밖 → 자격 없음', ok(T, 'b2_market') === false);
+  T.G("S.location = { ...S.location, regionId: 'orario' }; S.items = ['dual_potion']");
+  check('B2G-4e 듀얼 포션을 이미 지니면 그 선택지만 숨김(3 → 2)', T.G("visibleChoices(EVENTS.find(e => e.id === 'b2_market')).length") === 2);
+  check('B2G-4f 사건 · 아이템은 기존 것만(dual_potion)', T.G("gachaData.items.some(i => i.id === 'dual_potion')") === true);
+});
+
+test('B2G-5 [합성 · 켠 사본] 진학 · 치료 결정 카드(B2-2 #5)', () => {
+  const T = makeCtx({ patch: gate({ school: true, treatment: true }) }); const L = ids(T);
+  check('B2G-5a 진학 사건은 theology 뒤 · 치료 사건은 healer_shift 뒤', L[L.indexOf('theology') + 1] === 'b2_school' && L[L.indexOf('healer_shift') + 1] === 'b2_treatment');
+  life(T, { age: 12, job: 'child', region: 'orario' });
+  check('B2G-5b 12세 오라리오 아이 → 진학 자격', ok(T, 'b2_school') === true);
+  T.G('S.age = 13'); check('B2G-5c 13세 → 진학 자격 없음', ok(T, 'b2_school') === false);
+  life(T, { age: 20, region: 'orario' });
+  T.G("S.flags.push('b2_academy'); S.currentEventId = 'theology'"); const c0 = T.calls();
+  check('B2G-5d 학구 표지 + 신성문자 강의 도전 선택지 → +0.15 · 난수 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'theology').choices[0].chance)") === 0.15 && T.calls() === c0);
+  check('B2G-5e2 신성문자 강의 중이라도 다른 판정 객체 → 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'minotaur').choices[0].chance)") === 0);
+  T.G("S.currentEventId = 'minotaur'"); check('B2G-5e 다른 사건 판정 → 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'minotaur').choices[0].chance)") === 0);
+  T.G("S.flags = S.flags.filter(f => f !== 'b2_academy'); S.currentEventId = 'theology'"); check('B2G-5f 학구 표지 없음 → 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'theology').choices[0].chance)") === 0);
+  T.G('S.hp = 35'); check('B2G-5g hp 35 · 오라리오 · 발리스 5,000 → 치료 자격', ok(T, 'b2_treatment') === true);
+  T.G('S.hp = 50'); check('B2G-5h hp 50 → 치료 자격 없음', ok(T, 'b2_treatment') === false);
+  check('B2G-5i 치료 선택지는 hp 회복 · 발리스만(사망 · 부상 판정 키 없음)', T.G("J = JSON.stringify(EVENTS.find(e => e.id === 'b2_treatment').choices); !/die|chance|injur/.test(J)") === true);
+});
+
+test('B2G-6 [합성 · 켠 사본] 올해의 초점(B2-4 #4): 사건 가중치만', () => {
+  const T = makeCtx({ patch: gate({ focus: true }) });
+  check('B2G-6a 사건 목록은 그대로(초점은 사건을 더하지 않음) · 초점 칸 있음', !ids(T).some(x => /^b2_/.test(x)) && T.G('!!b2FocusSelect && b2FocusSelect.id') === 'b2-focus');
+  life(T, { age: 11, job: 'child' }); check('B2G-6b 11세 → 초점 없음(배율 1)', T.G('b2FocusNow()') === null && T.G('EVENTS.every(e => b2FocusWeight(e) === 1)'));
+  T.G('S.age = 12'); check('B2G-6c 12세 아이 자동 초점 = 수련', T.G('b2FocusNow()') === 'training');
+  life(T, { age: 20 }); const c0 = T.calls();
+  const dun = T.G("EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')).id"), surf = T.G("EVENTS.find(e => !b2FocusCat.get(e.id).size).id");
+  check('B2G-6d 20세 모험자 자동 = 던전 · 던전 사건 ×1.5 · 무관 사건 ×1 · 난수 0', T.G('b2FocusNow()') === 'dungeon' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1.5 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(surf)}))`) === 1 && T.calls() === c0, { dun, surf });
+  T.G('S.age = 65'); check('B2G-6e 65세 → 휴식 · 던전 사건 ×0.7', T.G('b2FocusNow()') === 'rest' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 0.7);
+  T.G('S.age = 30'); const sel = T.el('b2-focus'); sel.value = 'family'; sel.dispatchEvent ? sel.dispatchEvent({ type: 'change' }) : null; T.G("b2FocusUi = 'family'");
+  const fam = T.G("(EVENTS.find(e => b2FocusCat.get(e.id).has('family')) || {}).id");
+  check('B2G-6f 화면에서 가족 고르면 가족 사건 ×1.5 · 던전 ×1', T.G('b2FocusNow()') === 'family' && !!fam && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(fam)}))`) === 1.5 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1, fam);
+  T.G("b2FocusUi = 'dungeon'; S.job = 'farmer'");
+  check('B2G-6g 비모험자가 던전을 골라도 던전 사건 자격은 그대로 없음(가중치만 바뀜)', T.G(`match(EVENTS.find(e => e.id === ${J(dun)}).cond || {}, EVENTS.find(e => e.id === ${J(dun)}))`) === false);
+  check('B2G-6h 분류: 던전 사건은 수련 · 일 표지 없음', T.G("[...b2FocusCat.entries()].every(([id, t]) => !t.has('dungeon') || (!t.has('training') && !t.has('work')))") === true);
+});
+
+test('B2G-7 [합성 · 켠 사본] 모두 켬: 사건 3개 · 중복 없음 · 사건 검증 통과', () => {
+  const T = makeCtx({ patch: gate(ALL) }); const L = ids(T);
+  check('B2G-7a b2_ 사건 3개 · 사건 id 중복 없음', L.filter(x => /^b2_/.test(x)).length === 3 && new Set(L).size === L.length);
+  const v = T.G("typeof validateEvents === 'function' ? validateEvents(EVENTS) : null");
+  check('B2G-7b 불러오기 성공(조건 키 검사 포함)', v === null || v === true || (v && v.ok !== false), v);
+});
+
+R.finish('b2_gates_test');

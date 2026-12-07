@@ -1,0 +1,57 @@
+// B2 관문(시장 · 진학 · 치료 · 올해의 초점) 변이 시험: 게임 사본(임시 폴더)의 B2 코드에 결함을 하나씩 넣고 b2_gates_test 가 실패하는지 본다. 판정기는 w2_luck_mutation 과 같다(2026-12-07 ChatGPT 지적 반영판). 디스크의 게임 파일은 바꾸지 않는다.
+// 사용: node tests/b2_gates_mutation.js — 모든 변이가 '잡힘'(기대한 B2G 항목 실패, 예외 · 타임아웃 없음)이면 종료 코드 0.
+const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
+const root = path.resolve(__dirname, '..');
+const MUT = [
+  ['BGM1 관문 기본 켜짐(시장)', 'b2_gates_test', 'script.js', "const B2_GATES = { market: false,", "const B2_GATES = { market: true,", ['B2G-1a', 'B2G-2a']],
+  ['BGM2 확률 보정이 관문을 안 봄', 'b2_gates_test', 'script.js', "if (!B2_GATES.school || !S || !chance", "if (!S || !chance", ['B2G-2c']],
+  ['BGM3 초점이 관문을 안 봄', 'b2_gates_test', 'script.js', "if (!B2_GATES.focus || !S || !Number.isInteger(S.age)", "if (!S || !Number.isInteger(S.age)", ['B2G-2b']],
+  ['BGM4 보정이 모든 판정에', 'b2_gates_test', 'script.js', "return ch && ch.chance === chance ? B.add : 0;", "return B.add;", ['B2G-5e2']],
+  ['BGM5 시장이 비모험자에게도', 'b2_gates_test', 'script.js', "cond: { cage: [15, 70], job: ['adventurer'], locationIn: ['orario'], min: { valis: 2000 } }", "cond: { cage: [15, 70], locationIn: ['orario'], min: { valis: 2000 } }", ['B2G-4c']],
+  ['BGM6 초점 시작 나이 0', 'b2_gates_test', 'script.js', "focusFrom: 12,", "focusFrom: 0,", ['B2G-6b']],
+  ['BGM7 휴식이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (f === 'rest') return tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1;", "", ['B2G-6e']],
+  ['BGM8 가중치 연결 빠짐', 'b2_gates_test', 'script.js', " * b2FocusWeight(e) };", " };", ['B2G-1c']],
+  ['BGM9 관문 키 검사 빠짐', 'b2_gates_test', 'script.js', "if (!['market', 'school', 'treatment', 'focus'].includes(k) || typeof G[k] !== 'boolean') throw", "if (false) throw", ['B2G-3']],
+  ['BGM10 진학 나이 12~13', 'b2_gates_test', 'script.js', "cond: { cage: [12, 12], job: ['child'], locationIn: ['orario'] }", "cond: { cage: [12, 13], job: ['child'], locationIn: ['orario'] }", ['B2G-5c']],
+];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+// 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
+//   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
+//   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식
+//   ③ 예외로 끝난 시험 블록 없음('— 예외' 줄 없음)
+//   ④ 그 변이에서 기대한 항목(expect 목록) 중 하나 이상이 FAIL
+// ①~③ 위반은 '오류'(시험 실행 자체의 문제), ④만 어긋나면 '놓침(기대 밖 항목만 실패)'으로 따로 센다. 둘 다 이 시험의 실패다.
+function judge([name, test, file, from, to, expect]) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2gmut-'));
+  for (const f of FILES) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+  const p = path.join(dir, file), src = fs.readFileSync(p, 'utf8'), n = src.split(from).length - 1;
+  if (n !== 1) { fs.rmSync(dir, { recursive: true, force: true }); return { verdict: '오류', line: `${name}: 오류 — 치환 대상 ${n}회` }; }
+  fs.writeFileSync(p, src.replace(from, () => to));
+  const r = spawnSync(process.execPath, [path.join(__dirname, test + '.js')], { env: { ...process.env, F1_GAME_ROOT: dir }, encoding: 'utf8', timeout: 900000 });
+  const outText = String(r.stdout || ''), lines = outText.split('\n').filter(Boolean);
+  const last = lines.length ? lines[lines.length - 1] : '';
+  const resOk = new RegExp('^RESULT: FAIL \\d+/\\d+ \\(' + test + '\\)$').test(last);
+  const fails = lines.filter(l => l.startsWith('FAIL ')).map(l => l.slice(5).split(/[\s—]/)[0]);
+  const exc = lines.some(l => l.startsWith('FAIL ') && / — 예외 /.test(l));
+  const hit = expect.filter(id => fails.includes(id));
+  let verdict, why = '';
+  if (r.error || r.signal || r.status === null) { verdict = '오류'; why = `프로세스 이상(${r.error ? r.error.code || r.error.message : 'signal ' + r.signal})`; }
+  else if (r.status !== 1) { verdict = '오류'; why = `종료 코드 ${r.status}`; }
+  else if (!resOk) { verdict = '오류'; why = `마지막 RESULT 형식 아님: ${last.slice(0, 80)}`; }
+  else if (exc) { verdict = '오류'; why = '예외로 끝난 시험 블록 있음'; }
+  else if (!hit.length) { verdict = '놓침'; why = `기대 항목 ${expect.join('·')} 통과, 실패 = ${fails.join('·') || '-'}`; }
+  else verdict = '잡힘';
+  const line = `${name}: ${verdict} — ${last} · 기대 ${expect.join('·')} · 실패한 기대 항목 ${hit.join('·') || '-'} · 종료 코드 ${r.status}${why ? ' · ' + why : ''}`;
+  fs.rmSync(dir, { recursive: true, force: true });
+  return { verdict, line };
+}
+let caught = 0, errors = 0;
+for (const m of MUT) { const { verdict, line } = judge(m); if (verdict === '잡힘') caught++; else if (verdict === '오류') errors++; console.log(`${verdict === '잡힘' ? 'PASS' : 'FAIL'} ${line}`); }
+// 판정기 자체 확인(대조 변이, 합계에 넣지 않음): 불러올 때 예외를 던지면 '잡힘'이 아니라 '오류'여야 한다.
+const control = judge(['CTRL 불러올 때 예외(판정기 확인용)', 'b2_gates_test', 'script.js', 'applyB2Gates(B2_GATES);', "applyB2Gates(B2_GATES); throw new Error('CTRL');", ['B2G-1a']]);
+const controlOk = control.verdict === '오류';
+console.log(`${controlOk ? 'PASS' : 'FAIL'} 판정기 대조 — ${control.line} (기대: 오류)`);
+
+const allOk = caught === MUT.length && controlOk;
+console.log(`RESULT: ${allOk ? 'PASS' : 'FAIL'} ${caught}/${MUT.length} (b2_gates_mutation) 오류 ${errors} · 판정기 대조 ${controlOk ? '통과' : '실패'}`);
+process.exitCode = allOk ? 0 : 1;

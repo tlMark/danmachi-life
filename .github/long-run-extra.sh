@@ -3,7 +3,7 @@
 # 사용: bash .github/long-run-extra.sh <변형> <출력 폴더> <깨끗한 사본 48k 폴더(life_*.json · tr_*.log)>
 #   변형: b2(regionFilter · localTavern · lostChildLocal) | b3(rakia) | b4(employEnd) | all(5개 모두) | off(5개 모두 끔, 활성화 뒤 대조용)
 #         | c8(P3N1 5개 켬 + C8_GATES.familiaSites 켬, C8 2단계 측정 2026-12-05)
-#         | w2(2026-12-07 W-2 행운 측정: 현재 기준 w1 구성 + W2_GATES.luck 켬, 루카 결정 카드 권장안) | w1a(현재 기준 c8 + W1_GATES.acquire 만 켬) · w1(현재 기준 c8 + W1_GATES 3개 모두 켬 = 2026-12-06 활성화 뒤 깨끗한 사본과 같아야 함) — W-1 발전 어빌리티 측정(루카 결정 2026-12-05: 켠 결과를 보고 활성화 · 기준선 결정)
+#         | b2(2026-12-07 B2 측정: w2 구성 + B2_GATES 4개 켬) | w2(2026-12-07 W-2 행운 측정: 현재 기준 w1 구성 + W2_GATES.luck 켬, 루카 결정 카드 권장안) | w1a(현재 기준 c8 + W1_GATES.acquire 만 켬) · w1(현재 기준 c8 + W1_GATES 3개 모두 켬 = 2026-12-06 활성화 뒤 깨끗한 사본과 같아야 함) — W-1 발전 어빌리티 측정(루카 결정 2026-12-05: 켠 결과를 보고 활성화 · 기준선 결정)
 # 저장소의 게임 파일은 바꾸지 않는다. git archive 로 만든 사본의 P3N1_GATES 한 줄만 치환한다(정확히 1회 일치해야 진행).
 set -u
 V=${1:?variant}; OUT=${2:?out}; CLEAN=${3:?clean dir}
@@ -17,6 +17,7 @@ case "$V" in
   w1a) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: false, effect: false };' ;;
   w1) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };' ;;
   w2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };' ;;
+  b2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };' ;;
   *) echo "unknown variant $V"; exit 2 ;;
 esac
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -43,7 +44,9 @@ W1TO=${W1:-'const W1_GATES = { acquire: false, growth: false, effect: false };'}
 # 2026-12-07 W-2 활성화 뒤(루카 승인): 디스크 기본값은 켬. w2 변형만 켜고, 나머지 변형은 W-2 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
 W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); W2TO=${W2:-'const W2_GATES = { luck: false };'}
 [ "$W2FROM" = "$W2TO" ] || node -e "$PATCH" "$COPY/script.js" "$W2FROM" "$W2TO" || exit 3
-{ echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")";
+# 2026-12-07 B2(루카 결정 "결정 요청 전부 권장으로"): 디스크 기본값은 모두 꺼짐. b2 변형만 켠다(= 현재 기준 w2 구성 + B2 관문 4개). 다른 변형은 디스크 값(꺼짐) 그대로.
+if [ -n "${B2:-}" ]; then B2FROM=$(grep -o 'const B2_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FROM" "$B2" || exit 3; fi
+{ echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다
 MAX_PARALLEL=$(nproc) SIM_LIFE_DUMP_EXTRA=${W1:+1} node "$ROOT/logs/v178_f1/tools/run48k.js" "$COPY" "$OUT/48k" > "$OUT/48k_run.out" 2>&1; r=$?; echo "run48k exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
@@ -51,7 +54,7 @@ MAX_PARALLEL=$(nproc) SIM_LIFE_DUMP_EXTRA=${W1:+1} node "$ROOT/logs/v178_f1/tool
 if grep -Eq 'exit=[1-9]|exit=null' "$OUT/48k_run.out" || [ "$(grep -c 'exit=0' "$OUT/48k_run.out")" != 16 ]; then echo "run48k 하위 실행 실패" | tee -a "$OUT/env.txt"; RC=1; fi
 (cd "$OUT/48k" && sha256sum life_*.json tr_*.log | sort -k2) > "$OUT/48k_SHA256SUMS.txt"
 node "$ROOT/logs/v178_f1/tools/compare48k.js" "$CLEAN" "$OUT/48k" > "$OUT/compare48k.txt" 2>&1; r=$?; echo "compare48k exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
-STATS_EVS_EXTRA=gods_whim,merchant_trade,farm_season,buy_dual_potion,buy_pyonkichi,craft_drop_weapon,magic_sword_crozzo,buy_elemental_cloth,blacksmith_forge,sick,hieroglyph_unlock,minotaur node "$ROOT/logs/v178_b2/tools/p3n1_stats.js" "$CLEAN" "$OUT/48k" "$OUT/p3n1_stats.json" > "$OUT/p3n1_stats.txt" 2>&1; r=$?; echo "p3n1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
+STATS_EVS_EXTRA=b2_market,b2_school,b2_treatment,theology,gods_whim,merchant_trade,farm_season,buy_dual_potion,buy_pyonkichi,craft_drop_weapon,magic_sword_crozzo,buy_elemental_cloth,blacksmith_forge,sick,hieroglyph_unlock,minotaur node "$ROOT/logs/v178_b2/tools/p3n1_stats.js" "$CLEAN" "$OUT/48k" "$OUT/p3n1_stats.json" > "$OUT/p3n1_stats.txt" 2>&1; r=$?; echo "p3n1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1
 if [ -n "${W1:-}" ]; then node "$ROOT/logs/v178_w1/tools/w1_stats.js" "$OUT/48k" > "$OUT/w1_stats.txt" 2>&1; r=$?; echo "w1_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1; echo "===== w1_stats ($V) ====="; cat "$OUT/w1_stats.txt"; fi
 if [ -n "${W1:-}" ]; then node "$ROOT/logs/v178_w1/tools/w1_level_stats.js" "$OUT/48k" > "$OUT/w1_level_stats.txt" 2>&1; r=$?; echo "w1_level_stats exit=$r" | tee -a "$OUT/env.txt"; [ $r -eq 0 ] || RC=1; echo "===== w1_level_stats ($V) ====="; cat "$OUT/w1_level_stats.txt"; fi   # 2026-12-06 ChatGPT QA B1: 신비 보유자 수 + 전체 승급 횟수
 echo "===== compare48k ($V) ====="; cat "$OUT/compare48k.txt"
