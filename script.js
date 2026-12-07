@@ -3272,7 +3272,7 @@ if (B2_GATES.focus && typeof document !== 'undefined') {   // 초점 선택 칸(
 // 난수: 형편 등급 · 보호자는 S.lineageSeed 결정적 해시(GameCore.Lineage.fnv)로 고른다 → 게임 난수 호출 0, 기존 난수열 불변.
 // 상태 독립: S.household 만 쓴다. 파밀리아 · 직업 · 연애 · 팔나 상태는 읽지도 바꾸지도 않는다(신이 거둔 아이도 입단이 아니다, OR-3).
 // 사망 · 부상 판정 불변: 형편 · 빚은 사망 · 부상 판정에 들어가지 않는다. 발리스는 0 미만이 되지 않는다(DB-2).
-// 수치는 모두 게임 고유. 보호 시설의 원작 근거(다이달로스 거리 고아원 등)는 미확인 → 이름 없이 '보호 시설'(OR-4).
+// 수치는 모두 게임 고유. OR-4 원작 확정(루카 2026-12-07, 한국어판 9권 191쪽): 오라리오 '다이달로스 거리'에 고아원이 있다 → 오라리오에서는 '다이달로스 거리의 고아원', 그 밖의 지역은 이름 없이 '보호 시설'(게임 고유). 운영 주체 · 규모 · 입소 조건은 미확인.
 //   household   = #3 가계(HH-1 3단계 · HH-2 출신지 표 · HH-3 18세 전 지출 분담 · HH-5 표시)
 //   inheritance = #21 유산(IN-1 · IN-2) · 빌린 돈(DB-1 부모에게 빌리는 사건 · DB-3 자동 상환 · DB-4 5년 미상환 인연 −5)
 //   orphan      = #22 고아 · 보호 경로(OR-1 12세 전 부모 0명 · OR-2 보호자 · OR-3 입단 사건 ×1.5 · OR-5 형편 '어려움')
@@ -3284,7 +3284,7 @@ const B2F_DATA = Object.freeze({
     adultAge: 18, childShare: Object.freeze({ rich: 0, normal: 0.5, poor: 1 }),
     inherit: Object.freeze({ rich: 5000, normal: 1500, poor: 0 }),
     borrowAmount: 1500, borrowRepayMul: 2, debtPenaltyYears: 5, debtPenaltyBond: 5,
-    orphanBefore: 12, guardianLabel: Object.freeze({ relative: '친척', facility: '보호 시설', god: '신' }), recruitMul: 1.5,
+    orphanBefore: 12, guardianLabel: Object.freeze({ relative: '친척', facility: '보호 시설', god: '신' }), orphanageOrario: '다이달로스 거리의 고아원', recruitMul: 1.5,
     borrow: { id: 'b2_borrow', w: 25, cool: 3, cond: { cage: [18, 45], flags: ['b2_can_borrow'], max: { valis: 999 } }, text: '돈이 바닥났다. 부모에게 사정을 이야기해 볼까 하는 생각이 든다.', choices: [
         { label: '부모에게 돈을 빌린다', text: '부모는 잔소리를 하면서도 돈주머니를 건네주었다.', fx: { valis: 1500, flags: ['b2_borrowed'] } },
         { label: '스스로 버텨 본다', text: '도움을 청하지 않고 허리띠를 졸라매기로 했다.' }] },
@@ -3330,7 +3330,7 @@ function b2fOrphanCheck() {   // OR-1 · OR-2 · OR-5
     const g = kin ? 'relative' : (b2fHash('guardian') % 2 === 0 ? 'facility' : 'god');
     S.household.guardian = g;
     if (g !== 'god') S.household.tier = 'poor';
-    say(g === 'god' ? '부모를 잃은 아이를 어느 신이 거두어 홈에서 키우게 되었다. (입단은 아니다)' : `부모를 잃은 아이는 ${B2F_DATA.guardianLabel[g]}의 보호 아래 자라게 되었다.`, 'result', S.age);
+    say(g === 'god' ? '부모를 잃은 아이를 어느 신이 거두어 홈에서 키우게 되었다. (입단은 아니다)' : `부모를 잃은 아이는 ${g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : B2F_DATA.guardianLabel[g]}의 보호 아래 자라게 되었다.`, 'result', S.age);
     return true;
 }
 function b2fYearly() {   // 해마다 1번(가족 나이 진행 직후). 난수 0

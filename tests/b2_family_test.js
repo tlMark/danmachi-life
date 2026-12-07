@@ -90,6 +90,9 @@ test('B2F-5 [합성 · 켠 사본] 고아 · 보호 경로(#22)', () => {
   check('B2F-5f 12세부터는 보호 경로 진입 없음', T.G('S.household.guardian') === null);
   T.G("S.age = 5; S.relations = [{ id: 1, isFamily: true, subType: 'parent', alive: true }]"); T.G('b2fYearly()');
   check('B2F-5g 부모 생존 → 진입 없음', T.G('S.household.guardian') === null);
+  const fac = g.indexOf('facility'), orphan = (region) => { T.G(`S.age = 8; S.lineageSeed = ${fac}; S.location = { ...(S.location || {}), regionId: ${J(region)} }; S.relations = [{ id: 1, isFamily: true, subType: 'parent', alive: false }]; S.household.guardian = null; S.logHistory = []`); T.G('b2fYearly()'); return { g: T.G('S.household.guardian'), log: T.G('JSON.stringify(S.logHistory)') }; };
+  const o1 = orphan('orario'), o2 = orphan('melen');
+  check('B2F-5h OR-4 원작(9권 191쪽): 오라리오 보호 시설 = 다이달로스 거리의 고아원 · 다른 지역 = 보호 시설', o1.g === 'facility' && o1.log.includes('다이달로스 거리의 고아원') && o2.g === 'facility' && o2.log.includes('보호 시설의 보호') && !o2.log.includes('다이달로스'), { o1, o2 });
   const c0 = T.calls(); T.G('b2fYearly()'); check('B2F-5h 해마다 처리 난수 0', T.calls() === c0);
 });
 

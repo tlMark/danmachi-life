@@ -13,6 +13,7 @@ const MUT = [
   ['BFM8 보호 나이 경계 12 포함', 'b2_family_test', 'script.js', "!(S.age < B2F_DATA.orphanBefore)", "!(S.age <= B2F_DATA.orphanBefore)", ['B2F-5f']],
   ['BFM9 어려움도 빌림', 'b2_family_test', 'script.js', "const can = adult && H.tier !== 'poor' && !H.debt", "const can = adult && !H.debt", ['B2F-4k']],
   ['BFM10 보호자 성인 뒤 유지', 'b2_family_test', 'script.js', "if (adult && H.guardian) { H.guardian = null;", "if (false) { H.guardian = null;", ['B2F-5e']],
+  ['BFM11 오라리오 고아원 이름 빠짐(OR-4)', 'b2_family_test', 'script.js', "g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : ", "", ['B2F-5h']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.

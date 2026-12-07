@@ -1,0 +1,226 @@
+diff --git a/.github/long-run-extra.sh b/.github/long-run-extra.sh
+index 4478e99..da52c01 100755
+--- a/.github/long-run-extra.sh
++++ b/.github/long-run-extra.sh
+@@ -18,6 +18,7 @@ case "$V" in
+   w1) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };' ;;
+   w2) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };' ;;
+   b2s) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };'; B2F='const B2F_GATES = { household: true, inheritance: true, orphan: true };' ;;
++  b2t) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: false, school: false, treatment: true, focus: false };' ;;   # 2026-12-07 B2 QA1: 치료 카드(+15)만 단독 측정
+   b2a) ON="regionFilter localTavern lostChildLocal rakia employEnd"; C8ON=1; W1='const W1_GATES = { acquire: true, growth: true, effect: true };'; W2='const W2_GATES = { luck: true };'; B2='const B2_GATES = { market: true, school: true, treatment: true, focus: true };' ;;   # B2 앞 4항목만(가족 3항목 끔)
+   *) echo "unknown variant $V"; exit 2 ;;
+ esac
+diff --git a/.github/workflows/linux-verify.yml b/.github/workflows/linux-verify.yml
+index d7428ad..4764264 100644
+--- a/.github/workflows/linux-verify.yml
++++ b/.github/workflows/linux-verify.yml
+@@ -92,7 +92,7 @@ jobs:
+     strategy:
+       fail-fast: false
+       matrix:
+-        variant: [all, off, c8, w1a, w1, w2, b2a, b2s]   # 2026-12-07 B2: b2a = w2 + B2_GATES 4개만 · b2s = w2 + B2_GATES 4개 + B2F_GATES 3개 켬(측정 사본만, 이름 b2 는 P3/N1 묶음 2 가 이미 씀) · 2026-12-07 W-2: w2 = w1 + W2_GATES.luck 켬(측정 사본만) · 2026-12-05 W-1: w1a = c8 + 발전 어빌리티 습득만 · w1 = c8 + 습득 · 랭크 성장 · 효과(측정 사본만, 디스크 관문은 꺼짐) · 2026-12-05 C8 활성화 뒤: c8 = P3N1 · C8 모두 켬(깨끗한 사본과 같아야 함, 대조) · all = P3N1 켬 · C8 끔(C8 활성화 전 동작, 전후 차이를 역방향으로 봄) · off = 모두 끔
++        variant: [all, off, c8, w1a, w1, w2, b2t, b2a, b2s]   # 2026-12-07 B2 QA1: b2t = w2 + 치료만 · 2026-12-07 B2: b2a = w2 + B2_GATES 4개만 · b2s = w2 + B2_GATES 4개 + B2F_GATES 3개 켬(측정 사본만, 이름 b2 는 P3/N1 묶음 2 가 이미 씀) · 2026-12-07 W-2: w2 = w1 + W2_GATES.luck 켬(측정 사본만) · 2026-12-05 W-1: w1a = c8 + 발전 어빌리티 습득만 · w1 = c8 + 습득 · 랭크 성장 · 효과(측정 사본만, 디스크 관문은 꺼짐) · 2026-12-05 C8 활성화 뒤: c8 = P3N1 · C8 모두 켬(깨끗한 사본과 같아야 함, 대조) · all = P3N1 켬 · C8 끔(C8 활성화 전 동작, 전후 차이를 역방향으로 봄) · off = 모두 끔
+     steps:
+       - uses: actions/checkout@v4
+         with:
+diff --git a/script.js b/script.js
+index 1342472..1d1ccb0 100644
+--- a/script.js
++++ b/script.js
+@@ -3185,7 +3185,7 @@ function b2AutoReflectionMark() {
+ // 수치 · 문구 · 확률은 모두 게임 고유 규칙(원작 근거 아님). 학구의 입학 나이 · 비용은 원작 미확인.
+ //   market    = B2-3 #32 시장 들르기(오라리오 거주 모험자, 기존 아이템만 · 판매처는 FAMILIA_SITES 근거가 있는 곳)
+ //   school    = B2-2 #5 진학 결정 카드(12세 오라리오 아이, 학구 → 신성문자 강의 합격 확률 +15%p)
+-//   treatment = B2-2 #5 치료 결정 카드(hp 40 이하 · 치료원 → hp 회복. 부상 판정 자체는 바꾸지 않는다 — 루카 "전부 권장으로" 2026-12-07, 작성자 해석: 회복량만 바뀌므로 부상 판정 게이트 밖)
++//   treatment = B2-2 #5 치료 결정 카드(hp 40 이하 · 치료원 → hp +15. 판정 공식은 그대로지만 hp 사망 결과를 바꾸므로 부상 · 사망 판정 게이트 대상으로 다룬다 — ChatGPT 1차 2026-12-07 차단 1, 활성화는 루카 별도 승인. 회복량 +25 → +15 = 루카 2026-12-07)
+ //   focus     = B2-4 #4 올해의 초점(12세부터, 그해 사건 가중치만 바꾼다. 능력치 · 레벨업 공식 불변)
+ const B2_GATES = { market: false, school: false, treatment: false, focus: false };
+ const B2_DATA = Object.freeze({
+@@ -3197,7 +3197,7 @@ const B2_DATA = Object.freeze({
+         { label: '학구에 간다', text: '책과 강의에 둘러싸인 몇 해를 보내며 글과 셈을 익혔다.', fx: { flags: ['b2_academy'], bond: 1 } },
+         { label: '집에서 일을 돕는다', text: '배움 대신 집안일과 가게 일을 거들며 손에 익은 기술을 쌓았다.', fx: { valis: 300 } }] },
+     treatment: { id: 'b2_treatment', w: 30, cool: 2, cond: { cage: [15, 90], locationIn: ['orario'], max: { hp: 40 }, min: { valis: 1500 } }, text: '몸 여기저기가 성치 않다. 치료원에 가 볼지 고민이 된다.', choices: [
+-        { label: '치료원에서 치료를 받는다', text: '치유사의 손길과 약으로 몸이 한결 나아졌다.', fx: { valis: -1500, hp: 25 } },
++        { label: '치료원에서 치료를 받는다', text: '치유사의 손길과 약으로 몸이 한결 나아졌다.', fx: { valis: -1500, hp: 15 } },
+         { label: '돈을 아끼고 참는다', text: '쉬면 낫겠지 하고 버티기로 했다.' }] },
+     schoolBonus: Object.freeze({ event: 'theology', choice: 0, add: 0.15 }),
+     focusFrom: 12, focusMul: 1.5, focusRestDungeon: 0.7,
+@@ -3238,11 +3238,11 @@ function b2ChanceBonus(chance) {   // B2-2 진학: 학구 표지가 있으면 
+         return ch && ch.chance === chance ? B.add : 0;
+     } catch (_) { return 0; }
+ }
+-function b2FocusAuto() {   // 자동 초점(결정적 규칙, 난수 0)
+-    if (S.job === 'child') return 'training';
+-    if (S.job === 'adventurer' && S.age < 50) return 'dungeon';
+-    if (S.job === 'retired' || S.age >= 60) return 'rest';
+-    return 'work';
++function b2FocusAuto() {   // 자동 초점 = 가중치 보정 없음(루카 2026-12-07 B2-C: 직접 고른 초점만 가중치 적용. 예전 '모험자 자동 던전' 규칙 제거)
++    return null;
++    // (줄 수 유지용 빈 줄: 예전 규칙 child→training · 모험자 50세 미만→dungeon · 은퇴/60세+→rest · 그 밖→work 는 쓰지 않는다)
++    // 자동이면 b2FocusNow 가 null → b2FocusWeight 는 보호자 가중치(가족 관문)만 돌려준다
++    // 비모험자의 던전 사건 자격은 기존 사건 조건 그대로(가중치는 자격을 만들지 않는다)
+ }
+ function b2FocusNow() {   // 올해 초점. 관문 꺼짐 · 12세 전 = null
+     if (!B2_GATES.focus || !S || !Number.isInteger(S.age) || S.age < B2_DATA.focusFrom) return null;
+diff --git a/tests/b2_focus_browser_test.js b/tests/b2_focus_browser_test.js
+new file mode 100644
+index 0000000..a70ab2a
+--- /dev/null
++++ b/tests/b2_focus_browser_test.js
+@@ -0,0 +1,73 @@
++// B2-4 #4 올해의 초점 선택 상자 — 실제 Chromium 시험(ChatGPT B2 1차 2026-12-07 수정 3). Mock DOM 아님.
++// 켠 사본: 임시 폴더에 게임 파일을 복사하고 그 사본의 B2_GATES.focus 만 true 로 바꾼다(디스크의 게임 파일 · 기본 설정은 꺼짐 그대로).
++// 표기: [실제 화면 조작] = 환생하기 클릭 · selectOption 으로 실제 select 를 바꿈. [합성 상태] = 나이 · 직업을 page.evaluate 로 넣음(실제 생애 결과 아님).
++// 사용: node tests/b2_focus_browser_test.js — BROWSER_LOAD=file(기본) | inline. 실패 1건 이상이면 종료 코드 1.
++const { chromium } = require('playwright');
++const path = require('path'), fs = require('fs'), os = require('os');
++const root = path.resolve(__dirname, '..');
++const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
++const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
++const ON = 'const B2_GATES = { market: false, school: false, treatment: false, focus: true };';
++function makeCopy() {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2focus-'));
++  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
++  fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
++  const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8');
++  if (s.split(OFF).length !== 2) throw new Error('관문 줄을 찾지 못함(기본값이 꺼짐이 아님?)');
++  fs.writeFileSync(p, s.replace(OFF, ON));
++  return dir;
++}
++function inlineHtml(dir) {
++  let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
++  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(dir, href), 'utf8') + '</style>');
++  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>' + fs.readFileSync(path.join(dir, src), 'utf8') + '\n</script>');
++  return html;
++}
++let fail = 0, total = 0;
++const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${note !== undefined && !ok ? '  | ' + JSON.stringify(note) : ''}`); };
++(async () => {
++  const dir = makeCopy();
++  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++  console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} copy=${dir}`);
++  const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
++  const errors = [];
++  page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
++  if (LOAD === 'inline') await page.setContent(inlineHtml(dir), { waitUntil: 'load' }); else await page.goto('file://' + dir + '/index.html');
++  const gate = await page.evaluate(() => JSON.stringify(B2_GATES));
++  check(`B2FB-0 [${LOAD}] 켠 사본: 초점 관문만 켜짐`, gate === JSON.stringify({ market: false, school: false, treatment: false, focus: true }), gate);
++  await page.fill('#life-seed', '4');
++  await page.click('#btn-start');   // [실제 화면 조작] 환생하기
++  await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0, null, { timeout: 60000 });
++  // 1. 표시
++  const vis = await page.locator('#b2-focus').isVisible();
++  const opts = await page.evaluate(() => [...document.querySelectorAll('#b2-focus option')].map(o => o.value + ':' + o.textContent));
++  check(`B2FB-1 [실제 화면 · ${LOAD}] 초점 선택 상자 보임 · 선택지 6개(자동 · 수련 · 일 · 가족 · 휴식 · 던전) · 기본 자동`, vis && opts.join(',') === 'auto:자동,training:수련,work:일,family:가족,rest:휴식,dungeon:던전' && (await page.inputValue('#b2-focus')) === 'auto', { vis, opts });
++  // 2. 선택 변경 → b2FocusUi (실제 selectOption 은 change 이벤트를 낸다)
++  const seen = [];
++  for (const v of ['training', 'work', 'family', 'rest', 'dungeon', 'auto']) { await page.selectOption('#b2-focus', v); seen.push(await page.evaluate(() => b2FocusUi)); }
++  check(`B2FB-2 [실제 화면 조작 · ${LOAD}] 선택을 바꾸면 b2FocusUi 가 그 값`, seen.join(',') === 'training,work,family,rest,dungeon,auto', seen);
++  // 5. 선택 변경 전후 S 불변 · 난수 호출 0 (Math.random 호출 수를 세는 감시를 씌운 뒤 실제 selectOption)
++  await page.evaluate(() => { window.__rc = 0; const r = Math.random; Math.random = function () { window.__rc++; return r.apply(this, arguments); }; window.__S0 = JSON.stringify(S); });
++  // 자동 진행 타이머가 없도록 자동 결정은 켜지 않는다(첫 선택지 화면에서 멈춰 있음)
++  for (const v of ['rest', 'dungeon', 'family', 'auto', 'training']) await page.selectOption('#b2-focus', v);
++  const st = await page.evaluate(() => ({ same: JSON.stringify(S) === window.__S0, rc: window.__rc, inS: Object.keys(S).filter(k => /focus/i.test(k)) }));
++  check(`B2FB-5 [실제 화면 조작 · ${LOAD}] 선택 5회 변경 전후 S 같음 · S 에 초점 필드 없음 · Math.random 호출 0`, st.same && st.rc === 0 && st.inS.length === 0, st);
++  // 3. 휴식 → 던전 사건 ×0.7 ([합성 상태] 20세 모험자)
++  await page.evaluate(() => { S.age = 20; S.job = 'adventurer'; });
++  await page.selectOption('#b2-focus', 'rest');
++  const w = await page.evaluate(() => { const dun = EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')); const surf = EVENTS.find(e => !b2FocusCat.get(e.id).size); return { dun: dun.id, surf: surf.id, now: b2FocusNow(), wd: b2FocusWeight(dun), ws: b2FocusWeight(surf) }; });
++  check(`B2FB-3 [실제 화면 조작 + 합성 상태 · ${LOAD}] 휴식 선택 → 던전 사건 가중치 ×0.7 · 무관 사건 ×1`, w.now === 'rest' && w.wd === 0.7 && w.ws === 1, w);
++  await page.selectOption('#b2-focus', 'auto');
++  const wa = await page.evaluate(() => { const dun = EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { now: b2FocusNow(), wd: b2FocusWeight(dun) }; });
++  check(`B2FB-3b [실제 화면 조작 + 합성 상태 · ${LOAD}] 자동 → 20세 모험자도 초점 없음 · 던전 사건 ×1(B2-C)`, wa.now === null && wa.wd === 1, wa);
++  // 4. 비모험자가 던전 선택 → 던전 사건 자격은 기존 조건 그대로 없음
++  await page.evaluate(() => { S.job = 'farmer'; });
++  await page.selectOption('#b2-focus', 'dungeon');
++  const el = await page.evaluate(() => { const ds = EVENTS.filter(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { n: ds.length, eligible: ds.filter(e => match(e.cond || {}, e)).map(e => e.id), now: b2FocusNow(), w: b2FocusWeight(ds[0]) }; });
++  check(`B2FB-4 [실제 화면 조작 + 합성 상태 · ${LOAD}] 비모험자 + 던전 선택 → 던전 사건 자격 0개(가중치만 ×1.5)`, el.n > 0 && el.eligible.length === 0 && el.now === 'dungeon' && el.w === 1.5, el);
++  check(`B2FB-6 [${LOAD}] 페이지 오류 · 콘솔 오류 0`, errors.length === 0, errors);
++  await browser.close();
++  fs.rmSync(dir, { recursive: true, force: true });
++  console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (b2_focus_browser_test ${LOAD})`);
++  process.exitCode = fail ? 1 : 0;
++})().catch(e => { console.error(e); process.exitCode = 1; });
+diff --git a/tests/b2_gates_mutation.js b/tests/b2_gates_mutation.js
+index 86de1e1..8a574ac 100644
+--- a/tests/b2_gates_mutation.js
++++ b/tests/b2_gates_mutation.js
+@@ -12,6 +12,8 @@ const MUT = [
+   ['BGM7 휴식이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (f === 'rest') return (tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1) * g;", "", ['B2G-6e']],
+   ['BGM8 가중치 연결 빠짐', 'b2_gates_test', 'script.js', " * b2FocusWeight(e) };", " };", ['B2G-1c']],
+   ['BGM9 관문 키 검사 빠짐', 'b2_gates_test', 'script.js', "if (!['market', 'school', 'treatment', 'focus'].includes(k) || typeof G[k] !== 'boolean') throw", "if (false) throw", ['B2G-3']],
++  ['BGM11 자동 초점이 예전 규칙(모험자 자동 던전)', 'b2_gates_test', 'script.js', "function b2FocusAuto() {   // 자동 초점 = 가중치 보정 없음(루카 2026-12-07 B2-C: 직접 고른 초점만 가중치 적용. 예전 '모험자 자동 던전' 규칙 제거)\n    return null;", "function b2FocusAuto() {\n    if (S.job === 'adventurer' && S.age < 50) return 'dungeon'; return null;", ['B2G-6c2']],
++  ['BGM12 치료 회복량 +25 로 되돌림', 'b2_gates_test', 'script.js', "fx: { valis: -1500, hp: 15 } },", "fx: { valis: -1500, hp: 25 } },", ['B2G-5j']],
+   ['BGM10 진학 나이 12~13', 'b2_gates_test', 'script.js', "cond: { cage: [12, 12], job: ['child'], locationIn: ['orario'] }", "cond: { cage: [12, 13], job: ['child'], locationIn: ['orario'] }", ['B2G-5c']],
+ ];
+ const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+diff --git a/tests/b2_gates_test.js b/tests/b2_gates_test.js
+index 59665cb..2c4cd66 100644
+--- a/tests/b2_gates_test.js
++++ b/tests/b2_gates_test.js
+@@ -27,7 +27,7 @@ test('B2G-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 2곳 · 난수 없
+ test('B2G-2 [합성] 꺼짐: 사건 · 화면 · 보정 모두 그대로', () => {
+   const T = makeCtx(); life(T, { age: 20, region: 'orario' });
+   check('B2G-2a EVENTS 에 b2_ 사건 없음', !ids(T).some(x => /^b2_/.test(x)));
+-  check('B2G-2b 초점 칸 없음 · 초점 null · 가중치 배율 1', T.G('b2FocusSelect') === null && T.G('b2FocusNow()') === null && T.G("EVENTS.every(e => b2FocusWeight(e) === 1)") === true);
++  T.G("b2FocusUi = 'dungeon'"); check('B2G-2b 초점 칸 없음 · 직접 고른 값이 있어도 초점 null · 가중치 배율 1', T.G('b2FocusSelect') === null && T.G('b2FocusNow()') === null && T.G("EVENTS.every(e => b2FocusWeight(e) === 1)") === true); T.G("b2FocusUi = 'auto'");
+   T.G("S.flags.push('b2_academy'); S.currentEventId = 'theology'");
+   check('B2G-2c 학구 표지가 있어도 확률 보정 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'theology').choices[0].chance)") === 0);
+ });
+@@ -65,18 +65,22 @@ test('B2G-5 [합성 · 켠 사본] 진학 · 치료 결정 카드(B2-2 #5)', ()
+   T.G("S.flags = S.flags.filter(f => f !== 'b2_academy'); S.currentEventId = 'theology'"); check('B2G-5f 학구 표지 없음 → 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'theology').choices[0].chance)") === 0);
+   T.G('S.hp = 35'); check('B2G-5g hp 35 · 오라리오 · 발리스 5,000 → 치료 자격', ok(T, 'b2_treatment') === true);
+   T.G('S.hp = 50'); check('B2G-5h hp 50 → 치료 자격 없음', ok(T, 'b2_treatment') === false);
++  check('B2G-5j 치료 회복량 hp +15 · 비용 1,500(루카 2026-12-07 B2-B)', T.G("JSON.stringify(EVENTS.find(e => e.id === 'b2_treatment').choices[0].fx)") === J({ valis: -1500, hp: 15 }));
+   check('B2G-5i 치료 선택지는 hp 회복 · 발리스만(사망 · 부상 판정 키 없음)', T.G("J = JSON.stringify(EVENTS.find(e => e.id === 'b2_treatment').choices); !/die|chance|injur/.test(J)") === true);
+ });
+ 
+ test('B2G-6 [합성 · 켠 사본] 올해의 초점(B2-4 #4): 사건 가중치만', () => {
+   const T = makeCtx({ patch: gate({ focus: true }) });
+   check('B2G-6a 사건 목록은 그대로(초점은 사건을 더하지 않음) · 초점 칸 있음', !ids(T).some(x => /^b2_/.test(x)) && T.G('!!b2FocusSelect && b2FocusSelect.id') === 'b2-focus');
+-  life(T, { age: 11, job: 'child' }); check('B2G-6b 11세 → 초점 없음(배율 1)', T.G('b2FocusNow()') === null && T.G('EVENTS.every(e => b2FocusWeight(e) === 1)'));
+-  T.G('S.age = 12'); check('B2G-6c 12세 아이 자동 초점 = 수련', T.G('b2FocusNow()') === 'training');
++  life(T, { age: 11, job: 'child' }); T.G("b2FocusUi = 'training'"); check('B2G-6b 11세 → 직접 골라도 초점 없음(배율 1)', T.G('b2FocusNow()') === null && T.G('EVENTS.every(e => b2FocusWeight(e) === 1)')); T.G("b2FocusUi = 'auto'");
++  T.G('S.age = 12'); check('B2G-6c 12세 아이 자동 = 가중치 없음(초점 null · 모든 배율 1, B2-C)', T.G('b2FocusNow()') === null && T.G('EVENTS.every(e => b2FocusWeight(e) === 1)'));
+   life(T, { age: 20 }); const c0 = T.calls();
+   const dun = T.G("EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')).id"), surf = T.G("EVENTS.find(e => !b2FocusCat.get(e.id).size).id");
+-  check('B2G-6d 20세 모험자 자동 = 던전 · 던전 사건 ×1.5 · 무관 사건 ×1 · 난수 0', T.G('b2FocusNow()') === 'dungeon' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1.5 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(surf)}))`) === 1 && T.calls() === c0, { dun, surf });
+-  T.G('S.age = 65'); check('B2G-6e 65세 → 휴식 · 던전 사건 ×0.7', T.G('b2FocusNow()') === 'rest' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 0.7);
++  check('B2G-6c2 20세 모험자 자동 = 던전 자동 선택 없음(초점 null · 던전 사건 ×1)', T.G('b2FocusNow()') === null && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1);
++  T.G("b2FocusUi = 'dungeon'");
++  check('B2G-6d 20세 모험자 직접 던전 → 던전 사건 ×1.5 · 무관 사건 ×1 · 난수 0', T.G('b2FocusNow()') === 'dungeon' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1.5 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(surf)}))`) === 1 && T.calls() === c0, { dun, surf });
++  T.G("b2FocusUi = 'rest'; S.age = 65"); check('B2G-6e 직접 휴식 → 던전 사건 ×0.7 · 무관 사건 ×1', T.G('b2FocusNow()') === 'rest' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 0.7 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(surf)}))`) === 1);
++  T.G("b2FocusUi = 'auto'"); check('B2G-6e2 65세 자동 = 휴식 자동 선택 없음(던전 사건 ×1)', T.G('b2FocusNow()') === null && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1);
+   T.G('S.age = 30'); const sel = T.el('b2-focus'); sel.value = 'family'; sel.dispatchEvent ? sel.dispatchEvent({ type: 'change' }) : null; T.G("b2FocusUi = 'family'");
+   const fam = T.G("(EVENTS.find(e => b2FocusCat.get(e.id).has('family')) || {}).id");
+   check('B2G-6f 화면에서 가족 고르면 가족 사건 ×1.5 · 던전 ×1', T.G('b2FocusNow()') === 'family' && !!fam && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(fam)}))`) === 1.5 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1, fam);
+diff --git a/tests/p1_verify.sh b/tests/p1_verify.sh
+index 384538d..df2cfab 100755
+--- a/tests/p1_verify.sh
++++ b/tests/p1_verify.sh
+@@ -42,6 +42,7 @@ fi
+ # 10_w2_luck_test · 19l2_w2_luck_mutation = W-2 발전 어빌리티 행운(루카 결정 카드 2026-12-07 권장안, 관문 W2_GATES.luck 꺼짐) 시험 · 변이 11종(+ ChatGPT 1차 수정 2: 10_w2_gate_combo_test W1 성장 × W2 행운 4조합, 수정 3: 변이 판정 강화 · 대조 변이). 추가 항목.
+ # 10_b2_reflect_test · 19b2r_b2_reflect_mutation · 51_b2_reflect_browser_file · 52_b2_reflect_browser_inline = B2-1 #8 자동 진행 중 성찰 표시(루카 결정 카드 2026-12-07 B2-8 가, 결과 불변 · DOM 전용) 시험 · 변이 8종 · 실제 Chromium. 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_b2_gates_test · 19b2g_b2_gates_mutation = B2 결과가 바뀌는 화면 기능 관문(B2_GATES 시장 · 진학 · 치료 · 올해의 초점, 모두 꺼짐, 루카 결정 2026-12-07 "결정 요청 전부 권장으로") 시험 · 변이 10종. 추가 항목이며 기존 항목은 바꾸지 않는다.
++# 53_b2_focus_browser_file · 54_b2_focus_browser_inline = B2-4 올해의 초점 선택 상자 실제 Chromium(켠 사본 임시 폴더, ChatGPT B2 1차 2026-12-07 수정 3). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_b2_family_test · 19b2f_b2_family_mutation = B2 가족 3항목(B2F_GATES 가계 · 유산 · 고아, 모두 꺼짐, 루카 결정 카드 2026-12-07 "권장안 승인") 시험 · 변이 10종. 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_w1_chance_test · 10_w1_rollback_test · 19c_w1_chance_mutation · 19r_w1_rollback_mutation = 2026-12-06 ChatGPT 1차 QA(W-1 활성화) 보완 B1 · B3: 신비 0.5% 판정 · 롤백(합성 상태) 시험과 변이. 추가 항목.
+ # 10_b1a_life_test · 19l_b1a_life_mutation = B1a-3 이름 짓기 · 삶의 결 · 인생 지도(#25 · #13 · #31, 2026-12-05) 시험 · 변이 8종(Chromium 은 47/48_b1a_browser 에 포함). 추가 항목.
+@@ -73,7 +74,7 @@ fi
+ vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 07_verify_run_selftest \
+     10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test 10_w1_chance_test 10_w1_rollback_test 10_b1b_screens_test 10_b1b_seed_test 10_b1b_birth_test 10_b1b_heavy_test 10_b1b_source_test 10_b1b_storage_test 10_w2_luck_test 10_w2_gate_combo_test 10_b2_reflect_test 10_b2_gates_test 10_b2_family_test \
+     11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation 18_c8_step2_mutation 19_b1a_hint_mutation 19s_b1a_speed_mutation 19l_b1a_life_mutation 19w_w1_mutation 19c_w1_chance_mutation 19r_w1_rollback_mutation 19b_b1b_screens_mutation 19f_b1b_features_mutation 19l2_w2_luck_mutation 19b2r_b2_reflect_mutation 19b2g_b2_gates_mutation 19b2f_b2_family_mutation \
+-    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 49_b1b_browser_file 50_b1b_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
++    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 49_b1b_browser_file 50_b1b_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 53_b2_focus_browser_file 54_b2_focus_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
+ syntax() { local bad=0; for f in *.js core/*.js tests/*.js tests/lib/*.js; do node --check "$f" || { echo "FAIL $f"; bad=1; }; done; return $bad; }
+ f1cmp() {   # F1 기록 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과)
+     local bad=0
+@@ -276,6 +277,8 @@ run 49_b1b_browser_file node tests/b1b_browser_test.js
+ run 50_b1b_browser_inline env BROWSER_LOAD=inline node tests/b1b_browser_test.js
+ run 51_b2_reflect_browser_file node tests/b2_reflect_browser_test.js
+ run 52_b2_reflect_browser_inline env BROWSER_LOAD=inline node tests/b2_reflect_browser_test.js
++run 53_b2_focus_browser_file node tests/b2_focus_browser_test.js
++run 54_b2_focus_browser_inline env BROWSER_LOAD=inline node tests/b2_focus_browser_test.js
+ # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
+ run 06_digest10_strict node tests/digest10_strict.js "$L/04_digest10.json" logs/v178_f1/digest10_vs_s3.json
+ # 같은 04 실행 결과를 현재 main 기준선(f63c851)과 엄격 대조(판정 규칙은 06 과 같고 기준 파일만 다름)
