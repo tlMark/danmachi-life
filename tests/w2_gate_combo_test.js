@@ -33,7 +33,7 @@ function run(growth, luck) {
 const show = r => JSON.stringify(r);
 
 test('W2C-0 [정적] 디스크 관문 줄(이 시험은 사본만 바꿈)', () => {
-  check('W2C-0a 디스크 W1 = 3개 켬 · W2 = 꺼짐', W1_LINE === 'const W1_GATES = { acquire: true, growth: true, effect: true };' && W2_LINE === 'const W2_GATES = { luck: false };', [W1_LINE, W2_LINE]);
+  check('W2C-0a 디스크 W1 = 3개 켬 · W2 = 켬(2026-12-07 활성화, 의도적 시험 변경)', W1_LINE === 'const W1_GATES = { acquire: true, growth: true, effect: true };' && W2_LINE === 'const W2_GATES = { luck: true };', [W1_LINE, W2_LINE]);
 });
 
 test('W2C-1 growth 끔 × luck 끔: 기존과 같음, 행운 성장 · 효과 · 후보 없음', () => {

@@ -9,6 +9,8 @@ const R = makeReporter(); const { check, test } = R;
 const J = v => JSON.stringify(v);
 // 2026-12-06 활성화(루카 승인) 의도적 시험 변경: 디스크 기본값이 모두 켜짐 → 관문 조합은 현재 줄을 읽어 바꾸는 lib_w1_gates 로 만든다
 const { W1_OFF, w1GatePatch, w1LineOf } = require('./lib_w1_gates.js');
+// 2026-12-07 W-2 행운 활성화(루카 승인) 의도적 시험 변경: W-1 정의 · 기록 범위만 보는 W1-2 · W1-14k 는 W-2 를 끈 사본(W2_OFF)에서 본다. 켠 상태는 W1-2z · W1-14l 로 따로 확인
+const { W2_OFF } = require('./lib_w2_gates.js');
 const GATE_LINE = w1LineOf();
 const on = (a = true, g = true, e = true) => ({ patch: w1GatePatch(a, g, e) });
 // 합성 상태: 팔나 보유 Lv.N, 레벨업 조건(위업 ≥ 레벨, 능력치 하나 ≥ 500)
@@ -41,7 +43,8 @@ test('W1-1 [정적] 관문 기본 켜짐(활성화) · 끈 사본에서는 습�
 });
 
 test('W1-2 [정적] 정의 데이터: DA-1 단야 · DA-4 가중치 · DA-3 자격 · 행운 W-2 미룸 · 검증 통과', () => {
-  const T = makeCtx(); const d = T.G('gachaData.devAbilities');
+  const T = makeCtx({ patch: W2_OFF }); const d = T.G('gachaData.devAbilities');   // 2026-12-07: W-2 끈 사본
+  { const U = makeCtx(); const u = U.G('gachaData.devAbilities'); check('W1-2z 디스크(W-2 켬): 행운 가중치 5 · 미룸 없음 · 다른 5종 가중치 그대로 · 검증 통과', J(u.map(x => x.weight)) === J([40, 40, 30, 5, 30, 5]) && u[5].deferred === undefined && U.G('validateDevAbilityDefs(gachaData.devAbilities).ok') === true); }
   // 2026-12-05 의도적 변경: 헌터 → 수렵자(한국어판 2권 26~27쪽) · 내성 추가(DA-2)
   check('W1-2a 이름 수렵자 · 단야 · 조합 · 신비 · 내성 · 행운', d.map(x => x.ko).join() === '수렵자,단야,조합,신비,내성,행운');
   check('W1-2b 가중치 40 · 40 · 30 · 5 · 30 · (행운 null)', J(d.map(x => x.weight)) === J([40, 40, 30, 5, 30, null]));
@@ -290,7 +293,8 @@ test('W1-14 [합성] 수렵자 명시 전투 8종 · 기록 범위 · 키 형식
     const U = makeCtx(); falnaAt(U, 1, 25, 'adventurer'); U.G("showEvent(EVENTS.find(e => e.id === 'daedalus_orb'))"); U.G("var __mr = Math.random; Math.random = () => 0"); U.G("choose(EVENTS.find(e => e.id === 'daedalus_orb').choices[0])"); U.G('Math.random = __mr'); const o = J(U.S().choicePicks);
     check('W1-14i 크노소스 탐색 실패: daedalus_orb:0:fail 만 기록(탐색 자체 daedalus_orb:0 은 기록 안 함 — 수렵자와 분리)', f === J({ 'daedalus_orb:0:fail': 1 }), f);
     check('W1-14j 크노소스 탐색 성공: 기록 없음', o === undefined, o); }
-  check('W1-14k 기록 대상 = 수렵자 8종 + 내성 2종', J(V.G('[...devAbilityPickWatch()].sort()')) === J([...Object.keys(HUNT_IN), 'daedalus_orb:0:fail'].sort()));
+  { const O = makeCtx({ patch: W2_OFF }); check('W1-14k 기록 대상 = 수렵자 8종 + 내성 2종(W-2 끈 사본, 2026-12-07)', J(O.G('[...devAbilityPickWatch()].sort()')) === J([...Object.keys(HUNT_IN), 'daedalus_orb:0:fail'].sort())); }
+  check('W1-14l 디스크(W-2 켬): 기록 대상 = 위 + 행운 이긴 경험 6키', J(V.G('[...devAbilityPickWatch()].sort()')) === J([...new Set([...Object.keys(HUNT_IN), 'daedalus_orb:0:fail', 'minotaur:0:ok', 'minotaur:1:ok', 'high_excelia:0:ok', 'encounter_goliath:0:ok', 'floor_lord_hunt:0:ok', 'legend_clash:0:ok'])].sort()));
   // 키 정규 형식 · count 경계
   for (const k of ['dive1:01', 'minotaur:01', 'minotaur:0001', 'daedalus_orb:00:fail', 'minotaur:+1', 'minotaur: 1', 'Minotaur:1', 'minotaur:1:OK'])
     check(`W1-14l 정규 형식 아님 → 거부: "${k}"`, V.G(`devAbilityEligibilityValid(${J({ minLevel: 2, picks: [k] })})`) === false);

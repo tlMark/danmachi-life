@@ -6,6 +6,7 @@ const { makeCtx, makeReporter, setAge, snap } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
 // 2026-12-06 W-1 활성화(루카 승인) 의도적 시험 변경: '비활성' 시험(DA-1a · 1b · 1c · DEV-21)은 관문을 끈 사본(W1_OFF)에서 본다
 const { W1_OFF } = require('./lib_w1_gates.js');
+const { W2_OFF } = require('./lib_w2_gates.js');   // 2026-12-07 W-2 행운 활성화(루카 승인) 의도적 시험 변경: DA-1d(W-1a 정의 데이터)는 W-2 끈 사본, 켠 상태는 DA-1d2
 
 // 합성 상태: 팔나 보유 Lv.N, 레벨업 조건(위업 ≥ 레벨, 능력치 하나 ≥ 500)을 만족시킨다.
 function falnaAt(T, level = 1, age = 20) {
@@ -39,7 +40,8 @@ test('DA-1·비활성: 실제 데이터(U-D2 미정)에서는 레벨업해도 �
 });
 test('DA-1d 실제 정의 데이터: 5종 이름·한자 분리 표기, 동결, W-1a 수치(행운은 W-2 로 미룸)', () => {
   // W-1a 의도적 시험 변경: 수치 null → DA-4 가중치 · DA-3 자격, blacksmith 표기 단야(DA-1), 행운 deferred 'W-2'
-  const T = makeCtx(); const d = T.G('gachaData.devAbilities');
+  const T = makeCtx({ patch: W2_OFF }); const d = T.G('gachaData.devAbilities');   // 2026-12-07: W-2 끈 사본
+  { const U = makeCtx(); const u = U.G('gachaData.devAbilities'); check('DA-1d2 디스크(W-2 켬): 행운만 교체(가중치 5 · 미룸 없음) · 다른 5종 정의는 끈 사본과 같음', u[5].weight === 5 && u[5].deferred === undefined && JSON.stringify(u.slice(0, 5)) === JSON.stringify(d.slice(0, 5))); }
   check('DA-1d', d.map(x => x.id).join() === 'hunter,blacksmith,mixing,mystery,resistance,luck' && d.map(x => x.kanji).join() === '狩人,鍛冶,調合,神秘,耐異常,幸運'
     // 2026-12-05 의도적 변경: 헌터 → 수렵자 · 수렵자 전투 경험 조건 · 내성 추가 · 신비 자격에 학자 표지(scholar) · 발현 1%(chancePermille) · 2026-12-06 수렵자 = 명시 전투 선택 8종 횟수(picksAtLeast, r5b) · 내성 = 독 몬스터에게 공격받은 경험(picks)
     && d.map(x => x.ko).join() === '수렵자,단야,조합,신비,내성,행운' && d.map(x => x.weight).join() === '40,40,30,5,30,'

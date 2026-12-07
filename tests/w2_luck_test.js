@@ -1,10 +1,12 @@
 // W-2 발전 어빌리티 '행운' 시험(루카 결정 카드 2026-12-07 "권장안으로 진행", 요청서 D-LUCK_W2_REQUEST_r1 LK-1 나 · LK-2 나 · LK-3 나 · LK-4).
 // 2026-12-07 루카 결정 카드 "모든 승급, 확률 1%": chancePermille 50 → 10.
 // 표기: [정적] 파일 검사. [합성 · Mock] 상태 주입(실제 생애 아님). 관문 켠 동작은 격리 사본 패치로만 본다(디스크 기본값 = 꺼짐).
+// 2026-12-07 W-2 활성화(루카 승인, 의도적 시험 변경): 디스크 기본값 = 켬. W2-1a 는 켬을 확인하고, 꺼짐 동작(W2-2)은 lib_w2_gates.js 의 W2_OFF 끈 사본으로 본다.
 // 실제 생애 결과(켠 사본 48k)는 logs/v178_w2 측정으로 따로 본다. 사용: node tests/w2_luck_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
 const fs = require('fs'), path = require('path');
 const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
+const { w2GatePatch } = require('./lib_w2_gates.js');
 const R = makeReporter(); const { check, test } = R;
 const J = v => JSON.stringify(v);
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
@@ -17,8 +19,8 @@ const LUCK_PICKS = ['minotaur:0:ok', 'minotaur:1:ok', 'high_excelia:0:ok', 'enco
 const prep = (T, picks, seed) => { T.G('startLife()'); T.G(`S.choicePicks = ${J(picks)}; S.lineageSeed = ${seed}; S.devAbilities = Object.freeze([]); S.job = 'adventurer'`); };
 const candIds = T => T.G('devAbilityCandidates(gachaData.devAbilities, 2).map(c => c.id)');
 
-test('W2-1 [정적] 관문 기본 꺼짐 · 코드 위치 · 난수 없음', () => {
-  check('W2-1a 디스크 관문 줄 = { luck: false } (1회)', GATE_LINE === 'const W2_GATES = { luck: false };' && (JS.match(/const W2_GATES = /g) || []).length === 1, GATE_LINE);
+test('W2-1 [정적] 관문 기본 켜짐(2026-12-07 활성화) · 코드 위치 · 난수 없음', () => {
+  check('W2-1a 디스크 관문 줄 = { luck: true } (1회, 2026-12-07 루카 승인으로 켬)', GATE_LINE === 'const W2_GATES = { luck: true };' && (JS.match(/const W2_GATES = /g) || []).length === 1, GATE_LINE);
   const blk = JS.slice(JS.indexOf('// ── W-2 발전 어빌리티'));
   check('W2-1b W-2 묶음은 파일 끝 · Math.random 없음', JS.indexOf('// ── W-2 발전 어빌리티') > JS.indexOf('// ── B1b-4: #14') && !/Math\.random/.test(blk));
   check('W2-1c 기존 줄 연결 2곳(판정 확률 · 성장 연습 조건)', /devAbilityChanceBonus\(chance\) \+ w2LuckChanceBonus\(chance\);/.test(JS) && /DEVABIL_PRACTICE\[id\] \|\| \(id === 'luck' && W2_GATES\.luck \? W2_LUCK_PRACTICE : null\)/.test(JS));
@@ -26,8 +28,8 @@ test('W2-1 [정적] 관문 기본 꺼짐 · 코드 위치 · 난수 없음', () 
   check('W2-1d data.js luck 정의는 그대로(deferred W-2 · 수치 null)', /\{ id: "luck", ko: "행운", kanji: "幸運", rarity: "very_rare", weight: null, eligibility: null, deferred: "W-2"/.test(data));
 });
 
-test('W2-2 [합성] 꺼짐: 후보 · 효과 · 성장 모두 0', () => {
-  const T = makeCtx(); prep(T, { 'minotaur:1:ok': 3, 'legend_clash:0:ok': 2 }, 0);
+test('W2-2 [합성 · 끈 사본] 꺼짐: 후보 · 효과 · 성장 모두 0', () => {
+  const T = makeCtx({ patch: w2GatePatch(false, ROOT) }); prep(T, { 'minotaur:1:ok': 3, 'legend_clash:0:ok': 2 }, 0);
   let seen = false; for (let s = 0; s < 400 && !seen; s++) { T.G(`S.lineageSeed = ${s}`); if (candIds(T).includes('luck')) seen = true; }
   check('W2-2a 경험을 채워도 시드 400개에서 luck 후보 없음', !seen);
   check('W2-2b 정의 그대로(deferred) · 검증 통과', T.G("gachaData.devAbilities.find(d => d.id === 'luck').deferred") === 'W-2' && T.G('validateDevAbilityDefs(gachaData.devAbilities).ok') === true);

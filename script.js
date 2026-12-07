@@ -3117,7 +3117,7 @@ function renderB1bSources(s) {
 //   LK-1 나 습득: Lv.2 이상 승급 때마다, 그 생애에 격이 높은 적을 이긴 경험(판정 성공) 1회 이상 + 결정적 해시 10‰(난수 호출 없음).
 //   LK-2 나 효과: '우연'이 좌우하는 선택지 4개의 성공 확률에 랭크 비례 보정 I +1%p ~ S +10%p(다른 발전 어빌리티와 같은 폭, 난수 호출 없음). 전투 · 사망 판정 제외.
 //   LK-3 나 성장: 팔나를 쓸 수 있는 짝수 나이 해마다 exp +1(2년에 1), 문턱은 W-1 표.
-const W2_GATES = { luck: false };
+const W2_GATES = { luck: true };   // 2026-12-07 루카 승인(ChatGPT 재검수 1차 통과 fa5d46d: "행운 게이트 활성화와 기준선 갱신의 승인을 허가합니다")으로 켬. 되돌리려면 false
 const W2_LUCK = Object.freeze({ weight: 5, eligibility: Object.freeze({ minLevel: 2, picks: Object.freeze(['minotaur:0:ok', 'minotaur:1:ok', 'high_excelia:0:ok', 'encounter_goliath:0:ok', 'floor_lord_hunt:0:ok', 'legend_clash:0:ok']), chancePermille: 10 }) });   // 2026-12-07 루카 결정 카드 "모든 승급, 확률 1%"(50‰ 측정 200/48k → 10‰)
 const W2_LUCK_EFFECT = Object.freeze({ gods_whim: 0, craft_drop_weapon: 0, merchant_trade: 1, farm_season: 1 });   // 사건 id → 선택지 번호
 const W2_LUCK_PRACTICE = s => !!s && Number.isInteger(s.age) && s.age % 2 === 0;

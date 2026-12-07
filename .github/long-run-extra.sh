@@ -40,7 +40,9 @@ W1FROM=$(grep -o 'const W1_GATES = {[^}]*};' "$COPY/script.js")
 W1TO=${W1:-'const W1_GATES = { acquire: false, growth: false, effect: false };'}
 [ "$W1FROM" = "$W1TO" ] || node -e "$PATCH" "$COPY/script.js" "$W1FROM" "$W1TO" || exit 3
 # 2026-12-07 W-2 행운: 디스크 기본값은 꺼짐. w2 변형만 켠다(다른 변형은 디스크 값 그대로).
-if [ -n "${W2:-}" ]; then W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$W2FROM" "$W2" || exit 3; fi
+# 2026-12-07 W-2 활성화 뒤(루카 승인): 디스크 기본값은 켬. w2 변형만 켜고, 나머지 변형은 W-2 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
+W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); W2TO=${W2:-'const W2_GATES = { luck: false };'}
+[ "$W2FROM" = "$W2TO" ] || node -e "$PATCH" "$COPY/script.js" "$W2FROM" "$W2TO" || exit 3
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다

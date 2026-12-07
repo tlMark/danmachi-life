@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['WM1 관문 기본 켜짐', 'w2_luck_test', 'script.js', "const W2_GATES = { luck: false };", "const W2_GATES = { luck: true };", ["W2-1a"]],
+  ['WM1 관문 기본 꺼짐(활성화 되돌림)', 'w2_luck_test', 'script.js', "const W2_GATES = { luck: true };", "const W2_GATES = { luck: false };", ["W2-1a"]],   // 2026-12-07 W-2 활성화 뒤 반대로(의도적 시험 변경)
   ['WM2 효과가 관문을 보지 않음', 'w2_luck_test', 'script.js', "if (!W2_GATES.luck || !S || !Array.isArray(S.devAbilities) || !chance) return 0;", "if (!S || !Array.isArray(S.devAbilities) || !chance) return 0;", ["W2-2c"]],
   ['WM3 성장이 관문을 보지 않음', 'w2_luck_test', 'script.js', "(id === 'luck' && W2_GATES.luck ? W2_LUCK_PRACTICE : null)", "(id === 'luck' ? W2_LUCK_PRACTICE : null)", ["W2-2d"]],
   ['WM4 이긴 경험 대신 선택만 셈', 'w2_luck_test', 'script.js', "picks: Object.freeze(['minotaur:0:ok', 'minotaur:1:ok',", "picks: Object.freeze(['minotaur:0:ok', 'minotaur:1',", ["W2-3a", "W2-3d"]],
@@ -49,7 +49,7 @@ function judge([name, test, file, from, to, expect]) {
 let caught = 0, errors = 0;
 for (const m of MUT) { const { verdict, line } = judge(m); if (verdict === '잡힘') caught++; else if (verdict === '오류') errors++; console.log(`${verdict === '잡힘' ? 'PASS' : 'FAIL'} ${line}`); }
 // 판정기 자체 확인(대조 변이, 합계에 넣지 않음): 불러올 때 예외를 던지면 '잡힘'이 아니라 '오류'여야 한다.
-const control = judge(['CTRL 불러올 때 예외(판정기 확인용)', 'w2_luck_test', 'script.js', 'const W2_GATES = { luck: false };', "const W2_GATES = { luck: false }; throw new Error('CTRL');", ['W2-1a']]);
+const control = judge(['CTRL 불러올 때 예외(판정기 확인용)', 'w2_luck_test', 'script.js', 'const W2_GATES = { luck: true };', "const W2_GATES = { luck: true }; throw new Error('CTRL');", ['W2-1a']]);
 const controlOk = control.verdict === '오류';
 console.log(`${controlOk ? 'PASS' : 'FAIL'} 판정기 대조 — ${control.line} (기대: 오류)`);
 
