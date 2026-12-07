@@ -92,7 +92,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [all, off, c8, w1a, w1]   # 2026-12-05 W-1: w1a = c8 + 발전 어빌리티 습득만 · w1 = c8 + 습득 · 랭크 성장 · 효과(측정 사본만, 디스크 관문은 꺼짐) · 2026-12-05 C8 활성화 뒤: c8 = P3N1 · C8 모두 켬(깨끗한 사본과 같아야 함, 대조) · all = P3N1 켬 · C8 끔(C8 활성화 전 동작, 전후 차이를 역방향으로 봄) · off = 모두 끔
+        variant: [all, off, c8, w1a, w1, w2]   # 2026-12-07 W-2: w2 = w1 + W2_GATES.luck 켬(측정 사본만) · 2026-12-05 W-1: w1a = c8 + 발전 어빌리티 습득만 · w1 = c8 + 습득 · 랭크 성장 · 효과(측정 사본만, 디스크 관문은 꺼짐) · 2026-12-05 C8 활성화 뒤: c8 = P3N1 · C8 모두 켬(깨끗한 사본과 같아야 함, 대조) · all = P3N1 켬 · C8 끔(C8 활성화 전 동작, 전후 차이를 역방향으로 봄) · off = 모두 끔
     steps:
       - uses: actions/checkout@v4
         with:

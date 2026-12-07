@@ -1,0 +1,46 @@
+INFO  엘프 40생애 최종 나이 최대 506 · 100 넘김 35 · 150 넘김 35 · 200 넘김 35 · 카드 {"r100":35,"r150":35,"r200":35}
+PASS N4B-T1a 지점 8개(5·15·30·50·70 + 장수 100·150·200)
+PASS N4B-T1b 질문 문안 = 설계 r1 §3
+PASS N4B-T1c 롤백 대상 등록(RBX_VALUE_FIELDS)
+PASS N4B-T1d 새 생애: reflections = 동결된 빈 배열
+PASS N4B-T1e 장수 종족 정의 = MODS.races rate > 1(현재 엘프만)
+PASS N4B-T2 30생애 · 카드 150장 위반 0
+PASS N4B-T3a 첫 저장 true · 같은 지점 다시 false
+PASS N4B-T3b 공백 정리
+PASS N4B-T3c 빈 입력 → null
+PASS N4B-T3d 120자(문자 단위)로 자름
+PASS N4B-T3e 서로게이트 쌍을 쪼개지 않음
+PASS N4B-T3f 8개
+PASS N4B-T3g 8개면 새 지점도 거부
+PASS N4B-T3h 기록 항목 형식 {point, age, physicalAge, text}
+PASS N4B-T4a 5세 카드 도달
+PASS N4B-T4b addReflection 은 reflections 만 바꾼다 · 난수 0
+PASS N4B-T4c 카드 표시 중 사건 · 다음 해 버튼 없음(카드 버튼 3개: 첫 카드)
+PASS N4B-T5a 자동 켬 → 결과 화면 · 카드 0 · reflections 0
+PASS N4B-T5b 자동 구간(5세) 카드 없음 · 끈 뒤(15세) 카드
+PASS N4B-T5c 같은 해: 성찰 카드 → 닫기 → 팔나 수여 카드(나이 그대로 15)
+PASS N4B-T5d 닫은 카드 버튼 다시 → 거부(진단) · 기록 그대로
+PASS N4B-T5e 카드 무시 nextYear → 이어 가기(기록 0) · 옛 카드 버튼 거부
+PASS N4B-T5f 재시작 뒤 옛 카드 버튼 → 거부 · 새 생애 기록 0 · 이어 가기 상태 null
+PASS N4B-T5g 엘프 달력 100(체감 40) → r100 · 인간 달력 100 → 없음 · 달력 30(체감 12) → r30
+PASS N4B-T5h 하네스 생애 → reflectionDue null
+PASS N4B-T6a script.js 의 reflections 참조(주석 제외)는 허용 위치에만
+PASS N4B-T6b core/*.js 참조 0
+PASS N4B-T6c lifeDigest 입력식에 reflections 없음
+PASS N4B-T6d 성장 · 판정 함수 9개 참조 0
+PASS N4B-T6e 카드 함수에 Math.random 0
+PASS N4B-T7a 엘프 장수 지점 카드 = 그 나이를 넘긴 생애 수 이상(도달하면 표시)
+PASS N4B-T7b 엘프 100세 도달 생애가 실제로 있음(도달 가능)
+PASS N4B-T7c 인간 장수 지점 카드 0
+PASS N4B-T8a showReflection · reflectionSummary 에 innerHTML 0
+PASS N4B-T8b 결과 화면 "남긴 말" 절 · 입력 글자 그대로 · 마음에 담기 표기
+PASS N4B-T8c 기록이 없으면 "남긴 말" 절 없음
+PASS N4B-T9a 읽기 예외 → 켜짐
+PASS N4B-T9b 쓰기 예외 → 던지지 않음 · 이 페이지에서는 꺼짐
+PASS N4B-T9c 꺼짐이면 지점 나이여도 카드 없음
+PASS N4B-T9d "다음부터 띄우지 않기" → 저장 값 1 · 그 카드는 기록(마음에 담기)
+PASS N4B-T9e 새로 읽어도 꺼짐 · 다시 켜면 저장 값 삭제
+PASS N4B-T9f localStorage 없음 → 켜짐 · 쓰기 무해
+RESULT: PASS 42/42 (n4b_test)
+
+# cmd: node tests/n4b_test.js  start=2026-12-07T02:03:53Z  exit=0
