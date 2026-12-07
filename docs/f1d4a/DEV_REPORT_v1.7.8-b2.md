@@ -98,7 +98,7 @@
 | b2_family_mutation | 10/10 잡힘 · 오류 0 | |
 | 기존 단위 · 변이 전체 | 통과(1차 5개 실패 → §6 의도적 시험 변경 뒤 재실행 통과) | logs/v178_b2/units/SUMMARY.txt |
 | p1_verify(CI, bb9af63) | 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 132) | |
-| p1_verify(CI, 7d667ad) | §9 참조 | |
+| p1_verify(CI, 7d667ad) | 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 134) | |
 | 초점 선택 상자 실제 Chromium(켠 사본) | **미실행** | Mock DOM 시험만(b2_gates_test) |
 
 ## 6. 의도적 시험 변경
@@ -132,4 +132,4 @@
 ## 9. CI(run 47817587806, 7d667ad)
 
 - run48k: 875fb92 32/32 같음 · measure 8종(all · off · c8 · w1a · w1 · w2 · b2a · b2s) 성공.
-- p1verify: 작성 시점 실행 중 → 결과는 아래 줄에 덧붙인다.
+- p1verify(작업 146623574718): 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 134, 기록 실패 0). 로그 logs/v178_b2/ci/p1verify_7d667ad_job.log.
