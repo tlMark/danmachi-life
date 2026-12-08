@@ -44,7 +44,7 @@ test('FA-T2 정적: 던전 17건 dungeonReach === true, 17건에 locationIn 없�
   check('FA-T2c 17건 중 locationIn 0건', DUN17.every(id => !('locationIn' in E(T, id).cond)));
   check('FA-T2d 17건 밖 사건 조건·선택지 조건에 dungeonReach 0건', EV.filter(e => !DUN17.includes(e.id)).every(e => !('dungeonReach' in (e.cond || {})) && (e.choices || []).every(ch => !ch.cond || !('dungeonReach' in ch.cond))));
   const withO1 = EV.filter(e => e.cond && Array.isArray(e.cond.locationIn) && e.cond.locationIn.includes('orario')).map(e => e.id).sort();
-  check('FA-T2e locationIn:[orario] 사건 = 승인 목록(healer_shift HS-1, hero_sacrifice F-D, clash·festival P3 §3.3)', JSON.stringify(withO1) === JSON.stringify(['clash', 'festival', 'healer_shift', 'hero_sacrifice']), withO1);
+  check('FA-T2e locationIn:[orario] 사건 = 승인 목록(healer_shift HS-1, hero_sacrifice F-D, clash·festival P3 §3.3, b2_market · b2_school · b2_treatment = B2 4개 활성화 2026-12-08 루카 결정 카드, 의도적 시험 변경)', JSON.stringify(withO1) === JSON.stringify(['b2_market', 'b2_school', 'b2_treatment', 'clash', 'festival', 'healer_shift', 'hero_sacrifice']), withO1);
   check('HS-1 healer_shift 조건 = {age,job,locationIn:[orario]}', JSON.stringify(E(T, 'healer_shift').cond) === '{"age":[18,80],"job":["healer"],"locationIn":["orario"]}');
   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: C1 가′ 로 conscript 조건에 notFamiliaIn ['ares'] 가 붙는다(아레스 소속은 징집 제외). 규칙 D(출생 · 거주 rakia)는 그대로.
   check('RD-1 conscript 조건 = 출생 rakia + 거주 rakia(규칙 D) + 아레스 소속 제외(P3/N1 C1 가′)', JSON.stringify(E(T, 'conscript').cond) === '{"cage":[17,28],"origin":["rakia"],"residenceIn":["rakia"],"notFamiliaIn":["ares"]}', E(T, 'conscript').cond);

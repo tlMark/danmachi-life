@@ -3187,7 +3187,7 @@ function b2AutoReflectionMark() {
 //   school    = B2-2 #5 진학 결정 카드(12세 오라리오 아이, 학구 → 신성문자 강의 합격 확률 +15%p)
 //   treatment = B2-2 #5 치료 결정 카드(hp 40 이하 · 치료원 → hp +15. 판정 공식은 그대로지만 hp 사망 결과를 바꾸므로 부상 · 사망 판정 게이트 대상으로 다룬다 — ChatGPT 1차 2026-12-07 차단 1, 활성화는 루카 별도 승인. 회복량 +25 → +15 = 루카 2026-12-07)
 //   focus     = B2-4 #4 올해의 초점(12세부터, 그해 사건 가중치만 바꾼다. 능력치 · 레벨업 공식 불변)
-const B2_GATES = { market: false, school: false, treatment: false, focus: false };
+const B2_GATES = { market: true, school: true, treatment: true, focus: true };   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤). 가족 3개(B2F_GATES)는 꺼진 채 유지
 const B2_DATA = Object.freeze({
     market: { id: 'b2_market', w: 12, cool: 3, cond: { cage: [15, 70], job: ['adventurer'], locationIn: ['orario'], min: { valis: 2000 } }, text: '오라리오 큰길의 상점가에 들렀다. 바벨의 매장과 뒷골목 약포가 손님을 부르고 있다.', choices: [
         { label: '『푸른 약포』에서 듀얼 포션을 산다', cond: { noItem: ['dual_potion'] }, text: '미아흐 파밀리아의 약포에서 비상용 듀얼 포션을 챙겼다.', fx: { valis: -2000, getItem: 'dual_potion' } },

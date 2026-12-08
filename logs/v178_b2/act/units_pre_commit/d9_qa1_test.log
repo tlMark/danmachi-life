@@ -1,0 +1,47 @@
+# 명령: node tests/d9_qa1_test.js
+# 환경: head=6e0f25b dirty=12 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T14:42:13Z
+PASS CY-F1a-1 [실제 코드 호출] A→B 발생(rebind hermes 성공) · 범위 안 L = 30 · 막힘
+PASS CY-F1a-2 B→A 거부(1년 규칙 · via rebind) · 소속 hermes 유지
+PASS CY-F1a-3 범위 끝: active loki→active hermes 1건 · 시계 L = 30 · lastHolder hermes · 누락 진단 없음
+PASS CY-F1a-4 롤백 ok · 전이 기록 · 소속 · 이력 원복 · 시계 L = null · lastHolder loki · 범위 토큰 해제
+PASS CY-F1b-1 범위 안 conversionPending 은 범위 끝에서만 갱신 → legacy_rejoin 기본 가드 거부(1년 규칙 아님, reason 키 없음) · 소속 없음
+PASS CY-F1c-1 [실제 코드 호출] B 재입단 성공 → 범위 안 L = 30
+PASS CY-F1c-2 범위 안 탈퇴 뒤(unbound)에도 L = 30 · lastHolder hermes 유지(중간 관찰)
+PASS CY-F1c-3 A(loki) 재입단 거부(via rejoin) · 소속 없음
+PASS CY-F1c-4 범위 끝: 시작 · 끝 모두 unbound(holder null) → 전이 기록 없음 → 중간 개종 누락 진단 conversion_1y_mid_lost 1건(하네스 실패)
+PASS CY-F1c-5 [변이 · a4cd636 시계] 탈퇴 뒤 L = null(B 망각) · A 재입단 허용 · 범위 끝 기록은 unbound→active loki 1건(개종 아님으로 계산) · 진단 없음
+PASS CY-F1c-6 롤백 ok · 기록 · 이력 · conversionPending 원복 · 시계 L = null · lastHolder loki · 누락 진단 없음(범위 끝 미도달)
+PASS CY-F1d-1 [실제 코드 호출] sealed→active(freya) 발생 · 범위 안 L = 30
+PASS CY-F1d-2 active→sealed(팔나 해제) 뒤에도 L = 30 · lastHolder freya(중간 관찰)
+PASS CY-F1d-3 ares 수여 카드 보류(falnaOfferReady 거짓) · accept 방어 거부 · sealed 유지 · 거부 기록 via falna_offer 1건
+PASS CY-F1d-4 범위 끝: sealed→sealed(holder null) 기록 없음 → conversion_1y_mid_lost 1건
+PASS CY-F1d-5 [변이 · a4cd636 시계] 팔나 해제 뒤 L = 25 · lastHolder hermes(freya 망각) → ares 수여 허용(같은 해 두 번째 개종)
+PASS CY-F1d-6 롤백 ok · 전이 · 팔나 · 소속 이력 · falna 표지 원복 · 시계 L = 25 · lastHolder hermes
+PASS CY-F1e-1 [실제 코드 호출] 범위 안: 개종 직후 L = 30 · 탈퇴 뒤에도 L = 30 · 막힘
+PASS CY-F1e-2 범위 끝: 시작 · 끝 같음 → 전이 기록 0건 추가 · conversionPending 불변 · conversion_1y_mid_lost 1건(pre L 30 / post L null)
+PASS CY-F1e-3 범위 닫힌 뒤 시계 = 기록 기준(L = null · lastHolder loki), 열린 범위 토큰 해제
+PASS CY-F1e-4 롤백 ok · 기록 · 이력 원복 · 시계 L = null · 누락 진단 없음
+PASS CY-F1e-5 대조: 개종 1건이 범위 끝 기록과 같으면 진단 0 · L = 30
+PASS CY-F1f-1 범위 밖 syncObserveMid · conversionClock: S 불변 · 난수 0 · 토큰 없음
+PASS CY-F1f-2 범위 안 상태 변화 없으면 관찰 0건
+PASS CY-F1g-1 다중 전이 가능 fx 0건
+PASS CY-F1g-2 MODS.familias fx(입단 직후 중첩 apply)에 소속 · 팔나 전이 키 없음
+PASS CY-F1g-3 후속 선택 종류 = [relocate, recruit_after_fail](소속 · 팔나 전이 함수 호출 없음은 CY-S1 ~ S3 호출자 고정으로 확인)
+PASS CY-F2 P-2 P-1 시계: 가 L = null · 나 L = 30
+PASS CY-F2 P-2 같은 P-1 결과(후보 선택 같은 난수): 가 · 나 P-1 보유 신 같음
+PASS CY-F2 P-2 가: 재입단 허용(active · 다른 신) · 난수 사용 · 거부 기록 0
+PASS CY-F2 P-2 나: 거부 · 난수 0 · unbound 유지 · 거부 기록 conversion_1y via rejoin · 연표 W-1
+PASS CY-F2 P-3 P-1 시계: 가 L = null · 나 L = 30
+PASS CY-F2 P-3 같은 P-1 결과(후보 선택 같은 난수): 가 · 나 P-1 보유 신 같음
+PASS CY-F2 P-3 가: 같은 해 카드 표시 → 수여(active · 다른 신) · 거부 기록 0
+PASS CY-F2 P-3 나: 카드 보류(난수 0 · 표지 유지) · sealed 유지 · 거부 기록 conversion_1y via falna_offer · 연표 W-2
+PASS CY-F2 P-4 P-1 시계: 가 L = null · 나 L = 30
+PASS CY-F2 P-4 같은 P-1 결과(후보 선택 같은 난수): 가 · 나 P-1 보유 신 같음
+PASS CY-F2 P-4 가: rebind 허용(active · 다른 신) · 난수 사용
+PASS CY-F2 P-4 나: 거부 · 난수 0 · 보유 신 = P-1 신 · 거부 기록 via rebind · 연표 W-1
+PASS CY-F2 나: P-3 보류 카드가 다음 해(31) 표시
+PASS CY-F2 나: P-1 다음 해(31) P-4 허용(난수 사용)
+PASS CY-F2 나: 직전 개종 같은 해에도 P-1 자체는 허용(예외) · 늦은 검사 진단 0
+PASS CY-F2 구현 기본값 = 나(exempt_clock)
+RESULT: PASS 43/43 (d9_qa1_test)
+# 종료 코드: 0

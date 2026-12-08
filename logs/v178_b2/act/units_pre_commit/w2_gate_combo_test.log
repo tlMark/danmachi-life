@@ -1,0 +1,22 @@
+# 명령: node tests/w2_gate_combo_test.js
+# 환경: head=6e0f25b dirty=12 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T14:42:13Z
+INFO  W2C-1 {"gates":[false,false],"luck":4,"res":4,"eff":0,"cand":0,"rng":0}
+INFO  W2C-2 {"gates":[false,true],"luck":4,"res":4,"eff":0.01,"cand":12,"rng":0}
+INFO  W2C-3 {"gates":[true,false],"luck":4,"res":5,"eff":0,"cand":0,"rng":0}
+INFO  W2C-4 {"gates":[true,true],"luck":5,"res":5,"eff":0.02,"cand":12,"rng":0}
+PASS W2C-0a 디스크 W1 = 3개 켬 · W2 = 켬(2026-12-07 활성화, 의도적 시험 변경)
+PASS W2C-1a 관문 값 확인
+PASS W2C-1b 행운 · 내성 모두 성장 없음(exp 4 그대로)
+PASS W2C-1c 행운 효과 0 · 습득 후보 0
+PASS W2C-2a 관문 값 확인
+PASS W2C-2b 행운 성장 없음(W1_GATES.growth 가 막음) · 내성도 없음
+PASS W2C-2c 행운 효과 있음(랭크 I +1%p) · 습득 후보 있음(약 1%)
+PASS W2C-3a 관문 값 확인
+PASS W2C-3b 내성 성장(exp 4 → 5) · 행운 성장 없음(4)
+PASS W2C-3c 행운 효과 0 · 습득 후보 0
+PASS W2C-4a 관문 값 확인
+PASS W2C-4b 행운 · 내성 모두 성장(exp 5)
+PASS W2C-4c 행운 효과 있음(성장으로 exp 5 = 랭크 H → +2%p) · 후보 있음
+PASS W2C-4d 성장 · 효과 · 후보 판정에 난수 호출 0
+RESULT: PASS 14/14 (w2_gate_combo_test)
+# 종료 코드: 0

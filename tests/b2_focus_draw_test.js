@@ -12,7 +12,9 @@ const J = v => JSON.stringify(v);
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
-const ON = [['script.js', OFF, 'const B2_GATES = { market: false, school: false, treatment: false, focus: true };']];
+const DISK = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 격리 사본으로 바꾼다
+const ACT = 'const B2_GATES = { market: true, school: true, treatment: true, focus: true };';
+const ON = [['script.js', DISK, 'const B2_GATES = { market: false, school: false, treatment: false, focus: true };']];
 const SPY = `globalThis.__log = []; globalThis.__force = null; (function () { const g0 = getRandomItemByWeight; getRandomItemByWeight = function (items) {
   const isDraw = Array.isArray(items) && items.length > 0 && items[items.length - 1] && items[items.length - 1].none === true;
   if (isDraw) __log.push({ age: S.age, ui: b2FocusUi, now: b2FocusNow(), w: items.filter(x => !x.none).map(x => [x.id, x.w, b2FocusCat && b2FocusCat.get(x.id) ? [...b2FocusCat.get(x.id)] : []]) });
@@ -37,7 +39,7 @@ test('B2FD-0 [정적] 연결: 추첨 직후 초기화 · setJob 즉시 검사 ·
   check('B2FD-0a 추첨 줄 끝에 b2FocusAfterDraw() (같은 줄)', /const e = getRandomItemByWeight\(\[\.\.\.pool, \{ w: 5, none: true \}\], 'w'\); b2FocusAfterDraw\(\);/.test(JS));
   check('B2FD-0b setJob 의 S.job = job 바로 뒤 b2FocusOnJobChange() (같은 줄)', /S\.job = job; b2FocusOnJobChange\(\);/.test(JS));
   check('B2FD-0c b2FocusNow 가 b2FocusValid(허용 목록 · 나이 범위)를 다시 봄', /B2_DATA\.focusList\.includes\(b2FocusUi\) && b2FocusValid\(\) \? b2FocusUi/.test(JS));
-  check('B2FD-0d 디스크 관문 꺼짐', JS.includes(OFF));
+  check('B2FD-0d 디스크 관문 = 4개 켬(2026-12-08 활성화)', DISK === ACT && !JS.includes(OFF));
 });
 
 test('B2FD-1 [실제 경로] 일반 사건 추첨', () => {

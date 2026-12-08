@@ -10,6 +10,7 @@ const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const GATE_LINE = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
+const ACT = 'const B2_GATES = { market: true, school: true, treatment: true, focus: true };';   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행") 의도적 시험 변경: 디스크 기본값 = 4개 켬, 꺼진 동작은 끈 사본(gate({}))
 const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []; };
 const ALL = { market: true, school: true, treatment: true, focus: true };
 const ids = T => T.G('EVENTS.map(e => e.id)');
@@ -18,14 +19,22 @@ const life = (T, o = {}) => { T.G('startLife()'); const s = T.S(); setAge(s, o.a
 const ok = (T, id) => T.G(`match(EVENTS.find(e => e.id === ${J(id)}).cond || {}, EVENTS.find(e => e.id === ${J(id)}))`);
 
 test('B2G-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 2곳 · 난수 없음', () => {
-  check('B2G-1a 디스크 관문 줄 = 모두 꺼짐(1회)', GATE_LINE === OFF && (JS.match(/const B2_GATES = /g) || []).length === 1, GATE_LINE);
+  check('B2G-1a 디스크 관문 줄 = 4개 모두 켬(1회, 2026-12-08 활성화)', GATE_LINE === ACT && (JS.match(/const B2_GATES = /g) || []).length === 1, GATE_LINE);
   const at = JS.indexOf('// ── B2 결과가 바뀌는 화면 기능'), blk = JS.slice(at).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('B2G-1b 묶음은 파일 끝(B2-1 뒤) · Math.random 없음', at > JS.indexOf('// ── B2-1 #8 자동 진행 중 성찰 표시') && !/Math\.random/.test(blk));
   check('B2G-1c 기존 줄 연결 2곳(판정 확률 + b2ChanceBonus · 가중치 × b2FocusWeight)', /w2LuckChanceBonus\(chance\) \+ b2ChanceBonus\(chance\);/.test(JS) && /\? 0\.12 : 1\) \* b2FocusWeight\(e\) \}/.test(JS));
 });
 
-test('B2G-2 [합성] 꺼짐: 사건 · 화면 · 보정 모두 그대로', () => {
-  const T = makeCtx(); life(T, { age: 20, region: 'orario' });
+test('B2G-1d [합성 · 디스크 기본] 활성화 뒤 기본 구성(2026-12-08): b2_ 사건 3개 · 지역 등록 · 진학 보정 · 초점 켬 · 가족 3개 꺼짐', () => {
+  const T = makeCtx(); const L = ids(T);
+  check('B2G-1d1 기본 EVENTS 에 b2_market · b2_school · b2_treatment 각 1개(b2_borrow 없음)', ['b2_market', 'b2_school', 'b2_treatment'].every(x => L.filter(y => y === x).length === 1) && !L.includes('b2_borrow'), L.filter(x => /^b2_/.test(x)));
+  check('B2G-1d2 세 사건 모두 EVENT_AREA 등록', ['b2_market', 'b2_school', 'b2_treatment'].every(x => Array.isArray(T.G(`EVENT_AREA[${J(x)}]`))));
+  check('B2G-1d3 디스크 B2_GATES 4개 켬 · B2F_GATES 3개 꺼짐', J(T.G('B2_GATES')) === J({ market: true, school: true, treatment: true, focus: true }) && J(T.G('B2F_GATES')) === J({ household: false, inheritance: false, orphan: false }));
+  check('B2G-1d4 치료 회복량 +15 그대로', J(T.G("EVENTS.find(e => e.id === 'b2_treatment').choices[0].fx.hp")) === '15');
+});
+
+test('B2G-2 [합성 · 끈 사본] 꺼짐: 사건 · 화면 · 보정 모두 그대로', () => {
+  const T = makeCtx({ patch: gate({}) }); life(T, { age: 20, region: 'orario' });   // 2026-12-08 활성화 뒤 의도적 시험 변경: 꺼진 동작은 끈 사본으로
   check('B2G-2a EVENTS 에 b2_ 사건 없음', !ids(T).some(x => /^b2_/.test(x)));
   T.G("b2FocusUi = 'dungeon'; b2FocusAge = S.age"); check('B2G-2b 초점 칸 없음 · 직접 고른 값이 있어도 초점 null · 가중치 배율 1', T.G('b2FocusSelect') === null && T.G('b2FocusNow()') === null && T.G("EVENTS.every(e => b2FocusWeight(e) === 1)") === true); T.G("b2FocusUi = 'auto'");
   T.G("S.flags.push('b2_academy'); S.currentEventId = 'theology'");

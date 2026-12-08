@@ -47,7 +47,9 @@ W1TO=${W1:-'const W1_GATES = { acquire: false, growth: false, effect: false };'}
 W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); W2TO=${W2:-'const W2_GATES = { luck: false };'}
 [ "$W2FROM" = "$W2TO" ] || node -e "$PATCH" "$COPY/script.js" "$W2FROM" "$W2TO" || exit 3
 # 2026-12-07 B2(루카 결정 "결정 요청 전부 권장으로"): 디스크 기본값은 모두 꺼짐. b2s 변형만 켠다(= 현재 기준 w2 구성 + B2 관문 4개). 다른 변형은 디스크 값(꺼짐) 그대로.
-if [ -n "${B2:-}" ]; then B2FROM=$(grep -o 'const B2_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FROM" "$B2" || exit 3; fi
+# 2026-12-08 B2 4개 활성화 뒤(루카 결정 카드 "4개 활성화·기준선·병합 진행"): 디스크 기본값은 4개 켬. b2s · b2t · b2a 는 각자 값, 나머지 변형은 B2 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
+B2FROM=$(grep -o 'const B2_GATES = {[^}]*};' "$COPY/script.js"); B2TO=${B2:-'const B2_GATES = { market: false, school: false, treatment: false, focus: false };'}
+[ "$B2FROM" = "$B2TO" ] || node -e "$PATCH" "$COPY/script.js" "$B2FROM" "$B2TO" || exit 3
 if [ -n "${B2F:-}" ]; then B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2F" || exit 3; fi   # 2026-12-07 B2 가족 3항목(루카 승인) — b2s 변형만
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"

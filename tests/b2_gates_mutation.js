@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['BGM1 관문 기본 켜짐(시장)', 'b2_gates_test', 'script.js', "const B2_GATES = { market: false,", "const B2_GATES = { market: true,", ['B2G-1a', 'B2G-2a']],
+  ['BGM1 관문 기본 꺼짐(시장, 2026-12-08 활성화 뒤 반대 방향)', 'b2_gates_test', 'script.js', "const B2_GATES = { market: true,", "const B2_GATES = { market: false,", ['B2G-1a']],
   ['BGM2 확률 보정이 관문을 안 봄', 'b2_gates_test', 'script.js', "if (!B2_GATES.school || !S || !chance", "if (!S || !chance", ['B2G-2c']],
   ['BGM3 초점이 관문을 안 봄', 'b2_gates_test', 'script.js', "if (!B2_GATES.focus || !S || !Number.isInteger(S.age)", "if (!S || !Number.isInteger(S.age)", ['B2G-2b']],
   ['BGM4 보정이 모든 판정에', 'b2_gates_test', 'script.js', "return ch && ch.chance === chance ? B.add : 0;", "return B.add;", ['B2G-5e2']],

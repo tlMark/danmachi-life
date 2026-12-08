@@ -13,8 +13,9 @@ function makeCopy() {
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8');
-  if (s.split(OFF).length !== 2) throw new Error('관문 줄을 찾지 못함(기본값이 꺼짐이 아님?)');
-  fs.writeFileSync(p, s.replace(OFF, ON));
+  const cur = (s.match(/const B2_GATES = \{[^}]*\};/g) || []);   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 사본으로 바꾼다
+  if (cur.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + cur.length);
+  fs.writeFileSync(p, s.replace(cur[0], ON));
   return dir;
 }
 function inlineHtml(dir) {

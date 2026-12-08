@@ -1,0 +1,36 @@
+# 명령: node tests/b1b_screens_test.js
+# 환경: head=6e0f25b dirty=12 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T14:42:13Z
+  (참고) 도감 종족 6 · 출신지 5 · 파밀리아 7 · 재능 4 · 업적 0
+PASS B1B-1a 결과 화면 b1b-result 1개 · 시작 화면 b1b-start 1개
+PASS B1B-1b B1b-1 코드에 Math.random 없음
+PASS B1B-1c endLife 가 renderB1bResult 를 부름(인생 지도 줄)
+PASS B1B-2a 머리 4개(공유 카드 · 인연 · 도감 · 전생 기록)
+PASS B1B-2b 공유 카드: 이름 · 향년 · 최고 Lv.2 · 업적 · 사인
+PASS B1B-2c 복사 버튼 1개
+PASS B1B-2d 인연 목록 2명: 부모 먼저 · 떠남 표시 · 종족 이름
+PASS B1B-2e 기록 · 그리기는 S 를 바꾸지 않음 · 주 난수 호출 0
+PASS B1B-2f 전생 기록 1건 저장(이름 · 향년 · 업적 id)
+PASS B1B-2g 도감 저장: 종족 · 출신지 · 재능 · 업적 1 · 환생 1번
+PASS B1B-2h 도감 표시: 처음 연 종족 · 업적에 "새" · 못 연 것은 ???
+PASS B1B-2j 첫 기록(저장 쓰기 포함)도 S 를 바꾸지 않음 · 난수 0
+PASS B1B-2i 저장 값은 S 와 독립(이름 · 기록 키가 S 에 없음)
+PASS B1B-3a 다시 그려도 기록 1건 · 환생 1번
+PASS B1B-3b 36생애 → 상한 30건 · 가장 최근(향년 44)이 맨 앞
+PASS B1B-3c 환생 횟수는 상한과 별개로 36
+PASS B1B-4a localStorage 없음: 화면은 그려지고 "이번 생애만" 안내
+PASS B1B-4b 쓰기 실패: 예외 없이 화면 그림(공유 카드 있음)
+PASS B1B-4c 깨진 값: 전생 기록은 새로 시작(1건) · 잘못된 형식 버림(endings 의 hero 만 유지) · 환생 수 0 부터
+PASS B1B-4d 읽기 실패: 예외 없이 화면 그림
+PASS B1B-5a 추모관 머리 · 목록 2줄 · 지우기 버튼
+PASS B1B-5b 첫 클릭: 지우지 않고 안내 문구
+PASS B1B-5c 둘째 클릭: 기록 · 도감 삭제 · 추모관 비움
+PASS B1B-5d 기록 없으면 추모관 칸 비움
+PASS B1B-5e "다시 환생하기"가 시작 화면으로 가며 추모관을 다시 그림
+PASS B1B-6a 성공: 카드 글 그대로 복사 · "복사했습니다"
+PASS B1B-6b 거절: 직접 골라 달라는 안내
+PASS B1B-6c clipboard 없음: 안내
+PASS B1B-7a 20생애 완주 · 기록 20건 · 환생 20번
+PASS B1B-7b 도감: 종족 · 출신지 1개 이상, 업적 id 는 실제 업적 목록 안
+PASS B1B-7c 다시 그리기 S 변경 0 · 난수 0
+RESULT: PASS 31/31 (b1b_screens_test)
+# 종료 코드: 0
