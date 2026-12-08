@@ -1,0 +1,77 @@
+# 명령: node tests/p6_alias_test.js
+# 환경: head=be1c2be dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T00:13:22Z
+INFO AL-R 생애 150 · 이명 보유 50 · 랭크업 102 · 이명 연표 102 (Mock DOM 실제 진행, 통계 아님)
+PASS AL-T1a 시작 상태 alias null(이명 없음)
+PASS AL-T1b Lv.1→2 랭크업 성공
+PASS AL-T1c 첫 부여: source stat · key stat:str · text 는 stat.str 목록 안
+PASS AL-T1d 연표 1줄 "신회에서 이명 『…』을/를 받았다."(조사 받침 일치)
+PASS AL-T1e id 형식 source.value.index
+PASS AL-T1f Lv.2→3 랭크업
+PASS AL-T1g 재료 같음 → 유지(같은 객체 참조 · 값 그대로)
+PASS AL-T1h 유지 문구
+PASS AL-T1i Lv.3→4 랭크업
+PASS AL-T1j 재료 바뀜 → 새 이명(source stat · key stat:mag · 새 객체)
+PASS AL-T1k 변경 문구(이전 이명 포함)
+PASS AL-T1l 이전 이명 객체는 고쳐지지 않음(불변 교체)
+PASS AL-T1m Lv.4→5 랭크업
+PASS AL-T1n milestone hero 가 최고 능력치보다 우선(key milestone:hero)
+PASS AL-T1o 랭크업 4회 → 이명 연표 4줄(랭크업 1회당 정확히 1줄)
+PASS AL-T1p 이명 판정 · 문구에서 주 난수 호출 0(tryLevelUp 4회 전체 = 0)
+PASS AL-T1q 능력치 동률 → 힘(str) 우선
+PASS AL-T1r 동률 agi = mag → 민첩(agi) 우선
+PASS AL-T1s1 생애 시작 alias null
+PASS AL-T1s2 level 1 → 건너뜀(이명 없음, 연표 없음)
+PASS AL-T1s3 level NaN → 건너뜀
+PASS AL-T1s4 옛 형식 none 객체 → 첫 부여(grant)
+PASS AL-T1s5 옛 형식 이명(key 없음) → 변경 · 이전 이름 = label
+PASS AL-T1s6 능력치 전부 0 → 종족 재료(race:elf)
+PASS AL-T1s7 종족 목록 없음 → 직업 재료(job:supporter)
+PASS AL-T1s8 직업 목록도 없음 → fallback
+PASS AL-T1s9 결과 화면: 이명 없음 한 줄(AL-5)
+PASS AL-T1s10 결과 화면: 옛 none 객체도 이명 없음
+PASS AL-T1s11 결과 화면: 이명 『…』 + 재료 설명
+PASS AL-T1s12 조사: 받침 있음 을/이, 없음 를/가, 한글 아님 → 를/가
+PASS AL-T2a 같은 입력 → 같은 이명(id · text · key)
+PASS AL-T2b reviewAliasAtRankUp 는 S 를 바꾸지 않음(S 전체 스냅숏 같음)
+PASS AL-T2c reviewAliasAtRankUp 주 난수 호출 0
+PASS AL-T2d 다른 시드 컨텍스트 · 같은 생애 값 → 같은 이명
+PASS AL-T2e 나이 15~59 선택이 모두 stat.str 목록 안 · 2개 이상 고르게 쓰임
+PASS AL-T2f tryLevelUp 2회: 주 난수 호출 수 P6 = P6 이전
+PASS AL-T2g tryLevelUp 2회: S(alias · logHistory 제외) P6 = P6 이전
+PASS AL-T2h tryLevelUp 2회: 연표 줄 수 P6 = P6 이전(랭크업마다 이명 1줄 그대로)
+PASS AL-T3a 목록 항목 수 > 0 · 이름 모두 비어 있지 않은 문자열
+PASS AL-T3b 이름에 원작 이명 · 원작 몬스터 제외 목록 문자열 0, 설명에 원작 이명 문자열 0(한글 · 일본어 · 읽기 포함)
+PASS AL-T3c 옛 aliases 라벨 · 설명에도 제외 목록 문자열 0(AL-3 가: 라벨을 게임 고유 문안으로 교체)
+PASS AL-T3d 옛 aliases id 5개 보존(none · rookie · chuuni · braver · king)
+PASS AL-T3e 이름 끝 글자가 모두 한글(조사 자동 선택 전제)
+PASS AL-T3f 이름 전체 중복 0
+PASS AL-T3g 능력치 5종 모두 목록 있음
+PASS AL-T3h 종족 목록이 gachaData.races 전부를 덮음
+PASS AL-T3i milestone 목록 id 는 gachaData.endings 에 있는 id
+PASS AL-T3j 설명(desc)에 성별 대명사(그가 · 그녀) 0
+PASS AL-T3k [정적] tryLevelUp 에서 pickAlias() 호출 0(게임 흐름 미사용)
+PASS AL-T3l [정적] 이명 함수들에 Math.random 0 · S 대입 0
+PASS AL-T3m [정적] S.alias 사용 = tryLevelUp 대입 1줄 · endLife 표시 1줄뿐(AL-4 표시 전용)
+PASS AL-T3n [정적] events.js 에 alias 조건 0
+PASS AL-T4a 신의 송환 봉인 성공
+PASS AL-T4b 봉인 뒤 이명 같은 객체 · 이명 연표 추가 0
+PASS AL-T4c 다른 신(hermes)으로 재수여(개종) 성공
+PASS AL-T4d 개종 뒤 이명 유지 · 연표 추가 0(설계 §3.5 개종 뒤 연표 없음)
+PASS AL-T4e 은퇴 뒤 이명 유지
+PASS AL-T4f 결과 화면에 "이명: 『…』" 표시
+PASS AL-T4g 결과 화면에 옛 라벨 · "미부여" 0
+PASS AL-T4h 이명 없는 생애 결과 화면: "이명 없음 — 신회에서 정해진 이명이 없다."
+PASS AL-T4i endLife 는 S.alias 를 바꾸지 않음(이명 없는 생애 null 유지)
+PASS AL-T5a ROLLBACK_VALUE_FIELDS 에 alias 포함(변경 없음)
+PASS AL-T5b 롤백 기준 뒤 랭크업 → 이명 변경됨(stat:mag)
+PASS AL-T5c restoreRollbackSnapshot → alias 가 같은 P6 객체(참조)로 복원 · 이명 연표 길이 복원(1줄)
+PASS AL-T5d 복원된 객체 값 불변(id · text · source · key)
+PASS AL-R0 실제 진행 예외 0
+PASS AL-R1 150생애: 랭크업(Lv.2 이상) 있음 ⇔ 이명 있음 · 이명 연표 줄 수 = 랭크업 수 · 첫 줄만 부여 문구
+PASS AL-M1 현재 데이터 p6Ok 참
+PASS AL-M2 되돌림 → aliasPools 없음 · aliases = P6 이전 문안 · 다른 키 그대로
+PASS AL-M3 목록 한 이름이 바뀌면 p6Ok 거짓 · 되돌리지 않음
+PASS AL-M4 aliases 가중치가 바뀌면 p6Ok 거짓 · 되돌리지 않음
+PASS AL-M5 승인 밖 필드(talents) 변경은 되돌림 뒤에도 남음(기준 비교가 잡는다)
+RESULT: PASS 72/72 (p6_alias_test)
+# 종료 코드: 0

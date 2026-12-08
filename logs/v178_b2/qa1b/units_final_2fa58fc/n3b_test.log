@@ -1,0 +1,95 @@
+# 명령: node tests/n3b_test.js
+# 환경: head=be1c2be dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T00:13:22Z
+PASS RF-9 d=12 → false (사건·선택지·verdict)
+PASS RF-9 d=13 → true (사건·선택지·verdict)
+PASS RF-9 d=14 → true (사건·선택지·verdict)
+PASS RF-9 d=0 → false (사건·선택지·verdict)
+PASS RF-9 d=18 → true (사건·선택지·verdict)
+PASS RF-9b 승인된 P-8 사건 2건이 정확히 승인 값(맨 끝)
+PASS RF-9b 승인된 N4-4c 사건이 정확히 승인 값
+PASS RF-9b 승인된 P3/N1 묶음 1 문구 5값이 정확히 승인 값
+PASS RF-9b 승인된 C8 마검 문구가 정확히 승인 값
+PASS RF-9b 승인된 한국어판 표기가 정확히 승인 값
+PASS RF-9b 승인된 CANON r8 문구가 정확히 승인 값
+PASS RF-9b 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값
+PASS RF-9b 승인된 문구 3값(N3C·A3·A4)이 정확히 새 값
+PASS RF-9b 달라진 사건 = 대상 2건
+PASS RF-9b 대상 2건: floorReach 를 빼면 동일 · 키 순서 외 다른 차이 0
+PASS RF-9b EVENT_AREA 동일(승인된 P-8 2건 제외)
+PASS RF-9c ① null 프로토타입 직접 → 참(F1a 허용)
+PASS RF-9c ① null 프로토타입 원본 · 사건 경로 → 거짓(LUCK-20 기존 형식 경계) · 진단 event_cond_malformed
+PASS RF-9c ① null 프로토타입 원본 · 선택지 경로 → 스냅숏 뒤 참
+PASS RF-9c ② 상속 min 만 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ③ min getter → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ④ 비열거 자체 추가 키 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑤ 서술자 조회 예외(Proxy) → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑤b 프로토타입 조회 예외(Proxy) → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ 숫자 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ 배열 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ null → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ {min:0} → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ {min:1.5} → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ {min:'13'} → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ {min:13,max:20} → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ Symbol 키 추가 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ 빈 객체 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ 2^53 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ⑥ 클래스 인스턴스 → 직접·사건·선택지 모두 거짓 · 예외 0
+PASS RF-9c ③ getter 호출 0
+PASS RF-9c S 쓰기 0
+PASS RF-9d ① 비대상 사건 84건 판정 → deepestFloor 읽기 0 · 층 진단 0
+PASS RF-9d ② floorReach 있음 + deepestFloor 비정상 → 거짓 · 진단 1(같은 사건 반복·선택지 경로 포함)
+PASS RF-9d ③ 형식 오류 진단도 (종류, 사건) 1회
+PASS RF-9d ④ 새 생애에서 중복 방지 집합 초기화(다시 1회 기록)
+PASS RF-9m0 원본: 위반 0 · d12 두 경로 거짓 · d13 두 경로 참 · J4 거짓
+PASS RF-9m1 J2(선택지 키 미등록): d13 사건 참 · 선택지 거짓(판정 갈림) · 정규화 거부만
+PASS RF-9m2 J3 생성 누락: 판정 결과는 원본과 같음 · 계측 R1(선택지)만
+PASS RF-9m3 J3 전달 누락: 판정 결과는 같음 · 계측 R2(선택지)만
+PASS RF-9m4 J1 분기 누락: d12 에서도 두 경로 참 · P3 없음
+PASS RF-9m5 J4 검사 누락: 계측 위반 0(경로 정상) · 비정상 원본 직접 입력이 참 · getter 호출
+PASS RF-9m6 사건 경로 스냅숏 우회: 판정 결과는 같음 · 계측 R2(사건)만
+PASS RF-9m-NI 판정 결과 동일(조건 5 × 상태 4 × 두 경로)
+PASS RF-9m-NI nextYear 5회 뒤 S 동일 · 난수 호출 수 동일
+PASS RF-9m-NI 래퍼는 원래 반환 객체를 그대로 돌려줌(형태 동일)
+PASS RF-19 실제 선언 데이터 위반 0
+PASS RF-19 변이 선택지 cond 에 floorReach → 검출
+PASS RF-19 변이 비대상 사건 cond → 검출
+PASS RF-19 변이 비 dungeon 사건 cond → 검출
+PASS RF-19 변이 값 문자열 → 검출
+PASS RF-19 변이 값 다름(14) → 검출
+PASS RF-19 변이 추가 키 → 검출
+PASS RF-19 변이 접근자 → 검출
+PASS RF-19 변이 대상 누락 → 검출
+PASS RF-19 변이 gachaData 하위 → 검출
+PASS RF-19 변이 fx 안 → 검출
+PASS RF-19 변이 소스: core 에 floorReach 문자열 → 검출
+PASS RF-20 mid_floor_expedition d0 거짓 · d13 참
+PASS RF-20 mid_floor_expedition 직업 farmer + d13 → 거짓
+PASS RF-20 mid_floor_expedition 팔나 none + d13 → 거짓
+PASS RF-20 mid_floor_expedition 위치 melen + d13 → 거짓
+PASS RF-20 mid_floor_expedition 레벨 1 + d13 → 거짓
+PASS RF-20 mid_floor_expedition 팔나 sealed + d13 → 거짓
+PASS RF-20 deep_floor_survey d0 거짓 · d13 참
+PASS RF-20 deep_floor_survey 직업 farmer + d13 → 거짓
+PASS RF-20 deep_floor_survey 팔나 none + d13 → 거짓
+PASS RF-20 deep_floor_survey 위치 melen + d13 → 거짓
+PASS RF-20 deep_floor_survey 레벨 1 + d13 → 거짓
+PASS RF-20 deep_floor_survey 팔나 sealed + d13 → 거짓
+PASS RF-21 C1 비모험자(farmer) + 팔나 active(member) · d0 → 0건
+PASS RF-21 C1 비모험자(farmer) + 팔나 active(member) · d13 → 0건
+PASS RF-21 C2 모험자 + 팔나 none · d0 → 0건
+PASS RF-21 C2 모험자 + 팔나 none · d13 → 0건
+PASS RF-21 C3 모험자 + 팔나 sealed · d0 → 0건
+PASS RF-21 C3 모험자 + 팔나 sealed · d13 → 0건
+PASS RF-21 C4 서포터 + 팔나 active + member · d0 → supporter_route
+PASS RF-21 C4 서포터 + 팔나 active + member · d13 → supporter_route
+PASS RF-21 C5 서포터 + 팔나 active + 비member(protected) · d0 → 0건
+PASS RF-21 C5 서포터 + 팔나 active + 비member(protected) · d13 → 0건
+PASS RF-21 C6 서포터 + 팔나 none · d0 → 0건
+PASS RF-21 C6 서포터 + 팔나 none · d13 → 0건
+PASS RF-21 C7 서포터 + 팔나 sealed · d0 → 0건
+PASS RF-21 C7 서포터 + 팔나 sealed · d13 → 0건
+PASS RF-21 C8 모험자 + active + member: d0 → d13 에서 늘어난 사건 = 대상 2건 · 줄어든 사건 0 · supporter_route 0
+PASS RF-22
+RESULT: PASS 91/91 (n3b_test)
+# 종료 코드: 0
