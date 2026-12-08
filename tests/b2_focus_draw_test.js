@@ -97,23 +97,28 @@ test('B2FD-5 [실제 경로] 성찰 카드에서 돌아오는 경우(같은 해)
   check('B2FD-5d 난수 A = B', r.ra === r.rb, r);
 });
 
-test('B2FD-6 [합성 강제] 팔나 수여 카드가 먼저 표시되는 경우', () => {
-  // (가) 해 넘기기 전 카드(nextYear 첫머리): 추첨 없음 · 초점 유지 → 다음 nextYear 의 추첨에 적용
+test('B2FD-6 [합성 강제] 팔나 수여 카드가 먼저 표시되는 경우(falnaOfferReady · falnaOfferEvent 를 시험이 대체 — 실제 팔나 수여 조건으로 생긴 카드가 아님)', () => {
+  const st = (T) => ({ age: T.G('S.age'), ui: T.G('b2FocusUi'), focusAge: T.G('b2FocusAge'), now: T.G('b2FocusNow()') });
+  const info = (tag, o) => console.log('INFO ' + tag + ' ' + J(o));
+  // (A) 해 넘기기 전 카드(nextYear 첫머리, 나이 증가 전): 추첨 없음 · 초점 유지 → 카드 처리 뒤 nextYear 의 21세 추첨에 1회 → 추첨 직후 자동
   const stubFirst = "globalThis.__fr = [true]; falnaOfferReady = function () { return __fr.length ? __fr.shift() : false; }; falnaOfferEvent = function () { return EVENTS.find(e => e.id === 'falna_offer') || EVENTS[0]; }";
   { const { A, B } = pair({ age: 20, focus: 'dungeon' }); A.G(stubFirst); B.G(stubFirst);
-    const s0 = SS(A), r0 = step(A, B, 'nextYear()');
+    info('6A.0 고른 직후', st(A));
+    const s0 = SS(A), r0 = step(A, B, 'nextYear()'); info('6A.1 첫머리 카드 nextYear', { ...st(A), draws: log(A), rngA: r0.ra, rngB: r0.rb, S_A_eq_B: SS(A) === SS(B) });
     check('B2FD-6a 첫머리 팔나 카드 → 추첨 없음 · 나이 그대로 · 초점 유지 · 난수 A = B', log(A).length === 0 && A.G('S.age') === 20 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
     check('B2FD-6b 그 단계 S: A = B', SS(A) === SS(B));
-    const r = step(A, B, 'nextYear()'); const L = log(A);
+    const r = step(A, B, 'nextYear()'); const L = log(A); info('6A.2 카드 처리 뒤 nextYear', { ...st(A), draws: L.map(x => ({ age: x.age, now: x.now })), rngA: r.ra, rngB: r.rb });
     check('B2FD-6c 다음 nextYear 의 21세 추첨에 던전 1회 적용 · 그 뒤 자동', L.length >= 1 && L[0].age === 21 && L[0].now === 'dungeon' && L.slice(1).every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
-    check('B2FD-6d 난수 A = B', r.ra === r.rb, r); }
-  // (나) 해를 넘긴 뒤 카드(그해 추첨 자리): 21세 추첨이 카드로 바뀜 → 다음 해(22세)로 넘어가지 않음
+    check('B2FD-6d 난수 A = B', r.ra === r.rb, r);
+    check('B2FD-6d2 추첨 직후 자동 초기화(b2FocusAge null)', A.G('b2FocusAge') === null && A.G('b2FocusNow()') === null); }
+  // (B) 해를 넘긴 뒤 카드(21세 추첨 자리): 21세에 초점 소비 안 됨 → 22세 추첨은 나이 범위 밖이라 자동 · 이전 초점 적용 안 됨
   const stubIn = "globalThis.__fr = [false, true]; falnaOfferReady = function () { return __fr.length ? __fr.shift() : false; }; falnaOfferEvent = function () { return EVENTS.find(e => e.id === 'falna_offer') || EVENTS[0]; }";
   { const { A, B } = pair({ age: 20, focus: 'dungeon' }); A.G(stubIn); B.G(stubIn);
-    const r0 = step(A, B, 'nextYear()');
-    check('B2FD-6e 21세 팔나 카드(추첨 자리) → 추첨 없음 · 초점 값은 남음(21 ≤ 고른 나이 + 1)', log(A).length === 0 && A.G('S.age') === 21 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
-    const r = step(A, B, 'nextYear()'); const L = log(A);
-    check('B2FD-6f 다음 추첨(22세)은 나이 범위 밖 → 자동 · 끝나면 초기화', L.length >= 1 && L[0].age === 22 && L.every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
+    info('6B.0 고른 직후', st(A));
+    const r0 = step(A, B, 'nextYear()'); info('6B.1 21세 추첨 자리 카드 nextYear', { ...st(A), draws: log(A), rngA: r0.ra, rngB: r0.rb });
+    check('B2FD-6e 21세 팔나 카드(추첨 자리) → 추첨 없음(21세 초점 소비 안 됨) · 초점 값은 남음(21 ≤ 고른 나이 + 1) · 난수 A = B', log(A).length === 0 && A.G('S.age') === 21 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
+    const r = step(A, B, 'nextYear()'); const L = log(A); info('6B.2 다음 nextYear', { ...st(A), draws: L.map(x => ({ age: x.age, ui: x.ui, now: x.now })), rngA: r.ra, rngB: r.rb });
+    check('B2FD-6f 22세 추첨: b2FocusUi 는 아직 던전이지만 나이 범위 밖이라 b2FocusNow = null(이전 초점 적용 안 됨) · 추첨 뒤 초기화', L.length >= 1 && L[0].age === 22 && L[0].ui === 'dungeon' && L.every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
     check('B2FD-6g 난수 A = B', r.ra === r.rb, r); }
 });
 
@@ -124,6 +129,38 @@ test('B2FD-7 [합성 호출] 직업 변경 즉시 검사(setJob 직접 호출 �
   check('B2FD-7b 비모험자 → 모험자: 일 즉시 자동', b.ui === 'auto' && b.age === null && b.now === null, b);
   check('B2FD-7c 허용되는 초점(수련 · 가족 · 휴식)은 직업이 바뀌어도 유지', c.ui === 'training' && c.now === 'training' && d.ui === 'family' && d.now === 'family' && e.ui === 'rest' && e.now === 'rest', { c, d, e });
   check('B2FD-7d 직업 변경 + 초점 검사: S 는 초점 선택 여부와 무관(A = B) · 난수 0', [a, b, c, d, e].every(x => x.sameS && x.r.ra === 0 && x.r.rb === 0), [a, b, c, d, e].map(x => x.r));
+});
+
+test('B2FD-10 [실제 사건 효과 경로] choose() 로 실제 사건 선택지를 고름(상태 준비 · choose 직접 호출은 합성, 버튼 클릭 아님)', () => {
+  // (가) 모험자 → 상인: career_pivot '안전한 생업으로 전환한다'(fx.job merchant → applyEffects → setJob)
+  const pick = (T, id, label) => T.G(`(function () { const e = EVENTS.find(x => x.id === ${J(id)}); S.currentEventId = e.id; const c = e.choices.find(x => x.label === ${J(label)}); choose(c); return S.job; })()`);
+  for (const [focus, keep] of [['dungeon', false], ['training', true]]) {
+    const { A, B } = pair({ age: 30, job: 'adventurer', focus }); A.G("S.flags = S.flags.filter(f => f !== 'career_pivot_done')"); B.G("S.flags = S.flags.filter(f => f !== 'career_pivot_done')");
+    const a0 = A.calls(), b0 = B.calls(); const jobA = pick(A, 'career_pivot', '안전한 생업으로 전환한다'); pick(B, 'career_pivot', '안전한 생업으로 전환한다');
+    const ui = A.G('b2FocusUi');
+    check(`B2FD-10${keep ? 'b' : 'a'} career_pivot → 상인: ${focus} ${keep ? '유지' : '즉시 자동'} · S A = B · 난수 A = B`, jobA === 'merchant' && (keep ? ui === focus : ui === 'auto') && SS(A) === SS(B) && (A.calls() - a0) === (B.calls() - b0), { jobA, ui, ra: A.calls() - a0, rb: B.calls() - b0 });
+  }
+  // (나) 아이 → 모험자: join '파밀리아의 문을 두드리고 다닌다'(recruit → rollFamiliaBody → setJob). 결과가 난수에 달려 시드를 바꿔 모험자가 된 첫 경우를 쓴다
+  let found = null;
+  for (let seed = 1; seed <= 60 && !found; seed++) {
+    const T = makeCtx({ patch: ON, seed }); T.G('startLife()'); setAge(T.S(), 14); T.G("S.job = 'child'; S.hp = 90; S.pendingFollowup = null; S.familia = null; S.race = (MODS.races && Object.keys(MODS.races).find(r => r !== 'human' && r !== 'pallum')) || S.race");
+    T.G("b2FocusUi = 'work'; b2FocusAge = S.age");
+    try { const job = pick(T, 'join', '파밀리아의 문을 두드리고 다닌다'); if (job === 'adventurer') found = { seed, job, ui: T.G('b2FocusUi'), age: T.G('b2FocusAge') }; } catch (_) {}
+  }
+  check('B2FD-10c join → 모험자(실제 입단 경로의 setJob): 일 즉시 자동', !!found && found.ui === 'auto' && found.age === null, found);
+  // (다) 아이 → 서포터: join '서포터 일을 구한다'(flags supporter → setJob('supporter')) — 비모험자끼리라 일 유지
+  { const { A } = pair({ age: 14, job: 'child', focus: 'work' }); const job = pick(A, 'join', '모험자들 곁에서 서포터 일을 구한다');
+    check('B2FD-10d join → 서포터: 일 유지(비모험자끼리)', job === 'supporter' && A.G('b2FocusUi') === 'work', { job, ui: A.G('b2FocusUi') }); }
+});
+
+test('B2FD-11 [합성] 되돌리기(롤백)가 S.job 을 setJob 없이 되돌리는 경로 — 가중치 직전 방어로 처리', () => {
+  // ROLLBACK_VALUE_FIELDS 에 job 이 있어 선택 처리 실패 시 S.job 이 이전 값으로 직접 복원된다(setJob 을 거치지 않음). 초점은 S 밖이라 복원되지 않는다.
+  const { A } = pair({ age: 20, job: 'farmer', focus: 'work' });
+  A.G("setJob('adventurer')");   // 되돌려질 선택 처리 안의 직업 변경 → 일 즉시 자동
+  const mid = A.G('b2FocusUi'); A.G("S.job = 'farmer'");   // 롤백이 하는 직접 복원과 같은 대입
+  check('B2FD-11a 롤백 뒤에는 초점이 자동으로 남음(보수적) · b2FocusNow null', mid === 'auto' && A.G('b2FocusUi') === 'auto' && A.G('b2FocusNow()') === null);
+  A.G("b2FocusUi = 'dungeon'; b2FocusAge = S.age");   // 반대 방향: 허용되지 않는 값이 남아 있는 상태(합성)
+  check('B2FD-11b 허용되지 않는 값이 남아도 가중치 직전 방어로 적용 안 됨', A.G('b2FocusNow()') === null);
 });
 
 test('B2FD-8 [합성] 가중치 계산 직전 방어(화면 맞추기 · setJob 검사를 거치지 않은 경우)', () => {
