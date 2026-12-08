@@ -1,0 +1,24 @@
+# 명령: node tests/b1b_seed_test.js
+# 환경: head=b4c5669 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T11:46:43Z
+PASS B1S2-1a 정수 · 앞뒤 공백
+PASS B1S2-1b 범위 밖 · 소수 · 음수 · 글자 · 빈 값 → null
+PASS B1S2-1c 시작 화면 시드 칸 · 결과 화면 시드 칸 각 1개
+PASS B1S2-1d B1b-2 코드는 Math.random 을 부르지 않음(대입만)
+PASS B1S2-2a 세 생애 모두 끝남
+PASS B1S2-2b 시드 777 두 번: S 전체 · 결과 화면 글 같음(시험 하네스 난수 시드 1 · 99 와 무관)
+PASS B1S2-2c 시드 778: 다른 생애
+PASS B1S2-2d 결과 화면 "이 생애의 시드: 777"
+PASS B1S2-2e 공유 카드 끝 줄 "시드: 777"
+PASS B1S2-2f 시드는 S 밖(S 에 seed 키 없음 · lineageSeed 와 별개)
+PASS B1S2-2g 시작 뒤 시드 칸 비움(다음 환생은 다시 무작위)
+PASS B1S2-3a 새 시드 = 32비트 정수 · 원래 난수원 호출 0
+PASS B1S2-3b 난수원이 시드 생성기로 바뀜(같은 시드 생성기와 첫 값 같음)
+PASS B1S2-3c crypto 있으면 crypto 값 사용
+PASS B1S2-4a Math.random 그대로 · 시드 칸 비어 있음 · 공유 카드에 시드 줄 없음
+PASS B1S2-4b 환생하기 뒤 startLife 를 직접 또 부른 생애(세대 다름): 시드 표시 없음
+PASS B1S2-5a 다시 태어나기 버튼 있음
+PASS B1S2-5b 다시 태어난 생애 = 처음 생애(S · 결과 글) · 시드 31337
+PASS B1S2-6a 성찰 카드 켬 / 끔: 생애가 다를 수 있음(이번 시드는 다름)
+PASS B1S2-6b 안내 문구에 "같은 화면 설정" 조건
+RESULT: PASS 20/20 (b1b_seed_test)
+# 종료 코드: 0
