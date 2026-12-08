@@ -349,3 +349,38 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 - 핵심 줄 A: `INFO 6A.1 첫머리 카드 nextYear {"age":20,"ui":"dungeon","now":"dungeon","draws":[],"rngA":0,"rngB":0,"S_A_eq_B":true}` → `INFO 6A.2 카드 처리 뒤 nextYear {"age":21,"ui":"auto","now":null,"draws":[{"age":21,"now":"dungeon"}],"rngA":5,"rngB":5}`
 - 핵심 줄 B: `INFO 6B.1 21세 추첨 자리 카드 nextYear {"age":21,"ui":"dungeon","now":"dungeon","draws":[],"rngA":4,"rngB":4}` → `INFO 6B.2 다음 nextYear {"age":22,"ui":"auto","now":null,"draws":[{"age":22,"ui":"dungeon","now":null}],"rngA":5,"rngB":5}`
 - (같은 내용이 b8629c0 실행 원본 falna_cases_b8629c0.log 에도 있다.)
+
+## 13. B2 4개 활성화 · 새 기준선 f02ca56(2026-12-08, 의도적 결과 변경)
+
+승인: 루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행"(ChatGPT QA1c 1차 통과 뒤). main 병합 PR 은 카드 내용대로 이 활성화분에 대한 ChatGPT 확인 뒤에 연다. 가족 3개(B2F_GATES)는 꺼진 채 유지. Codex: 미요청.
+
+### 13.1 변경
+- 게임 파일 변경은 script.js 한 줄: `const B2_GATES = { market: true, school: true, treatment: true, focus: true };`(같은 줄 주석). 치료 회복량 +15 · 자동 초점 가중치 없음 · 가족 3개 꺼짐은 그대로(f02ca56).
+- tests/lib_b2_gates.js: B2_OFF · b2GatePatch(현재 줄을 읽어 치환) — 꺼진 동작 · 활성화 전(875fb92) 비교용 끈 사본. lib_w2_gates.js 와 같은 방식.
+- 의도적 시험 변경(f02ca56): b2_gates B2G-1a 기본 켬 · B2G-2 끈 사본 · B2G-1d 신규(디스크 기본 구성: b2_ 사건 3개 · EVENT_AREA · 가족 3개 꺼짐 · 치료 +15), b2_gates_mutation BGM1 반대 방향(켬 → 끔), b2_focus_draw · b2_focus_browser 는 디스크 줄을 읽어 초점만 켠 격리 사본(시험 내용 불변), a34 · n3a · n3b 의 활성화 전 바이트 대조에 B2_OFF 추가, eventcond LK-11 · sync_2i §8 사건 86 → 89, p4 FA-T2e 오라리오 한정 사건 승인 목록에 b2_market · b2_school · b2_treatment 추가.
+- .github/long-run-extra.sh: b2s · b2t · b2a 외 변형은 B2 끔(활성화 전 측정과 같은 구성).
+- 새 시험 tests/b2_act_browser_test.js(bc85a37): 사본 패치 없이 디스크 기본 구성을 실제 Chromium 으로 열고, 시드 4 · 11 · 27 생애를 첫 선택지 클릭으로 끝까지 진행. p1_verify 55/56 등록.
+
+### 13.2 새 기준선 logs/baseline_main_f02ca56(c4bebe7)
+- 생성: git archive f02ca56 깨끗한 사본 2개(logs/v178_b2/act/mkbase.sh), 작성자 로컬 Linux 6.18.44 · Node v22.23.5, 2026-12-08T14:56:39Z ~ 15:14:30Z, run48k · digest10 exit 0.
+- 875fb92 와 비교: tr_20261104 · tr_777 다름(cmp), digest10 0/10 같음, 48k 32/32 파일 다름 — 모두 의도적 변경.
+- 교차 확인: 새 48k 16구성 lifeDigest 가 CI run 48050214715 measure (b2a) 작업 147428278464 의 B 열(875fb92 구성 + B2 4개 켠 사본)과 16/16 같다(logs/v178_b2/act/base_run/b2a_measure_147428278464_lifedigest.txt). 즉 활성화한 깨끗한 사본 = 검수받은 켠 사본 측정 구성.
+- 결과 변화(같은 b2a 측정, A = 875fb92 깨끗한 사본, B = B2 4개 켬, 48k): 종료 사유 hp 4,016 → 3,053(−963) · event 1,219 → 1,119(−100) · natural 42,765 → 43,828(+1,063). 사건 발생 생애 b2_market 2,223 · b2_school 2,395 · b2_treatment 6,373 · b2_borrow 0(가족 꺼짐). 생애 말 직업 adventurer −449 · retired +534 · merchant +62. 런타임 예외 0 · 불변식 16/16(양쪽). 원본 logs/v178_b2/act/base_run/measure_b2a_147428278464_job.log.
+- p1_verify: 05i_b2_byte_compare · 06i_digest10_strict_b2 추가(현재 판정 필수 비교). 예상 실패 목록 = 875fb92 의 역사적 18개 + 이번 변경으로 역사적 비교가 되는 6개(05e · 05f · 05h · 06e · 06f · 06h) = 24개(verify_after_creation/failed_steps.txt). CI 경로(linux-verify.yml 실패 목록 · 48k 해시, windows-verify.yml BL)를 f02ca56 로 바꿈.
+
+### 13.3 시험(작성자 로컬)
+- 첫 실행(작업 트리, 커밋 전) 69/81 — 실패 12개는 모두 관문 꺼짐 전제 · 활성화 전 대조 시험(원본 logs/v178_b2/act/units_first). 13.1 의 의도적 시험 변경 뒤 81/81(units_pre_commit).
+- 깨끗한 git worktree c4bebe7(dirty=0) 81/81: logs/v178_b2/act/units_c4bebe7(Chromium 158.0.8127.88: b2_focus_browser file 21/21 · inline 21/21, b2_reflect_browser file 4/4 · inline 4/4).
+- b2_act_browser_test(bc85a37 작업 트리, 게임 파일 = f02ca56): file 6/6 · inline 6/6(logs/v178_b2/act/browser/). [실제 화면 조작] 시드 4 · 11 · 27 생애 끝까지(종료 나이 74 · 33 · 84) 페이지 · 콘솔 오류 0, 초점 칸이 다음 추첨 나이 12 미만이면 꺼짐 · 12 이상이면 켜짐, 실제 진행 중 b2_treatment 표시 1회(시드 11, 22세). 시장 · 진학 사건은 이 세 생애에서 나오지 않았다(실제 빈도는 48k 측정 값).
+- 변이: b2_gates_mutation 16/16 · b2_focus_draw_mutation 6/6(판정기 대조 통과).
+
+### 13.4 CI
+- run 48091756503(https://github.com/tlMark/danmachi-life/actions/runs/48091756503): checkout c4bebe7e7b398e6321daa57e8ff65772482aa834, GitHub Actions ubuntu-24.04 · Node v22.23.4, run 결론 completed · success.
+  - run48k(147566966536) success: "48k: 기준선 f02ca56 와 32/32 같음" — 작성자 로컬에서 만든 새 기준선을 CI 가 다른 환경에서 재현(logs/v178_b2/act/run48k_c4bebe7_job.log).
+  - p1verify(147566967134) success(15:17:51Z ~ 17:34:30Z): `p1_verify exit=1`. 명령 자체는 역사적 비교 24건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(FAILED_STEPS 24, 등록 항목 140, 기록 실패 0, "판정: 기준선 실패 목록과 같음"). 새 필수 비교 05i_b2_byte_compare · 06i_digest10_strict_b2 는 등록 140개 안에 있고 실패 24개에 없다 → 통과(logs/v178_b2/act/p1verify_c4bebe7_job.log). 등록 140 = c4bebe7 기준(55/56 b2_act_browser 는 bc85a37 에서 등록, 이 run 에 없음).
+  - measure 9종 모두 success. 핵심(logs/v178_b2/act/ci_measure/):
+    - b2a(B2 4개 켬 · 가족 꺼짐) vs 깨끗한 사본: lifeDigest 16/16 같음 · 종료 사유 차이 0 → 디스크 기본값 = b2a 구성.
+    - w2(B2 끔 = 활성화 전 구성) vs 깨끗한 사본: 16/16 다름, 종료 사유 hp 3,053 → 4,016(+963) · event +100 · natural −1,063 = 13.2 의 활성화 효과를 반대 방향으로 정확히 재현.
+    - b2s(+ 가족 3개 켬) vs 깨끗한 사본: 16/16 다름, hp +1 · event +34 · natural −35. 가족 3개 활성화 측정(다음 단계)의 첫 자료. 가족 3개는 꺼진 채다.
+- 로컬과 CI 는 서로 다른 실행이다: 기준선 생성 · 단위 81/81 · b2_act_browser = 작성자 로컬(Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88), run48k · p1verify · measure = CI.
+- Codex: 미요청. Windows 실행: 미실행.
