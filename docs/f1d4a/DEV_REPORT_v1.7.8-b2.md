@@ -331,6 +331,7 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 
 - 서로 다른 실행: (가) CI run48k 의 48k 32/32 = GitHub Actions(ubuntu-24.04 · Node v22.23.4) · 1552c96. (나) CI p1verify = 같은 run · 같은 SHA. (다) 81/81 = **작성자 로컬** 깨끗한 git worktree 두 번 — b8629c0(시험 추가, logs/v178_b2/qa1c/units_final_b8629c0) · b4c5669(롤백 로그 시험 추가, logs/v178_b2/qa1c/units_final_b4c5669), Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88, dirty=0. 세 실행은 서로 다른 실행이다. b8629c0 · b4c5669 의 게임 파일은 8fad171 과 같다(`git diff 8fad171 <sha> -- script.js core data.js events.js index.html style.css` 빈 결과).
 - ea21c97(b8629c0 시험 포함) CI run 48050214715: checkout ea21c97282e3c82b08c0a7a4165142e0e0ea327e, run48k 작업(147421743622) success · "48k: 기준선 875fb92 와 32/32 같음"(logs/v178_b2/qa1c/run48k_ea21c97_job.log), measure 9종 success. p1verify 작업(147421743928)은 이 기록 시점(2026-12-08)에 실행 중 → 끝나면 이 줄 아래에 덧붙인다.
+  - (덧붙임 2026-12-08) p1verify 작업(147421743928) success(11:29:21Z ~ 13:27:39Z), checkout ea21c97282e3c82b08c0a7a4165142e0e0ea327e, `p1_verify exit=1`: 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(FAILED_STEPS 18, 등록 항목 138, 기록 실패 0). run 48050214715 결론 completed · success. 원본 logs/v178_b2/qa1c/p1verify_ea21c97_job.log.
 
 **2. 롤백 후 초점 방어 — 원본 logs/v178_b2/qa1c/rollback_cases_b4c5669.log**(b2_focus_draw_test B2FD-12, 실제 롤백 함수 takeRollbackSnapshot / restoreRollbackSnapshot 사용, 실패를 일으키는 사건 처리 자체는 합성. 초점 자동 지우기 코드는 추가하지 않음)
 

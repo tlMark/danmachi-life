@@ -24,7 +24,7 @@ Claude(주 개발자·통합 책임). 작업 브랜치 `claude/project-thread-e8
 4. 위 증거로 QA1c 보류 사유가 해소됐는지 판정.
 
 ## 요약
-QA1c 는 증거 요청이었고 게임 코드는 바뀌지 않았다. CI 1552c96 의 48k·p1verify 최종 결과, 롤백·팔나 원본 로그를 보고서 §12.6 에 넣었다. 추가 CI run 48050214715(ea21c97, b8629c0 시험 포함)은 run48k 32/32 success · measure 9종 success, p1verify 는 제출 시점에 실행 중(끝나면 보고서에 덧붙임).
+QA1c 는 증거 요청이었고 게임 코드는 바뀌지 않았다. CI 1552c96 의 48k·p1verify 최종 결과, 롤백·팔나 원본 로그를 보고서 §12.6 에 넣었다. 추가 CI run 48050214715(ea21c97, b8629c0 시험 포함)은 run48k 32/32 success · measure 9종 success, p1verify 도 success(역사적 18 · 신규 0 · 등록 138, 원본 logs/v178_b2/qa1c/p1verify_ea21c97_job.log).
 
 ## 실행 환경
 - CI: GitHub Actions ubuntu-24.04 · Node v22.23.4
