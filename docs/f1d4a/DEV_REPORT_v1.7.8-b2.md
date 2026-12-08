@@ -330,7 +330,7 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 | 10구성 lifeDigest · 875fb92 | 06h_digest10_strict_w2(digest10 10구성을 logs/baseline_main_875fb92/digest10.json 과 strict 비교)와 05h_w2_byte_compare(875fb92 기준선 로그 바이트 비교)는 등록 138개 안에 있고 실패 18개 목록에 없다 → 두 단계 exit 0 | 실패 18개는 모두 05·05a~p · 06·06a~p(875fb92 이전 기준선과의 역사적 비교). 단계별 원본 출력은 아티팩트 linux-verify-p1(ID 16168297906)에 있으나 이 세션은 아티팩트 내려받기가 프록시로 막혀 직접 첨부하지 못함 |
 
 - 서로 다른 실행: (가) CI run48k 의 48k 32/32 = GitHub Actions(ubuntu-24.04 · Node v22.23.4) · 1552c96. (나) CI p1verify = 같은 run · 같은 SHA. (다) 81/81 = **작성자 로컬** 깨끗한 git worktree 두 번 — b8629c0(시험 추가, logs/v178_b2/qa1c/units_final_b8629c0) · b4c5669(롤백 로그 시험 추가, logs/v178_b2/qa1c/units_final_b4c5669), Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88, dirty=0. 세 실행은 서로 다른 실행이다. b8629c0 · b4c5669 의 게임 파일은 8fad171 과 같다(`git diff 8fad171 <sha> -- script.js core data.js events.js index.html style.css` 빈 결과).
-- ea21c97(b8629c0 시험 포함) CI run 48050214715 은 이 기록 시점에 실행 중.
+- ea21c97(b8629c0 시험 포함) CI run 48050214715: checkout ea21c97282e3c82b08c0a7a4165142e0e0ea327e, run48k 작업(147421743622) success · "48k: 기준선 875fb92 와 32/32 같음"(logs/v178_b2/qa1c/run48k_ea21c97_job.log), measure 9종 success. p1verify 작업(147421743928)은 이 기록 시점(2026-12-08)에 실행 중 → 끝나면 이 줄 아래에 덧붙인다.
 
 **2. 롤백 후 초점 방어 — 원본 logs/v178_b2/qa1c/rollback_cases_b4c5669.log**(b2_focus_draw_test B2FD-12, 실제 롤백 함수 takeRollbackSnapshot / restoreRollbackSnapshot 사용, 실패를 일으키는 사건 처리 자체는 합성. 초점 자동 지우기 코드는 추가하지 않음)
 
