@@ -247,3 +247,40 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 - 관문 꺼짐 결과 불변(작성자 로컬): 시드 20261104 · 777 × 3,000 출력이 389b901 과 같음(logs/v178_b2/qa1b/neutral). CI(run 47951521395): 아래 줄에 덧붙인다.
 - 초점만 켠 사본(2fa58fc) 2시드 × 3,000 출력 = 관문 꺼짐과 바이트 동일(하네스는 언제나 자동 → 직접 선택 경로를 타지 않음). 켠 사본 48k 재측정은 미실행.
 - CI run48k(run 47951521395, be1c2be): "48k: 기준선 875fb92 와 32/32 같음"(logs/v178_b2/qa1b/run48k_2fa58fc_job.log). p1verify 는 작성 시점 실행 중.
+- CI p1verify(run 47951521395, be1c2be, 작업 147090549870): 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 136). 로그 logs/v178_b2/qa1b/p1verify_2fa58fc_job.log.
+
+## 12. ChatGPT B2 QA1b 재검수(1차 보류 · 차단 없음) 보완 — 추첨 경계 · 직업 변경(2026-12-08)
+
+- 대상: a484e3f → 8fad171(코드 · 시험) · 1552c96(CI 실행 표시). diff: logs/v178_b2/qa1c/diff_a484e3f_8fad171.patch.
+- 관문 모두 꺼짐 · 치료 +15(OFF) · 자동 초점 가중치 없음 · 기준선 875fb92 보존. 활성화 · 기준선 갱신 · main 병합 미실행. 초점 켠 사본 48k 재측정은 별도 계획(미실행).
+
+### 12.1 코드
+
+- setJob 의 `S.job = job;` 바로 뒤(같은 줄)에 b2FocusOnJobChange(): 허용되지 않게 된 초점(모험자→비모험자의 던전, 비모험자→모험자의 일)만 즉시 자동으로, 허용되는 초점은 유지, 화면 칸도 맞춤. 게임에서 S.job 을 쓰는 곳은 setJob 하나뿐(script.js · core 검색, startLife 의 초기 객체 제외).
+- 가중치 계산 직전 방어: 후보마다 부르는 b2FocusWeight → b2FocusNow → b2FocusValid 가 허용 목록 · 나이 범위를 다시 본다(읽기만). setJob 을 거치지 않은 직업 변경(합성)에서도 적용되지 않음을 시험(B2FD-8).
+
+### 12.2 추첨 경계 시험 tests/b2_focus_draw_test.js(40/40, Mock DOM · 같은 시드 사본 A(초점) / B(자동) 비교)
+
+| 경로 | 구분 | 확인 |
+|---|---|---|
+| 1 일반 추첨 | 실제 경로 | 21세 추첨에 수련 1회 · 후보 가중치 수련 표지 ×1.5 · 나머지 같음 · 그 뒤 자동 · 난수 A = B · S 차이는 뽑힌 사건 관련 키만 |
+| 2 사건 없음 | 합성 강제(추첨 결과를 none 으로) | 21세 적용 → 22세 추첨 자동 · 난수 A = B |
+| 3 재검사 실패 continue | 합성 강제(맵에 없는 후보 반환) · event_recheck_failed 진단 확인 | 21세 적용 → 22세 자동 · 난수 A = B |
+| 4 후속 선택 대기 | 실제 경로(pendingFollowup 합성) | 대기 중 추첨 없음 · 초점 유지 · S 그대로 · 난수 0 → 풀린 뒤 21세 1회 |
+| 5 성찰 카드 | 실제 경로(실제 reflectionDue · 15세) | 카드 단계 추첨 없음 · 유지 · S · 난수 A = B → 돌아온 뒤 같은 15세 1회 |
+| 6 팔나 수여 카드 | 합성 강제(falnaOfferReady · falnaOfferEvent 대체) | (가) 해 넘기기 전 카드: 유지 → 다음 21세 1회. (나) 그해 추첨 자리 카드(21세): 22세 추첨은 나이 범위 밖이라 자동 |
+| 직업 변경 | 합성 호출(setJob 직접) | 모험자→비모험자 던전 즉시 자동 · 비모험자→모험자 일 즉시 자동 · 수련 · 가족 · 휴식 유지 · S A = B · 난수 0 |
+| 11 → 12 | 실제 경로 | 11세 선택 → 12세 추첨 1회 · 그 뒤 자동. 10세에 넣은 값은 11세 추첨에서 자동 |
+
+- 변이 tests/b2_focus_draw_mutation.js 6/6 · 오류 0: DM1 추첨 뒤 초기화 빠짐 · DM2 setJob 검사 빠짐 · DM3 나이 범위 빠짐 · DM4 해 첫머리 초기화(잘못된 경계) · DM5 허용 초점까지 지움 · DM6 가중치 직전 허용 검사 빠짐.
+
+### 12.3 실제 Chromium(tests/b2_focus_browser_test.js, 21항목)
+
+- 명령 · 환경 · 종료 코드: logs/v178_b2/qa1c/b2_focus_browser_test_file.log · _inline.log 머리 · 끝 줄(명령 `node tests/b2_focus_browser_test.js` / `env BROWSER_LOAD=inline node tests/b2_focus_browser_test.js`, Chromium 158.0.8127.88 · Node v22.23.5 · Linux 6.18.44, 종료 코드 0). file:// 21/21 · inline 21/21.
+- 추가: B2FB-Q2 를 '11세 화면에서 고른 초점 → 12세 추첨에만'으로 고정(추첨마다 나이:초점 기록과 연결, 실제 진행). B2FB-Q6b~d [합성 호출] 게임의 setJob 을 직접 불러 renderStats 없이 즉시 자동 · 허용 유지 · 난수 0 — **실제 생애의 직업 변경 사건이 아님**.
+- 기존 B2FB-Q6 은 [합성 상태](S.job 직접 대입 + renderStats) — 실제 생애의 직업 변경 아님.
+
+### 12.4 전체 · 결과 불변
+
+- logs/v178_b2/qa1c/units_final_8fad171/: 1552c96(= 8fad171 + CI 표시) 깨끗한 트리 81/81 통과(기존 79 + b2_focus_draw_test · 변이).
+- 작성자 로컬: 관문 꺼짐 2시드 × 3,000 출력이 389b901 과 같음(logs/v178_b2/qa1c/neutral). CI(1552c96): 아래 줄에 덧붙인다.
