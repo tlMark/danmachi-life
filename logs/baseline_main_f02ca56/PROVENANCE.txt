@@ -1,0 +1,19 @@
+B2 4개 활성화 기준선 — f02ca56 (루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행". ChatGPT QA1c 1차 통과 2026-12-08, 차단 0)
+기준 커밋: f02ca56 (875fb92 구성 + B2_GATES market · school · treatment · focus = true). 가족 3개(B2F_GATES household · inheritance · orphan)는 꺼짐. 치료 회복량 +15(루카 2026-12-07), 자동 초점 = 가중치 없음(시뮬레이터 하네스는 항상 자동). 이후 커밋은 시험 · 기록 · p1_verify 항목 · CI 설정만 바꾼다(게임 파일 script.js · events.js · data.js · core/* · index.html · style.css · test_runner.js 는 f02ca56 과 같다).
+포함된 의도적 변경(모두 게임 고유 규칙, 원작 근거 아님): 시장 들르기 사건 b2_market(오라리오 거주 모험자) · 진학 결정 카드 b2_school(12세 오라리오 아이, 학구 → 신성문자 강의 +15%p) · 치료 결정 카드 b2_treatment(hp 40 이하, 치료원 → hp +15) · 올해의 초점(12세부터 그해 사건 가중치만, 능력치 · 레벨업 공식 불변). 사건 86 → 89.
+측정 결과(작성자 실행):
+  tr_20261104 · tr_777: 이전 기준선 875fb92 와 다르다(cmp).
+  digest10: 875fb92 와 0/10 같다(digest10_strict FAIL 10건 = 의도적 변경).
+  48k: 32개 파일 모두 875fb92 와 다르다. 16구성 lifeDigest 는 CI run 48050214715 measure (b2a) 작업(147428278464)의 B 열(= 875fb92 구성 + B2 4개 켠 사본) 16/16 과 같다 → 활성화한 깨끗한 사본 = 켠 사본 측정 구성.
+기존 기준선 logs/v178_f1 · baseline_main_f63c851 · 3859123 · 605fdf4 · 2a11d7f · 571ff95 · 8f94cc0 · 40a7c7a · 36813b5 · 3a502b8 · d938034 · 875fb92 는 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive f02ca56 | tar -x" 로 꺼낸 깨끗한 사본 두 개(tr · digest10 용, 48k 용)에서 실행(logs/v178_b2/act/mkbase.sh).
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, digest10 exit=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 다른 깨끗한 사본에서 MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js 로 만든 32개 산출물 해시와 16구성 lifeDigest(16구성 모두 exit=0)
+  실행 시각: 2026-12-08T14:56:39Z 시작, tr end=2026-12-08T15:00:30Z, digest10 exit=0 end=2026-12-08T15:09:59Z, run48k exit=0 end=2026-12-08T15:14:30Z
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44-fc-v1362, Ubuntu 24.04, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = 875fb92 기준선의 역사적 비교 실패 18개 + 이번 변경으로 새로 역사적 비교가 되는 6개(05e_c8 · 05f_w1 · 05h_w2 · 06e_c8 · 06f_w1 · 06h_w2, tr · digest10 이 3a502b8 · d938034 · 875fb92 와 달라짐) = 24개. 새 05i · 06i 는 통과 예상. 첫 CI p1_verify 결과로 확인한다(다르면 CI 가 실패로 끝난다).
+사용처: tests/p1_verify.sh 의 05i_b2_byte_compare(로그 바이트 비교), 06i_digest10_strict_b2(digest 엄격 대조). .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL). 05h · 06h 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).
