@@ -163,6 +163,37 @@ test('B2FD-11 [합성] 되돌리기(롤백)가 S.job 을 setJob 없이 되돌리
   check('B2FD-11b 허용되지 않는 값이 남아도 가중치 직전 방어로 적용 안 됨', A.G('b2FocusNow()') === null);
 });
 
+test('B2FD-12 [롤백 복원 함수 실제 사용 + 합성 주입] 롤백 뒤 초점 방어 — 원본 로그(INFO R…)', () => {
+  // 선택 처리 실패 때 쓰는 실제 함수 takeRollbackSnapshot / restoreRollbackSnapshot 을 시험이 직접 부른다(실패를 일으키는 사건 처리 자체는 합성).
+  const info = (tag, o) => console.log('INFO ' + tag + ' ' + J(o));
+  const st = T => ({ job: T.G('S.job'), ui: T.G('b2FocusUi'), focusAge: T.G('b2FocusAge'), now: T.G('b2FocusNow()') });
+  const cand = T => T.G(`(function () { const out = []; for (const e of EVENTS) { if (e.system) continue; const cs = eventCondSnapshot(e.cond); if (!cs.ok || !match(cs.snap, e) || visibleChoices(e).length === 0) continue; const t = b2FocusCat && b2FocusCat.get(e.id) ? [...b2FocusCat.get(e.id)] : []; out.push([e.id, b2FocusWeight(e), t.join('+')]); } return out; })()`);
+  const dunW = T => T.G("EVENTS.filter(e => (EVENT_AREA[e.id] || []).includes('dungeon')).map(e => b2FocusWeight(e))");
+  // R1: 모험자 · 수련(두 직업 모두 허용) → 거래 안 직업 상인 → 롤백으로 모험자 복원
+  { const { A } = pair({ age: 30, job: 'adventurer', focus: 'training' });
+    info('R1.0 롤백 직전', st(A)); A.G('globalThis.__rb = takeRollbackSnapshot(); setJob("merchant")'); info('R1.1 거래 안 setJob(merchant) 뒤', st(A));
+    const s0 = SS(A), c0 = A.calls(); A.G('restoreRollbackSnapshot(__rb)'); const r1 = st(A); info('R1.2 롤백 직후', { ...r1, rngRestore: A.calls() - c0 });
+    check('B2FD-12a R1 롤백 → 모험자 복원 · 허용되는 수련 유지 · b2FocusNow 수련', r1.job === 'adventurer' && r1.ui === 'training' && r1.now === 'training'); }
+  // R2: 모험자 · 던전 → 거래 안 상인(즉시 자동) → 롤백으로 모험자 복원: 초점은 자동으로 남음(초점은 S 밖이라 복원되지 않음)
+  { const { A } = pair({ age: 30, job: 'adventurer', focus: 'dungeon' });
+    info('R2.0 롤백 직전', st(A)); A.G('globalThis.__rb = takeRollbackSnapshot(); setJob("merchant")'); info('R2.1 거래 안 setJob(merchant) 뒤', st(A));
+    A.G('restoreRollbackSnapshot(__rb)'); const r2 = st(A); info('R2.2 롤백 직후', r2);
+    check('B2FD-12b R2 롤백 → 모험자 복원 · 초점은 자동으로 남음(보수적) · b2FocusNow null', r2.job === 'adventurer' && r2.ui === 'auto' && r2.now === null); }
+  // R3: 상인 · 일 → 롤백 직후 '복원된 직업에 허용되지 않는 UI 초점(던전)'이 남은 상태를 합성 주입 → 실제 가중치에 적용 안 됨
+  { const { A, B } = pair({ age: 30, job: 'merchant', focus: 'work' });
+    info('R3.0 롤백 직전', st(A)); A.G('globalThis.__rb = takeRollbackSnapshot(); setJob("adventurer")'); info('R3.1 거래 안 setJob(adventurer) 뒤', st(A));
+    A.G('restoreRollbackSnapshot(__rb)'); info('R3.2 롤백 직후', st(A));
+    A.G("b2FocusUi = 'dungeon'; b2FocusAge = S.age");   // [합성 주입] 남아 있는 UI 초점(복원된 상인에게 허용 안 됨)
+    const s0 = SS(A), c0 = A.calls(); const r3 = st(A), cw = cand(A), dw = dunW(A); const s1 = SS(A), c1 = A.calls();
+    info('R3.3 합성 주입 뒤(복원 직업 상인 · UI 던전)', { ...r3, candidates: cw.length, candWeights: [...new Set(cw.map(x => x[1]))], dungeonEventWeights: [...new Set(dw)], S_same: s0 === s1, rng: c1 - c0 });
+    check('B2FD-12c R3 복원 직업 상인 + UI 던전 남음 → b2FocusNow null', r3.job === 'merchant' && r3.ui === 'dungeon' && r3.now === null, r3);
+    check('B2FD-12d R3 다음 추첨 후보(실제 조건 통과 사건) b2FocusWeight 모두 1 · 던전 사건 가중치도 1(×1.5 아님)', cw.length > 0 && cw.every(x => x[1] === 1) && dw.length > 0 && dw.every(x => x === 1), { n: cw.length, dw: [...new Set(dw)] });
+    check('B2FD-12e R3 판정 · 가중치 계산: S 그대로 · Math.random 0', s0 === s1 && c1 === c0);
+    B.G('globalThis.__rb = takeRollbackSnapshot(); setJob("adventurer"); restoreRollbackSnapshot(__rb)');
+    const r = step(A, B, 'nextYear()'); const L = log(A); info('R3.4 다음 nextYear', { ...st(A), draws: L.map(x => ({ age: x.age, ui: x.ui, now: x.now })), rngA: r.ra, rngB: r.rb });
+    check('B2FD-12f R3 다음 실제 추첨: 초점 적용 없음(now null) · 난수 A = B(B = 같은 과정, 주입 없음)', L.length >= 1 && L.every(x => x.now === null) && r.ra === r.rb, { L, r }); }
+});
+
 test('B2FD-8 [합성] 가중치 계산 직전 방어(화면 맞추기 · setJob 검사를 거치지 않은 경우)', () => {
   const { A } = pair({ age: 20, job: 'adventurer', focus: 'dungeon' });
   A.G("S.job = 'farmer'");   // setJob 을 거치지 않고 직접 바꿈(방어 확인용 합성)
