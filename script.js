@@ -1282,7 +1282,7 @@ function recordTalentSign(age) {
 }
 
 function renderStats() {
-    const ageLabel = S.phase + 2 <= S.age ? `${S.age}<small> (체감 ${S.phase})</small>` : S.age;
+    b2FocusRefresh(); const ageLabel = S.phase + 2 <= S.age ? `${S.age}<small> (체감 ${S.phase})</small>` : S.age;
     $('stats').innerHTML = [['나이', ageLabel], ['체력', Math.round(S.hp)], ['레벨', levelLabel()], ['인연', S.bond], ['발리스', S.valis]]
         .map(([n, v]) => `<div>${n}<b>${v}</b></div>`).join('');
     $('abil').innerHTML = hasFalna() ? ABIL.map(([k, n]) => `<div>${n}<b>${S.abil[k]} ${rankOf(S.abil[k])}</b></div>`).join('') : '';
@@ -1727,7 +1727,7 @@ function recordService(kind) {
 }
 
 function startLife() {
-    progressHalted = false; lifeGen += 1; reflectionUiLifeGen = reflectionUiNext ? lifeGen : 0; reflectionUiNext = false; reflectionResume = null;   // F1D4A N4B: 시작 화면 버튼으로 연 생애만 성찰 카드 대상(D-N4B r2 §1)
+    b2FocusReset(); progressHalted = false; lifeGen += 1; reflectionUiLifeGen = reflectionUiNext ? lifeGen : 0; reflectionUiNext = false; reflectionResume = null;   // F1D4A N4B: 시작 화면 버튼으로 연 생애만 성찰 카드 대상(D-N4B r2 §1)
     lastRollbackFailure = null; rollbackFailureUnrecorded = false; lastRollbackReport = null; clearAutoTimers();   // 새 게임: 정지 해제는 여기서만. 이전 생애의 자동 진행 타이머는 세대 불일치로 무효
     // v1.7.8-2i(U3): 깊이는 검사만 하고 바꾸지 않는다(모듈 로드 시 1회 0).
     if (syncDepth !== 0) syncInvariantLog.push({ kind: 'sync_depth_nonzero_at_life_start', value: syncDepth });
@@ -2047,7 +2047,7 @@ function nextYear() {
             yearCondSnaps.set(e, cs.snap);   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다
             return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩: 보이는 선택지 0개 사건은 추첨 전에 제외
         }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });
-        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w');
+        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // B2 QA1b: 초점은 그해 추첨 1번에만 쓰고 자동으로 돌린다(S · 난수 0)
         if (!e.none) {
             // E-1.2 ⑫: 표시 전 재검사(정상 흐름에서는 ⑩ 과 같은 결과). 실패하면 진단을 남기고 "사건 없음"과 똑같이 처리한다.
             const recSnap = eventCondSnapByCand.get(e);   // LUCK-12: ⑩ 에서 만든 같은 스냅숏을 다시 쓴다(원본 e.cond 를 다시 읽지 않음). 없으면 fail-closed
@@ -3205,7 +3205,7 @@ const B2_DATA = Object.freeze({
     focusLabel: Object.freeze({ auto: '자동', training: '수련', work: '일', family: '가족', rest: '휴식', dungeon: '던전' }),
 });
 const B2_ABILITY_FX = Object.freeze(['power', 'strength', 'endurance', 'dexterity', 'agility', 'magic']);
-let b2Applied = false, b2FocusCat = null, b2FocusUi = 'auto', b2FocusSelect = null;   // 모두 S 밖. b2FocusUi = 화면 선택(하네스는 언제나 auto)
+let b2Applied = false, b2FocusCat = null, b2FocusUi = 'auto', b2FocusSelect = null, b2FocusAge = null;   // b2FocusAge = 고른 때의 나이(S 밖, QA1b 연도 범위)   // 모두 S 밖. b2FocusUi = 화면 선택(하네스는 언제나 auto)
 function b2EventFx(e) { const out = []; for (const c of (e && e.choices) || []) { if (c.fx) out.push(c.fx); if (c.chance) { if (c.chance.ok && c.chance.ok.fx) out.push(c.chance.ok.fx); if (c.chance.fail && c.chance.fail.fx) out.push(c.chance.fail.fx); } } return out; }
 function b2FocusCategories() {   // 사건 → 초점 분류(게임 고유). 관문을 켤 때 한 번 만든다
     const m = new Map();
@@ -3246,7 +3246,7 @@ function b2FocusAuto() {   // 자동 초점 = 가중치 보정 없음(루카 202
 }
 function b2FocusNow() {   // 올해 초점. 관문 꺼짐 · 12세 전 = null
     if (!B2_GATES.focus || !S || !Number.isInteger(S.age) || S.age < B2_DATA.focusFrom) return null;
-    return b2FocusUi !== 'auto' && B2_DATA.focusList.includes(b2FocusUi) ? b2FocusUi : b2FocusAuto();
+    return b2FocusUi !== 'auto' && B2_DATA.focusList.includes(b2FocusUi) && b2FocusValid() ? b2FocusUi : b2FocusAuto();   // QA1b: 그해 · 직업별 허용만
 }
 function b2FocusWeight(e) {   // 사건 가중치 배율. 관문 꺼짐이면 언제나 1(곱해도 값 그대로)
     try {
@@ -3262,7 +3262,7 @@ if (B2_GATES.focus && typeof document !== 'undefined') {   // 초점 선택 칸(
         const lab = document.createElement('label'); lab.className = 'auto b2-focus'; lab.textContent = '올해의 초점 ';
         const sel = document.createElement('select'); sel.id = 'b2-focus';
         for (const k of B2_DATA.focusList) { const o = document.createElement('option'); o.value = k; o.textContent = B2_DATA.focusLabel[k]; sel.appendChild(o); }
-        sel.addEventListener('change', () => { b2FocusUi = B2_DATA.focusList.includes(sel.value) ? sel.value : 'auto'; });
+        sel.addEventListener('change', () => { b2FocusUi = B2_DATA.focusList.includes(sel.value) ? sel.value : 'auto'; b2FocusAge = b2FocusUi !== 'auto' && S && Number.isInteger(S.age) ? S.age : null; b2FocusRefresh(); });
         lab.appendChild(sel); if (host) host.appendChild(lab); b2FocusSelect = sel;
     } catch (_) {}
 }
@@ -3360,3 +3360,28 @@ function b2fGuardianWeight(e) {   // OR-3: 신이 거둔 아이(성인 전) → 
         return b2fRecruitIds.has(e.id) ? B2F_DATA.recruitMul : 1;
     } catch (_) { return 1; }
 }
+
+// ── B2 QA1b 올해의 초점 연도 · 생애 범위 · 직업별 선택지(ChatGPT B2 재검수 2026-12-07 수정 요청, D-B2_REQUEST_r1 B2-4) ──
+// 화면에서 고른 초점은 '다음 추첨 1번(= 다가오는 그해)'에만 쓰고, 추첨 직후 자동으로 돌린다. 나이가 고른 때 + 1 을 넘으면(사건 없이 해가 지난 경우 포함) 쓰지 않는다.
+// 같은 해 안의 흐름(후속 선택 대기 · 재개, 성찰 카드, 팔나 수여 카드)은 추첨 전에 돌아오므로 초점을 지우지 않는다. 새 생애(startLife)는 자동으로 초기화한다.
+// 선택 칸은 다가오는 해의 나이가 12세 이상일 때(지금 나이 11세 이상) 켜진다. 직업별 선택지: 비모험자 자동 · 수련 · 일 · 가족 · 휴식 / 모험자 자동 · 던전 · 수련 · 휴식 · 가족.
+// 모두 S 밖 변수만 쓰고 난수를 부르지 않는다. 관문이 꺼지면 선택 칸이 없고 b2FocusUi 는 언제나 'auto' → 결과 불변.
+const B2_FOCUS_ALLOWED = Object.freeze({ adventurer: Object.freeze(['auto', 'dungeon', 'training', 'rest', 'family']), other: Object.freeze(['auto', 'training', 'work', 'family', 'rest']) });
+function b2FocusAllowed() { return S && S.job === 'adventurer' ? B2_FOCUS_ALLOWED.adventurer : B2_FOCUS_ALLOWED.other; }
+function b2FocusValid() {   // 읽기만(S · 모듈 변수 불변)
+    if (!S || b2FocusUi === 'auto' || !Number.isInteger(b2FocusAge) || !Number.isInteger(S.age)) return false;
+    return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);
+}
+function b2FocusReset() { b2FocusUi = 'auto'; b2FocusAge = null; if (b2FocusSelect) { try { b2FocusSelect.value = 'auto'; } catch (_) {} } }
+function b2FocusAfterDraw() { if (b2FocusUi !== 'auto' || b2FocusAge !== null) b2FocusReset(); b2FocusRefresh(); }
+function b2FocusRefresh() {   // 화면 칸 맞추기: 직업별 선택지 · 켜짐 여부 · 허용되지 않거나 지난 선택은 자동으로
+    const sel = b2FocusSelect; if (!sel || typeof document === 'undefined') return;
+    try {
+        const allowed = S ? b2FocusAllowed() : B2_FOCUS_ALLOWED.other, enabled = !!S && Number.isInteger(S.age) && S.age + 1 >= B2_DATA.focusFrom;
+        if (b2FocusUi !== 'auto' && (!enabled || !allowed.includes(b2FocusUi) || !b2FocusValid())) { b2FocusUi = 'auto'; b2FocusAge = null; }
+        const have = [...sel.options].map(o => o.value).join(',');
+        if (have !== allowed.join(',')) { sel.innerHTML = ''; for (const k of allowed) { const o = document.createElement('option'); o.value = k; o.textContent = B2_DATA.focusLabel[k]; sel.appendChild(o); } }
+        sel.value = b2FocusUi; sel.disabled = !enabled;
+    } catch (_) {}
+}
+if (b2FocusSelect) b2FocusRefresh();

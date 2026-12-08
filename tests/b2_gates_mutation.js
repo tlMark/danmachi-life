@@ -14,6 +14,10 @@ const MUT = [
   ['BGM9 관문 키 검사 빠짐', 'b2_gates_test', 'script.js', "if (!['market', 'school', 'treatment', 'focus'].includes(k) || typeof G[k] !== 'boolean') throw", "if (false) throw", ['B2G-3']],
   ['BGM11 자동 초점이 예전 규칙(모험자 자동 던전)', 'b2_gates_test', 'script.js', "function b2FocusAuto() {   // 자동 초점 = 가중치 보정 없음(루카 2026-12-07 B2-C: 직접 고른 초점만 가중치 적용. 예전 '모험자 자동 던전' 규칙 제거)\n    return null;", "function b2FocusAuto() {\n    if (S.job === 'adventurer' && S.age < 50) return 'dungeon'; return null;", ['B2G-6c2']],
   ['BGM12 치료 회복량 +25 로 되돌림', 'b2_gates_test', 'script.js', "fx: { valis: -1500, hp: 15 } },", "fx: { valis: -1500, hp: 25 } },", ['B2G-5j']],
+  ['BGM13 추첨 뒤 초점 초기화 빠짐', 'b2_gates_test', 'script.js', "function b2FocusAfterDraw() { if (b2FocusUi !== 'auto' || b2FocusAge !== null) b2FocusReset();", "function b2FocusAfterDraw() { if (false) b2FocusReset();", ['B2G-8c']],
+  ['BGM14 새 생애 초점 초기화 빠짐', 'b2_gates_test', 'script.js', "b2FocusReset(); progressHalted = false;", "progressHalted = false;", ['B2G-8d']],
+  ['BGM15 초점 나이 범위 검사 빠짐', 'b2_gates_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return b2FocusAllowed().includes(b2FocusUi);", ['B2G-8b']],
+  ['BGM16 직업별 허용 검사 빠짐', 'b2_gates_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return S.age <= b2FocusAge + 1;", ['B2G-8g', 'B2G-8h']],
   ['BGM10 진학 나이 12~13', 'b2_gates_test', 'script.js', "cond: { cage: [12, 12], job: ['child'], locationIn: ['orario'] }", "cond: { cage: [12, 13], job: ['child'], locationIn: ['orario'] }", ['B2G-5c']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

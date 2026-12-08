@@ -27,7 +27,7 @@ test('B2G-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 2곳 · 난수 없
 test('B2G-2 [합성] 꺼짐: 사건 · 화면 · 보정 모두 그대로', () => {
   const T = makeCtx(); life(T, { age: 20, region: 'orario' });
   check('B2G-2a EVENTS 에 b2_ 사건 없음', !ids(T).some(x => /^b2_/.test(x)));
-  T.G("b2FocusUi = 'dungeon'"); check('B2G-2b 초점 칸 없음 · 직접 고른 값이 있어도 초점 null · 가중치 배율 1', T.G('b2FocusSelect') === null && T.G('b2FocusNow()') === null && T.G("EVENTS.every(e => b2FocusWeight(e) === 1)") === true); T.G("b2FocusUi = 'auto'");
+  T.G("b2FocusUi = 'dungeon'; b2FocusAge = S.age"); check('B2G-2b 초점 칸 없음 · 직접 고른 값이 있어도 초점 null · 가중치 배율 1', T.G('b2FocusSelect') === null && T.G('b2FocusNow()') === null && T.G("EVENTS.every(e => b2FocusWeight(e) === 1)") === true); T.G("b2FocusUi = 'auto'");
   T.G("S.flags.push('b2_academy'); S.currentEventId = 'theology'");
   check('B2G-2c 학구 표지가 있어도 확률 보정 0', T.G("b2ChanceBonus(EVENTS.find(e => e.id === 'theology').choices[0].chance)") === 0);
 });
@@ -72,21 +72,38 @@ test('B2G-5 [합성 · 켠 사본] 진학 · 치료 결정 카드(B2-2 #5)', () 
 test('B2G-6 [합성 · 켠 사본] 올해의 초점(B2-4 #4): 사건 가중치만', () => {
   const T = makeCtx({ patch: gate({ focus: true }) });
   check('B2G-6a 사건 목록은 그대로(초점은 사건을 더하지 않음) · 초점 칸 있음', !ids(T).some(x => /^b2_/.test(x)) && T.G('!!b2FocusSelect && b2FocusSelect.id') === 'b2-focus');
-  life(T, { age: 11, job: 'child' }); T.G("b2FocusUi = 'training'"); check('B2G-6b 11세 → 직접 골라도 초점 없음(배율 1)', T.G('b2FocusNow()') === null && T.G('EVENTS.every(e => b2FocusWeight(e) === 1)')); T.G("b2FocusUi = 'auto'");
+  life(T, { age: 11, job: 'child' }); T.G("b2FocusUi = 'training'; b2FocusAge = S.age"); check('B2G-6b 11세 → 직접 골라도 초점 없음(배율 1)', T.G('b2FocusNow()') === null && T.G('EVENTS.every(e => b2FocusWeight(e) === 1)')); T.G("b2FocusUi = 'auto'");
   T.G('S.age = 12'); check('B2G-6c 12세 아이 자동 = 가중치 없음(초점 null · 모든 배율 1, B2-C)', T.G('b2FocusNow()') === null && T.G('EVENTS.every(e => b2FocusWeight(e) === 1)'));
   life(T, { age: 20 }); const c0 = T.calls();
   const dun = T.G("EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')).id"), surf = T.G("EVENTS.find(e => !b2FocusCat.get(e.id).size).id");
   check('B2G-6c2 20세 모험자 자동 = 던전 자동 선택 없음(초점 null · 던전 사건 ×1)', T.G('b2FocusNow()') === null && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1);
-  T.G("b2FocusUi = 'dungeon'");
+  T.G("b2FocusUi = 'dungeon'; b2FocusAge = S.age");
   check('B2G-6d 20세 모험자 직접 던전 → 던전 사건 ×1.5 · 무관 사건 ×1 · 난수 0', T.G('b2FocusNow()') === 'dungeon' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1.5 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(surf)}))`) === 1 && T.calls() === c0, { dun, surf });
-  T.G("b2FocusUi = 'rest'; S.age = 65"); check('B2G-6e 직접 휴식 → 던전 사건 ×0.7 · 무관 사건 ×1', T.G('b2FocusNow()') === 'rest' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 0.7 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(surf)}))`) === 1);
+  T.G("S.age = 65; b2FocusUi = 'rest'; b2FocusAge = S.age"); check('B2G-6e 직접 휴식 → 던전 사건 ×0.7 · 무관 사건 ×1', T.G('b2FocusNow()') === 'rest' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 0.7 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(surf)}))`) === 1);
   T.G("b2FocusUi = 'auto'"); check('B2G-6e2 65세 자동 = 휴식 자동 선택 없음(던전 사건 ×1)', T.G('b2FocusNow()') === null && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1);
-  T.G('S.age = 30'); const sel = T.el('b2-focus'); sel.value = 'family'; sel.dispatchEvent ? sel.dispatchEvent({ type: 'change' }) : null; T.G("b2FocusUi = 'family'");
+  T.G('S.age = 30'); const sel = T.el('b2-focus'); sel.value = 'family'; sel.dispatchEvent ? sel.dispatchEvent({ type: 'change' }) : null; T.G("b2FocusUi = 'family'; b2FocusAge = S.age");
   const fam = T.G("(EVENTS.find(e => b2FocusCat.get(e.id).has('family')) || {}).id");
   check('B2G-6f 화면에서 가족 고르면 가족 사건 ×1.5 · 던전 ×1', T.G('b2FocusNow()') === 'family' && !!fam && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(fam)}))`) === 1.5 && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1, fam);
   T.G("b2FocusUi = 'dungeon'; S.job = 'farmer'");
   check('B2G-6g 비모험자가 던전을 골라도 던전 사건 자격은 그대로 없음(가중치만 바뀜)', T.G(`match(EVENTS.find(e => e.id === ${J(dun)}).cond || {}, EVENTS.find(e => e.id === ${J(dun)}))`) === false);
   check('B2G-6h 분류: 던전 사건은 수련 · 일 표지 없음', T.G("[...b2FocusCat.entries()].every(([id, t]) => !t.has('dungeon') || (!t.has('training') && !t.has('work')))") === true);
+});
+
+test('B2G-8 [합성 · 켠 사본] QA1b 초점 연도 · 생애 범위 · 직업별 선택지', () => {
+  const T = makeCtx({ patch: gate({ focus: true }) });
+  life(T, { age: 20 }); const c0 = T.calls();
+  const dun = T.G("EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')).id");
+  T.G("b2FocusUi = 'dungeon'; b2FocusAge = 20; S.age = 21");
+  check('B2G-8a 20세에 고른 초점은 21세 추첨에 적용', T.G('b2FocusNow()') === 'dungeon' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1.5);
+  T.G('S.age = 22'); check('B2G-8b 사건 없이 해가 더 지나 22세 → 적용 안 함(자동)', T.G('b2FocusNow()') === null);
+  T.G("S.age = 21; b2FocusAfterDraw()"); check('B2G-8c 추첨 직후 자동으로 돌림(b2FocusUi auto · 나이 null)', T.G('b2FocusUi') === 'auto' && T.G('b2FocusAge') === null && T.G('b2FocusNow()') === null);
+  const cA = T.calls(); T.G("b2FocusUi = 'rest'; b2FocusAge = S.age; globalThis.__sel = b2FocusSelect; b2FocusSelect = null; globalThis.__ad = b2FocusAfterDraw; b2FocusAfterDraw = function () {}; startLife(); b2FocusAfterDraw = globalThis.__ad; b2FocusSelect = globalThis.__sel"); check('B2G-8d 새 생애(startLife) → 자동 초기화(화면 칸 맞추기와 별개로 startLife 자신이 초기화)', T.G('b2FocusUi') === 'auto' && T.G('b2FocusAge') === null);
+  life(T, { age: 20 }); const c1 = T.calls();
+  check('B2G-8e 직업별 선택지: 모험자 자동 · 던전 · 수련 · 휴식 · 가족', T.G('b2FocusAllowed().join()') === 'auto,dungeon,training,rest,family');
+  T.G("S.job = 'farmer'"); check('B2G-8f 비모험자 자동 · 수련 · 일 · 가족 · 휴식', T.G('b2FocusAllowed().join()') === 'auto,training,work,family,rest');
+  T.G("b2FocusUi = 'dungeon'; b2FocusAge = S.age"); check('B2G-8g 비모험자에게 허용되지 않은 던전 → 적용 안 함', T.G('b2FocusNow()') === null);
+  T.G("S.job = 'adventurer'; b2FocusUi = 'work'; b2FocusAge = S.age"); check('B2G-8h 모험자에게 허용되지 않은 일 → 적용 안 함', T.G('b2FocusNow()') === null);
+  check('B2G-8i 초점 판정 · 초기화 · 허용 검사에서 난수 0(생애 시작 제외)', T.calls() === c1 && cA === c0, { c0, cA, c1 });
 });
 
 test('B2G-7 [합성 · 켠 사본] 모두 켬: 사건 3개 · 중복 없음 · 사건 검증 통과', () => {

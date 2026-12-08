@@ -29,7 +29,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   const dir = makeCopy();
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} copy=${dir}`);
-  const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
+  let page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
   if (LOAD === 'inline') await page.setContent(inlineHtml(dir), { waitUntil: 'load' }); else await page.goto('file://' + dir + '/index.html');
@@ -38,22 +38,23 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   await page.fill('#life-seed', '4');
   await page.click('#btn-start');   // [실제 화면 조작] 환생하기
   await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0, null, { timeout: 60000 });
-  // 1. 표시
+  // 1. 표시 — QA1b 뒤로는 0세 화면에서 칸이 꺼져 있으므로 [합성 상태] 15세 비모험자를 넣고 화면을 다시 그린다
+  await page.evaluate(() => { S.age = 15; S.job = 'farmer'; renderStats(); });
   const vis = await page.locator('#b2-focus').isVisible();
   const opts = await page.evaluate(() => [...document.querySelectorAll('#b2-focus option')].map(o => o.value + ':' + o.textContent));
-  check(`B2FB-1 [실제 화면 · ${LOAD}] 초점 선택 상자 보임 · 선택지 6개(자동 · 수련 · 일 · 가족 · 휴식 · 던전) · 기본 자동`, vis && opts.join(',') === 'auto:자동,training:수련,work:일,family:가족,rest:휴식,dungeon:던전' && (await page.inputValue('#b2-focus')) === 'auto', { vis, opts });
+  check(`B2FB-1 [실제 화면 + 합성 상태 · ${LOAD}] 초점 선택 상자 보임 · 비모험자 선택지 5개(자동 · 수련 · 일 · 가족 · 휴식) · 기본 자동`, vis && opts.join(',') === 'auto:자동,training:수련,work:일,family:가족,rest:휴식' && (await page.inputValue('#b2-focus')) === 'auto', { vis, opts });
   // 2. 선택 변경 → b2FocusUi (실제 selectOption 은 change 이벤트를 낸다)
   const seen = [];
-  for (const v of ['training', 'work', 'family', 'rest', 'dungeon', 'auto']) { await page.selectOption('#b2-focus', v); seen.push(await page.evaluate(() => b2FocusUi)); }
-  check(`B2FB-2 [실제 화면 조작 · ${LOAD}] 선택을 바꾸면 b2FocusUi 가 그 값`, seen.join(',') === 'training,work,family,rest,dungeon,auto', seen);
+  for (const v of ['training', 'work', 'family', 'rest', 'auto']) { await page.selectOption('#b2-focus', v); seen.push(await page.evaluate(() => b2FocusUi)); }
+  check(`B2FB-2 [실제 화면 조작 · ${LOAD}] 선택을 바꾸면 b2FocusUi 가 그 값`, seen.join(',') === 'training,work,family,rest,auto', seen);
   // 5. 선택 변경 전후 S 불변 · 난수 호출 0 (Math.random 호출 수를 세는 감시를 씌운 뒤 실제 selectOption)
   await page.evaluate(() => { window.__rc = 0; const r = Math.random; Math.random = function () { window.__rc++; return r.apply(this, arguments); }; window.__S0 = JSON.stringify(S); });
   // 자동 진행 타이머가 없도록 자동 결정은 켜지 않는다(첫 선택지 화면에서 멈춰 있음)
-  for (const v of ['rest', 'dungeon', 'family', 'auto', 'training']) await page.selectOption('#b2-focus', v);
+  for (const v of ['rest', 'work', 'family', 'auto', 'training']) await page.selectOption('#b2-focus', v);
   const st = await page.evaluate(() => ({ same: JSON.stringify(S) === window.__S0, rc: window.__rc, inS: Object.keys(S).filter(k => /focus/i.test(k)) }));
   check(`B2FB-5 [실제 화면 조작 · ${LOAD}] 선택 5회 변경 전후 S 같음 · S 에 초점 필드 없음 · Math.random 호출 0`, st.same && st.rc === 0 && st.inS.length === 0, st);
   // 3. 휴식 → 던전 사건 ×0.7 ([합성 상태] 20세 모험자)
-  await page.evaluate(() => { S.age = 20; S.job = 'adventurer'; });
+  await page.evaluate(() => { S.age = 20; S.job = 'adventurer'; renderStats(); });
   await page.selectOption('#b2-focus', 'rest');
   const w = await page.evaluate(() => { const dun = EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')); const surf = EVENTS.find(e => !b2FocusCat.get(e.id).size); return { dun: dun.id, surf: surf.id, now: b2FocusNow(), wd: b2FocusWeight(dun), ws: b2FocusWeight(surf) }; });
   check(`B2FB-3 [실제 화면 조작 + 합성 상태 · ${LOAD}] 휴식 선택 → 던전 사건 가중치 ×0.7 · 무관 사건 ×1`, w.now === 'rest' && w.wd === 0.7 && w.ws === 1, w);
@@ -61,10 +62,77 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   const wa = await page.evaluate(() => { const dun = EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { now: b2FocusNow(), wd: b2FocusWeight(dun) }; });
   check(`B2FB-3b [실제 화면 조작 + 합성 상태 · ${LOAD}] 자동 → 20세 모험자도 초점 없음 · 던전 사건 ×1(B2-C)`, wa.now === null && wa.wd === 1, wa);
   // 4. 비모험자가 던전 선택 → 던전 사건 자격은 기존 조건 그대로 없음
-  await page.evaluate(() => { S.job = 'farmer'; });
+  await page.evaluate(() => { S.job = 'farmer'; renderStats(); });
+  const el = await page.evaluate(() => { const ds = EVENTS.filter(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { n: ds.length, eligible: ds.filter(e => match(e.cond || {}, e)).map(e => e.id), hasOpt: [...document.querySelectorAll('#b2-focus option')].some(o => o.value === 'dungeon'), now: b2FocusNow(), w: b2FocusWeight(ds[0]) }; });
+  check(`B2FB-4 [실제 화면 조작 + 합성 상태 · ${LOAD}] 비모험자 → 던전 선택지 없음 · 던전 사건 자격 0개 · 초점 없음`, el.n > 0 && el.eligible.length === 0 && !el.hasOpt && el.now === null && el.w === 1, el);
+  // ── QA1b(ChatGPT B2 재검수 2026-12-07): 연도 · 생애 범위 · 직업별 선택지 ──
+  // 새 생애를 시드 4로 실제로 시작 — 새 페이지를 연다(위 합성 상태를 버림. inline 은 같은 창에 다시 쓰면 전역 선언이 겹치므로 새 페이지가 필요)
+  page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
+  if (LOAD === 'inline') await page.setContent(inlineHtml(dir), { waitUntil: 'load' }); else await page.goto('file://' + dir + '/index.html');
+  await page.evaluate(() => {   // 감시: 사건 추첨 때마다 (나이, 초점) 기록 · Math.random 호출 수 (S 밖)
+    window.__draws = []; const w = b2FocusWeight; window.b2FocusWeight = function (e) { const r = w(e); const k = S.age + ':' + b2FocusNow(); if (window.__draws[window.__draws.length - 1] !== k) window.__draws.push(k); return r; };
+    window.__rc = 0; const r = Math.random; Math.random = function () { window.__rc++; return r.apply(this, arguments); };
+  });
+  await page.fill('#life-seed', '4'); await page.click('#btn-start');
+  await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0, null, { timeout: 60000 });
+  const clickFirst = async () => {   // 첫 버튼을 실제로 누르고, 새 버튼이 뜨거나 결과 화면이 될 때까지 기다린다
+    await page.evaluate(() => document.querySelectorAll('#choices button').forEach(b => b.setAttribute('data-old', '1')));
+    await page.locator('#choices button').first().click();
+    await page.waitForFunction(() => [...document.querySelectorAll('#choices button')].some(b => !b.hasAttribute('data-old')) || document.getElementById('screen-result').classList.contains('active'), null, { timeout: 60000 });
+  };
+  // QA1b-1 [실제 진행] 11세 전에는 꺼짐, 지금 나이 11세(다가오는 해 12세)부터 켜짐
+  const seenAges = [];
+  for (let i = 0; i < 40; i++) {
+    const st = await page.evaluate(() => ({ age: S.age, dis: document.getElementById('b2-focus').disabled, job: S.job, res: document.getElementById('screen-result').classList.contains('active') }));
+    if (st.res) break; seenAges.push(st);
+    if (st.age >= 11) break;
+    await clickFirst();
+  }
+  const last = seenAges[seenAges.length - 1] || {};
+  check(`B2FB-Q1 [실제 진행 · ${LOAD}] 10세 이하 화면에서는 초점 칸 꺼짐 · 11세(다가오는 12세) 화면에서 켜짐`, seenAges.filter(x => x.age <= 10).every(x => x.dis) && last.age >= 11 && last.dis === false, seenAges);
+  // QA1b-5 [실제 진행] 비모험자(아이) 선택지
+  const optsChild = await page.evaluate(() => [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join());
+  check(`B2FB-Q5a [실제 진행 · ${LOAD}] 비모험자 선택지 = 자동 · 수련 · 일 · 가족 · 휴식(던전 없음)`, optsChild === 'auto,training,work,family,rest' && last.job !== 'adventurer', { optsChild, job: last.job });
+  // QA1b-2 · 3 [실제 화면 조작 + 실제 진행] 고른 초점은 다가오는 해 추첨에만, 그 뒤 자동
+  const S0 = await page.evaluate(() => JSON.stringify(S)), rc0 = await page.evaluate(() => window.__rc);
+  await page.selectOption('#b2-focus', 'training');
+  const afterSel = await page.evaluate(() => ({ same: JSON.stringify(S) === window.__S0b, ui: b2FocusUi, age: b2FocusAge, sAge: S.age, Sstr: JSON.stringify(S), rc: window.__rc }));
+  check(`B2FB-Q7a [실제 화면 조작 · ${LOAD}] 선택 변경: S 그대로 · Math.random 0 · b2FocusUi = 수련`, afterSel.Sstr === S0 && afterSel.rc === rc0 && afterSel.ui === 'training' && afterSel.age === afterSel.sAge, { ui: afterSel.ui, rc: afterSel.rc - rc0 });
+  const selAge = afterSel.sAge;
+  await page.evaluate(() => { window.__draws = []; });
+  for (let i = 0; i < 6; i++) { await clickFirst(); if (await page.evaluate(a0 => S.age > a0 || document.getElementById('screen-result').classList.contains('active'), selAge)) break; }   // 결과 문구 뒤 '다음' 버튼까지 눌러 해를 넘긴다
+  const yr = await page.evaluate(() => ({ draws: window.__draws.slice(), ui: b2FocusUi, val: document.getElementById('b2-focus').value, age: S.age, res: document.getElementById('screen-result').classList.contains('active') }));
+  const drawn = yr.draws.map(k => k.split(':'));
+  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 고른 초점(수련)은 다가오는 해(${selAge + 1}세) 추첨에만 쓰이고 그다음 해 추첨은 자동`, drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn[0][1] === 'training' && drawn.slice(1).every(d => d[1] === 'null'), yr.draws);
+  check(`B2FB-Q3 [실제 진행 · ${LOAD}] 해가 넘어간 뒤 화면 칸 · b2FocusUi 모두 자동`, yr.ui === 'auto' && yr.val === 'auto', yr);
+  // QA1b-5 · 6 [합성 상태] 모험자 선택지, 직업 변경으로 허용되지 않게 되면 자동
+  await page.evaluate(() => { S.job = 'adventurer'; renderStats(); });
+  const optsAdv = await page.evaluate(() => [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join());
+  check(`B2FB-Q5b [합성 상태 · ${LOAD}] 모험자 선택지 = 자동 · 던전 · 수련 · 휴식 · 가족(일 없음)`, optsAdv === 'auto,dungeon,training,rest,family', optsAdv);
   await page.selectOption('#b2-focus', 'dungeon');
-  const el = await page.evaluate(() => { const ds = EVENTS.filter(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { n: ds.length, eligible: ds.filter(e => match(e.cond || {}, e)).map(e => e.id), now: b2FocusNow(), w: b2FocusWeight(ds[0]) }; });
-  check(`B2FB-4 [실제 화면 조작 + 합성 상태 · ${LOAD}] 비모험자 + 던전 선택 → 던전 사건 자격 0개(가중치만 ×1.5)`, el.n > 0 && el.eligible.length === 0 && el.now === 'dungeon' && el.w === 1.5, el);
+  const before6 = await page.evaluate(() => b2FocusUi);
+  await page.evaluate(() => { S.job = 'farmer'; });
+  const S6 = await page.evaluate(() => JSON.stringify(S)), rc6 = await page.evaluate(() => window.__rc);
+  await page.evaluate(() => renderStats());
+  const r6 = await page.evaluate(() => ({ ui: b2FocusUi, val: document.getElementById('b2-focus').value, opts: [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join(), now: b2FocusNow(), Sstr: JSON.stringify(S), rc: window.__rc }));
+  check(`B2FB-Q6 [합성 상태 · ${LOAD}] 모험자 던전 선택 뒤 비모험자로 바뀌면 자동으로 초기화 · 선택지 비모험자용`, before6 === 'dungeon' && r6.ui === 'auto' && r6.val === 'auto' && r6.now === null && r6.opts === 'auto,training,work,family,rest', r6);
+  check(`B2FB-Q7b [합성 상태 · ${LOAD}] 초기화 과정에서 S 그대로 · Math.random 0`, r6.Sstr === S6 && r6.rc === rc6, { rc: r6.rc - rc6 });
+  // QA1b-8 [합성 상태] 비모험자는 던전을 고를 수 없고, 던전 사건 자격도 없음
+  const r8 = await page.evaluate(() => { const ds = EVENTS.filter(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { n: ds.length, eligible: ds.filter(e => match(e.cond || {}, e)).map(e => e.id), hasOpt: [...document.querySelectorAll('#b2-focus option')].some(o => o.value === 'dungeon') }; });
+  check(`B2FB-Q8 [합성 상태 · ${LOAD}] 비모험자: 던전 선택지 없음 · 던전 사건 자격 0개`, r8.n > 0 && r8.eligible.length === 0 && !r8.hasOpt, r8);
+  // QA1b-4 [실제 화면 조작 · 실제 진행] 다시 환생하기 → 이전 생애의 선택이 남지 않음
+  await page.evaluate(() => { S.job = 'adventurer'; renderStats(); });
+  await page.selectOption('#b2-focus', 'rest');
+  const pre4 = await page.evaluate(() => b2FocusUi);
+  await page.evaluate(() => { S.hp = -9999; });   // [합성 상태] 생애를 끝내기 위해 hp 를 넣음
+  for (let i = 0; i < 5; i++) { if (await page.evaluate(() => document.getElementById('screen-result').classList.contains('active'))) break; await page.locator('#choices button').first().click().catch(() => {}); await page.waitForTimeout(300); }
+  const ended = await page.evaluate(() => document.getElementById('screen-result').classList.contains('active'));
+  await page.click('#btn-retry');
+  await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0 || document.getElementById('screen-start').classList.contains('active'), null, { timeout: 60000 });
+  if (await page.evaluate(() => !!document.getElementById('screen-start') && document.getElementById('screen-start').classList.contains('active'))) { await page.click('#btn-start'); await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0, null, { timeout: 60000 }); }
+  const r4 = await page.evaluate(() => ({ ui: b2FocusUi, age: b2FocusAge, val: document.getElementById('b2-focus').value, sAge: S.age }));
+  check(`B2FB-Q4 [실제 화면 조작 · ${LOAD}] 다시 환생하기로 새 생애 → 이전 선택(휴식) 남지 않음`, pre4 === 'rest' && ended && r4.ui === 'auto' && r4.age === null && r4.val === 'auto', { pre4, ended, r4 });
   check(`B2FB-6 [${LOAD}] 페이지 오류 · 콘솔 오류 0`, errors.length === 0, errors);
   await browser.close();
   fs.rmSync(dir, { recursive: true, force: true });
