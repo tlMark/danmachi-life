@@ -1,0 +1,18 @@
+# 명령: node tests/b2_focus_draw_test.js
+# 환경: head=b8629c0 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T11:19:38Z
+INFO 6A.0 고른 직후 {"age":20,"ui":"dungeon","focusAge":20,"now":"dungeon"}
+INFO 6A.1 첫머리 카드 nextYear {"age":20,"ui":"dungeon","focusAge":20,"now":"dungeon","draws":[],"rngA":0,"rngB":0,"S_A_eq_B":true}
+INFO 6A.2 카드 처리 뒤 nextYear {"age":21,"ui":"auto","focusAge":null,"now":null,"draws":[{"age":21,"now":"dungeon"}],"rngA":5,"rngB":5}
+INFO 6B.0 고른 직후 {"age":20,"ui":"dungeon","focusAge":20,"now":"dungeon"}
+INFO 6B.1 21세 추첨 자리 카드 nextYear {"age":21,"ui":"dungeon","focusAge":20,"now":"dungeon","draws":[],"rngA":4,"rngB":4}
+INFO 6B.2 다음 nextYear {"age":22,"ui":"auto","focusAge":null,"now":null,"draws":[{"age":22,"ui":"dungeon","now":null}],"rngA":5,"rngB":5}
+PASS B2FD-6a 첫머리 팔나 카드 → 추첨 없음 · 나이 그대로 · 초점 유지 · 난수 A = B
+PASS B2FD-6b 그 단계 S: A = B
+PASS B2FD-6c 다음 nextYear 의 21세 추첨에 던전 1회 적용 · 그 뒤 자동
+PASS B2FD-6d 난수 A = B
+PASS B2FD-6d2 추첨 직후 자동 초기화(b2FocusAge null)
+PASS B2FD-6e 21세 팔나 카드(추첨 자리) → 추첨 없음(21세 초점 소비 안 됨) · 초점 값은 남음(21 ≤ 고른 나이 + 1) · 난수 A = B
+PASS B2FD-6f 22세 추첨: b2FocusUi 는 아직 던전이지만 나이 범위 밖이라 b2FocusNow = null(이전 초점 적용 안 됨) · 추첨 뒤 초기화
+PASS B2FD-6g 난수 A = B
+RESULT: PASS 47/47 (b2_focus_draw_test)
+# 종료 코드: 0

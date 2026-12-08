@@ -284,3 +284,31 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 
 - logs/v178_b2/qa1c/units_final_8fad171/: 1552c96(= 8fad171 + CI 표시) 깨끗한 트리 81/81 통과(기존 79 + b2_focus_draw_test · 변이).
 - 작성자 로컬: 관문 꺼짐 2시드 × 3,000 출력이 389b901 과 같음(logs/v178_b2/qa1c/neutral). CI(1552c96): 아래 줄에 덧붙인다.
+- CI run48k(run 48041327569 https://github.com/tlMark/danmachi-life/actions/runs/48041327569, checkout 1552c96be62aa1cebbe39f5d9001ef6dcf30ee3f): "48k: 기준선 875fb92 와 32/32 같음"(logs/v178_b2/qa1c/run48k_1552c96_job.log).
+
+### 12.5 QA1c 1차 보류(차단 없음) 증거 보완(2026-12-08)
+
+**1. 실행 SHA**
+- 정정: §12.4 의 `units_final_8fad171`(81/81)은 **작성자 로컬 실행**이다(CI 아님). 기록된 head 는 1552c96(= 8fad171 + CI 표시 파일 1줄, 게임 · 시험 파일 차이 없음), dirty=0.
+- CI: run 48041327569 의 checkout 전체 SHA = 1552c96be62aa1cebbe39f5d9001ef6dcf30ee3f(run48k 작업 로그의 `git log -1 --format=%H` 출력). 이 run 의 p1verify 는 8fad171 에서 등록한 10_b2_focus_draw_test · 19b2d_b2_focus_draw_mutation · 53/54 초점 브라우저를 포함한다. 결과는 아래 줄에 덧붙인다. 이전에 인용된 be1c2be(run 47951521395)는 QA1b 실행이며 QA1c 근거로 쓰지 않는다.
+- 증거 보완 시험을 더한 b8629c0(b8629c07ecc102cf51a0a0d76b0fe5a788bd2524, 시험 파일만 추가 · `git diff 8fad171 b8629c0 -- script.js core data.js events.js index.html style.css` 빈 결과)을 **깨끗한 git worktree**(detached, dirty=0)에서 다시 실행: logs/v178_b2/qa1c/units_final_b8629c0/ — 81/81 통과. 각 .log 머리에 명령 · 환경(head · dirty · Node v22.23.5 · Linux 6.18.44), 끝에 종료 코드, 브라우저 로그에 Chromium 158.0.8127.88.
+  - b2_focus_draw_test 47/47(명령 `node tests/b2_focus_draw_test.js`, 종료 코드 0) · b2_focus_draw_mutation 6/6 · 오류 0(`node tests/b2_focus_draw_mutation.js`) · b2_focus_browser file:// 21/21(`node tests/b2_focus_browser_test.js`) · inline 21/21(`env BROWSER_LOAD=inline node tests/b2_focus_browser_test.js`).
+
+**2. 팔나 수여 카드 경계(합성 강제: falnaOfferReady · falnaOfferEvent 를 시험이 대체, 실제 수여 조건으로 생긴 카드 아님)** — 원본 logs/v178_b2/qa1c/falna_cases_b8629c0.log
+
+| 단계 | 나이 | b2FocusUi | b2FocusNow | 추첨 기록 | 난수 A / B |
+|---|---|---|---|---|---|
+| A0 고른 직후 | 20 | 던전 | 던전 | – | – |
+| A1 해 넘기기 전 카드(nextYear 첫머리) | 20 | 던전(유지) | 던전 | 없음 | 0 / 0 · S A = B |
+| A2 카드 처리 뒤 nextYear | 21 | 자동 | null | 21세: 던전 1회 | 5 / 5 |
+| B0 고른 직후 | 20 | 던전 | 던전 | – | – |
+| B1 21세 추첨 자리 카드 | 21 | 던전(남음) | 던전 | 없음(21세 소비 안 됨) | 4 / 4 |
+| B2 다음 nextYear | 22 | 자동 | null | 22세: ui 던전이지만 now null(나이 범위 밖) | 5 / 5 |
+
+- (A) 카드는 나이가 늘기 전(해를 넘기기 전)에 나오므로, '카드 처리 뒤 같은 해 추첨'은 다가오는 21세 추첨이다. 고른 초점의 해 = 21세.
+
+**3. 직업 변경 경로** — 검색 원본 logs/v178_b2/qa1c/sjob_write_search.txt
+- script.js · core/ 에서 `S.job =` 대입은 setJob 한 곳뿐. setJob 호출 8곳: 서포터 고용(1154) · 사건 효과 fx.job(1503) · 서포터 표지(1504) · 병사 표지(1505) · 모험자 표지 해제(1530) · 파밀리아 탈퇴(1532) · 조직 합류(1575) · 파밀리아 입단(1604). core/ 의 job 쓰기 없음.
+- setJob 을 거치지 않는 경로: startLife 초기 객체(job 'child', 새 생애라 초점도 초기화) · **롤백 복원**(ROLLBACK_VALUE_FIELDS 에 job, 선택 처리 실패 때 이전 값으로 직접 대입) · renderStatsFromClone(복제본만, 실제 S 아님).
+- 실제 사건 효과 경로 시험 B2FD-10(choose() 로 실제 사건 선택지를 고름 — 상태 준비와 choose 직접 호출은 합성, 버튼 클릭 아님): career_pivot '안전한 생업으로 전환한다'(모험자→상인) 던전 즉시 자동 · 수련 유지, join '파밀리아의 문을 두드리고 다닌다'(아이→모험자, 입단이 난수라 시드 1~60 중 처음 모험자가 된 경우) 일 즉시 자동, join '서포터 일을 구한다'(아이→서포터) 일 유지. 실제 사건 경로에서는 applyEffects 끝의 renderStats → b2FocusRefresh 도 같은 검사를 하므로, DM2(setJob 검사 빠짐) 변이는 이 항목이 아니라 setJob 직접 호출 시험 B2FD-7 로 잡힌다.
+- 합성 호출 B2FD-7(setJob 직접) · 가중치 직전 방어 B2FD-8(setJob 을 거치지 않은 대입) · 롤백 경로 B2FD-11(합성: 롤백 뒤 초점은 자동으로 남음 · 허용 안 되는 값은 방어로 적용 안 됨)은 따로 구분한다. 실제 생애에서 직업 변경이 일어난 것으로 표시하지 않는다.

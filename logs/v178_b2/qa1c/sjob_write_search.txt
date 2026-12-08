@@ -1,0 +1,19 @@
+# S.job 쓰기 전체 검색 (2026-12-08, head b8629c0)
+# 명령: grep -rn 'S\.job\s*=[^=]' script.js core/
+script.js:380:    S.job = job; b2FocusOnJobChange();   // B2 QA1c: 직업이 바뀌면 초점 허용 여부를 바로 검사(S 밖 변수만, 난수 0)
+# 명령: grep -rn 'setJob(' script.js core/
+script.js:377:function setJob(job) {
+script.js:1154:        setJob('supporter');
+script.js:1503:    if (fx.job) setJob(fx.job);
+script.js:1504:    else if ((fx.flags || []).includes('supporter') && S.job === 'child') setJob('supporter');
+script.js:1505:    else if ((fx.flags || []).includes('soldier') && S.job !== 'soldier') setJob('soldier');
+script.js:1530:    if (Array.isArray(fx.clearFlags) && fx.clearFlags.includes('adventurer') && S.job === 'adventurer') setJob('retired');
+script.js:1532:        closeMembership('left'); S.familia = null; S.falnaAt = null; S.familiaAt = null; S.falnaOfferPending = null; if (S.job === 'adventurer' || S.job === 'supporter') setJob('retired'); }
+script.js:1575:    if (S.job === 'child' && JOB_ORG[org.id]) setJob(JOB_ORG[org.id]);
+script.js:1604:    if (S.job === 'child') setJob(chosenJob);
+script.js:1651:    // setJob() remains the only authority for the adventurer role flag.
+# 그 밖의 S.job 변경 경로: startLife 초기 객체(job: 'child', script.js:1740) · 롤백 복원 ROLLBACK_VALUE_FIELDS 'job'(script.js:41, put 59) · 렌더 복제(renderStatsFromClone 339~342, 복제본만)
+41:const ROLLBACK_VALUE_FIELDS = ['job', 'jobSince', 'valis', 'hp', 'bond', 'feat', 'potential', 'excelia', 'level', 'hidden', 'maxLevel', 'power', 'alias', 'nextRelationId'];
+59:    const put = (k, r) => { if (r.has) S[k] = r.value; else delete S[k]; };
+# core/ 의 job 쓰기:
+(없음)
