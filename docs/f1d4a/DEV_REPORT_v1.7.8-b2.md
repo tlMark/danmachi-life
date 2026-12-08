@@ -374,6 +374,40 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 - b2_act_browser_test(bc85a37 작업 트리, 게임 파일 = f02ca56): file 6/6 · inline 6/6(logs/v178_b2/act/browser/). [실제 화면 조작] 시드 4 · 11 · 27 생애 끝까지(종료 나이 74 · 33 · 84) 페이지 · 콘솔 오류 0, 초점 칸이 다음 추첨 나이 12 미만이면 꺼짐 · 12 이상이면 켜짐, 실제 진행 중 b2_treatment 표시 1회(시드 11, 22세). 시장 · 진학 사건은 이 세 생애에서 나오지 않았다(실제 빈도는 48k 측정 값).
 - 변이: b2_gates_mutation 16/16 · b2_focus_draw_mutation 6/6(판정기 대조 통과).
 
+#### 13.3.1 최초 실패 12개 ↔ 최종 대응표(QA 2026-12-09 보완)
+
+원본: 최초 = logs/v178_b2/act/units_first(작업 트리 f02ca56 직전, script.js 관문 줄만 켬 · 시험 미수정), 활성화 전 = logs/v178_b2/qa1c/units_final_b4c5669(깨끗한 worktree), 최종 = logs/v178_b2/act/units_c4bebe7(깨끗한 worktree, dirty=0) 및 logs/v178_b2/act/units_f815d59(현재 HEAD 깨끗한 worktree, 아래 13.3.3). 시험 diff = logs/v178_b2/act/qa_tests_diff_6e0f25b_f02ca56.patch(11파일 +47 −15, 그중 lib_b2_gates.js 신규 18줄).
+
+분류: **[ON]** B2 기능의 켠 동작 검증 · **[OFF]** 끈 격리 사본의 기존 동작 검증 · **[89]** 사건 수 86 → 89 에 따른 승인 목록 · 사건 목록 대조 · **[기준]** 기준선 비교 대상 변경(활성화 전 원본과의 바이트 대조).
+
+| # | 최초 실패 시험 · 실패 항목(최초 결과) | 실패 원인 | OFF 전제 깨짐? | 분류 | 변경한 시험의 새 검증 대상 | 약화 아님 근거 | 최종(c4bebe7) 결과 · 종료 코드 |
+|---|---|---|---|---|---|---|---|
+| 1 | b2_gates_test B2G-1a(디스크 관문 = 모두 꺼짐) · B2G-2a/2b/2c(꺼짐: b2_ 사건 없음 · 초점 null · 보정 0) — FAIL 42/46 | 디스크 기본값이 켬으로 바뀜. B2G-2 는 디스크 기본 사본(makeCtx())에서 꺼짐 동작을 봄 | 예 | [ON] B2G-1a · 신규 B2G-1d / [OFF] B2G-2 | B2G-1a: 디스크 줄 = 4개 켬(1회). B2G-2: 같은 항목을 끈 사본 gate({}) 에서 확인. 신규 B2G-1d1~4: 디스크 기본 EVENTS 에 b2_ 3개(b2_borrow 없음) · EVENT_AREA 등록 · B2F 3개 꺼짐 · 치료 +15 | 항목 46 → 50(삭제 0). B2G-2 의 판정식 그대로, 사본만 바뀜. 변이 BGM2 · BGM3(관문 안 봄)이 최종에서 B2G-2c · B2G-2b 로 잡힘. B2G-4~8(켠 사본 기능 시험) 변경 없음 | PASS 50/50 · exit 0 |
+| 2 | b2_gates_mutation BGM1(관문 기본 켜짐) — FAIL 15/16, "치환 대상 0회" | 변이 원문 `market: false,` 가 디스크에 없음 | 예 | [ON] | BGM1 방향 반대: 디스크 `market: true,` → `false,` 로 바꾸면 B2G-1a 가 잡아야 함 | 변이 16개 유지. 최종 BGM1 잡힘(B2G-1a). 최초 실행의 BGM2~16 '잡힘'은 기준 시험이 이미 실패한 상태라 무효였고, 최종에서 기준 50/50 위에서 다시 잡힘 | PASS 16/16 · exit 0 |
+| 3 | b2_focus_draw_test B2FD-0d(디스크 관문 꺼짐) + B2FD-1~12 예외 — FAIL 3/16(블록) | 초점만 켠 사본 패치의 치환 원문이 '꺼짐 줄' 고정 → 일치 0회 | 예(패치 원문) | [ON] 초점 기능(격리 사본) / [ON] B2FD-0d | ON 패치가 디스크 줄을 읽어 `focus: true` 만 켠 줄로 바꿈. B2FD-0d: 디스크 = 4개 켬 · 꺼짐 줄 없음 | 만든 사본이 활성화 전(8fad171) 사본과 같음: `f02ca56 기반 초점만 켠 사본 == 8fad171 기반` true(logs/v178_b2/act/qa_offcopy_equiv.txt). 항목 53 = 53. 판정식 변경 없음 | PASS 53/53 · exit 0 |
+| 4 | b2_focus_draw_mutation DM1~DM6 — FAIL 0/6(오류 6) | 기준 시험(3)이 예외로 끝나 변이 판정 불가 | 예(간접) | [ON] | 변경 없음(파일 그대로) | 3 을 고친 뒤 DM1~6 모두 지정 항목으로 잡힘, 판정기 대조 통과 | PASS 6/6 · exit 0 |
+| 5 | b2_focus_browser_test(file) — 예외 "관문 줄을 찾지 못함" | 사본 만들기가 '꺼짐 줄' 고정 | 예(패치 원문) | [ON] 실제 Chromium | 디스크 줄을 읽어 초점만 켠 사본(관문 줄 1회 일치 확인) | 3 과 같은 사본 동등성. B2FB-0(사본 = 초점만 켬) 포함 21 = 21 | PASS 21/21 · exit 0 |
+| 6 | b2_focus_browser_test(inline) — 같은 예외 | 같음 | 예 | [ON] | 같음 | 같음 | PASS 21/21 · exit 0 |
+| 7 | a34_text_test A34-T2a/T2c/T2d — FAIL 21/24 | 활성화 전 기준(2a11d7f 계열)과 EVENTS · EVENT_AREA 바이트 대조인데 b2_ 3개가 끼고 순서가 밀림 | 예 | [기준] | 대조용 끈 사본 패치에 B2_OFF 추가(P3N1_OFF · C8_OFF · W2_OFF 와 같은 방식) | OFF 사본 script.js = 8fad171 script.js(관문 줄 주석만 다름, qa_offcopy_equiv.txt). 비교 기준 · 허용 차이(dive1 · legend_clash) 그대로, 항목 24 = 24 | PASS 24/24 · exit 0 |
+| 8 | n3a_test RF-17a 5항목 — FAIL 87/92 | 같음(활성화 전 EVENTS 대조) | 예 | [기준] | P3N1_OFF 에 B2_OFF 추가 | 7 과 같음. 항목 92 = 92 | PASS 92/92 · exit 0 |
+| 9 | n3b_test RF-9b 2항목 — FAIL 89/91 | 같음 | 예 | [기준] | P3N1_OFF 에 B2_OFF 추가 | 7 과 같음. 항목 91 = 91 | PASS 91/91 · exit 0 |
+| 10 | eventcond_test LK-11a(86개 · 전부 ok) · LK-11c(id 유일 86) — FAIL 58/60 | 실제 EVENTS 가 89개 | 예 | [89] | LK-11a: 89개 전부 형식 통과 · LK-11c: id 유일 89 | 형식 검사 대상이 b2_ 3개까지 넓어짐(검사 강화). 판정식 그대로, 항목 60 = 60 | PASS 60/60 · exit 0 |
+| 11 | p4_test FA-T2e(locationIn orario 사건 = 승인 목록 4개) — FAIL 166/167 | b2_market · b2_school · b2_treatment 가 cond.locationIn: ['orario'] | 예 | [89] | 승인 목록 7개(기존 4 + b2_ 3개, 이름 명시) — 정확 일치 비교 유지 | 목록 외 사건이 하나라도 생기면 여전히 실패(정확 일치). 항목 167 = 167 | PASS 167/167 · exit 0 |
+| 12 | sync_2i_test §8(EVENT_AREA 86개 전수) — FAIL 1/109(실패 1건) | 실제 EVENTS 89개 | 예 | [89] | 89개 전수가 EVENT_AREA 를 가짐 | 전수 검사 유지(대상 +3). 항목 109 = 109 | PASS 109/109 · exit 0 |
+
+- ON 동작은 1(B2G-1a · B2G-1d) · 2 · 3~6(초점 격리 사본) 과 별도 b2_act_browser_test(디스크 기본 그대로 실제 Chromium, file 6/6 · inline 6/6)가 맡고, 켠 사본 기능 시험 B2G-4~8 은 이번에 바뀌지 않았다.
+- OFF 동작은 1(B2G-2 끈 사본)이 맡는다. 끈 사본이 활성화 전 게임과 같다는 근거 = qa_offcopy_equiv.txt 3줄 모두 true.
+- [89] 3건은 숫자 · 목록만 바꿨고 정확 일치 · 전수 검사 형태를 유지했다. [기준] 3건은 비교 대상(활성화 전 기준)을 그대로 두고 대조 사본을 끈 상태로 만든다.
+- 남은 한계(참고): 신규 B2G-1d 에 전용 변이는 없다(관문 줄은 BGM1 이 덮음). 필요하면 시험 추가 diff 를 먼저 제출한다.
+
+#### 13.3.2 시험 diff
+- logs/v178_b2/act/qa_tests_diff_6e0f25b_f02ca56.patch — 활성화 커밋의 시험 변경 전체(a34 · b2_focus_browser · b2_focus_draw · b2_gates_mutation · b2_gates · eventcond · lib_b2_gates(신규) · n3a · n3b · p4 · sync_2i).
+- logs/v178_b2/act/qa_p1verify_diff_c4bebe7.patch — p1_verify 05i/06i 등록. logs/v178_b2/act/qa_tests_diff_f02ca56_bc85a37.patch — b2_act_browser_test 신규 · p1_verify 55/56.
+
+#### 13.3.3 최종 깨끗한 worktree 실행(QA 2026-12-09)
+- 현재 HEAD f815d59(게임 파일 = f02ca56), git worktree dirty=0, Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88, 작성자 로컬. 83/83 통과(단위 · 변이 77 + 브라우저 b2_reflect · b2_focus · b2_act 각 file/inline 6). 원본 logs/v178_b2/act/units_f815d59/(시험마다 명령 · 환경 · 종료 코드 · 전체 출력).
+- 이번 보완에서 게임 코드 · 시험 코드 변경 없음(기록 · 보고서만). 상태: B2 4개 켬 · B2F 3개 꺼짐 · 치료 +15 · 자동 초점 가중치 없음 · 기준선 f02ca56 보존 · main 병합 미실행.
+
 ### 13.4 CI
 - run 48091756503(https://github.com/tlMark/danmachi-life/actions/runs/48091756503): checkout c4bebe7e7b398e6321daa57e8ff65772482aa834, GitHub Actions ubuntu-24.04 · Node v22.23.4, run 결론 completed · success.
   - run48k(147566966536) success: "48k: 기준선 f02ca56 와 32/32 같음" — 작성자 로컬에서 만든 새 기준선을 CI 가 다른 환경에서 재현(logs/v178_b2/act/run48k_c4bebe7_job.log).
@@ -383,4 +417,5 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
     - w2(B2 끔 = 활성화 전 구성) vs 깨끗한 사본: 16/16 다름, 종료 사유 hp 3,053 → 4,016(+963) · event +100 · natural −1,063 = 13.2 의 활성화 효과를 반대 방향으로 정확히 재현.
     - b2s(+ 가족 3개 켬) vs 깨끗한 사본: 16/16 다름, hp +1 · event +34 · natural −35. 가족 3개 활성화 측정(다음 단계)의 첫 자료. 가족 3개는 꺼진 채다.
 - 로컬과 CI 는 서로 다른 실행이다: 기준선 생성 · 단위 81/81 · b2_act_browser = 작성자 로컬(Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88), run48k · p1verify · measure = CI.
+- run 48120270359(f815d59, checkout f815d59512f244d67cc9aa07e7c25469e68f4a9b, 55/56 b2_act_browser 포함): completed · success. run48k "48k: 기준선 f02ca56 와 32/32 같음". p1verify `p1_verify exit=1`: 명령 자체는 역사적 비교 24건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(FAILED_STEPS 24, 등록 항목 142, 기록 실패 0). 원본 logs/v178_b2/act/run48k_f815d59_job.log · p1verify_f815d59_job.log.
 - Codex: 미요청. Windows 실행: 미실행.
