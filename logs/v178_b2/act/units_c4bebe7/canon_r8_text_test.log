@@ -1,0 +1,20 @@
+# 명령: node tests/canon_r8_text_test.js
+# 환경: head=c4bebe7 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T15:18:17Z
+PASS R8-1a 승인 2값(gachaData) · 사건 지문 1값(festival) · 선택지 1값(G-04)이 정확히 새 값
+PASS R8-1f festival 지문은 괴물 축제 · 선택지 불변
+PASS R8-1b 운디네 클로스 설명에 "추위" 없음
+PASS R8-1b2 G-04 적용(2026-12-05 기준선 갱신): 방호포 미구매 실패 문구 = 새 값 · "추위" 없음
+PASS R8-1c 영웅 결말은 대종루를 그랜드 벨(음향)로 적음 · "새로운 시대의 시작을 알리는" 삭제
+PASS R8-1d 수치 불변: 운디네 fx · 실패 fx · 결말 가중치
+PASS R8-1e 운디네 라벨 · 구매 선택지 문구(물의 미로도시)는 그대로
+PASS R8-2a 정상: 바뀐 사건 = buy_elemental_cloth(G-04) · festival · festival 은 지문만 이전 값
+PASS R8-2a2 불일치: festival 지문이 다르면 EVENTS 를 되돌리지 않음
+PASS R8-2b 정상: gachaData 바뀐 항목 = undine_cloth · hero 뿐 · 이전 값
+PASS R8-2c 불일치: gachaData 2값 중 하나라도 다르면 전혀 되돌리지 않음
+PASS R8-2d 정상: 사건 경로 되돌림은 fail.text 만
+PASS R8-2e [합성] 다중 일치: 같은 문구가 ok 쪽에 있어도 그쪽은 그대로
+PASS R8-2f 불일치: 이전 값 EVENTS 에는 행을 적용하지 않음
+PASS R8-2g 경로 없음: 예외 없이 불일치로 처리
+PASS R8-2h 입력 불변
+RESULT: PASS 16/16 (canon_r8_text_test)
+# 종료 코드: 0

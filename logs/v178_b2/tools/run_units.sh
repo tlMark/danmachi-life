@@ -8,6 +8,6 @@ echo "# $ENV" > "$O/SUMMARY.txt"
 one() { local n=$1; shift; local L="$O/$n.log"; { echo "# 명령: $*"; echo "# 환경: $ENV"; } > "$L"; "$@" >> "$L" 2>&1; local rc=$?; echo "# 종료 코드: $rc" >> "$L"; echo "$n exit=$rc $(grep -a 'RESULT' "$L" | tail -1)"; }
 export -f one; export O ENV
 for t in $T; do echo "$t node tests/$t.js"; done | xargs -P 4 -L 1 bash -c 'one "$@"' _ >> "$O/SUMMARY.unsorted"
-for b in b2_reflect_browser_test b2_focus_browser_test; do one ${b}_file node tests/$b.js >> "$O/SUMMARY.unsorted"; one ${b}_inline env BROWSER_LOAD=inline node tests/$b.js >> "$O/SUMMARY.unsorted"; done
+for b in b2_reflect_browser_test b2_focus_browser_test b2_act_browser_test; do one ${b}_file node tests/$b.js >> "$O/SUMMARY.unsorted"; one ${b}_inline env BROWSER_LOAD=inline node tests/$b.js >> "$O/SUMMARY.unsorted"; done
 sort "$O/SUMMARY.unsorted" >> "$O/SUMMARY.txt"; rm "$O/SUMMARY.unsorted"
 echo "# 합계: $(grep -c ' exit=0 ' "$O/SUMMARY.txt") 통과 / $(grep -c ' exit=' "$O/SUMMARY.txt") 실행" >> "$O/SUMMARY.txt"
