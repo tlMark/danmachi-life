@@ -312,3 +312,39 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 - setJob 을 거치지 않는 경로: startLife 초기 객체(job 'child', 새 생애라 초점도 초기화) · **롤백 복원**(ROLLBACK_VALUE_FIELDS 에 job, 선택 처리 실패 때 이전 값으로 직접 대입) · renderStatsFromClone(복제본만, 실제 S 아님).
 - 실제 사건 효과 경로 시험 B2FD-10(choose() 로 실제 사건 선택지를 고름 — 상태 준비와 choose 직접 호출은 합성, 버튼 클릭 아님): career_pivot '안전한 생업으로 전환한다'(모험자→상인) 던전 즉시 자동 · 수련 유지, join '파밀리아의 문을 두드리고 다닌다'(아이→모험자, 입단이 난수라 시드 1~60 중 처음 모험자가 된 경우) 일 즉시 자동, join '서포터 일을 구한다'(아이→서포터) 일 유지. 실제 사건 경로에서는 applyEffects 끝의 renderStats → b2FocusRefresh 도 같은 검사를 하므로, DM2(setJob 검사 빠짐) 변이는 이 항목이 아니라 setJob 직접 호출 시험 B2FD-7 로 잡힌다.
 - 합성 호출 B2FD-7(setJob 직접) · 가중치 직전 방어 B2FD-8(setJob 을 거치지 않은 대입) · 롤백 경로 B2FD-11(합성: 롤백 뒤 초점은 자동으로 남음 · 허용 안 되는 값은 방어로 적용 안 됨)은 따로 구분한다. 실제 생애에서 직업 변경이 일어난 것으로 표시하지 않는다.
+
+### 12.6 QA1c 증거 보완 재검수(1차 보류 · 차단 없음) — 실행 증거 최종 확인(2026-12-08)
+
+게임 코드 변경 없음(script.js 등은 8fad171 그대로). 관문 모두 OFF · 치료 +15 OFF · 자동 초점 가중치 없음 · 기준선 875fb92 보존 · 활성화 / 기준선 갱신 / main 병합 미실행.
+
+**1. CI run 48041327569 최종 결과**(https://github.com/tlMark/danmachi-life/actions/runs/48041327569)
+
+| 항목 | 값 | 근거(원본) |
+|---|---|---|
+| checkout SHA | 1552c96be62aa1cebbe39f5d9001ef6dcf30ee3f(= 8fad171 + CI 표시 1줄) | 두 작업 로그의 `git log -1 --format=%H` 다음 줄 |
+| run 결론 | completed · success | GitHub API runs/48041327569 |
+| run48k 작업(147391097745) | success · "48k: 기준선 875fb92 와 32/32 같음" | logs/v178_b2/qa1c/run48k_1552c96_job.log |
+| p1verify 작업(147391098067) | success(10:35:52Z ~ 12:40:01Z) | logs/v178_b2/qa1c/p1verify_1552c96_job.log |
+| p1_verify 명령 종료 코드 | 1 (`p1_verify exit=1`) | 같은 로그 |
+| 실패 목록 비교 | 명령 자체는 역사적 비교 18건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(FAILED_STEPS 18, 등록 항목 138, 기록 실패 0) | "판정: 기준선 실패 목록과 같음(역사적 비교만 실패)" · 비교 기준 logs/baseline_main_875fb92/verify_after_creation/failed_steps.txt |
+| 10구성 lifeDigest · 875fb92 | 06h_digest10_strict_w2(digest10 10구성을 logs/baseline_main_875fb92/digest10.json 과 strict 비교)와 05h_w2_byte_compare(875fb92 기준선 로그 바이트 비교)는 등록 138개 안에 있고 실패 18개 목록에 없다 → 두 단계 exit 0 | 실패 18개는 모두 05·05a~p · 06·06a~p(875fb92 이전 기준선과의 역사적 비교). 단계별 원본 출력은 아티팩트 linux-verify-p1(ID 16168297906)에 있으나 이 세션은 아티팩트 내려받기가 프록시로 막혀 직접 첨부하지 못함 |
+
+- 서로 다른 실행: (가) CI run48k 의 48k 32/32 = GitHub Actions(ubuntu-24.04 · Node v22.23.4) · 1552c96. (나) CI p1verify = 같은 run · 같은 SHA. (다) 81/81 = **작성자 로컬** 깨끗한 git worktree 두 번 — b8629c0(시험 추가, logs/v178_b2/qa1c/units_final_b8629c0) · b4c5669(롤백 로그 시험 추가, logs/v178_b2/qa1c/units_final_b4c5669), Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88, dirty=0. 세 실행은 서로 다른 실행이다. b8629c0 · b4c5669 의 게임 파일은 8fad171 과 같다(`git diff 8fad171 <sha> -- script.js core data.js events.js index.html style.css` 빈 결과).
+- ea21c97(b8629c0 시험 포함) CI run 48050214715 은 이 기록 시점에 실행 중.
+
+**2. 롤백 후 초점 방어 — 원본 logs/v178_b2/qa1c/rollback_cases_b4c5669.log**(b2_focus_draw_test B2FD-12, 실제 롤백 함수 takeRollbackSnapshot / restoreRollbackSnapshot 사용, 실패를 일으키는 사건 처리 자체는 합성. 초점 자동 지우기 코드는 추가하지 않음)
+
+| 단계 | 직업 | UI 초점 | b2FocusNow | 비고 |
+|---|---|---|---|---|
+| R3.0 롤백 직전 | 상인 | 일 | 일 | |
+| R3.1 거래 안 setJob(모험자) | 모험자 | 자동 | null | setJob 즉시 검사 |
+| R3.2 롤백 직후 | 상인(복원) | 자동 | null | 초점은 S 밖이라 복원되지 않음 |
+| R3.3 [합성 주입] UI 던전 남김 | 상인 | 던전 | **null** | 실제 조건 통과 후보 22개 b2FocusWeight 모두 1 · 던전 사건 가중치 모두 1 · S 그대로 · Math.random 0 |
+| R3.4 다음 nextYear | 상인 | 자동 | null | 31세 추첨 기록 ui 던전 · now null · 난수 A 5 = B 5 |
+
+- R1(모험자 · 수련 → 상인 → 롤백 모험자): 수련 유지 · now 수련 · 복원 난수 0. R2(모험자 · 던전 → 상인(즉시 자동) → 롤백 모험자): 자동으로 남음.
+
+**3. 팔나 카드 A/B — 원본 logs/v178_b2/qa1c/falna_cases_b4c5669.log**(B2FD-6, 합성 강제: falnaOfferReady · falnaOfferEvent 대체)
+- 핵심 줄 A: `INFO 6A.1 첫머리 카드 nextYear {"age":20,"ui":"dungeon","now":"dungeon","draws":[],"rngA":0,"rngB":0,"S_A_eq_B":true}` → `INFO 6A.2 카드 처리 뒤 nextYear {"age":21,"ui":"auto","now":null,"draws":[{"age":21,"now":"dungeon"}],"rngA":5,"rngB":5}`
+- 핵심 줄 B: `INFO 6B.1 21세 추첨 자리 카드 nextYear {"age":21,"ui":"dungeon","now":"dungeon","draws":[],"rngA":4,"rngB":4}` → `INFO 6B.2 다음 nextYear {"age":22,"ui":"auto","now":null,"draws":[{"age":22,"ui":"dungeon","now":null}],"rngA":5,"rngB":5}`
+- (같은 내용이 b8629c0 실행 원본 falna_cases_b8629c0.log 에도 있다.)
