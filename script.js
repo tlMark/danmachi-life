@@ -377,7 +377,7 @@ function setAspiration(kind, source) {
 function setJob(job) {
     if (haltedEntry('setJob')) return;   // H3 정지 가드
     const previous = S.job;
-    S.job = job;
+    S.job = job; b2FocusOnJobChange();   // B2 QA1c: 직업이 바뀌면 초점 허용 여부를 바로 검사(S 밖 변수만, 난수 0)
     // T1-F F1-d4b J-3(승인 2026-11-09): 실제 직업 변경 시에만 근속 시작 달력 나이 갱신. 같은 직업 재설정은 유지.
     // S.employer.since(고용처 근무 시작)와 별개 의미. lifeDigest·RNG 에 관여하지 않음(기록 전용).
     if (previous !== job) S.jobSince = S.age;
@@ -3385,3 +3385,14 @@ function b2FocusRefresh() {   // 화면 칸 맞추기: 직업별 선택지 · �
     } catch (_) {}
 }
 if (b2FocusSelect) b2FocusRefresh();
+
+// ── B2 QA1c 직업 변경 즉시 초점 검사(ChatGPT B2 QA1b 재검수 2026-12-08 보완 2) ──
+// setJob 이 S.job 을 바꾼 직후 부른다. 허용되지 않게 된 초점(모험자→비모험자의 던전, 비모험자→모험자의 일)은 바로 자동으로, 허용되는 초점은 그대로 둔다.
+// 화면 칸도 함께 맞춘다(b2FocusRefresh). 가중치 계산 직전 방어: b2FocusNow → b2FocusValid 가 허용 목록 · 나이 범위를 다시 본다(읽기만).
+// S 를 바꾸지 않고 난수를 부르지 않는다. 관문이 꺼지면 b2FocusUi 는 언제나 'auto' 라 아무것도 하지 않는다.
+function b2FocusOnJobChange() {
+    try {
+        if (b2FocusUi !== 'auto' && !b2FocusAllowed().includes(b2FocusUi)) { b2FocusUi = 'auto'; b2FocusAge = null; }
+        b2FocusRefresh();
+    } catch (_) {}
+}

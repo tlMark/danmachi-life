@@ -104,7 +104,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   for (let i = 0; i < 6; i++) { await clickFirst(); if (await page.evaluate(a0 => S.age > a0 || document.getElementById('screen-result').classList.contains('active'), selAge)) break; }   // 결과 문구 뒤 '다음' 버튼까지 눌러 해를 넘긴다
   const yr = await page.evaluate(() => ({ draws: window.__draws.slice(), ui: b2FocusUi, val: document.getElementById('b2-focus').value, age: S.age, res: document.getElementById('screen-result').classList.contains('active') }));
   const drawn = yr.draws.map(k => k.split(':'));
-  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 고른 초점(수련)은 다가오는 해(${selAge + 1}세) 추첨에만 쓰이고 그다음 해 추첨은 자동`, drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn[0][1] === 'training' && drawn.slice(1).every(d => d[1] === 'null'), yr.draws);
+  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 11세 화면에서 고른 초점(수련)은 12세 추첨에만 쓰이고 그다음 해 추첨은 자동`, selAge === 11 && drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn[0][1] === 'training' && drawn.slice(1).every(d => d[1] === 'null'), yr.draws);
   check(`B2FB-Q3 [실제 진행 · ${LOAD}] 해가 넘어간 뒤 화면 칸 · b2FocusUi 모두 자동`, yr.ui === 'auto' && yr.val === 'auto', yr);
   // QA1b-5 · 6 [합성 상태] 모험자 선택지, 직업 변경으로 허용되지 않게 되면 자동
   await page.evaluate(() => { S.job = 'adventurer'; renderStats(); });
@@ -118,6 +118,17 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   const r6 = await page.evaluate(() => ({ ui: b2FocusUi, val: document.getElementById('b2-focus').value, opts: [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join(), now: b2FocusNow(), Sstr: JSON.stringify(S), rc: window.__rc }));
   check(`B2FB-Q6 [합성 상태 · ${LOAD}] 모험자 던전 선택 뒤 비모험자로 바뀌면 자동으로 초기화 · 선택지 비모험자용`, before6 === 'dungeon' && r6.ui === 'auto' && r6.val === 'auto' && r6.now === null && r6.opts === 'auto,training,work,family,rest', r6);
   check(`B2FB-Q7b [합성 상태 · ${LOAD}] 초기화 과정에서 S 그대로 · Math.random 0`, r6.Sstr === S6 && r6.rc === rc6, { rc: r6.rc - rc6 });
+  // QA1c 보완 2 [합성 호출] 게임의 setJob 을 직접 불러 직업을 바꾼다(실제 생애의 직업 변경 사건이 아님). renderStats 를 부르지 않는다
+  const jc = await page.evaluate(() => {
+    const out = {}; const snap = () => ({ ui: b2FocusUi, val: document.getElementById('b2-focus').value, opts: [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join() });
+    S.job = 'adventurer'; renderStats(); b2FocusUi = 'dungeon'; b2FocusAge = S.age; renderStats();
+    const rc0 = window.__rc; setJob('farmer'); out.advToFarmer = snap();
+    b2FocusUi = 'work'; b2FocusAge = S.age; renderStats(); setJob('adventurer'); out.farmerToAdv = snap();
+    b2FocusUi = 'training'; b2FocusAge = S.age; renderStats(); setJob('farmer'); out.keepTraining = snap(); setJob('adventurer'); out.keepTraining2 = snap();
+    out.rc = window.__rc - rc0; setJob('farmer'); return out; });   // 아래 Q8 을 위해 비모험자로 되돌림
+  check(`B2FB-Q6b [합성 호출 · ${LOAD}] setJob 모험자→비모험자: 던전 즉시 자동 · 칸도 자동 · 선택지 비모험자용(renderStats 없이)`, jc.advToFarmer.ui === 'auto' && jc.advToFarmer.val === 'auto' && jc.advToFarmer.opts === 'auto,training,work,family,rest', jc.advToFarmer);
+  check(`B2FB-Q6c [합성 호출 · ${LOAD}] setJob 비모험자→모험자: 일 즉시 자동 · 선택지 모험자용`, jc.farmerToAdv.ui === 'auto' && jc.farmerToAdv.val === 'auto' && jc.farmerToAdv.opts === 'auto,dungeon,training,rest,family', jc.farmerToAdv);
+  check(`B2FB-Q6d [합성 호출 · ${LOAD}] 허용되는 수련은 직업이 바뀌어도 유지 · 이 과정 Math.random 0`, jc.keepTraining.ui === 'training' && jc.keepTraining.val === 'training' && jc.keepTraining2.ui === 'training' && jc.rc === 0, jc);
   // QA1b-8 [합성 상태] 비모험자는 던전을 고를 수 없고, 던전 사건 자격도 없음
   const r8 = await page.evaluate(() => { const ds = EVENTS.filter(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { n: ds.length, eligible: ds.filter(e => match(e.cond || {}, e)).map(e => e.id), hasOpt: [...document.querySelectorAll('#b2-focus option')].some(o => o.value === 'dungeon') }; });
   check(`B2FB-Q8 [합성 상태 · ${LOAD}] 비모험자: 던전 선택지 없음 · 던전 사건 자격 0개`, r8.n > 0 && r8.eligible.length === 0 && !r8.hasOpt, r8);
