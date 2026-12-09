@@ -90,3 +90,47 @@
 
 ## 8. CI p1verify
 - 작성 시점 진행 중. 완료 뒤 결과를 덧붙인다.
+
+## 9. ChatGPT 1차 보류(2026-12-09) 보완 — QA1
+상태 유지: B2F 3개 디스크 OFF · B2 4개 ON(치료 +15, 초점 자동 가중치 없음) · 기준선 f02ca56 · main 병합 없음.
+
+### 9.1 요청 1 — CI p1verify
+- run 48217503867(4304176): §9.6 에 최종 결론 · 로그 · 종료 코드를 적는다.
+- 판정 기준: 현 기준선 f02ca56 의 바이트 비교는 **05i_b2_byte_compare · 06i_digest10_strict_b2**. 05j/06j 는 아직 없다 — 가족 3개 활성화 때 새 기준선과 함께 만드는 단계(§6)이므로 이번 측정의 판정 근거가 아니다.
+- 기록 방식: 명령 자체의 exit 코드와 후처리 비교(failed_steps 가 기준선 목록과 같은지) 결과를 따로 적는다.
+
+### 9.2 요청 2 — engine_p2_test 수정 경위
+- 수정: d5bdc41, tests/engine_p2_test.js 의 두 검사 E2-3 · PF-14a 기대값 86 → 89(B2 활성화로 b2_market · b2_school · b2_treatment 3건 추가, 의도적 시험 변경). 게임 코드 변경 없음.
+- 놓친 이유: engine_p2_test 는 **로컬 실행기(run_units.sh)와 p1_verify 어디에도 등록되지 않았고** windows-verify 목록에만 있었다. 그래서 B2 활성화(f02ca56) 때 로컬 69/81 · 83/83 실행에 빠졌고, 2026-12-09 Windows 1차(run 48198625123 · head 40a425c, run 48198735872 · head 1ac4d78 — 네 작업 모두 `B_engine_p2_test exit=1`, 원문 logs/v178_b2/act/qa3/windows/job_14794*.log)에서 처음 실패로 드러났다.
+- 수정 뒤 Windows: run **48207770834**(head d5bdc41f7b866191ed5cf6eb1195318cb7952955) conclusion **success**, 작업 verify(true) 147975860914 · verify(false) 147975861114 둘 다 success, 두 작업 모두 `B_engine_p2_test exit=0`(원문 logs/v178_b2/act/qa3/windows/job_d5bdc41_*.log). 단계 함수는 시험마다 exit 코드를 남기고, 하나라도 exit≠0 이면 작업이 exit 1 로 끝난다.
+- 로컬: logs/v178_b2/act/qa3/extra/engine_p2_test_fixed.log, 깨끗한 worktree d5bdc41 86/86(logs/v178_b2/act/qa3/units_d5bdc41/SUMMARY.txt).
+- 등록 점검(tests/*_test.js · *_mutation.js 전체 대 p1_verify): p1_verify 미등록 7개.
+
+| 시험 | p1_verify | 로컬 실행기 | windows-verify | 비고 |
+|---|---|---|---|---|
+| engine_p2_test | 없음 | d5bdc41 에서 추가 | 있음 | E2-3 · PF-14a |
+| eventcond_test | 없음 | 있음 | 있음 | |
+| n2_rollback_test | 없음 | d5bdc41 에서 추가 | 있음 | |
+| region_p3_test | 없음 | d5bdc41 에서 추가 | 있음 | |
+| n2_link_test | 없음 | 없음 | 없음 | 인자로 406a03b 기준 사본이 필요(없으면 S1 '미실행' FAIL 로 셈, 65/67) |
+| n2_array_realm_browser_test · n2_browser_rollback_test | 없음 | 없음 | 없음 | Chromium 시험 |
+
+- **결정(작성자, 근거)**: 가족 3개 활성화 커밋에서 p1_verify 에 engine_p2 · eventcond · n2_rollback · region_p3 4개를 등록한다. 근거: (1) 넷 다 인자 없이 독립 실행되고 현재 통과, (2) 활성화 때 사건 수 · 조건 기대값이 바뀌면 바로 걸리는 시험, (3) p1_verify 는 활성화 때 05j/06j 를 넣으며 어차피 고치므로 등록 수(142)를 한 번만 바꾼다. n2_link 는 기준 사본 인자가 필요해 등록하지 않고(설계상 수동 시험) 이유를 p1_verify 주석에 남긴다. n2 Chromium 2개는 B2 Chromium 시험과 같은 방식으로 file:// · inline 둘 다 활성화 때 1회 실행해 기록한다. 이번 보완에서는 p1_verify 를 고치지 않았다(요청: 최소 변경).
+
+### 9.3 요청 3 — S.bond 의미
+- 선언: script.js startLife `... hidden: 0, bond: 0, valis: 0, ...`(1738행) — **S 의 전역 숫자 하나**. 관계(S.relations) 원소에는 인연 값이 없다.
+- 쓰기: applyEffects 의 fx.bond(1474~1482행, 사건 선택 효과 전체 — events.js 의 bond 효과 약 90곳: 술집 · 축제 · 연애 · 파밀리아 · 출신지 등), handleRelationEvents 가족 · 연인 별세 −4/−8/−10(1846행), 가족 묶음 DB-4 −5(3352행), 롤백 복원 필드(41행).
+- 읽기: 화면 '인연'(1286행) · 결말 요약(2418행) · 삶의 결 people(2644 · 2655행) · 사건 조건 min/max bond(mentor · community_role · curse_awaken · ares 선봉 bond ≥ 50) · 선택 확률 stat 'bond'(연애 고백 · 화해 · 협력 등).
+- 결론: **S.bond 는 부모와의 인연이 아니라 가족 · 연애 · 사회 관계가 함께 쓰는 전역 '인연' 점수**다. DB-4 의 −5 는 이 전역 값을 깎는다 → 부모 관계'만' 바뀌는 것이 아니다.
+- 설계와 구현의 불일치: 설계서 DB-4 문구는 "그 부모와의 인연(bond)이 −5". 구현은 전역 S.bond −5. 원인: 게임에 부모별 인연 값이 없어 기존 선례(부모 별세 때 전역 S.bond −4)를 따랐고, 설계서 문구를 그에 맞게 고치지 않았다(작성자 누락).
+- 상태 독립: DB-4 는 연애 **상태**(S.relations · partnerId · relationship)를 쓰지 않는다(시험 Q3a~Q3f). 다만 S.bond 가 연애 고백 확률의 stat 이므로 −5 는 연애 성공 확률에 **간접 영향**이 있다(부모 별세 −4 와 같은 성격).
+- 루카 결정 카드(2026-12-09): 전역 인연 유지 + 설계서 문구 정정(권장) / 부모 전용 인연 값 신설(가족 상태 모델 변경, 재측정) / −5 제거(재측정). 답에 따라 §9.6 에 반영.
+
+### 9.4 요청 4 — 가족 분기 시험 tests/b2f_qa1_test.js(35)
+- Q4-1 관문 단독 효과(같은 장면): 가계만 = 지출 분담만 · 유산만 = 빌리기 사건 + 유산 보류만 · 고아만 = 보호자만 · 3개 = 셋 다 · 형편 문구는 가계일 때만.
+- Q4-2 중첩: 넉넉 5,000 · 빚 1,000 → 받는 돈 4,000 · 빚 0(같은 해 상환 단계 추가 차감 없음) / 빚 4,500 · 발리스 9,000 → 유산 1,500 상계 후 남은 3,000 상환(합 4,500) / 같은 해 부모 2명 별세 / 같은 해 빌림 + 별세 / 18세 전 보류 1회 지급 / 발리스 0 미만 없음.
+- Q4-3 보호 경계: 11세 진입 · 12세 없음 · 출생 때 부모 0명 → 바로 보호 · 보호자 고정 · 17세 유지 · 18세 해제 안내 1회 · 19세 반복 없음.
+- Q4-4 던전: b2_borrow = surface · 던전/팔나 조건 없음 · ×1.5 대상 입단 사건 중 던전 0 · 신이 거둔 아이도 던전 사건 가중치 1 · 가족 묶음에 던전 코드 없음. 실제 생애: CI 48k 4변형 gateViol 0(test_runner eventGateViolations 는 사건 노출마다 'dungeon-without-falna-or-job' 을 검사, test_runner.js 734행).
+- Q3 S.bond: −5 때 바뀐 S 필드 = bond · household · logHistory 뿐, 관계 목록 · partnerId 그대로, 가족 묶음이 쓰는 S 필드는 household · valis · bond · flags(b2_ 표지만).
+- **시험 중 찾은 결함 1건 → 최소 수정**: 유산이 빚을 다 갚을 때 debtSince 만 지우고 debtPenalized 를 안 지워서, 그 뒤 새로 빌린 빚은 5년 미상환이어도 −5 가 걸리지 않았다(상환 경로는 둘 다 지움). 수정 39b8171, script.js 같은 줄 1곳(`if (!H.debt) { H.debtSince = null; H.debtPenalized = false; }`, diff logs/v178_b2/family_meas/qa1/script_js_fix.diff). inheritance 관문 안쪽이라 디스크(꺼짐) 결과 불변. 변이 확인: 수정을 되돌린 사본에서 Q4-2i · Q4-2j 실패(33/35, exit 1, mutation_revert_fix.log).
+- **참고(설계 순서 그대로, 바꾸지 않음)**: 넉넉한 집 아이가 12세 전 부모를 모두 잃고 친척 · 시설 보호가 되면 같은 해 형편이 '어려움'(OR-5)으로 먼저 바뀌어 유산이 0 이 된다(Q4-2h2 로 현행 동작 고정). 신이 거두면 형편이 그대로라 유산을 받는다. 바꾸려면 설계 결정이 필요하다.

@@ -1,0 +1,18 @@
+# 명령: node tests/c8_revert_lib_test.js
+# 환경: head=39b8171 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1422 date=2026-12-09T04:15:56Z
+PASS RV-1a 정상: 바뀐 사건 = magic_sword_crozzo 하나 · 지문만 이전 값
+PASS RV-1b 정상: gachaData 는 magic_sword.label 만 이전 값
+PASS RV-1c 불일치: 지문이 승인 값과 다르면 되돌리지 않음(EVENTS 그대로)
+PASS RV-1d 불일치: 아이템 이름이 다르면 되돌리지 않음
+PASS RV-1e 다중 일치: 같은 문구가 다른 사건에 있어도 그쪽은 그대로
+PASS RV-1f 다중 일치: 같은 값이 다른 필드(desc)에 있어도 label 만 되돌림
+PASS RV-1g 입력 불변
+PASS RV-2a 정상: 바뀐 사건 = retire · buy_elemental_cloth 둘 · 승인 필드만
+PASS RV-2b 정상: gachaData 바뀐 항목 = 승인 4개뿐 · 다른 목록 그대로
+PASS RV-2c 불일치: 승인 3값 중 하나라도 다르면 EVENTS 를 전혀 되돌리지 않음
+PASS RV-2d 불일치: gachaData 4값 중 하나라도 다르면 전혀 되돌리지 않음
+PASS RV-2e 다중 일치: 같은 문자열이 사건 지문(승인 목록 밖)에 있어도 그대로
+PASS RV-2f 다중 일치: 같은 값이 desc 에 있어도 label 만 되돌림
+PASS RV-2g 입력 불변
+RESULT: PASS 14/14 (c8_revert_lib_test)
+# 종료 코드: 0
