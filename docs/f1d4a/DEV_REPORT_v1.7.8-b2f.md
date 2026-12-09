@@ -134,3 +134,13 @@
 - Q3 S.bond: −5 때 바뀐 S 필드 = bond · household · logHistory 뿐, 관계 목록 · partnerId 그대로, 가족 묶음이 쓰는 S 필드는 household · valis · bond · flags(b2_ 표지만).
 - **시험 중 찾은 결함 1건 → 최소 수정**: 유산이 빚을 다 갚을 때 debtSince 만 지우고 debtPenalized 를 안 지워서, 그 뒤 새로 빌린 빚은 5년 미상환이어도 −5 가 걸리지 않았다(상환 경로는 둘 다 지움). 수정 39b8171, script.js 같은 줄 1곳(`if (!H.debt) { H.debtSince = null; H.debtPenalized = false; }`, diff logs/v178_b2/family_meas/qa1/script_js_fix.diff). inheritance 관문 안쪽이라 디스크(꺼짐) 결과 불변. 변이 확인: 수정을 되돌린 사본에서 Q4-2i · Q4-2j 실패(33/35, exit 1, mutation_revert_fix.log).
 - **참고(설계 순서 그대로, 바꾸지 않음)**: 넉넉한 집 아이가 12세 전 부모를 모두 잃고 친척 · 시설 보호가 되면 같은 해 형편이 '어려움'(OR-5)으로 먼저 바뀌어 유산이 0 이 된다(Q4-2h2 로 현행 동작 고정). 신이 거두면 형편이 그대로라 유산을 받는다. 바꾸려면 설계 결정이 필요하다.
+
+### 9.6 CI 결과(작업 로그 원문 logs/v178_b2/family_meas/qa1/ci_*/)
+| run | head | 작업 | 결과 |
+|---|---|---|---|
+| 48217503867 | 4304176(43041762270104634cf8b74b40f26555e5ca0ed9) | 전체 run | **completed · success** |
+| 〃 | 〃 | run48k 148009013253 | success, "48k: 기준선 f02ca56 와 32/32 같음" |
+| 〃 | 〃 | p1verify 148009013851(03:00:23Z~05:20:36Z) | 명령 자체는 역사적 비교 24건으로 exit 1(`p1_verify exit=1`, `FAILED_STEPS: 24 (등록 항목 142 개, 기록 실패 0 건)`), 실패 목록 기준선(logs/baseline_main_f02ca56/verify_after_creation/failed_steps.txt)과 동일 · 신규 실패 0, 후처리 비교 통과(`판정: 기준선 실패 목록과 같음(역사적 비교만 실패)`)로 CI p1verify 작업 성공. 현 기준선 판정 단계 05i_b2_byte_compare · 06i_digest10_strict_b2 는 실패 목록에 없음 = 통과 |
+| 48227155486 | 39b8171(QA1 수정) | run48k 148041613327 | success, "48k: 기준선 f02ca56 와 32/32 같음" |
+| 〃 | 〃 | measure b2s · b2fh · b2fi · b2fo · b2a | 모두 success. 수정 전(4304176)과 비교: 집계 지표(종료 사유 · ev 생애수 · 직업 · 불변식 · 팔나/소속) **전부 동일**, lifeDigest 다른 구성 b2s 7/16 · b2fi 11/16 · b2fh 0/16 · b2fo 0/16(fix_digest_diff.txt) → 수정은 inheritance 관문이 켜진 변형에서만, 드문 생애의 인연 값에만 영향 |
+| 〃 | 〃 | p1verify 148041612972 | §9.7 |
