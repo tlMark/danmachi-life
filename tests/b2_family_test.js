@@ -10,12 +10,13 @@ const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const LINE = (JS.match(/const B2F_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const B2F_GATES = { household: false, inheritance: false, orphan: false };';
+const ACT = 'const B2F_GATES = { household: true, inheritance: true, orphan: true };';   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 디스크 기본값 = 3개 켬, 꺼진 동작은 끈 사본(gate({}))으로
 const gate = o => { const to = `const B2F_GATES = { household: ${!!o.household}, inheritance: ${!!o.inheritance}, orphan: ${!!o.orphan} };`; return LINE && LINE !== to ? [['script.js', LINE, to]] : []; };
 const ALL = { household: true, inheritance: true, orphan: true };
 const INDEP = "JSON.stringify({ f: S.familia, j: S.job, p: S.partnerId, fs: S.falnaState, fl: (S.flags || []).filter(x => x === 'falna') })";
 
 test('B2F-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 4곳 · 난수 없음', () => {
-  check('B2F-1a 디스크 관문 줄 = 모두 꺼짐(1회)', LINE === OFF && (JS.match(/const B2F_GATES = /g) || []).length === 1, LINE);
+  check('B2F-1a 디스크 관문 줄 = 모두 켬(1회, 2026-12-09 활성화)', LINE === ACT && (JS.match(/const B2F_GATES = /g) || []).length === 1, LINE);
   const at = JS.indexOf('// ── B2 가족 3항목'), blk = JS.slice(at).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('B2F-1b 묶음은 파일 끝(B2 관문 뒤) · Math.random 없음', at > JS.indexOf('// ── B2 결과가 바뀌는 화면 기능') && !/Math\.random/.test(blk));
   check('B2F-1c 연결: 출생(lineageSeed 줄) · 해마다(가족 나이 진행 줄) · 지출(applyEffects) · 가중치(b2FocusWeight)',
@@ -24,7 +25,7 @@ test('B2F-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 4곳 · 난수 없
 });
 
 test('B2F-2 [합성] 꺼짐: 상태 · 사건 · 값 그대로', () => {
-  const T = makeCtx(); T.G('startLife()'); const s = T.S();
+  const T = makeCtx({ patch: gate({}) }); T.G('startLife()'); const s = T.S();   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 꺼진 동작은 끈 사본으로
   check('B2F-2a S.household 없음 · b2_borrow 사건 없음', s.household === undefined && !T.G("EVENTS.some(e => e.id === 'b2_borrow')"));
   setAge(s, 10); check('B2F-2b 아이 지출 그대로(−500 → −500)', T.G("b2fChildShare('valis', -500)") === -500);
   const c0 = T.calls(), b0 = T.G('JSON.stringify(S)'); T.G('b2fYearly()');
@@ -40,7 +41,7 @@ test('B2F-3 [합성 · 켠 사본] 가계(#3): 시드 해시 등급 · 지출 �
   const tiers = {}; let same = true;
   for (let k = 0; k < 600; k++) { T.G(`S = S || {}; S.lineageSeed = ${k}`); const t = T.G("b2fPickTier('orario')"); tiers[t] = (tiers[t] || 0) + 1; if (T.G("b2fPickTier('orario')") !== t) same = false; }
   check('B2F-3a 같은 시드 = 같은 등급 · 오라리오 600 시드 분포가 표(20/55/25)와 맞음(±8%p)', same && Math.abs(tiers.rich / 600 - 0.2) < 0.08 && Math.abs(tiers.normal / 600 - 0.55) < 0.08 && Math.abs(tiers.poor / 600 - 0.25) < 0.08, tiers);
-  const U = makeCtx({ patch: gate({ household: true }) }), V = makeCtx();
+  const U = makeCtx({ patch: gate({ household: true }) }), V = makeCtx({ patch: gate({}) });   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 비교 대상은 끈 사본
   U.G('startLife()'); V.G('startLife()');
   check('B2F-3b 출생 때 S.household 생성 · 난수 호출 수는 끈 사본과 같음(해시만 씀)', !!U.S().household && U.calls() === V.calls(), { u: U.calls(), v: V.calls() });
   const s = U.S(); setAge(s, 10);

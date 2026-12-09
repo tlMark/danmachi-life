@@ -54,6 +54,9 @@ W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); W2TO=${W2:-'con
 B2FROM=$(grep -o 'const B2_GATES = {[^}]*};' "$COPY/script.js"); B2TO=${B2:-'const B2_GATES = { market: false, school: false, treatment: false, focus: false };'}
 [ "$B2FROM" = "$B2TO" ] || node -e "$PATCH" "$COPY/script.js" "$B2FROM" "$B2TO" || exit 3
 if [ -n "${B2F:-}" ]; then B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2F" || exit 3; fi   # 2026-12-07 B2 가족 3항목(루카 승인) — b2s 변형만
+# 2026-12-09 B2F 가족 3개 활성화 뒤(루카 사전 승인 · ChatGPT B2F QA2 1차 통과): 디스크 기본값은 3개 켬. b2s · b2fh · b2fi · b2fo 는 위에서 각자 값, 나머지 변형은 B2F 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
+B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); B2FTO=${B2F:-'const B2F_GATES = { household: false, inheritance: false, orphan: false };'}
+[ "$B2FFROM" = "$B2FTO" ] || node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2FTO" || exit 3
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다

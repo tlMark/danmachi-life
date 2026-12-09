@@ -11,7 +11,8 @@ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const GATE_LINE = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
 const ACT = 'const B2_GATES = { market: true, school: true, treatment: true, focus: true };';   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행") 의도적 시험 변경: 디스크 기본값 = 4개 켬, 꺼진 동작은 끈 사본(gate({}))
-const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []; };
+const B2F_OFF = require('./lib_b2f_gates.js').B2F_OFF;   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: B2 관문 시험의 격리 사본은 가족 관문을 끈다(B2 사건만 보려고)
+const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return (GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []).concat(B2F_OFF); };
 const ALL = { market: true, school: true, treatment: true, focus: true };
 const ids = T => T.G('EVENTS.map(e => e.id)');
 const life = (T, o = {}) => { T.G('startLife()'); const s = T.S(); setAge(s, o.age == null ? 20 : o.age); T.G(`S.job = ${J(o.job || 'adventurer')}; S.valis = ${o.valis == null ? 5000 : o.valis}; S.hp = ${o.hp == null ? 80 : o.hp}; S.pendingFollowup = null; S.currentEventId = null`);
@@ -27,9 +28,11 @@ test('B2G-1 [정적] 관문 기본 켬(2026-12-08 활성화) · 위치 · 연결
 
 test('B2G-1d [합성 · 디스크 기본] 활성화 뒤 기본 구성(2026-12-08): b2_ 사건 3개 · 지역 등록 · 진학 보정 · 초점 켬 · 가족 3개 꺼짐', () => {
   const T = makeCtx(); const L = ids(T);
-  check('B2G-1d1 기본 EVENTS 에 b2_market · b2_school · b2_treatment 각 1개(b2_borrow 없음)', ['b2_market', 'b2_school', 'b2_treatment'].every(x => L.filter(y => y === x).length === 1) && !L.includes('b2_borrow'), L.filter(x => /^b2_/.test(x)));
+  // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 디스크 EVENTS 에 가족 사건 b2_borrow · b2_hidden_legacy 도 각 1개
+  check('B2G-1d1 기본 EVENTS 에 b2_market · b2_school · b2_treatment · b2_borrow · b2_hidden_legacy 각 1개', ['b2_market', 'b2_school', 'b2_treatment', 'b2_borrow', 'b2_hidden_legacy'].every(x => L.filter(y => y === x).length === 1), L.filter(x => /^b2_/.test(x)));
   check('B2G-1d2 세 사건 모두 EVENT_AREA 등록', ['b2_market', 'b2_school', 'b2_treatment'].every(x => Array.isArray(T.G(`EVENT_AREA[${J(x)}]`))));
-  check('B2G-1d3 디스크 B2_GATES 4개 켬 · B2F_GATES 3개 꺼짐', J(T.G('B2_GATES')) === J({ market: true, school: true, treatment: true, focus: true }) && J(T.G('B2F_GATES')) === J({ household: false, inheritance: false, orphan: false }));
+  // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: B2F_GATES 3개 켬
+  check('B2G-1d3 디스크 B2_GATES 4개 켬 · B2F_GATES 3개 켬', J(T.G('B2_GATES')) === J({ market: true, school: true, treatment: true, focus: true }) && J(T.G('B2F_GATES')) === J({ household: true, inheritance: true, orphan: true }));
   check('B2G-1d4 치료 회복량 +15 그대로', J(T.G("((EVENTS.find(e => e.id === 'b2_treatment') || {}).choices || [{}])[0].fx?.hp")) === '15');   // QA3(2026-12-09): 치료 사건이 없을 때 예외 대신 FAIL 로 끝나게(BGM18 첫 실행 '오류' 반영)
 });
 

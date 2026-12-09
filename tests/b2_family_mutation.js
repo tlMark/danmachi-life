@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['BFM1 관문 기본 켜짐(가계)', 'b2_family_test', 'script.js', "const B2F_GATES = { household: false,", "const B2F_GATES = { household: true,", ['B2F-1a', 'B2F-2a']],
+  ['BFM1 관문 기본 꺼짐(가계)', 'b2_family_test', 'script.js', "const B2F_GATES = { household: true,", "const B2F_GATES = { household: false,", ['B2F-1a']],   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 디스크 기본값이 켬이 되어 변이 방향을 '켬 → 끔'으로 바꿈(같은 기대 항목)
   ['BFM2 등급을 난수로 고름', 'b2_family_test', 'script.js', "let r = b2fHash('tier') % sum;", "let r = Math.floor(Math.random() * sum);", ['B2F-1b', 'B2F-3a', 'B2F-3b']],
   ['BFM3 성인도 분담', 'b2_family_test', 'script.js', "|| !(S.age < B2F_DATA.adultAge)) return d;", ") return d;", ['B2F-3e']],
   ['BFM4 유산 중복 지급', 'b2_family_test', 'script.js', "|| H.inheritedFrom.includes(r.id)) continue;", ") continue;", ['B2F-4h']],

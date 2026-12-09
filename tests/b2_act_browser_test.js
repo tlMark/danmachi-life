@@ -26,7 +26,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     if (LOAD === 'inline') await page.setContent(inlineHtml(root), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html');
     if (seed === SEEDS[0]) {
       const g = await page.evaluate(() => ({ b2: JSON.stringify(B2_GATES), b2f: JSON.stringify(B2F_GATES), n: EVENTS.length, ids: EVENTS.filter(e => /^b2_/.test(e.id)).map(e => e.id).sort().join(','), heal: EVENTS.find(e => e.id === 'b2_treatment').choices[0].fx.hp }));
-      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 꺼짐 · 사건 89 · b2_ 사건 3개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: false, inheritance: false, orphan: false }) && g.n === 89 && g.ids === 'b2_market,b2_school,b2_treatment' && g.heal === 15, g);
+      // 2026-12-09 의도적 변경(B2F 가족 3개 활성화, 루카 사전 승인 · ChatGPT B2F QA2 1차 통과): 가족 3개 켬 · 사건 89→91(b2_borrow · b2_hidden_legacy) · b2_ 사건 3→5. 이전 기대값: 가족 3개 꺼짐 · 89 · b2_market,b2_school,b2_treatment
+      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 91 · b2_ 사건 5개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 91 && g.ids === 'b2_borrow,b2_hidden_legacy,b2_market,b2_school,b2_treatment' && g.heal === 15, g);
     }
     await page.fill('#life-seed', seed);
     await page.click('#btn-start');   // [실제 화면 조작] 환생하기
