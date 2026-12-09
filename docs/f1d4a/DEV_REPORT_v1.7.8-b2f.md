@@ -267,3 +267,10 @@ BFM12 판매 금액을 바뀐 형편으로(LF-2b) · BFM13 표지 정리 안 함
 - Linux run 48277976316(ubuntu-24.04): run48k 작업 148212643842 성공 — "48k: 기준선 fc5ae5c 와 32/32 같음"(CI 재생성 = 로컬 기준선). measure 12변형 모두 성공: b2s(가족 켬 = 디스크) A=B 16/16, b2a · off · c8 등 가족 외 변형은 가족 끔 구성으로 정상 종료. 원문 logs/v178_b2/family_act/ci_48277976316/.
 - Windows run 48278037165(windows-2025 · MINGW64 · node v22.23.4): verify(crlf=false) · verify(crlf=true) 둘 다 성공, 각 62단계 exit=0 · tr 2개 기준선 fc5ae5c 와 바이트 동일 · 새 단계 C_b2f_act · C_n2_array_realm · C_n2_browser_rollback file/inline 모두 exit=0. 원문 logs/v178_b2/family_act/ci_win_48278037165/.
 - p1verify 작업 148212644292: 12.7 에 적는다.
+
+### 12.7 CI p1verify(작업 148212644292, checkout f3b8290547f14ae98fe77c0a431c4af4bbeed85e, ubuntu-24.04 · node v22.23.4)
+- 명령 자체는 역사적 비교 26건으로 exit 1, 실패 목록 기준선(logs/baseline_main_fc5ae5c/verify_after_creation/failed_steps.txt 26개)과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공. 등록 항목 156개(이전 142 + 05j · 06j · 단위 6 · Chromium 6), 기록 실패 0건.
+- 새 필수 비교 05j_b2f_byte_compare · 06j_digest10_strict_b2f 통과, 05i · 06i 는 예상대로 역사적 실패. 원문 logs/v178_b2/family_act/ci_48277976316/p1verify.log.
+
+### 12.8 10항목 자기 검토
+1 범위: QA2 검수문 범위만(관문 줄 · 끈 사본 · 기준선 · p1_verify · CI). 재능 · 혈통 미구현. 2 게임 코드: script.js 한 줄. 3 불변식: tr · digest10 · 48k 모두 inv=true · 예외 0. 4 결과 변경: 의도적(가족 3개), 켠 사본 측정(b2s)과 16/16 같음. 5 끈 사본: f02ca56 바이트 동일. 6 시험 삭제 0 · 수 전후 같음. 7 file:// · inline 따로 기록. 8 합성/실제: b2f_act 는 실제 화면 조작, 단위 · 통합 시험은 합성 주입 포함(각 시험 머리줄 표기). 9 로컬/CI 구분: 12.4 · 12.5 로컬, 12.6 · 12.7 CI. 10 남은 일: main 병합은 사용자 별도 확인 전 하지 않음. Codex 미요청.
