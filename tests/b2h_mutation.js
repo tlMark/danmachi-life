@@ -8,7 +8,7 @@ const MUT = [
   ['BHM3 무재능도 출생 공개', 'b2h_test', 'script.js', "S.talent.id !== 'none' && b2hHash('reveal')", "b2hHash('reveal')", ['H-2d']],
   ['BHM4 출생 공개 아이도 징후 때 다시 공개', 'b2h_test', 'script.js', '|| !S.talent || b2hRevealAtBirth()) return false;', '|| !S.talent) return false;', ['H-3b']],
   ['BHM5 꺼짐 출생 문구 바뀜', 'b2h_test', 'script.js', 'return `<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`;', 'return `<br>재능: <b>${talent.label}</b> — ${talent.desc}`;', ['H-0d', 'H-1b']],
-  ['BHM6 부모 없는 아이도 parentPast', 'b2h_test', 'script.js', 'const ps = b2fLivingParents(); if (!ps.length) return true;', "const ps = b2fLivingParents(); if (!ps.length) ps.push({ id: 0, name: '부모' });", ['H-4b']],
+  ['BHM6 부모 없는 아이도 parentPast', 'b2h_test', 'script.js', 'const ps = b2fLivingParents(); if (!ps.length || ', "const ps = b2fLivingParents(); if (!ps.length) ps.push({ id: 0, name: '부모' }); if (", ['H-4b']],   // 2026-12-09 대상 25% 조건이 같은 줄에 붙어 치환 대상만 맞춤(변이 의도 같음)
   ['BHM7 마법 수식이 모든 직업에', 'b2h_test', 'script.js', "magic: job === 'adventurer' && b2hHash('pp_magic')", "magic: b2hHash('pp_magic')", ['H-4d']],
   ['BHM8 듣기 인연 +3', 'b2h_test', 'script.js', "fx: { bond: 2, flags: ['b2_pp_heard'] }", "fx: { bond: 3, flags: ['b2_pp_heard'] }", ['H-5b']],
   ['BHM9 선택 뒤 표지 정리 안 함', 'b2h_test', 'script.js', "del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return;", 'return;', ['H-5b', 'H-5d']],
@@ -16,6 +16,8 @@ const MUT = [
   ['BHM11 사건 지역 던전 포함', 'b2h_test', 'script.js', "EVENTS.push(D); EVENT_AREA[D.id] = ['surface'];\n})();\nfunction b2hInit", "EVENTS.push(D); EVENT_AREA[D.id] = ['surface', 'dungeon'];\n})();\nfunction b2hInit", ['H-6e']],
   ['BHM12 부모의 과거가 직업을 바꿈', 'b2h_test', 'script.js', "if (!S.flags.includes('b2_pp_ready')) S.flags.push('b2_pp_ready');", "if (!S.flags.includes('b2_pp_ready')) S.flags.push('b2_pp_ready'); S.job = job;", ['H-4e']],
   ['BHM13 돌아가신 부모도 회상 문구', 'b2h_test', 'script.js', 'const lead = r && r.alive !== false ?', 'const lead = r ?', ['H-6c']],
+  ['BHM15 대상 비율 무시(모든 아이)', 'b2h_test', 'script.js', "if (!ps.length || !(b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct)) return true;", 'if (!ps.length) return true;', ['H-4b', 'H-4f']],   // 2026-12-09 루카 "한 25퍼로"
+  ['BHM16 revealedAt 을 처리 나이로', 'b2h_test', 'script.js', 'if (P.revealedAt == null) P.revealedAt = S.age - 1;', 'if (P.revealedAt == null) P.revealedAt = S.age;', ['H-7b']],   // 2026-12-09 ChatGPT B2H 1차 보완
   ['BHM14 징후 직후 공개 연결 끊김', 'b2h_test', 'script.js', 'recordTalentSign(S.age)) b2hRevealAfterSign();', 'recordTalentSign(S.age)) void 0;', ['H-0c', 'H-3a']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

@@ -41,3 +41,4 @@ trigger: 가족 3개 측정(b2s · b2fh · b2fi · b2fo, 기준선 f02ca56) 2026
 2026-12-09 B2F 숨겨진 유산 발견(루카 결정) — run48k 결과 불변 · 가족 변형 재측정
 b2f activation fc5ae5c baseline + p1_verify 05j/06j 2026-12-09T10:08:06Z
 b2h 재능 공개 · 부모의 과거(관문 꺼짐) 측정 2026-12-09T14:02:47Z
+b2h 25% · revealedAt 보완 2026-12-09T16:51:55Z

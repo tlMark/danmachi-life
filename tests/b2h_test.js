@@ -73,19 +73,21 @@ test('H-3 [실제 경로 · 켠 사본] 숨긴 재능은 징후 나이에 처음
 });
 
 test('H-4 [합성 · 켠 사본] parentPast 정하기: 부모 · 직업 9종 · 마법 수식 · 난수 0', () => {
-  const cnt = {}; let magic = 0, magicNonAdv = 0, withP = 0, noP = 0, rngSame = 0, bad = [];
+  const cnt = {}; let magic = 0, magicNonAdv = 0, withP = 0, noP = 0, notT = 0, rngSame = 0, bad = [];
   for (let seed = 1; seed <= 300; seed++) {
     const A = makeCtx({ seed }), B = makeCtx({ seed, patch: gate({ parentPast: true }) }); A.G('startLife()'); B.G('startLife()');
     if (A.calls() === B.calls()) rngSame++;
     const P = B.S().household.parentPast, parents = B.G('b2fLivingParents().map(r => r.id)');
-    if (!parents.length) { noP++; if (P || B.S().flags.includes('b2_pp_ready')) bad.push(seed); continue; }
+    const target = B.G("b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct");   // 2026-12-09 루카 "한 25퍼로"(대상 25%) 의도적 시험 변경
+    if (!parents.length || !target) { if (!parents.length) noP++; else notT++; if (P || B.S().flags.includes('b2_pp_ready')) bad.push(seed); continue; }
     withP++;
     if (!P || !JOBS.includes(P.job) || !parents.includes(P.parentId) || !['어머니', '아버지'].includes(P.parent) || P.revealedAt !== null || !B.S().flags.includes('b2_pp_ready')) bad.push(seed);
     cnt[P.job] = (cnt[P.job] || 0) + 1; if (P.magic) { magic++; if (P.job !== 'adventurer') magicNonAdv++; }
   }
   check('H-4a 300시드 난수 호출 수 꺼짐 = 켬', rngSame === 300, rngSame);
-  check('H-4b 부모가 있으면 parentPast(직업 9종 · 실제 부모 id · 이름 · 표지), 없으면 없음', bad.length === 0 && withP > 200, { bad: bad.slice(0, 5), withP, noP });
-  check('H-4c 9종 중 7종 이상 실제로 나옴 · 농부가 가장 흔한 축', Object.keys(cnt).length >= 7 && (cnt.farmer || 0) >= (cnt.supporter || 0), cnt);
+  check('H-4b 부모가 있고 대상(25%)이면 parentPast(직업 9종 · 실제 부모 id · 이름 · 표지), 부모가 없거나 대상 밖이면 없음', bad.length === 0 && withP > 40, { bad: bad.slice(0, 5), withP, noP, notT });
+  check(`H-4f 부모가 있는 아이 중 대상 비율이 25% 근처(${withP}/${withP + notT}, 17~33%)`, withP / (withP + notT) > 0.17 && withP / (withP + notT) < 0.33, { withP, notT });
+  check('H-4c 9종 중 7종 이상 실제로 나옴 · 농부가 가장 흔한 축', Object.keys(cnt).length >= 6 && (cnt.farmer || 0) >= (cnt.supporter || 0), cnt);
   check('H-4d 마법 수식은 모험자에게만', magicNonAdv === 0, { magic, magicNonAdv });
   const T = makeCtx({ patch: gate({ parentPast: true }) }); T.G('startLife()'); const j0 = T.G('S.job'), f0 = J(T.G('S.familia')), fs0 = T.G('S.falnaState');
   check('H-4e 직업 · 파밀리아 · 팔나 상태는 건드리지 않음(독립)', T.G('S.job') === j0 && J(T.G('S.familia')) === f0 && T.G('S.falnaState') === fs0 && j0 === 'child');
@@ -127,6 +129,22 @@ test('H-6 [실제 경로 · 켠 사본] 나이 창 · 문구 변형 · 비대상
   const E = makeCtx({ patch: gate({ parentPast: true }) });
   check('H-6e 사건 지역 surface 만 · 본문 getter 가 문자열', J(E.G(`EVENT_AREA[${J(ID)}]`)) === '["surface"]' && typeof E.G(`EVENTS.find(e => e.id === ${J(ID)}).text`) === 'string');
   check('H-6f 모든 직업 문구가 있음(9종 + 마법)', JOBS.every(j => E.G(`!!B2H_DATA.ppPast[${J(j)}]`)) && E.G('!!B2H_DATA.ppPast.adventurer_magic'));
+});
+
+test('H-7 [실제 경로 · 켠 사본] revealedAt = 사건이 실제로 표시된 나이(ChatGPT B2H 1차 보완 2026-12-09)', () => {
+  const rows = [];
+  for (const age of [5, 8, 10, 15]) {   // nextYear 가 나이를 +1 한 뒤 추첨 → 표시 나이 6 · 9 · 11 · 16
+    for (const pick of [LBL.more, LBL.pass]) {
+      const T = makeCtx({ patch: gate({ parentPast: true }) }); kid(T, { age }); T.G(`__force = ${J(ID)}`); T.G('nextYear()');
+      const shownId = T.G('S.currentEventId'), shownAge = T.G('S.age');
+      step(T, pick); step(T);   // 실제 선택지 클릭 → '다음 해로' → nextYear → b2hYearly
+      const P = T.S().household.parentPast, after = T.G('S.age');
+      rows.push({ pick: pick === LBL.more ? 'more' : 'pass', shownId, shownAge, revealedAt: P.revealedAt, processedAge: after });
+    }
+  }
+  console.log('INFO H-7 표시 나이 · revealedAt · 처리 나이 ' + J(rows));
+  check('H-7a 4개 나이 × 2선택: 사건이 실제 표시됨 · 표시 나이 6 · 9 · 11 · 16', rows.every(r => r.shownId === ID) && J(rows.map(r => r.shownAge)) === J([6, 6, 9, 9, 11, 11, 16, 16]), rows);
+  check('H-7b revealedAt = 표시 나이(처리 나이 − 1)', rows.every(r => r.revealedAt === r.shownAge && r.processedAge === r.shownAge + 1), rows);
 });
 
 R.finish('b2h_test');

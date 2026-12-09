@@ -3435,7 +3435,7 @@ const B2H_GATES = { reveal: false, parentPast: false };
 const B2H_DATA = Object.freeze({
     revealBirthPct: 40,
     ppJobs: Object.freeze([['farmer', 20], ['merchant', 16], ['waitstaff', 12], ['blacksmith', 10], ['soldier', 10], ['adventurer', 10], ['healer', 8], ['guild_staff', 8], ['supporter', 6]]),
-    ppMagicPct: 30, ppAgeMin: 6, ppAgeMax: 16, ppBond: 2,
+    ppMagicPct: 30, ppAgeMin: 6, ppAgeMax: 16, ppBond: 2, ppTargetPct: 25,   // ppTargetPct: 부모가 있는 아이 중 부모의 과거를 알게 되는 비율(루카 2026-12-09 "한 25퍼로 해주세요" — 카드 '절반 정도'를 바로 정정, 시드 해시, 게임 고유)
     ppPast: Object.freeze({ farmer: '넓은 밭을 일구던 농부', merchant: '제법 이름이 알려진 상인', waitstaff: '북적이는 주점에서 일하던 종업원', blacksmith: '대장간에서 망치를 잡던 대장장이', soldier: '나라를 지키던 병사', adventurer: '용맹한 모험자', adventurer_magic: '마법을 쓰던 모험자', healer: '다친 사람을 돌보던 치유사', guild_staff: '길드 창구에서 모험자들을 맞던 길드 직원', supporter: '모험자들의 짐을 지고 다니던 서포터' }),
     event: { id: 'b2_parent_past', w: 30, once: true, cond: { cage: [6, 16], flags: ['b2_pp_ready'] }, text: '부모의 옛이야기', choices: [
         { label: '그 시절 이야기를 더 알아본다', text: '부모의 젊은 날을 알게 되자, 늘 보던 얼굴이 조금 다르게 보였다.', fx: { bond: 2, flags: ['b2_pp_heard'] } },
@@ -3468,7 +3468,7 @@ function b2hInit() {   // 출생 직후(lineageSeed · S.household 확정 뒤) �
         if (!S) return false;
         if (B2H_GATES.reveal && S.talent) say(b2hRevealAtBirth() ? `타고난 재능: <b>${S.talent.label}</b> — ${S.talent.desc}` : '타고난 재능: <b>아직 드러나지 않았다</b>', 'result', 0);
         if (B2H_GATES.parentPast && S.household && !S.household.parentPast) {
-            const ps = b2fLivingParents(); if (!ps.length) return true;
+            const ps = b2fLivingParents(); if (!ps.length || !(b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct)) return true;
             const p = ps[b2hHash('pp_parent') % ps.length], W = B2H_DATA.ppJobs, sum = W.reduce((a, x) => a + x[1], 0);
             let r = b2hHash('pp_job') % sum, job = W[0][0]; for (const [k, w] of W) { if (r < w) { job = k; break; } r -= w; }
             S.household.parentPast = { parentId: p.id, parent: p.name || '부모', job, magic: job === 'adventurer' && b2hHash('pp_magic') % 100 < B2H_DATA.ppMagicPct, revealedAt: null };
@@ -3484,11 +3484,11 @@ function b2hRevealAfterSign() {   // 재능의 징후 줄을 남긴 직후. 출�
         return true;
     } catch (_) { return false; }
 }
-function b2hYearly() {   // 해마다 1번(b2fYearly 직후). 표지 정리만, 난수 0
+function b2hYearly() {   // 해마다 1번(b2fYearly 직후, 나이 +1 진행 뒤). 표지 정리만, 난수 0. revealedAt = 사건이 화면에 표시된(선택한) 나이 = 처리하는 해의 나이 − 1(ChatGPT B2H 1차 보완 2026-12-09: 이전엔 처리 나이를 저장해 표시 나이보다 1 컸음)
     try {
         if (!B2H_GATES.parentPast || !S || !S.household || !S.household.parentPast) return;
         const P = S.household.parentPast, del = f => { const i = S.flags.indexOf(f); if (i >= 0) S.flags.splice(i, 1); };
-        if (S.flags.includes('b2_pp_heard') || S.flags.includes('b2_pp_passed')) { if (P.revealedAt == null) P.revealedAt = S.age; del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return; }
+        if (S.flags.includes('b2_pp_heard') || S.flags.includes('b2_pp_passed')) { if (P.revealedAt == null) P.revealedAt = S.age - 1; del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return; }
         if (S.age > B2H_DATA.ppAgeMax || P.revealedAt != null) del('b2_pp_ready');
     } catch (_) {}
 }
