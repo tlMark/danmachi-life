@@ -1,0 +1,51 @@
+# 명령: bash logs/v178_b2/act/qa2/offcopy_equiv.sh
+# 환경: HEAD=f207b36ac3ad813e093c429c489e5741be4aba11 node=v22.23.5 os=Linux 6.18.44-fc-v1401 date=2026-12-09T00:20:29Z
+# ACT=f02ca560c6c10cdf5e8189f7bbaa7d2190cd4ee4 (B2 4개 활성화) / PRE=8fad1713c9b3ed46c58e8a53cb675d4d93a9f730 (활성화 전, QA1c 검수 게임 코드)
+
+## 1. HEAD 게임 파일 = f02ca56 게임 파일(HEAD 는 시험 · 기록만 추가)
+  script.js  20ae02c7c4c7fdb9 / 20ae02c7c4c7fdb9  같음
+  data.js  10c62b73f7d6c688 / 10c62b73f7d6c688  같음
+  events.js  edcf793b300706a7 / edcf793b300706a7  같음
+  index.html  c9422f32a3dce361 / c9422f32a3dce361  같음
+  style.css  90cc9233bcc0c3d0 / 90cc9233bcc0c3d0  같음
+  test_runner.js  33e54173d4e47ee3 / 33e54173d4e47ee3  같음
+  core/aging.js  4544c8be1bf76c74 / 4544c8be1bf76c74  같음
+  core/growth.js  ee0fd0ed70937f26 / ee0fd0ed70937f26  같음
+  core/items.js  42ebf1d29c2b6786 / 42ebf1d29c2b6786  같음
+  core/lineage.js  729f3796b6c3150c / 729f3796b6c3150c  같음
+  core/recruit.js  b897fb3a2488d6f4 / b897fb3a2488d6f4  같음
+  core/relations.js  7aad574bded11fe0 / 7aad574bded11fe0  같음
+
+## 2. f02ca56 vs 8fad171 원본 그대로(관문 줄만 다를 것)
+  script.js  다름:
+      3190c3190
+      < const B2_GATES = { market: false, school: false, treatment: false, focus: false };
+      ---
+      > const B2_GATES = { market: true, school: true, treatment: true, focus: true };   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통�
+  data.js  같음
+  events.js  같음
+  index.html  같음
+  style.css  같음
+  test_runner.js  같음
+  core/aging.js  같음
+  core/growth.js  같음
+  core/items.js  같음
+  core/lineage.js  같음
+  core/recruit.js  같음
+  core/relations.js  같음
+
+## 3. 끈 사본(f02ca56 + B2_OFF) vs 끈 사본(8fad171 디스크 그대로를 같은 방식으로 정규화)
+  script.js  같음  sha256 83c9bbbaf49429e7
+  (8fad171 디스크 관문 줄 원문: const B2_GATES = { market: false, school: false, treatment: false, focus: false };)
+  나머지 게임 파일: 2 절 결과대로 f02ca56 = 8fad171
+
+## 3b. tests/lib_b2_gates.js 의 실제 B2_OFF 패치로 만든 사본 vs 8fad171(관문 줄 뒤 주석 차이만 허용)
+  B2_OFF 패치 수: 1 · 줄 수 3399 / 3399 · 다른 줄 번호 [3190]
+   8fad171 L3190: const B2_GATES = { market: false, school: false, treatment: false, focus: false };
+   사본   L3190: const B2_GATES = { market: false, school: false, treatment: false, focus: false };   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤). 가족 3개
+  판정: 관문 줄 주석만 다름(코드 동일)
+
+## 4. 초점만 켠 사본: f02ca56 기반 vs 8fad171 기반(b2_focus_draw · b2_focus_browser 가 쓰는 사본)
+  script.js  같음  sha256 dde4d0af4bde7949
+
+# 종료 코드: 0
