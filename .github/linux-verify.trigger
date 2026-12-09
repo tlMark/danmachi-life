@@ -36,3 +36,4 @@ trigger: B2 4개 활성화 f02ca56 · 기준선 f02ca56 2026-12-08T15:17:35Z
 trigger: B2 활성화 bc85a37 이후(b2_act_browser 55/56 등록) 2026-12-08T17:36:10Z
 trigger: B2 QA3 BGM17~20 2026-12-09T00:43:50Z
 trigger: 가족 3개 측정(b2s · b2fh · b2fi · b2fo, 기준선 f02ca56) 2026-12-09T03:00:16Z
+2026-12-09 B2F QA1 보완(유산 상계 시 미상환 표지 초기화 + b2f_qa1_test) — run48k 결과 불변 · b2s/b2fh/b2fi/b2fo 재측정
