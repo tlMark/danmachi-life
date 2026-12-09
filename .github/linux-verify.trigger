@@ -35,3 +35,4 @@ B2 QA1c 증거 보완 b8629c0 2026-12-08T11:29:14Z
 trigger: B2 4개 활성화 f02ca56 · 기준선 f02ca56 2026-12-08T15:17:35Z
 trigger: B2 활성화 bc85a37 이후(b2_act_browser 55/56 등록) 2026-12-08T17:36:10Z
 trigger: B2 QA3 BGM17~20 2026-12-09T00:43:50Z
+trigger: 가족 3개 측정(b2s · b2fh · b2fi · b2fo, 기준선 f02ca56) 2026-12-09T03:00:16Z
