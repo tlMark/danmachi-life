@@ -1,0 +1,54 @@
+# 명령: node tests/b2_gates_test.js
+# 환경: head=79544fe dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1422 date=2026-12-09T06:22:42Z
+PASS B2G-1a 디스크 관문 줄 = 4개 모두 켬(1회, 2026-12-08 활성화)
+PASS B2G-1b 묶음은 파일 끝(B2-1 뒤) · Math.random 없음
+PASS B2G-1c 기존 줄 연결 2곳(판정 확률 + b2ChanceBonus · 가중치 × b2FocusWeight)
+PASS B2G-1d1 기본 EVENTS 에 b2_market · b2_school · b2_treatment 각 1개(b2_borrow 없음)
+PASS B2G-1d2 세 사건 모두 EVENT_AREA 등록
+PASS B2G-1d3 디스크 B2_GATES 4개 켬 · B2F_GATES 3개 꺼짐
+PASS B2G-1d4 치료 회복량 +15 그대로
+PASS B2G-2a EVENTS 에 b2_ 사건 없음
+PASS B2G-2b 초점 칸 없음 · 직접 고른 값이 있어도 초점 null · 가중치 배율 1
+PASS B2G-2c 학구 표지가 있어도 확률 보정 0
+PASS B2G-3 잘못된 관문 → 불러올 때 예외:  market: 1, school: false, treatment: fals
+PASS B2G-3 잘못된 관문 → 불러올 때 예외:  market: false, school: false, treatment: 
+PASS B2G-4a 시장 사건 1개 · buy_dual_potion 바로 뒤 · 지역 surface · 다른 b2_ 사건 없음
+PASS B2G-4b 오라리오 모험자(발리스 5,000) → 자격 있음
+PASS B2G-4c 비모험자 → 자격 없음
+PASS B2G-4d 오라리오 밖 → 자격 없음
+PASS B2G-4e 듀얼 포션을 이미 지니면 그 선택지만 숨김(3 → 2)
+PASS B2G-4f 사건 · 아이템은 기존 것만(dual_potion)
+PASS B2G-5a 진학 사건은 theology 뒤 · 치료 사건은 healer_shift 뒤
+PASS B2G-5b 12세 오라리오 아이 → 진학 자격
+PASS B2G-5c 13세 → 진학 자격 없음
+PASS B2G-5d 학구 표지 + 신성문자 강의 도전 선택지 → +0.15 · 난수 0
+PASS B2G-5e2 신성문자 강의 중이라도 다른 판정 객체 → 0
+PASS B2G-5e 다른 사건 판정 → 0
+PASS B2G-5f 학구 표지 없음 → 0
+PASS B2G-5g hp 35 · 오라리오 · 발리스 5,000 → 치료 자격
+PASS B2G-5h hp 50 → 치료 자격 없음
+PASS B2G-5j 치료 회복량 hp +15 · 비용 1,500(루카 2026-12-07 B2-B)
+PASS B2G-5i 치료 선택지는 hp 회복 · 발리스만(사망 · 부상 판정 키 없음)
+PASS B2G-6a 사건 목록은 그대로(초점은 사건을 더하지 않음) · 초점 칸 있음
+PASS B2G-6b 11세 → 직접 골라도 초점 없음(배율 1)
+PASS B2G-6c 12세 아이 자동 = 가중치 없음(초점 null · 모든 배율 1, B2-C)
+PASS B2G-6c2 20세 모험자 자동 = 던전 자동 선택 없음(초점 null · 던전 사건 ×1)
+PASS B2G-6d 20세 모험자 직접 던전 → 던전 사건 ×1.5 · 무관 사건 ×1 · 난수 0
+PASS B2G-6e 직접 휴식 → 던전 사건 ×0.7 · 무관 사건 ×1
+PASS B2G-6e2 65세 자동 = 휴식 자동 선택 없음(던전 사건 ×1)
+PASS B2G-6f 화면에서 가족 고르면 가족 사건 ×1.5 · 던전 ×1
+PASS B2G-6g 비모험자가 던전을 골라도 던전 사건 자격은 그대로 없음(가중치만 바뀜)
+PASS B2G-6h 분류: 던전 사건은 수련 · 일 표지 없음
+PASS B2G-8a 20세에 고른 초점은 21세 추첨에 적용
+PASS B2G-8b 사건 없이 해가 더 지나 22세 → 적용 안 함(자동)
+PASS B2G-8c 추첨 직후 자동으로 돌림(b2FocusUi auto · 나이 null)
+PASS B2G-8d 새 생애(startLife) → 자동 초기화(화면 칸 맞추기와 별개로 startLife 자신이 초기화)
+PASS B2G-8e 직업별 선택지: 모험자 자동 · 던전 · 수련 · 휴식 · 가족
+PASS B2G-8f 비모험자 자동 · 수련 · 일 · 가족 · 휴식
+PASS B2G-8g 비모험자에게 허용되지 않은 던전 → 적용 안 함
+PASS B2G-8h 모험자에게 허용되지 않은 일 → 적용 안 함
+PASS B2G-8i 초점 판정 · 초기화 · 허용 검사에서 난수 0(생애 시작 제외)
+PASS B2G-7a b2_ 사건 3개 · 사건 id 중복 없음
+PASS B2G-7b 불러오기 성공(조건 키 검사 포함)
+RESULT: PASS 50/50 (b2_gates_test)
+# 종료 코드: 0
