@@ -31,7 +31,7 @@ jobs:
           bash tests/p1_verify.sh "$PWD/wout/p1" < /dev/null > wout/p1.out 2>&1; echo "p1_verify exit=$?" | tee -a wout/env.txt   # stdin 을 /dev/null 로 연다(러너의 닫힌 stdin 은 vr__platform_check 의 /dev/fd/0 확인에 걸린다)
           echo "===== p1.out 끝 80줄 ====="; tail -80 wout/p1.out
           echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
-          BL=logs/baseline_main_f02ca56/verify_after_creation/failed_steps.txt   # B2 4개 활성화 기준선(루카 결정 카드 2026-12-08). 이전: logs/baseline_main_875fb92 · W-2 행운 활성화 기준선(루카 승인 2026-12-07). 이전: logs/baseline_main_d938034 · W-1 활성화 기준선(루카 승인 2026-12-06). 그 전: logs/baseline_main_3a502b8 · C8 활성화 · G-04 기준선(사용자 결정 2026-12-05). 그 전: logs/baseline_main_36813b5 · 40a7c7a
+          BL=logs/baseline_main_fc5ae5c/verify_after_creation/failed_steps.txt   # 2026-12-09 B2F 가족 3개 활성화 기준선(루카 사전 승인). 이전: logs/baseline_main_f02ca56 · B2 4개 활성화 기준선(루카 결정 카드 2026-12-08). 이전: logs/baseline_main_875fb92 · W-2 행운 활성화 기준선(루카 승인 2026-12-07). 이전: logs/baseline_main_d938034 · W-1 활성화 기준선(루카 승인 2026-12-06). 그 전: logs/baseline_main_3a502b8 · C8 활성화 · G-04 기준선(사용자 결정 2026-12-05). 그 전: logs/baseline_main_36813b5 · 40a7c7a
           echo "===== failed_steps (이번) ====="; cat wout/p1/failed_steps.txt
           echo "===== 기준선 생성 때 실패 목록과의 차이(없으면 역사적 비교만 실패) ====="
           diff <(sort "$BL") <(sort wout/p1/failed_steps.txt) | tee wout/failed_vs_baseline.diff; true
@@ -62,14 +62,14 @@ jobs:
           echo "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · start $(date -u +%FT%TZ)" | tee wout/env.txt
           MAX_PARALLEL=$(nproc) node logs/v178_f1/tools/run48k.js "$PWD/clean" "$PWD/wout/48k" > wout/48k_run.out 2>&1; echo "run48k exit=$?" | tee -a wout/env.txt
           (cd wout/48k && sha256sum life_*.json tr_*.log | sort -k2) > wout/48k_SHA256SUMS.txt
-          BL=logs/baseline_main_f02ca56/48k_SHA256SUMS.txt   # 2026-12-08 B2 4개 활성화 기준선(이전 875fb92 · W-2 행운, 그 전 d938034)
+          BL=logs/baseline_main_fc5ae5c/48k_SHA256SUMS.txt   # 2026-12-09 B2F 가족 3개 활성화 기준선. 이전 2026-12-08 B2 4개 활성화 기준선(이전 875fb92 · W-2 행운, 그 전 d938034)
           diff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | sort -k2) <(awk '{print $1, $2}' wout/48k_SHA256SUMS.txt) > wout/48k_vs_baseline.diff
-          if [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 f02ca56 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 f02ca56 와 32/32 같음" | tee -a wout/env.txt; fi
+          if [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 fc5ae5c 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 fc5ae5c 와 32/32 같음" | tee -a wout/env.txt; fi
           cat wout/48k_vs_baseline.diff; cat wout/48k_run.out
           echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
           # QA1 수정 2: 16개 구성 중 하나라도 exit≠0 이거나 기준선과 다르면 실패(측정 작업은 needs 로 함께 멈춘다)
           if grep -Eq 'exit=[1-9]|exit=null' wout/48k_run.out || [ "$(grep -c 'exit=0' wout/48k_run.out)" != 16 ]; then echo "판정: run48k 하위 실행 실패"; exit 1; fi
-          if [ -s wout/48k_vs_baseline.diff ]; then echo "판정: 기준선 f02ca56 와 다름"; exit 1; fi
+          if [ -s wout/48k_vs_baseline.diff ]; then echo "판정: 기준선 fc5ae5c 와 다름"; exit 1; fi
       - uses: actions/upload-artifact@v4   # 측정 작업(measure)이 비교 대상으로 내려받는 깨끗한 사본 48k 출력
         if: always()
         with:
