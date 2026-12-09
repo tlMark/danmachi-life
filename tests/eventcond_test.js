@@ -141,7 +141,9 @@ test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
   const cut = (src, a, b) => (a > 0 && b > a ? src.slice(0, a) + src.slice(b) : src);
   const BFS = SRC.indexOf('function applyB2FGates('), BFE = SRC.indexOf('applyB2FGates(B2F_GATES);');   // B2 가족(루카 승인 2026-12-07): b2_borrow 를 넣는 승인된 적재 시 반영 함수(b2fApplied 가드)도 뺀다
   check('LK-S8a4 applyB2FGates 정의 1곳 · 호출은 적재 시 1곳 · b2fApplied 가드', BFS > 0 && BFE > BFS && SRC.split('applyB2FGates(').length - 1 === 2 && /if \(b2fApplied\) return false; b2fApplied = true;/.test(SRC.slice(BFS, BFE)));
-  const code = cut(cut(cut(SRC, BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  const LGS = SRC.indexOf('(function applyB2FLegacy('), LGE = SRC.indexOf('})();', LGS);   // 2026-12-09 숨겨진 유산(루카 결정 카드 "유산 구현 + 재능·혈통 설계서"): 유산 · 고아 관문이 켜질 때만 b2_hidden_legacy 를 넣는 적재 시 1회 반영 함수(b2fLegacyApplied 가드)도 뺀다(의도적 시험 변경)
+  check('LK-S8a5 applyB2FLegacy 정의 · 즉시 실행 1곳 · b2fLegacyApplied 가드', LGS > 0 && LGE > LGS && SRC.split('applyB2FLegacy').length - 1 === 1 && /if \(b2fLegacyApplied \|\| !\(B2F_GATES\.inheritance && B2F_GATES\.orphan\)\) return; b2fLegacyApplied = true;/.test(SRC.slice(LGS, LGE)));
+  const code = cut(cut(cut(cut(SRC, LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/\bEVENTS\s*=[^=]|\bEVENTS\.(push|splice|pop|shift|unshift)\(|\bEVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);

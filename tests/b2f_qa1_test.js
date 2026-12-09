@@ -130,4 +130,30 @@ test('Q5 [합성 · 켠 사본] 유산 위탁(루카 2026-12-09 "맡아 두었�
   check('Q5i 유산 관문이 꺼지면(고아만) 위탁 표지 없음', !any);
 });
 
+test('Q6 [합성 · 켠 사본] 숨겨진 유산 발견(루카 결정 카드 2026-12-09 — 게임 고유: 18~30세 · 넉넉 1,000 · 보통 500 · 간직 인연 +2)', () => {
+  const ev = g => { const T = makeCtx({ patch: gate(g) }); return T.G("EVENTS.filter(e => e.id === 'b2_hidden_legacy').length"); };
+  check('Q6a 사건은 유산 · 고아 관문이 둘 다 켜질 때만 1개(둘 중 하나 · 꺼짐 → 0)', ev(ALL) === 1 && ev({ inheritance: true, orphan: true }) === 1 && ev({ inheritance: true }) === 0 && ev({ orphan: true }) === 0 && ev({}) === 0);
+  const T = makeCtx({ patch: gate(ALL) });
+  check('Q6b 지역 surface · 조건에 던전 · 팔나 없음 · once', J(T.G('EVENT_AREA.b2_hidden_legacy')) === J(['surface']) && T.G("EVENTS.find(e => e.id === 'b2_hidden_legacy').once") === true && !/falna|dungeon|adventurer/.test(J(T.G("EVENTS.find(e => e.id === 'b2_hidden_legacy').cond"))));
+  const kid = seed => { T.G('startLife()'); setAge(T.S(), 10); T.G(`S.lineageSeed = ${seed}; S.relations = [{ id: 1, isFamily: true, subType: 'parent', alive: false }, { id: 2, isFamily: true, subType: 'sibling', alive: true }]; S.household.tier = 'rich'; S.household.guardian = null; S.household.entrustTier = null; S.household.lostTier = null; S.household.legacy = null; S.valis = 0; S.flags = S.flags.filter(f => !/^b2_/.test(f))`); T.G('b2fYearly()'); return { et: T.G('S.household.entrustTier'), lt: T.G('S.household.lostTier') }; };
+  const rs = [...Array(200).keys()].map(kid);
+  check('Q6c 위탁과 숨겨진 유산 대상은 서로 겹치지 않음(위탁 = entrustTier, 그 밖 = lostTier)', rs.every(r => (r.et === 'rich') !== (r.lt === 'rich')) && rs.some(r => r.lt === 'rich') && rs.some(r => r.et === 'rich'));
+  const lost = rs.findIndex(r => r.lt === 'rich'); kid(lost);
+  T.G('S.age = 17'); T.G('b2fYearly()'); check('Q6d 17세: 사건 표지 없음', !T.S().flags.includes('b2_legacy_ready'));
+  T.G('S.age = 18'); T.G('b2fYearly()'); check('Q6e 18세: 사건 표지(b2_legacy_ready) 생김', T.S().flags.includes('b2_legacy_ready'));
+  const c0 = T.calls(); T.G("S.flags.push('b2_legacy_sell')"); T.G('S.age = 19'); T.G('b2fYearly()');
+  check('Q6f 판다: 넉넉 1,000 · 기록 sold · 표지 정리 · 난수 0', T.G('S.valis') === 1000 && T.G('S.household.legacy') === 'sold' && !T.S().flags.some(f => /^b2_legacy/.test(f)) && T.calls() === c0);
+  T.G('S.age = 20'); T.G('b2fYearly()'); check('Q6g 한 번 뒤 다시 열리지 않음', !T.S().flags.includes('b2_legacy_ready') && T.G('S.valis') === 1000);
+  kid(lost); T.G('S.age = 18; S.bond = 10'); T.G('b2fYearly()');
+  T.G("S.flags.push('b2_legacy_keep'); S.bond += 2"); T.G('b2fYearly()');
+  check('Q6h 간직: 발리스 그대로 · 기록 kept · 인연 +2 는 선택 효과(fx)', T.G('S.valis') === 0 && T.G('S.household.legacy') === 'kept' && T.G("EVENTS.find(e => e.id === 'b2_hidden_legacy').choices[1].fx.bond") === 2);
+  kid(lost); T.G('S.age = 31'); T.G('b2fYearly()'); check('Q6i 30세를 넘기면 표지 없음(기회 끝)', !T.S().flags.includes('b2_legacy_ready'));
+  kid(lost); T.G("S.household.lostTier = 'normal'; S.age = 18"); T.G('b2fYearly()'); T.G("S.flags.push('b2_legacy_sell')"); T.G('b2fYearly()');
+  check('Q6j 보통 → 500', T.G('S.valis') === 500);
+  const g = [...Array(200).keys()].map(k => { T.G('startLife()'); setAge(T.S(), 10); T.G(`S.lineageSeed = ${k}; S.relations = [{ id: 1, isFamily: true, subType: 'parent', alive: false }]; S.household.tier = 'rich'; S.household.guardian = null; S.household.lostTier = null; S.household.entrustTier = null`); T.G('b2fYearly()'); return { g: T.G('S.household.guardian'), lt: T.G('S.household.lostTier') }; });
+  check('Q6k 신이 거둔 아이(형편 그대로 · 유산 받음)는 대상 아님', g.filter(r => r.g === 'god').every(r => r.lt === null) && g.some(r => r.g === 'god'));
+  T.G('startLife()'); setAge(T.S(), 10); T.G(`S.relations = [{ id: 1, isFamily: true, subType: 'parent', alive: false }, { id: 2, isFamily: true, subType: 'sibling', alive: true }]; S.household.tier = 'poor'; S.household.guardian = null; S.household.lostTier = null`); T.G('b2fYearly()');
+  check('Q6l 원래 어려움 → 대상 아님', T.G('S.household.lostTier') === null);
+});
+
 R.finish('b2f_qa1_test');
