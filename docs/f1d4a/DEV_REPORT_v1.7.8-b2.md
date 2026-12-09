@@ -419,3 +419,12 @@ CI(run 47918995636, 144d87a, 48,000생애, A = 현재 구성 깨끗한 실행):
 - 로컬과 CI 는 서로 다른 실행이다: 기준선 생성 · 단위 81/81 · b2_act_browser = 작성자 로컬(Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88), run48k · p1verify · measure = CI.
 - run 48120270359(f815d59, checkout f815d59512f244d67cc9aa07e7c25469e68f4a9b, 55/56 b2_act_browser 포함): completed · success. run48k "48k: 기준선 f02ca56 와 32/32 같음". p1verify `p1_verify exit=1`: 명령 자체는 역사적 비교 24건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(FAILED_STEPS 24, 등록 항목 142, 기록 실패 0). 원본 logs/v178_b2/act/run48k_f815d59_job.log · p1verify_f815d59_job.log.
 - Codex: 미요청. Windows 실행: 미실행.
+
+### 13.6 QA2 1차 통과 뒤 추가 변이 · Windows 시험(2026-12-09, 루카 승인)
+- ChatGPT B2 활성화 QA2 1차 통과(2026-12-09). 루카 승인: BGM17~20 실행 · Windows 시험 실행 · 결정 카드 "BGM17~20·Windows 끝나면 바로 병합".
+- c7d0afe(시험만): b2_gates_mutation BGM17~20(디스크 진학 · 치료 · 초점 관문 끔, 가족 형편 관문 켬 → B2G-1d 지정 항목), b2_gates_test B2G-1 묶음 제목 '관문 기본 켬', B2G-1d4 를 치료 사건이 없을 때 예외 대신 FAIL 로(설계안과 다른 점: BGM18 첫 실행이 '오류'로 끝나 판정 불가였음 — 원본 logs/v178_b2/act/qa3/b2_gates_mutation_local_first.log). 변이 20/20(logs/v178_b2/act/qa3/b2_gates_mutation_local.log).
+- Windows 1차(run 48198625123 기존 목록 · 48198735872 B2 시험 추가 목록, crlf true/false 각각): engine_p2_test 만 실패(E2-3 · PF-14a 가 사건 86개를 기대). 나머지(tr 2시드 기준선 f02ca56 과 바이트 동일, digest10 strict, 단위 · B2 변이, b2_focus · b2_act Chromium file/inline) 통과. 원본 logs/v178_b2/act/qa3/windows/.
+  - 원인: engine_p2_test 는 로컬 실행기 · p1_verify 에 등록되어 있지 않아 활성화(f02ca56) 때 돌리지 않았다. §13.3.1 의 '최초 실패 12개'는 실제로는 13개였다(작성자 누락).
+  - d5bdc41(루카 결정 카드 "수정 포함해 통과 뒤 병합"): 사건 86 → 89 두 줄([89] 분류와 같은 종류). 고치기 전 637/639 → 뒤 639/639(logs/v178_b2/act/qa3/extra/). 로컬 실행기에 engine_p2 · n2_rollback · region_p3 추가(n2_link_test 는 기준 사본 인자가 필요한 시험이라 제외 — 인자 없이 실행하면 '미실행' 2건, 활성화와 무관).
+- 재실행: Windows run 48207770834(d5bdc41) completed · success, crlf true/false 모두 실패 0. 깨끗한 git worktree d5bdc41 86/86(logs/v178_b2/act/qa3/units_d5bdc41). Linux CI run 48198626920(40a425c) success: 48k 기준선 f02ca56 32/32, p1verify 명령 자체는 역사적 비교 24건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 142).
+- 상태: B2 4개 켬 · B2F 3개 꺼짐 · 치료 +15 · 자동 초점 가중치 없음 · 기준선 f02ca56. Codex: 미요청.
