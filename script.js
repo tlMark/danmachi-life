@@ -1763,12 +1763,12 @@ function startLife() {
     apply((MODS.origins[origin.id] || {}).fx);
     apply((MODS.races[race.id] || {}).fx);
     apply((MODS.talents[talent.id] || {}).fx);
-    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>${josa(race.label, '으로로')} 태어났다.<br>${origin.desc}<br>${race.desc}<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}${originBiasHint(origin.id)}`, 'event', 0);   // D-6(D6-5 가): 출생지 성장 편향 안내 한 줄
+    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>${josa(race.label, '으로로')} 태어났다.<br>${origin.desc}<br>${race.desc}${b2hBirthTalent(talent)}${originBiasHint(origin.id)}`, 'event', 0);   // D-6(D6-5 가): 출생지 성장 편향 안내 한 줄 · B2H reveal: 재능 부분은 b2hBirthTalent(관문 꺼짐 = 원래 문자열 그대로)
     const family = GameCore.Relations.generateFamily(S, relationCtx());
     const parents = family.filter(r => r.subType === 'parent').length, elder = family.filter(r => r.subType === 'sibling').length;
     say(parents || elder ? `곁에는 ${[parents ? `부모 ${parents}명` : '', elder ? `손위 형제 ${elder}명` : ''].filter(Boolean).join('과 ')}이(가) 있었다.` : '의지할 가족 없이 홀로 태어났다.', 'result', 0);
     // 가족 생성 후의 상태로 파생 시드를 확정하고, 수인이면 하위 유형을 정한다(게임 난수열 미사용).
-    S.lineageSeed = GameCore.Lineage.lifeSeed(S); b2fInitHousehold();   // B2 가족(#3 · #22): 관문 B2F_GATES 꺼지면 아무것도 안 함(난수 0)
+    S.lineageSeed = GameCore.Lineage.lifeSeed(S); b2fInitHousehold(); b2hInit();   // B2 가족(#3 · #22): 관문 B2F_GATES 꺼지면 아무것도 안 함(난수 0) · B2H 재능 공개 · 부모의 과거(관문 B2H_GATES 꺼지면 아무것도 안 함, 난수 0)
     if (S.race.id === 'beastman') {
         S.raceSubtype = GameCore.Lineage.pickBeastmanSubtype(S.lineageSeed);
         say(`수인 중에서도 <b>${S.raceSubtype.label}</b>의 특징을 지니고 태어났다.${S.raceSubtype.canon === 'unverified' ? ' <small>(비공식 게임 설정)</small>' : ''}`, 'result', 0);
@@ -2016,9 +2016,9 @@ function nextYear() {
     while (true) {
       if (!resume) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
-        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
+        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly(); b2hYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
-        if (S.age >= 3 && S.age <= 11) recordTalentSign(S.age);   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음)
+        if (S.age >= 3 && S.age <= 11 && recordTalentSign(S.age)) b2hRevealAfterSign();   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음) · B2H reveal: 숨긴 재능은 징후 직후 공개(관문 꺼짐 = 아무것도 안 함)
         markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
         yearlyActivity(); devAbilityYearlyGrowth();   // W-1d: 발전 어빌리티 랭크 성장(관문 W1_GATES.growth 꺼지면 아무것도 안 함, 난수 0)
         if (S.phase > 60) S.hp -= aging.rate;
@@ -3422,5 +3422,73 @@ function b2fLegacyYearly() {   // b2fYearly 안에서(유산 관문 켜짐) 해�
         }
         const open = !!H.lostTier && !H.legacy && S.age >= B2F_LEGACY.ageMin && S.age <= B2F_LEGACY.ageMax, has = S.flags.includes('b2_legacy_ready');
         if (open && !has) S.flags.push('b2_legacy_ready'); else if (!open && has) del('b2_legacy_ready');
+    } catch (_) {}
+}
+
+// ── B2 숨겨진 재능 공개 시점 · 부모의 과거(설계 docs/f1d4a/D-B2_HIDDEN_r1.md §6 · §8, 루카 승인 2026-12-09 "재능·혈통 설계안 구현: 승인하고 실행") ──
+// reveal(A1, 화면 문구만): 재능을 출생 때 바로 보여 줄지(40%), 재능의 징후 나이(3~11세)에 처음 보여 줄지(60%)를 lineageSeed 해시로 정한다. 무재능은 출생 때 숨기고 징후 때 작은 줄로 알린다.
+//   S.talent · 성장 · 판정 · 난수는 그대로(S 에 새 필드 없음). 크로조 혈통(B2)은 넣지 않고(루카: 벨프는 선조 환생), 실제 재능 발현(A2)은 원작 근거(권 · 쪽) 뒤 r2.
+// parentPast(HD-2, 가족 상태 모델 S.household.parentPast): 출생 때 부모 한 명의 옛 직업(게임 직업 9종, '마법사'는 모험자의 수식)을 해시로 정하고, 6~16세에 회상 · 유품 사건으로 한 번 드러낸다. 효과는 기록 + 인연 +2(듣기)뿐, 능력치 불변.
+//   모험자 부모도 회상 문구만(던전 사건 노출 없음, 지역 surface). 비율 · 나이 · 인연 값은 모두 게임 고유 규칙(원작 근거 없음). 고대 영웅 사례(§9)는 분위기 참고(2차 자료 · 미확인)일 뿐 문구에 쓰지 않는다.
+// 두 관문 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 출생 문구 · 사건 · 상태 · 난수 모두 그대로.
+const B2H_GATES = { reveal: false, parentPast: false };
+const B2H_DATA = Object.freeze({
+    revealBirthPct: 40,
+    ppJobs: Object.freeze([['farmer', 20], ['merchant', 16], ['waitstaff', 12], ['blacksmith', 10], ['soldier', 10], ['adventurer', 10], ['healer', 8], ['guild_staff', 8], ['supporter', 6]]),
+    ppMagicPct: 30, ppAgeMin: 6, ppAgeMax: 16, ppBond: 2,
+    ppPast: Object.freeze({ farmer: '넓은 밭을 일구던 농부', merchant: '제법 이름이 알려진 상인', waitstaff: '북적이는 주점에서 일하던 종업원', blacksmith: '대장간에서 망치를 잡던 대장장이', soldier: '나라를 지키던 병사', adventurer: '용맹한 모험자', adventurer_magic: '마법을 쓰던 모험자', healer: '다친 사람을 돌보던 치유사', guild_staff: '길드 창구에서 모험자들을 맞던 길드 직원', supporter: '모험자들의 짐을 지고 다니던 서포터' }),
+    event: { id: 'b2_parent_past', w: 30, once: true, cond: { cage: [6, 16], flags: ['b2_pp_ready'] }, text: '부모의 옛이야기', choices: [
+        { label: '그 시절 이야기를 더 알아본다', text: '부모의 젊은 날을 알게 되자, 늘 보던 얼굴이 조금 다르게 보였다.', fx: { bond: 2, flags: ['b2_pp_heard'] } },
+        { label: '마음속에만 담아 둔다', text: '들은 이야기를 마음 한구석에 조용히 넣어 두었다.', fx: { flags: ['b2_pp_passed'] } }] } });
+let b2hApplied = false;   // S 밖
+function b2hHash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['b2h', tag, S.lineageSeed])) >>> 0; }
+function b2hRevealAtBirth() { return !!(S && S.talent && S.talent.id !== 'none' && b2hHash('reveal') % 100 < B2H_DATA.revealBirthPct); }
+function b2hBirthTalent(talent) {   // 출생 줄의 재능 부분. 관문 꺼짐 = 원래 문자열 그대로
+    if (!B2H_GATES.reveal) return `<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`;
+    return '';   // 켜짐: lineageSeed 확정 뒤 b2hInit 이 따로 한 줄
+}
+function b2hPPText() {   // 사건 본문(표시 때 계산). 상태를 바꾸지 않는다
+    try {
+        const P = S && S.household && S.household.parentPast; if (!P) return '어린 시절, 부모의 옛이야기를 알게 되었다.';
+        const r = (S.relations || []).find(x => x && x.id === P.parentId), past = B2H_DATA.ppPast[P.magic ? 'adventurer_magic' : P.job];
+        const lead = r && r.alive !== false ? `${P.parent}${josa(P.parent, '이가')} 문득 젊은 시절 이야기를 꺼냈다.` : `${P.parent}${josa(P.parent, '이가')} 남긴 물건 속에서 오래된 흔적을 발견했다.`;
+        return `${lead} ${P.parent}${josa(P.parent, '은는')} 한때 ${past}였다고 한다.`;
+    } catch (_) { return '어린 시절, 부모의 옛이야기를 알게 되었다.'; }
+}
+(function applyB2HGates() {
+    if (b2hApplied) return; b2hApplied = true;
+    for (const k of Object.keys(B2H_GATES)) if (!['reveal', 'parentPast'].includes(k) || typeof B2H_GATES[k] !== 'boolean') throw new Error('B2H: 관문 키 · 값 오류 ' + k);
+    if (!B2H_GATES.parentPast) return;
+    const D = p3n1Copy(B2H_DATA.event); if (EVENTS.some(x => x.id === D.id)) throw new Error('B2H: 사건 중복 ' + D.id);
+    Object.defineProperty(D, 'text', { get: b2hPPText, enumerable: true, configurable: true });
+    EVENTS.push(D); EVENT_AREA[D.id] = ['surface'];
+})();
+function b2hInit() {   // 출생 직후(lineageSeed · S.household 확정 뒤) 한 번. 난수 0
+    try {
+        if (!S) return false;
+        if (B2H_GATES.reveal && S.talent) say(b2hRevealAtBirth() ? `타고난 재능: <b>${S.talent.label}</b> — ${S.talent.desc}` : '타고난 재능: <b>아직 드러나지 않았다</b>', 'result', 0);
+        if (B2H_GATES.parentPast && S.household && !S.household.parentPast) {
+            const ps = b2fLivingParents(); if (!ps.length) return true;
+            const p = ps[b2hHash('pp_parent') % ps.length], W = B2H_DATA.ppJobs, sum = W.reduce((a, x) => a + x[1], 0);
+            let r = b2hHash('pp_job') % sum, job = W[0][0]; for (const [k, w] of W) { if (r < w) { job = k; break; } r -= w; }
+            S.household.parentPast = { parentId: p.id, parent: p.name || '부모', job, magic: job === 'adventurer' && b2hHash('pp_magic') % 100 < B2H_DATA.ppMagicPct, revealedAt: null };
+            if (!S.flags.includes('b2_pp_ready')) S.flags.push('b2_pp_ready');
+        }
+        return true;
+    } catch (_) { return false; }
+}
+function b2hRevealAfterSign() {   // 재능의 징후 줄을 남긴 직후. 출생 때 숨긴 재능만 공개
+    try {
+        if (!B2H_GATES.reveal || !S || !S.talent || b2hRevealAtBirth()) return false;
+        say(S.talent.id === 'none' ? '<small>(타고난 재능: 무재능)</small>' : `이 무렵 타고난 재능이 처음 드러났다: <b>${S.talent.label}</b> — ${S.talent.desc}`, 'trait', S.age);
+        return true;
+    } catch (_) { return false; }
+}
+function b2hYearly() {   // 해마다 1번(b2fYearly 직후). 표지 정리만, 난수 0
+    try {
+        if (!B2H_GATES.parentPast || !S || !S.household || !S.household.parentPast) return;
+        const P = S.household.parentPast, del = f => { const i = S.flags.indexOf(f); if (i >= 0) S.flags.splice(i, 1); };
+        if (S.flags.includes('b2_pp_heard') || S.flags.includes('b2_pp_passed')) { if (P.revealedAt == null) P.revealedAt = S.age; del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return; }
+        if (S.age > B2H_DATA.ppAgeMax || P.revealedAt != null) del('b2_pp_ready');
     } catch (_) {}
 }

@@ -1,5 +1,5 @@
 // B2 가족 3항목 시험(D-B2_FAMILY_r1, 루카 결정 카드 2026-12-07 "권장안 승인"): #3 가계 · #21 유산 · 빌린 돈 · #22 고아 · 보호 경로.
-// 표기: [정적] 소스 검사. [합성] startLife() 상태에 값을 넣고 함수를 부른다(Mock DOM, 실제 생애 아님). 켠 동작은 격리 사본 패치로만 본다(디스크 기본값 = 모두 꺼짐).
+// 표기: [정적] 소스 검사. [합성] startLife() 상태에 값을 넣고 함수를 부른다(Mock DOM, 실제 생애 아님). 켠 동작은 격리 사본 패치로 본다(디스크 기본값 = 2026-12-09 활성화 뒤 모두 켬, 꺼짐 비교는 gate({}) 끈 사본 — 이전 문구: 디스크 기본값 = 모두 꺼짐. ChatGPT B2F 활성화 1차 후속 참고로 문구만 정리).
 // 사용: node tests/b2_family_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -15,7 +15,7 @@ const gate = o => { const to = `const B2F_GATES = { household: ${!!o.household},
 const ALL = { household: true, inheritance: true, orphan: true };
 const INDEP = "JSON.stringify({ f: S.familia, j: S.job, p: S.partnerId, fs: S.falnaState, fl: (S.flags || []).filter(x => x === 'falna') })";
 
-test('B2F-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 4곳 · 난수 없음', () => {
+test('B2F-1 [정적] 관문 기본 켬(2026-12-09 활성화) · 위치 · 연결 4곳 · 난수 없음', () => {
   check('B2F-1a 디스크 관문 줄 = 모두 켬(1회, 2026-12-09 활성화)', LINE === ACT && (JS.match(/const B2F_GATES = /g) || []).length === 1, LINE);
   const at = JS.indexOf('// ── B2 가족 3항목'), blk = JS.slice(at).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('B2F-1b 묶음은 파일 끝(B2 관문 뒤) · Math.random 없음', at > JS.indexOf('// ── B2 결과가 바뀌는 화면 기능') && !/Math\.random/.test(blk));
@@ -24,7 +24,7 @@ test('B2F-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 4곳 · 난수 없
     && /const delta = b2fChildShare\(k, Number\(fx\[k\]\)\);/.test(JS) && /const g = b2fGuardianWeight\(e\), f = b2FocusNow\(\);/.test(JS));
 });
 
-test('B2F-2 [합성] 꺼짐: 상태 · 사건 · 값 그대로', () => {
+test('B2F-2 [합성 · 끈 사본] 꺼짐: 상태 · 사건 · 값 그대로', () => {
   const T = makeCtx({ patch: gate({}) }); T.G('startLife()'); const s = T.S();   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 꺼진 동작은 끈 사본으로
   check('B2F-2a S.household 없음 · b2_borrow 사건 없음', s.household === undefined && !T.G("EVENTS.some(e => e.id === 'b2_borrow')"));
   setAge(s, 10); check('B2F-2b 아이 지출 그대로(−500 → −500)', T.G("b2fChildShare('valis', -500)") === -500);
