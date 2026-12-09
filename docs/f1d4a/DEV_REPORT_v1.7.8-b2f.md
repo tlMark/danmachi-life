@@ -133,7 +133,7 @@
 - Q4-4 던전: b2_borrow = surface · 던전/팔나 조건 없음 · ×1.5 대상 입단 사건 중 던전 0 · 신이 거둔 아이도 던전 사건 가중치 1 · 가족 묶음에 던전 코드 없음. 실제 생애: CI 48k 4변형 gateViol 0(test_runner eventGateViolations 는 사건 노출마다 'dungeon-without-falna-or-job' 을 검사, test_runner.js 734행).
 - Q3 S.bond: −5 때 바뀐 S 필드 = bond · household · logHistory 뿐, 관계 목록 · partnerId 그대로, 가족 묶음이 쓰는 S 필드는 household · valis · bond · flags(b2_ 표지만).
 - **시험 중 찾은 결함 1건 → 최소 수정**: 유산이 빚을 다 갚을 때 debtSince 만 지우고 debtPenalized 를 안 지워서, 그 뒤 새로 빌린 빚은 5년 미상환이어도 −5 가 걸리지 않았다(상환 경로는 둘 다 지움). 수정 39b8171, script.js 같은 줄 1곳(`if (!H.debt) { H.debtSince = null; H.debtPenalized = false; }`, diff logs/v178_b2/family_meas/qa1/script_js_fix.diff). inheritance 관문 안쪽이라 디스크(꺼짐) 결과 불변. 변이 확인: 수정을 되돌린 사본에서 Q4-2i · Q4-2j 실패(33/35, exit 1, mutation_revert_fix.log).
-- **참고(설계 순서 그대로, 바꾸지 않음)**: 넉넉한 집 아이가 12세 전 부모를 모두 잃고 친척 · 시설 보호가 되면 같은 해 형편이 '어려움'(OR-5)으로 먼저 바뀌어 유산이 0 이 된다(Q4-2h2 로 현행 동작 고정). 신이 거두면 형편이 그대로라 유산을 받는다. 바꾸려면 설계 결정이 필요하다.
+- **참고(설계 순서 그대로, 바꾸지 않음)**: 넉넉한 집 아이가 12세 전 부모를 모두 잃고 친척 · 시설 보호가 되면 같은 해 형편이 '어려움'(OR-5)으로 먼저 바뀌어 유산이 0 이 된다(Q4-2h2 로 현행 동작 고정). 신이 거두면 형편이 그대로라 유산을 받는다. 바꾸려면 설계 결정이 필요하다. → 루카 질문(2026-12-09, '아이가 가진 재산도 0 이 되는가'): 아니다 — 0 이 되는 것은 유산뿐이고 S.valis 는 그대로(켠 사본 합성 확인: 10세 · 300발리스 → 300). 루카 결정 카드(2026-12-09) **"지금처럼 유지"** → 코드 · 측정 변경 없음.
 
 ### 9.6 CI 결과(작업 로그 원문 logs/v178_b2/family_meas/qa1/ci_*/)
 | run | head | 작업 | 결과 |
