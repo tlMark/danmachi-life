@@ -38,7 +38,7 @@ jobs:
           mkdir -p wout
           S=wout/summary.txt; : > $S
           echo "node $(node --version) · $(uname -a) · crlf=${{ matrix.crlf }} · $(date -u +%FT%TZ)" | tee -a $S
-          BL=logs/baseline_main_875fb92   # 12회차(2026-12-07): W-2 행운 활성화 새 기준선(875fb92, 루카 승인). 11회차(2026-12-06): W-1 활성화 새 기준선(d938034, 루카 승인). 10회차(2026-12-05): C8 활성화 · G-04 새 기준선(3a502b8, 사용자 결정 2026-12-05). 9회차(2026-12-04): P3/N1 활성화 새 기준선(36813b5, 사용자 승인 2026-12-04). 8회차(2026-12-01): D-6 새 기준선(40a7c7a, 사용자 승인 v40)과 대조. 7회차는 logs/baseline_main_8f94cc0, 6회차는 logs/v178_n4c/linux_ref_f316550
+          BL=logs/baseline_main_f02ca56   # 13회차(2026-12-08): B2 4개 활성화 새 기준선(f02ca56, 루카 결정 카드). 12회차(2026-12-07): W-2 행운 활성화 새 기준선(875fb92, 루카 승인). 11회차(2026-12-06): W-1 활성화 새 기준선(d938034, 루카 승인). 10회차(2026-12-05): C8 활성화 · G-04 새 기준선(3a502b8, 사용자 결정 2026-12-05). 9회차(2026-12-04): P3/N1 활성화 새 기준선(36813b5, 사용자 승인 2026-12-04). 8회차(2026-12-01): D-6 새 기준선(40a7c7a, 사용자 승인 v40)과 대조. 7회차는 logs/baseline_main_8f94cc0, 6회차는 logs/v178_n4c/linux_ref_f316550
           step() { n=$1; shift; "$@" > "wout/$n.log" 2>&1; rc=$?; echo "exit=$rc" >> "wout/$n.log"; echo "$n exit=$rc" | tee -a $S; if [ $rc -ne 0 ]; then echo "----- $n 실패 로그(FAIL 줄·끝 25줄) -----"; grep -a -E '^FAIL|RESULT|Error|error' "wout/$n.log" | head -40; tail -25 "wout/$n.log"; echo "----- 끝 -----"; fi; }
           for s in 20261104 777; do
             SIM_SEED=$s node test_runner.js > wout/tr_$s.log 2>&1; printf 'exit=%s\n' $? >> wout/tr_$s.log
@@ -46,11 +46,15 @@ jobs:
           done
           step A_digest10 node logs/v178_f1/tools/digest10.js "$(pwd)" wout/digest10.json
           step A_digest10_strict node tests/digest10_strict.js wout/digest10.json $BL/digest10.json "기준선 $BL"
-          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test; do step B_$t node tests/$t.js; done
+          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test w1_test w2_luck_test b2_reflect_test b2_gates_test b2_gates_mutation b2_focus_draw_test b2_focus_draw_mutation b2_family_test; do step B_$t node tests/$t.js; done   # 13회차(2026-12-08 B2 활성화, 루카 Windows 시험 승인 2026-12-09): w1 · w2 · b2 시험 추가
           step C_browser_file node tests/browser_test.js 24
           BROWSER_LOAD=inline step C_browser_inline node tests/browser_test.js 24
           step C_origin_bias_browser_file node tests/origin_bias_browser_test.js
           BROWSER_LOAD=inline step C_origin_bias_browser_inline node tests/origin_bias_browser_test.js
+          step C_b2_focus_browser_file node tests/b2_focus_browser_test.js
+          BROWSER_LOAD=inline step C_b2_focus_browser_inline node tests/b2_focus_browser_test.js
+          step C_b2_act_browser_file node tests/b2_act_browser_test.js
+          BROWSER_LOAD=inline step C_b2_act_browser_inline node tests/b2_act_browser_test.js
           step D_ast_check node measure/ast_check.js
           step D_ast_neg node measure/tests/ast_neg_test.js
           step D_meas_fault node measure/tests/meas_fault_test.js "$RUNNER_TEMP/meas_fault"

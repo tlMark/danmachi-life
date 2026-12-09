@@ -1,0 +1,101 @@
+# 명령: node tests/d9_conversion_1y_test.js
+# 환경: head=b8629c0 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T11:19:38Z
+PASS CY-1a 빈 기록 → null
+PASS CY-1b 최초 수여만 → null
+PASS CY-1c 같은 신 복귀(R3-3) → null
+PASS CY-1d 탈퇴 뒤 다른 신 재입단(P-2) → 21
+PASS CY-1e rejected 기록 무시 → null
+PASS CY-1f 개종 두 번 → 마지막 → 26
+PASS CY-1g recovered 단순 복구(보유 신 같음 — 입력: unbound→active holderTo = 직전 보유 신 loki) → null
+PASS CY-1h recovered 보유 신 변경(입력: unbound→active holderTo = hermes ≠ loki) → 22
+PASS CY-1i P-3 봉인 뒤 다른 신 수여(grant 원인이어도 from sealed) → 23
+PASS CY-1j P-4 active→active 갈아타기 → 27
+PASS CY-1k P-1 exempt_no_clock → null
+PASS CY-1k P-1 exempt_clock → 28
+PASS CY-1k P-1 same → 28
+PASS CY-1l P-1(exempt_no_clock) 뒤 같은 신 복귀 → null · lastHolder hermes
+PASS CY-1m 구현값 = exempt_clock(C1Y-4 나, 사용자 결정 2026-12-02 · DECISION_LOG v45)
+PASS CY-1n S.age − L = 0 → 막힘
+PASS CY-1o S.age − L = 1 → 허용
+PASS CY-1p 육체 나이를 바꿔도 실제 나이로 판정(막힘 유지)
+PASS CY-1q 육체 나이가 L 과 같아도 실제 나이 31 → 허용
+PASS CY-1r 계산 함수 난수 0
+PASS CY-2a roll 입단 안 됨(반환 false) · 난수 0
+PASS CY-2b roll 거부 기록 1건 reason conversion_1y · via rejoin · mode legacy_rejoin
+PASS CY-2c roll 상태 목록 불변(소속 · 팔나 · 지원 기록 · 직업 · 능력치 · 거주 · 관계)
+PASS CY-2d roll 연표 W-1 1줄
+PASS CY-2e roll 다음 해(31) 재입단 → active · 난수 사용
+PASS CY-2a scout 입단 안 됨(직접 경로 반환값 true 는 기존 계약) · 난수 0
+PASS CY-2b scout 거부 기록 1건 reason conversion_1y · via rejoin · mode legacy_rejoin
+PASS CY-2c scout 상태 목록 불변(소속 · 팔나 · 지원 기록 · 직업 · 능력치 · 거주 · 관계)
+PASS CY-2d scout 연표 W-1 1줄
+PASS CY-2e scout 다음 해(31) 재입단 → active · 난수 사용
+PASS CY-2a self_apply 입단 안 됨(반환 false) · 난수 0
+PASS CY-2b self_apply 거부 기록 1건 reason conversion_1y · via rejoin · mode legacy_rejoin
+PASS CY-2c self_apply 상태 목록 불변(소속 · 팔나 · 지원 기록 · 직업 · 능력치 · 거주 · 관계)
+PASS CY-2d self_apply 연표 W-1 1줄
+PASS CY-2e self_apply 다음 해(31) 재입단 → active · 난수 사용
+PASS CY-2f 기존 가드 거부(none 상태의 legacy_rejoin) 기록에 reason · via 키 없음
+PASS CY-3a 입단 허용(R3-1 가): 소속 freya · 상태 sealed 그대로
+PASS CY-3a 입단은 기존 난수 그대로 소비(falnaAt 1회)
+PASS CY-3b 수여 대기 표지 = freya · falnaGrantBlocked 참
+PASS CY-3c falnaOfferReady 거짓 · 난수 0 · 표지 유지
+PASS CY-3d 거부 기록 1건(from sealed · to active · reason conversion_1y · via falna_offer · holder null)
+PASS CY-3e 연표 W-2 1줄
+PASS CY-3f 다음 해(31) 결정 카드 표시 · 표지 유지
+PASS CY-3g 30세 거부 기록 · 연표는 여전히 1건(시작 단계 재판정에서 중복 없음)
+PASS CY-3h 받는다 → active · 보유 신 freya · 전이 sealed→active grant · 표지 null
+PASS CY-3i 이 수여는 개종으로 셈(L = 31)
+PASS CY-3j 대조(L=28): 같은 해 30 에 카드 · 거부 기록 0 · 난수 0
+PASS CY-3k 같은 신(hermes) 재수여는 보류 없음(grantWouldConvert 거짓)
+PASS CY-3d-a 같은 나이 30 유지 · 카드 미표시(사건 추첨으로 진행)
+PASS CY-3d-b 거부 기록 1건 · 연표 W-2 1줄 · 표지 유지
+PASS CY-3d-c 보류된 해의 난수 소비 = 표지가 없는 같은 상태의 해(추가 난수 0)
+PASS CY-4 accept → false · S 전체 불변 · 난수 0 · 진단 falna_choice_conversion_1y
+PASS CY-4 request → false · S 전체 불변 · 난수 0 · 진단 falna_choice_conversion_1y
+PASS CY-5a 막힘(L=30, 나이 30): falna_request 후보 아님
+PASS CY-5b 안 막힘(L=28): falna_request 후보
+PASS CY-5c [정적] nextYear 후보 거르기에 falna_request · falnaGrantBlocked 검사 1곳
+PASS CY-6 exempt_no_clock: 검사 없음 → 재수여(후보 선택 난수 1) · active · 거부 기록 0
+PASS CY-6 exempt_no_clock: 시계 L = 30(직전 P-2, P-1 제외)
+PASS CY-6 exempt_clock: 검사 없음 → 재수여(후보 선택 난수 1) · active · 거부 기록 0
+PASS CY-6 exempt_clock: 시계 L = 30(P-1 포함)
+PASS CY-6 same: 후보 선택 전 거부(난수 0) · 봉인 유지 · 거부 기록 via god_return · 연표 W-3
+PASS CY-6 same · L=29: 재수여 · L = 30(P-1 포함)
+PASS CY-6 exempt_no_clock: 송환 재수여 뒤 같은 해 탈퇴 → 재입단 막힘 = false
+PASS CY-6 exempt_clock: 송환 재수여 뒤 같은 해 탈퇴 → 재입단 막힘 = true
+PASS CY-7a false · 난수 0 · 소속 · 보유 신 불변 · 거부 기록 via rebind
+PASS CY-7b 다음 해 rebind 허용(난수 사용)
+PASS CY-7c [정적] events.js 에 familia: 'rebind' 사용 0
+PASS CY-8a 예외 전파 · 정지 · 롤백 ok
+PASS CY-8b 후속 선택 안에서는 개종 성공 → 막힘 참(대조)
+PASS CY-8c 롤백 뒤 전이 기록 원복(2건) · 같은 해 개종 막힘 거짓
+PASS CY-8d 정지 중이라 입단 입구는 아무것도 하지 않음(E-3 ②)
+PASS CY-9 nextYear · rollFamilia · applyGodReturn · completeConversion → S 전체 불변 · 난수 0
+PASS CY-10a 최초 수여(none): grantWouldConvert 거짓 · 카드 준비 참
+PASS CY-10b initial_join 판정은 1년 규칙과 무관
+PASS CY-10c [정적] 팔나 카드 사건 지역 surface 그대로(비모험자 던전 사건 노출 변화 없음)
+PASS CY-10d [실제 진행] 3생애 자동 진행: 예외 0 · conversion_1y 거부 0
+PASS CY-L1a false · 난수 0 · 거부 기록 reason conversion_1y_late
+PASS CY-L1b syncInvariantLog = [conversion_1y_late]
+PASS CY-L1c 전이 기록 외 S 불변(소속 · 팔나 · 이력)
+PASS CY-L1d 같은 신 복귀는 늦은 검사 대상 아님(성공)
+PASS CY-L1e 구현값 exempt_clock(C1Y-4 나): god_returned 재수여는 통과(P-1 자체는 예외)
+PASS CY-L1f same: god_returned 재수여도 늦은 검사 → 거부
+PASS CY-L2a 무변이 사본 400생애: exit 0 · late 0
+PASS CY-L2b 변이 사본 400생애: exit 1 · invariantFailures 에 sync:conversion_1y_late
+PASS CY-S1 completeConversion 호출자 = [applyGodReturn]
+PASS CY-S2 checkFalna 호출자 = [applyFalnaChoice ×2]
+PASS CY-S3 rollFamilia 호출자 = applyRecruit ×3 · applyEffects ×1 · startLife ×1
+PASS CY-S4 pushFalnaTransition 에 to: 'active' 를 직접 쓰는 자리 = 2(completeConversion 성공 · 1년 규칙 거부 기록)
+PASS CY-S5 nextYear 카드 자리 2곳 모두 falnaOfferReady
+PASS CY-S6 rollModeAllowed = 기본 가드 && 1년 사유 없음
+PASS CY-S7 새 S 필드 없음: startLife · RBX 목록에 1년 규칙 필드 없음
+PASS CY-S8 팔나 · 레벨업 공식 불변(feat < level · LEVELUP_ABIL 500)
+PASS CY-M P-2 검사 제거 → CY-2 성질 깨짐 검출
+PASS CY-M 카드 보류 제거 → CY-3 성질 깨짐 검출
+PASS CY-M request 후보 제외 제거 → CY-5 성질 깨짐 검출
+PASS CY-M 방어 검사 제거 → CY-4 성질 깨짐 검출
+PASS CY-M 같은 해 중복 방지 제거 → CY-3d 성질 깨짐 검출
+RESULT: PASS 97/97 (d9_conversion_1y_test)
+# 종료 코드: 0

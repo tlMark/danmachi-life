@@ -1,0 +1,38 @@
+# 명령: node tests/b2_family_test.js
+# 환경: head=c4bebe7 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T15:18:17Z
+PASS B2F-1a 디스크 관문 줄 = 모두 꺼짐(1회)
+PASS B2F-1b 묶음은 파일 끝(B2 관문 뒤) · Math.random 없음
+PASS B2F-1c 연결: 출생(lineageSeed 줄) · 해마다(가족 나이 진행 줄) · 지출(applyEffects) · 가중치(b2FocusWeight)
+PASS B2F-2a S.household 없음 · b2_borrow 사건 없음
+PASS B2F-2b 아이 지출 그대로(−500 → −500)
+PASS B2F-2c 해마다 처리 0(S 문자열 · 난수 그대로)
+PASS B2F-2d 잘못된 관문 → 예외  household: 1, inheritance
+PASS B2F-2d 잘못된 관문 → 예외  household: false, inherit
+PASS B2F-3a 같은 시드 = 같은 등급 · 오라리오 600 시드 분포가 표(20/55/25)와 맞음(±8%p)
+PASS B2F-3b 출생 때 S.household 생성 · 난수 호출 수는 끈 사본과 같음(해시만 씀)
+PASS B2F-3c 18세 전: 넉넉 0 · 보통 −250 · 어려움 −501
+PASS B2F-3d 수입(+)과 다른 값(hp)은 그대로
+PASS B2F-3e 18세부터 본인 부담
+PASS B2F-3f 파밀리아 · 직업 · 연애 · 팔나 상태는 끈 사본과 같음(출생 직후)
+PASS B2F-4a b2_borrow 사건 1개 · 지역 surface
+PASS B2F-4b 성인 · 보통 · 빚 없음 · 부모 생존 → 빌리기 표지
+PASS B2F-4c 빌린 기록 → 빚 1,500 · 표지 정리 · 빌리기 표지 빠짐
+PASS B2F-4d 발리스 ≥ 빚 × 2 → 자동 상환(3,000 → 1,500)
+PASS B2F-4e 5년 미상환 → 인연 −5(1회)
+PASS B2F-4f 두 번째 해에는 다시 깎지 않음
+PASS B2F-4g 부모 별세: 보통 1,500 유산에서 빚 1,500 차감 → 받는 돈 0 · 빚 0 · 1회만
+PASS B2F-4h 같은 부모 유산은 다시 받지 않음
+PASS B2F-4i 18세 전 별세 → 보류(넉넉 5,000)
+PASS B2F-4j 18세 → 보류분 지급
+PASS B2F-4k 어려움 → 빌리기 표지 없음 · 발리스는 0 미만 없음
+PASS B2F-5a 12세 전 부모 0명 · 손위 형제 있음 → 친척 · 형편 어려움
+PASS B2F-5b 파밀리아 · 직업 · 연애 · 팔나 그대로
+PASS B2F-5c 친척 없음 → 보호 시설 · 신 둘 다 나옴(해시)
+PASS B2F-5d 신이 거둠: 형편 그대로 · S.familia 그대로(입단 아님) · 입단 사건 ×1.5
+PASS B2F-5e 18세 → 보호 표지 지움 · 가중치 1
+PASS B2F-5f 12세부터는 보호 경로 진입 없음
+PASS B2F-5g 부모 생존 → 진입 없음
+PASS B2F-5h OR-4 원작(9권 191쪽): 오라리오 보호 시설 = 다이달로스 거리의 고아원 · 다른 지역 = 보호 시설
+PASS B2F-5h 해마다 처리 난수 0
+RESULT: PASS 34/34 (b2_family_test)
+# 종료 코드: 0

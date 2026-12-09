@@ -16,9 +16,10 @@ test('LK-11a 실제 EVENTS 81개 전부 형식 통과(제외 0) · 구조 동일
   // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization)
-  check('LK-11a 86개 · 전부 ok', n === 86 && res.every(r => r.ok), res.filter(r => !r.ok));
+  // B2 4개 활성화(루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment, EVENT_AREA 도 applyB2Gates 가 등록)
+  check('LK-11a 89개 · 전부 ok', n === 89 && res.every(r => r.ok), res.filter(r => !r.ok));
   check('LK-11b null 조건 0', res.filter(r => r.nul).length === 0);
-  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 86);
+  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 89);
   const same = T.G(`EVENTS.every(e => { const c = e.cond, sn = eventCondSnapshot(c).snap; if (c === undefined) return Object.keys(sn).length === 0 && Object.getPrototypeOf(sn) === null;
     const ks = Object.keys(c); if (Object.getPrototypeOf(sn) !== null || Object.keys(sn).join() !== ks.join()) return false;
     return ks.every(k => { const a = c[k], b = sn[k]; if (Array.isArray(a)) return Array.isArray(b) && b !== a && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
@@ -133,8 +134,15 @@ test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
   //   승인된 데이터 반영 함수다. 그 본문만 검사에서 빼고, 본문 밖에는 여전히 EVENTS 수정이 없어야 한다. 이 함수의 호출이 적재 시 한 곳뿐인지는 LK-S8a2 로 본다.
   const P3S = SRC.indexOf('function applyP3N1Gates('), P3E = SRC.indexOf('if (Object.values(P3N1_GATES).some(Boolean)) applyP3N1Gates();');
   check('LK-S8a2 applyP3N1Gates 정의 1곳 · 호출은 적재 시 관문 확인 1곳뿐 · p3n1Applied 가드', P3S > 0 && P3E > P3S && SRC.split('applyP3N1Gates(').length - 1 === 2 && /if \(p3n1Applied\) return false;\s*p3n1Applied = true;/.test(SRC.slice(P3S, P3E)));
-  const code = (P3S > 0 && P3E > P3S ? SRC.slice(0, P3S) + SRC.slice(P3E) : SRC).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
-  check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/EVENTS\s*=[^=]|EVENTS\.(push|splice|pop|shift|unshift)\(|EVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
+  // 2026-12-07 B2(루카 결정 "결정 요청 전부 권장으로") 의도적 시험 변경: applyB2Gates() 도 적재 시 1회(b2Applied 가드)만 EVENTS 에 B2 사건을 넣는 승인된 반영 함수다(관문 꺼지면 아무것도 안 함). 그 본문도 뺀다.
+  //   또 W-1 의 DEVABIL_EFFECT_EVENTS(EVENTS 로 끝나는 다른 이름)가 이 검사에 잘못 걸리던 것을 단어 경계(\bEVENTS)로 고친다(W-1 이후 이 시험은 p1_verify 미등록이라 놓쳤음).
+  const B2S = SRC.indexOf('function applyB2Gates('), B2E = SRC.indexOf('applyB2Gates(B2_GATES);');
+  check('LK-S8a3 applyB2Gates 정의 1곳 · 호출은 적재 시 1곳 · b2Applied 가드', B2S > 0 && B2E > B2S && SRC.split('applyB2Gates(').length - 1 === 2 && /if \(b2Applied\) return false; b2Applied = true;/.test(SRC.slice(B2S, B2E)));
+  const cut = (src, a, b) => (a > 0 && b > a ? src.slice(0, a) + src.slice(b) : src);
+  const BFS = SRC.indexOf('function applyB2FGates('), BFE = SRC.indexOf('applyB2FGates(B2F_GATES);');   // B2 가족(루카 승인 2026-12-07): b2_borrow 를 넣는 승인된 적재 시 반영 함수(b2fApplied 가드)도 뺀다
+  check('LK-S8a4 applyB2FGates 정의 1곳 · 호출은 적재 시 1곳 · b2fApplied 가드', BFS > 0 && BFE > BFS && SRC.split('applyB2FGates(').length - 1 === 2 && /if \(b2fApplied\) return false; b2fApplied = true;/.test(SRC.slice(BFS, BFE)));
+  const code = cut(cut(cut(SRC, BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/\bEVENTS\s*=[^=]|\bEVENTS\.(push|splice|pop|shift|unshift)\(|\bEVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);
   const showCalls = code.split('\n').filter(l => /\bshowEvent\(/.test(l) && !/function showEvent/.test(l));

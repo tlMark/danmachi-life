@@ -3,6 +3,7 @@
 // 시뮬레이터(test_runner) 결과 불변은 tr · lifeDigest · 48k 로 따로 본다(화면 글 바꾸기는 say() 의 DOM 쓰기에서만 일어남).
 // 사용: node tests/b1b_heavy_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
+const __blk = (src, mark) => { const a = src.indexOf(mark), b = src.indexOf('\n// ── ', a + 1); return a < 0 ? '' : src.slice(a, b < 0 ? undefined : b); };   // 2026-12-07 B2(루카 결정) 의도적 시험 변경: 묶음 범위를 '다음 묶음 머리줄(// ── )'까지로 자른다(그 뒤에 붙은 B2 가족 묶음은 S.household 등을 쓰므로 파일 끝까지 보면 이 묶음 검사가 잘못 걸린다).
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
@@ -29,7 +30,7 @@ test('B1B5-1 [정적 · 합성] 확인란 · 대상 글 · 기본 꺼짐', () =>
   const h = T.G('(() => { const h = heavyTexts(); return { i: [...h.intro], d: h.death.size }; })()');
   check('B1B5-1c 도입 글 3개(징집 · 텔스큐라 의식 · 흑룡 습격) = 사건 데이터 글 그대로', h.i.length === 3 && T.G(`${J(h.i)}.every(t => EVENTS.some(e => ['conscript','ritual','hero_sacrifice'].includes(e.id) && e.text === t))`), h.i);
   check('B1B5-1d 사망 결과 글(fx.die 또는 hp ≤ −20) 1개 이상', h.d > 0, h.d);
-  const js = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8'), blk = js.slice(js.indexOf('// ── B1b-3: #15'));
+  const js = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8'), blk = __blk(js, '// ── B1b-3: #15');
   check('B1B5-1e #15 코드는 Math.random 을 부르지 않고 S 에 쓰지 않음', !/Math\.random/.test(blk) && !/\bS\.[a-zA-Z]+\s*=[^=]/.test(blk));
 });
 

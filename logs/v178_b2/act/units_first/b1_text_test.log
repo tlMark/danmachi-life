@@ -1,0 +1,47 @@
+# 명령: node tests/b1_text_test.js
+# 환경: head=6e0f25b dirty=2 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T14:23:37Z
+INFO B1-T3 표본 종족 분포 {"휴먼":157,"드워프":39,"파룸(소인족)":51,"엘프":25,"하프 엘프":19,"수인":81,"아마조네스":27,"르나르":1}
+PASS B1-T1a 데이터의 종족 라벨이 기대 표의 9개와 정확히 같음(라벨이 바뀌면 이 시험을 갱신)
+PASS B1-T1b 휴먼 → 으로
+PASS B1-T1b 수인 → 으로
+PASS B1-T1b 파룸(소인족) → 으로
+PASS B1-T1b 드워프 → 로
+PASS B1-T1b 엘프 → 로
+PASS B1-T1b 하프 엘프 → 로
+PASS B1-T1b 아마조네스 → 로
+PASS B1-T1b 르나르 → 로
+PASS B1-T1b 이단아(제노스) → 로
+PASS B1-T2a 을를: 칼(받침) → 을 · 검사(없음) → 를
+PASS B1-T2b 이가: 길(ㄹ 받침) → 이 · 나무 → 가
+PASS B1-T2c 은는 · 과와
+PASS B1-T2d 으로로: 서울(ㄹ) → 로 · 부산(ㄴ) → 으로 · 바다(없음) → 로
+PASS B1-T2e 한글 아님(ABC · 숫자 · 빈 문자열 · null) → 받침 없음 쪽
+PASS B1-T2f 알 수 없는 kind → 예외
+PASS B1-T2g aliasParticle 동작 불변(받침 유무만, ㄹ 예외 없음)
+PASS B1-T3a 모든 표본에서 조사 일치
+PASS B1-T3b 표본에 받침 없음 · 받침 있음 종족이 모두 나옴(으로 · 로 둘 다 확인)
+PASS B1-T4a 승인 4값이 정확히 승인 문구(lib_b1_approved)
+PASS B1-T4b 이전 문구 흔적 0(EVENTS 전체)
+PASS B1-T4c join[1] 서포터 문구도 C5 와 같음(사용자 확인 2026-12-03, v50) · fx · text 불변
+PASS B1-T4d C5: 선택지 수 · fx · text 불변(문구만)
+PASS B1-T4e C7: 아이템 · 가격 · 선택지 불변
+PASS B1-T5a recruitOkText(ares: 본거지 rakia · adv true) → NoDungeon
+PASS B1-T5a recruitOkText(ganesha: 본거지 orario · adv true) → 던전
+PASS B1-T5a recruitOkText(hephaestus: 본거지 orario · adv true) → 던전
+PASS B1-T5a recruitOkText(loki: 본거지 orario · adv true) → 던전
+PASS B1-T5a recruitOkText(freya: 본거지 orario · adv true) → 던전
+PASS B1-T5a recruitOkText(kali: 본거지 telskyura · adv true) → NoDungeon
+PASS B1-T5a recruitOkText(hermes: 본거지 orario · adv true) → 던전
+PASS B1-T5a recruitOkText(demeter: 본거지 orario · adv false) → NoDungeon
+PASS B1-T5a recruitOkText(miach: 본거지 orario · adv false) → NoDungeon
+PASS B1-T5a recruitOkText(takemikazuchi: 본거지 orario · adv true) → 던전
+PASS B1-T5a recruitOkText(soma: 본거지 orario · adv true) → 던전
+PASS B1-T5a recruitOkText(astraea: 본거지 null · adv true) → NoDungeon
+PASS B1-T5a recruitOkText(hestia: 본거지 orario · adv true) → 던전
+PASS B1-T5b okTextNoDungeon 없는 경로(join · join_hard)는 okText 그대로
+PASS B1-T5c [합성] ares 합격: "신의 권속으로 받아들여졌다." · 던전 문구 0 · 소속 ares
+PASS B1-T5d [합성] loki 합격: 던전 문구 · NoDungeon 문구 0 · 소속 loki
+PASS B1-T6a 상태 동일
+PASS B1-T6b 주 난수 호출 수 동일
+RESULT: PASS 42/42 (b1_text_test)
+# 종료 코드: 0

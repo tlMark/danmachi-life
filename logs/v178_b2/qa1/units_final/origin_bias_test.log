@@ -1,0 +1,60 @@
+# 명령: node tests/origin_bias_test.js
+# 환경: head=a6314a0 dirty=5 node=v22.23.5 os=Linux 6.18.44-fc-v1300 date=2026-12-07T20:56:05Z
+  (참고) 25생애 가운데 생애 끝 거주지가 출생지와 다른 생애: 9
+PASS OB-1a 출신지 키 7개
+PASS OB-1b orario 편향 = 승인 값
+PASS OB-1b rakia 편향 = 승인 값
+PASS OB-1b melen 편향 = 승인 값
+PASS OB-1b far_east 편향 = 승인 값
+PASS OB-1b telskyura 편향 = 승인 값
+PASS OB-1b elven_forest 편향 = 승인 값
+PASS OB-1b unknown 편향 = 승인 값
+PASS OB-1c orario fx 그대로(D6-4 가)
+PASS OB-1c rakia fx 그대로(D6-4 가)
+PASS OB-1c melen fx 그대로(D6-4 가)
+PASS OB-1c far_east fx 그대로(D6-4 가)
+PASS OB-1c telskyura fx 그대로(D6-4 가)
+PASS OB-1c elven_forest fx 그대로(D6-4 가)
+PASS OB-1c unknown fx 그대로(D6-4 가)
+PASS OB-1d 모든 편향 값은 1 초과 1.3 이하(D6-2 가 작게)
+PASS OB-2 orario · human · none: 편향 제거판과 같음
+PASS OB-2 orario · human · basic_magic: 편향 제거판과 같음
+PASS OB-2 orario · human · dev_ability_hunter: 편향 제거판과 같음
+PASS OB-2 orario · elf · none: 편향 제거판과 같음
+PASS OB-2 orario · elf · basic_magic: 편향 제거판과 같음
+PASS OB-2 orario · elf · dev_ability_hunter: 편향 제거판과 같음
+PASS OB-2 orario · dwarf · none: 편향 제거판과 같음
+PASS OB-2 orario · dwarf · basic_magic: 편향 제거판과 같음
+PASS OB-2 orario · dwarf · dev_ability_hunter: 편향 제거판과 같음
+PASS OB-2x 대조: 라키아는 편향 제거판과 다름(편향이 실제로 들어감)
+PASS OB-3a 칸별 증가량이 예상 몫과 ±1 안
+PASS OB-3b 힘 > 내구 > 나머지(같음)
+PASS OB-3c 오라리오는 다섯 칸 같음(각 100)
+PASS OB-4 orario: 변환 거짓 · 능력치 0 그대로 · 엑세리아 그대로
+PASS OB-4 rakia: 변환 거짓 · 능력치 0 그대로 · 엑세리아 그대로
+PASS OB-4 melen: 변환 거짓 · 능력치 0 그대로 · 엑세리아 그대로
+PASS OB-4 far_east: 변환 거짓 · 능력치 0 그대로 · 엑세리아 그대로
+PASS OB-4 telskyura: 변환 거짓 · 능력치 0 그대로 · 엑세리아 그대로
+PASS OB-4 elven_forest: 변환 거짓 · 능력치 0 그대로 · 엑세리아 그대로
+PASS OB-4 unknown: 변환 거짓 · 능력치 0 그대로 · 엑세리아 그대로
+PASS OB-5a orario 안내 = (없음)
+PASS OB-5a rakia 안내 = <br>자란 땅의 영향: 힘 · 내구가 잘 오른다.
+PASS OB-5a melen 안내 = <br>자란 땅의 영향: 기교 · 민첩이 잘 오른다.
+PASS OB-5a far_east 안내 = <br>자란 땅의 영향: 기교가 잘 오른다.
+PASS OB-5a telskyura 안내 = <br>자란 땅의 영향: 힘 · 민첩이 잘 오른다.
+PASS OB-5a elven_forest 안내 = <br>자란 땅의 영향: 마력이 잘 오른다.
+PASS OB-5a unknown 안내 = <br>자란 땅의 영향: 내구가 잘 오른다.
+PASS OB-5b 없는 id 는 빈 문자열
+PASS OB-5c 안내 함수는 난수를 쓰지 않음
+PASS OB-5d [실제 진행] 출생 문구에 해당 출신지 안내가 그대로 들어감(오라리오는 없음)
+PASS OB-6 편향 0 → 실효 1
+PASS OB-6 편향 -1 → 실효 1
+PASS OB-6 편향 NaN → 실효 1
+PASS OB-6 편향 'abc' → 실효 1
+PASS OB-6 편향 100 → 실효 10
+PASS OB-6 편향 0.01 → 실효 0.1
+PASS OB-6 편향 '1.3' → 실효 1.3
+PASS OB-7a 생애 끝까지 S.origin 이 출생 때와 같음
+PASS OB-7b 소스: convertExcelia 는 S.origin 만 읽고 거주지(residence)를 읽지 않음
+RESULT: PASS 55/55 (origin_bias_test)
+# 종료 코드: 0

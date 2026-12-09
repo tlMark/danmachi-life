@@ -1,0 +1,305 @@
+diff --git a/script.js b/script.js
+index 5df5a3c..a9dd217 100644
+--- a/script.js
++++ b/script.js
+@@ -377,7 +377,7 @@ function setAspiration(kind, source) {
+ function setJob(job) {
+     if (haltedEntry('setJob')) return;   // H3 정지 가드
+     const previous = S.job;
+-    S.job = job;
++    S.job = job; b2FocusOnJobChange();   // B2 QA1c: 직업이 바뀌면 초점 허용 여부를 바로 검사(S 밖 변수만, 난수 0)
+     // T1-F F1-d4b J-3(승인 2026-11-09): 실제 직업 변경 시에만 근속 시작 달력 나이 갱신. 같은 직업 재설정은 유지.
+     // S.employer.since(고용처 근무 시작)와 별개 의미. lifeDigest·RNG 에 관여하지 않음(기록 전용).
+     if (previous !== job) S.jobSince = S.age;
+@@ -3385,3 +3385,14 @@ function b2FocusRefresh() {   // 화면 칸 맞추기: 직업별 선택지 · 
+     } catch (_) {}
+ }
+ if (b2FocusSelect) b2FocusRefresh();
++
++// ── B2 QA1c 직업 변경 즉시 초점 검사(ChatGPT B2 QA1b 재검수 2026-12-08 보완 2) ──
++// setJob 이 S.job 을 바꾼 직후 부른다. 허용되지 않게 된 초점(모험자→비모험자의 던전, 비모험자→모험자의 일)은 바로 자동으로, 허용되는 초점은 그대로 둔다.
++// 화면 칸도 함께 맞춘다(b2FocusRefresh). 가중치 계산 직전 방어: b2FocusNow → b2FocusValid 가 허용 목록 · 나이 범위를 다시 본다(읽기만).
++// S 를 바꾸지 않고 난수를 부르지 않는다. 관문이 꺼지면 b2FocusUi 는 언제나 'auto' 라 아무것도 하지 않는다.
++function b2FocusOnJobChange() {
++    try {
++        if (b2FocusUi !== 'auto' && !b2FocusAllowed().includes(b2FocusUi)) { b2FocusUi = 'auto'; b2FocusAge = null; }
++        b2FocusRefresh();
++    } catch (_) {}
++}
+diff --git a/tests/b2_focus_browser_test.js b/tests/b2_focus_browser_test.js
+index b6a5793..9cbca1f 100644
+--- a/tests/b2_focus_browser_test.js
++++ b/tests/b2_focus_browser_test.js
+@@ -104,7 +104,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok
+   for (let i = 0; i < 6; i++) { await clickFirst(); if (await page.evaluate(a0 => S.age > a0 || document.getElementById('screen-result').classList.contains('active'), selAge)) break; }   // 결과 문구 뒤 '다음' 버튼까지 눌러 해를 넘긴다
+   const yr = await page.evaluate(() => ({ draws: window.__draws.slice(), ui: b2FocusUi, val: document.getElementById('b2-focus').value, age: S.age, res: document.getElementById('screen-result').classList.contains('active') }));
+   const drawn = yr.draws.map(k => k.split(':'));
+-  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 고른 초점(수련)은 다가오는 해(${selAge + 1}세) 추첨에만 쓰이고 그다음 해 추첨은 자동`, drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn[0][1] === 'training' && drawn.slice(1).every(d => d[1] === 'null'), yr.draws);
++  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 11세 화면에서 고른 초점(수련)은 12세 추첨에만 쓰이고 그다음 해 추첨은 자동`, selAge === 11 && drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn[0][1] === 'training' && drawn.slice(1).every(d => d[1] === 'null'), yr.draws);
+   check(`B2FB-Q3 [실제 진행 · ${LOAD}] 해가 넘어간 뒤 화면 칸 · b2FocusUi 모두 자동`, yr.ui === 'auto' && yr.val === 'auto', yr);
+   // QA1b-5 · 6 [합성 상태] 모험자 선택지, 직업 변경으로 허용되지 않게 되면 자동
+   await page.evaluate(() => { S.job = 'adventurer'; renderStats(); });
+@@ -118,6 +118,17 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok
+   const r6 = await page.evaluate(() => ({ ui: b2FocusUi, val: document.getElementById('b2-focus').value, opts: [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join(), now: b2FocusNow(), Sstr: JSON.stringify(S), rc: window.__rc }));
+   check(`B2FB-Q6 [합성 상태 · ${LOAD}] 모험자 던전 선택 뒤 비모험자로 바뀌면 자동으로 초기화 · 선택지 비모험자용`, before6 === 'dungeon' && r6.ui === 'auto' && r6.val === 'auto' && r6.now === null && r6.opts === 'auto,training,work,family,rest', r6);
+   check(`B2FB-Q7b [합성 상태 · ${LOAD}] 초기화 과정에서 S 그대로 · Math.random 0`, r6.Sstr === S6 && r6.rc === rc6, { rc: r6.rc - rc6 });
++  // QA1c 보완 2 [합성 호출] 게임의 setJob 을 직접 불러 직업을 바꾼다(실제 생애의 직업 변경 사건이 아님). renderStats 를 부르지 않는다
++  const jc = await page.evaluate(() => {
++    const out = {}; const snap = () => ({ ui: b2FocusUi, val: document.getElementById('b2-focus').value, opts: [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join() });
++    S.job = 'adventurer'; renderStats(); b2FocusUi = 'dungeon'; b2FocusAge = S.age; renderStats();
++    const rc0 = window.__rc; setJob('farmer'); out.advToFarmer = snap();
++    b2FocusUi = 'work'; b2FocusAge = S.age; renderStats(); setJob('adventurer'); out.farmerToAdv = snap();
++    b2FocusUi = 'training'; b2FocusAge = S.age; renderStats(); setJob('farmer'); out.keepTraining = snap(); setJob('adventurer'); out.keepTraining2 = snap();
++    out.rc = window.__rc - rc0; setJob('farmer'); return out; });   // 아래 Q8 을 위해 비모험자로 되돌림
++  check(`B2FB-Q6b [합성 호출 · ${LOAD}] setJob 모험자→비모험자: 던전 즉시 자동 · 칸도 자동 · 선택지 비모험자용(renderStats 없이)`, jc.advToFarmer.ui === 'auto' && jc.advToFarmer.val === 'auto' && jc.advToFarmer.opts === 'auto,training,work,family,rest', jc.advToFarmer);
++  check(`B2FB-Q6c [합성 호출 · ${LOAD}] setJob 비모험자→모험자: 일 즉시 자동 · 선택지 모험자용`, jc.farmerToAdv.ui === 'auto' && jc.farmerToAdv.val === 'auto' && jc.farmerToAdv.opts === 'auto,dungeon,training,rest,family', jc.farmerToAdv);
++  check(`B2FB-Q6d [합성 호출 · ${LOAD}] 허용되는 수련은 직업이 바뀌어도 유지 · 이 과정 Math.random 0`, jc.keepTraining.ui === 'training' && jc.keepTraining.val === 'training' && jc.keepTraining2.ui === 'training' && jc.rc === 0, jc);
+   // QA1b-8 [합성 상태] 비모험자는 던전을 고를 수 없고, 던전 사건 자격도 없음
+   const r8 = await page.evaluate(() => { const ds = EVENTS.filter(e => (EVENT_AREA[e.id] || []).includes('dungeon')); return { n: ds.length, eligible: ds.filter(e => match(e.cond || {}, e)).map(e => e.id), hasOpt: [...document.querySelectorAll('#b2-focus option')].some(o => o.value === 'dungeon') }; });
+   check(`B2FB-Q8 [합성 상태 · ${LOAD}] 비모험자: 던전 선택지 없음 · 던전 사건 자격 0개`, r8.n > 0 && r8.eligible.length === 0 && !r8.hasOpt, r8);
+diff --git a/tests/b2_focus_draw_mutation.js b/tests/b2_focus_draw_mutation.js
+new file mode 100644
+index 0000000..a8175f9
+--- /dev/null
++++ b/tests/b2_focus_draw_mutation.js
+@@ -0,0 +1,53 @@
++// B2 QA1c 초점 추첨 경계 · 직업 변경 변이 시험(b2_focus_draw_test 대상, 판정기는 b2_gates_mutation 과 같음). 이 줄 아래 설명은 원본 변이 시험에서 옮겨 온 것. 원래 머리말: B2 관문(시장 · 진학 · 치료 · 올해의 초점) 변이 시험: 게임 사본(임시 폴더)의 B2 코드에 결함을 하나씩 넣고 b2_gates_test 가 실패하는지 본다. 판정기는 w2_luck_mutation 과 같다(2026-12-07 ChatGPT 지적 반영판). 디스크의 게임 파일은 바꾸지 않는다.
++// 사용: node tests/b2_focus_draw_mutation.js — 모든 변이가 '잡힘'(기대한 B2FD 항목 실패, 예외 · 타임아웃 없음)이면 종료 코드 0.
++const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
++const root = path.resolve(__dirname, '..');
++const MUT = [
++  ['DM1 추첨 뒤 초기화 연결 빠짐', 'b2_focus_draw_test', 'script.js', "const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();", "const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w');", ['B2FD-0a', 'B2FD-1b']],
++  ['DM2 setJob 즉시 검사 빠짐', 'b2_focus_draw_test', 'script.js', "S.job = job; b2FocusOnJobChange();", "S.job = job;", ['B2FD-0b', 'B2FD-7a', 'B2FD-7b']],
++  ['DM3 나이 범위 검사 빠짐', 'b2_focus_draw_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return b2FocusAllowed().includes(b2FocusUi);", ['B2FD-6f']],
++  ['DM4 해 첫머리에서 초기화(잘못된 경계)', 'b2_focus_draw_test', 'script.js', "if (haltedEntry('nextYear')) return;   // H1 정지 가드", "b2FocusReset(); if (haltedEntry('nextYear')) return;   // H1 정지 가드", ['B2FD-4b', 'B2FD-5c', 'B2FD-6c']],
++  ['DM5 직업 변경 때 허용 초점도 지움', 'b2_focus_draw_test', 'script.js', "if (b2FocusUi !== 'auto' && !b2FocusAllowed().includes(b2FocusUi)) { b2FocusUi = 'auto'; b2FocusAge = null; }", "{ b2FocusUi = 'auto'; b2FocusAge = null; }", ['B2FD-7c']],
++  ['DM6 가중치 직전 허용 검사 빠짐', 'b2_focus_draw_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return S.age <= b2FocusAge + 1;", ['B2FD-8a']],
++];
++const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
++// 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
++//   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
++//   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식
++//   ③ 예외로 끝난 시험 블록 없음('— 예외' 줄 없음)
++//   ④ 그 변이에서 기대한 항목(expect 목록) 중 하나 이상이 FAIL
++// ①~③ 위반은 '오류'(시험 실행 자체의 문제), ④만 어긋나면 '놓침(기대 밖 항목만 실패)'으로 따로 센다. 둘 다 이 시험의 실패다.
++function judge([name, test, file, from, to, expect]) {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2gmut-'));
++  for (const f of FILES) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
++  const p = path.join(dir, file), src = fs.readFileSync(p, 'utf8'), n = src.split(from).length - 1;
++  if (n !== 1) { fs.rmSync(dir, { recursive: true, force: true }); return { verdict: '오류', line: `${name}: 오류 — 치환 대상 ${n}회` }; }
++  fs.writeFileSync(p, src.replace(from, () => to));
++  const r = spawnSync(process.execPath, [path.join(__dirname, test + '.js')], { env: { ...process.env, F1_GAME_ROOT: dir }, encoding: 'utf8', timeout: 900000 });
++  const outText = String(r.stdout || ''), lines = outText.split('\n').filter(Boolean);
++  const last = lines.length ? lines[lines.length - 1] : '';
++  const resOk = new RegExp('^RESULT: FAIL \\d+/\\d+ \\(' + test + '\\)$').test(last);
++  const fails = lines.filter(l => l.startsWith('FAIL ')).map(l => l.slice(5).split(/[\s—]/)[0]);
++  const exc = lines.some(l => l.startsWith('FAIL ') && / — 예외 /.test(l));
++  const hit = expect.filter(id => fails.includes(id));
++  let verdict, why = '';
++  if (r.error || r.signal || r.status === null) { verdict = '오류'; why = `프로세스 이상(${r.error ? r.error.code || r.error.message : 'signal ' + r.signal})`; }
++  else if (r.status !== 1) { verdict = '오류'; why = `종료 코드 ${r.status}`; }
++  else if (!resOk) { verdict = '오류'; why = `마지막 RESULT 형식 아님: ${last.slice(0, 80)}`; }
++  else if (exc) { verdict = '오류'; why = '예외로 끝난 시험 블록 있음'; }
++  else if (!hit.length) { verdict = '놓침'; why = `기대 항목 ${expect.join('·')} 통과, 실패 = ${fails.join('·') || '-'}`; }
++  else verdict = '잡힘';
++  const line = `${name}: ${verdict} — ${last} · 기대 ${expect.join('·')} · 실패한 기대 항목 ${hit.join('·') || '-'} · 종료 코드 ${r.status}${why ? ' · ' + why : ''}`;
++  fs.rmSync(dir, { recursive: true, force: true });
++  return { verdict, line };
++}
++let caught = 0, errors = 0;
++for (const m of MUT) { const { verdict, line } = judge(m); if (verdict === '잡힘') caught++; else if (verdict === '오류') errors++; console.log(`${verdict === '잡힘' ? 'PASS' : 'FAIL'} ${line}`); }
++// 판정기 자체 확인(대조 변이, 합계에 넣지 않음): 불러올 때 예외를 던지면 '잡힘'이 아니라 '오류'여야 한다.
++const control = judge(['CTRL 불러올 때 예외(판정기 확인용)', 'b2_focus_draw_test', 'script.js', 'applyB2Gates(B2_GATES);', "applyB2Gates(B2_GATES); throw new Error('CTRL');", ['B2FD-0a']]);
++const controlOk = control.verdict === '오류';
++console.log(`${controlOk ? 'PASS' : 'FAIL'} 판정기 대조 — ${control.line} (기대: 오류)`);
++
++const allOk = caught === MUT.length && controlOk;
++console.log(`RESULT: ${allOk ? 'PASS' : 'FAIL'} ${caught}/${MUT.length} (b2_focus_draw_mutation) 오류 ${errors} · 판정기 대조 ${controlOk ? '통과' : '실패'}`);
++process.exitCode = allOk ? 0 : 1;
+diff --git a/tests/b2_focus_draw_test.js b/tests/b2_focus_draw_test.js
+new file mode 100644
+index 0000000..a903732
+--- /dev/null
++++ b/tests/b2_focus_draw_test.js
+@@ -0,0 +1,147 @@
++// B2 QA1c 올해의 초점 — 실제 사건 추첨 경계 · 직업 변경 즉시 검사 시험(ChatGPT B2 QA1b 재검수 2026-12-08 보완 1 · 2).
++// 방법: 같은 시드의 게임 사본 두 개(A = 초점 직접 선택, B = 자동)를 같은 순서로 진행하고, 실제 nextYear() 를 부른다(Mock DOM).
++//   추첨 감시: getRandomItemByWeight 를 감싸 '사건 추첨'(마지막 후보가 none 인 호출)마다 (나이, b2FocusUi, b2FocusNow()) 를 기록한다. 감시는 원래 함수를 그대로 먼저 부르므로 난수 소비는 같다.
++//   표기: [실제 경로] = 게임 nextYear 의 해당 분기를 실제로 지난다(상태 준비만 합성). [합성 강제] = 추첨 결과나 판정 함수를 시험이 바꿔 그 분기로 보낸다.
++//   S 변화: A 와 B 의 S 를 비교한다(초점은 S 를 바꾸지 않으므로 추첨 전 정지 단계에서는 A = B, 추첨 단계에서는 뽑힌 사건이 달라 생기는 차이만 허용). 난수: A 와 B 의 호출 수를 비교하고, 초점 함수만 따로 부를 때 0 인지 본다.
++// 관문: 격리 사본에서 B2_GATES.focus 만 켠다(디스크 기본값 = 모두 꺼짐). 사용: node tests/b2_focus_draw_test.js — 실패 1건 이상이면 종료 코드 1.
++'use strict';
++const fs = require('fs'), path = require('path');
++const { makeCtx, makeReporter, setAge } = require('./lib_f1_ctx.js');
++const R = makeReporter(); const { check, test } = R;
++const J = v => JSON.stringify(v);
++const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
++const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
++const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
++const ON = [['script.js', OFF, 'const B2_GATES = { market: false, school: false, treatment: false, focus: true };']];
++const SPY = `globalThis.__log = []; globalThis.__force = null; (function () { const g0 = getRandomItemByWeight; getRandomItemByWeight = function (items) {
++  const isDraw = Array.isArray(items) && items.length > 0 && items[items.length - 1] && items[items.length - 1].none === true;
++  if (isDraw) __log.push({ age: S.age, ui: b2FocusUi, now: b2FocusNow(), w: items.filter(x => !x.none).map(x => [x.id, x.w, b2FocusCat && b2FocusCat.get(x.id) ? [...b2FocusCat.get(x.id)] : []]) });
++  const r = g0.apply(this, arguments);
++  if (isDraw && __force) { const f = __force; __force = null; if (f === 'none') return items[items.length - 1]; if (f === 'recheck') { const e = items.find(x => !x.none); return e ? { ...e } : r; } }
++  return r; }; })();`;
++// 같은 시드 사본 둘. A 는 초점 선택, B 는 자동. 준비 단계(startLife · 나이 설정)는 같다
++function pair(o) {
++  const mk = () => { const T = makeCtx({ patch: ON }); T.G('startLife()'); setAge(T.S(), o.age); T.G(`S.job = ${J(o.job || 'adventurer')}; S.hp = 90; S.valis = 5000; S.pendingFollowup = null; S.currentEventId = null`); T.G(SPY); if (o.prep) o.prep(T); return T; };
++  const A = mk(), B = mk();
++  if (o.focus) A.G(`b2FocusUi = ${J(o.focus)}; b2FocusAge = S.age`);   // [합성] 화면 선택과 같은 값(선택 칸 change 처리기와 같은 두 변수)
++  return { A, B };
++}
++const SS = T => T.G('JSON.stringify(S)');
++const step = (A, B, code) => { const a0 = A.calls(), b0 = B.calls(); A.G(code); B.G(code); return { ra: A.calls() - a0, rb: B.calls() - b0 }; };
++const log = T => T.G('__log.slice()');
++const diffKeys = (A, B) => { const a = A.G('S'), b = B.G('S'); return Object.keys(a).filter(k => J(a[k]) !== J(b[k])); };
++// 추첨이 사건을 바꾸면 생기는 S 차이로 허용하는 키(사건 표시 · 기록 관련)
++const DRAW_KEYS = new Set(['currentEventId', 'recentEvents', 'lastEventPhase', 'eventCounts', 'done', 'logHistory', 'currentChoices', 'shown', 'displaySeq']);
++
++test('B2FD-0 [정적] 연결: 추첨 직후 초기화 · setJob 즉시 검사 · 가중치 계산 직전 방어', () => {
++  check('B2FD-0a 추첨 줄 끝에 b2FocusAfterDraw() (같은 줄)', /const e = getRandomItemByWeight\(\[\.\.\.pool, \{ w: 5, none: true \}\], 'w'\); b2FocusAfterDraw\(\);/.test(JS));
++  check('B2FD-0b setJob 의 S.job = job 바로 뒤 b2FocusOnJobChange() (같은 줄)', /S\.job = job; b2FocusOnJobChange\(\);/.test(JS));
++  check('B2FD-0c b2FocusNow 가 b2FocusValid(허용 목록 · 나이 범위)를 다시 봄', /B2_DATA\.focusList\.includes\(b2FocusUi\) && b2FocusValid\(\) \? b2FocusUi/.test(JS));
++  check('B2FD-0d 디스크 관문 꺼짐', JS.includes(OFF));
++});
++
++test('B2FD-1 [실제 경로] 일반 사건 추첨', () => {
++  const { A, B } = pair({ age: 20, focus: 'training' });
++  const r = step(A, B, 'nextYear()'); const L = log(A), LB = log(B);
++  const extra = diffKeys(A, B).filter(k => !DRAW_KEYS.has(k));
++  check('B2FD-1a 첫 추첨(21세)에 수련 1회 적용 · 그 뒤 추첨은 자동', L.length >= 1 && L[0].age === 21 && L[0].now === 'training' && L.slice(1).every(x => x.now === null), L);
++  { const wa = L[0] ? L[0].w : [], wb = LB[0] ? LB[0].w : [], m = new Map(wb.map(x => [x[0], x[1]]));
++    const dun = wa.filter(x => x[2].includes('training')), oth = wa.filter(x => !x[2].includes('training'));
++    check('B2FD-1f 실제 후보 가중치: 수련 표지 사건은 A = B × 1.5, 나머지는 A = B(후보 목록 같음)', wa.length === wb.length && dun.length > 0 && dun.every(x => Math.abs(x[1] - m.get(x[0]) * 1.5) < 1e-9) && oth.every(x => x[1] === m.get(x[0])), { dun: dun.map(x => x[0]), n: wa.length }); }
++  check('B2FD-1b 추첨 뒤 b2FocusUi 자동 · 나이 null', A.G('b2FocusUi') === 'auto' && A.G('b2FocusAge') === null);
++  check('B2FD-1c 대조 B(자동)는 모든 추첨 null', LB.every(x => x.now === null), LB);
++  check('B2FD-1d 난수 호출 수 A = B(초점이 난수를 더 쓰지 않음)', r.ra === r.rb, r);
++  check('B2FD-1e S 차이는 뽑힌 사건 관련 키만', extra.length === 0, { extra, all: diffKeys(A, B) });
++});
++
++test('B2FD-2 [합성 강제] 사건 없음이 뽑힌 경우', () => {
++  const { A, B } = pair({ age: 20, focus: 'dungeon' });
++  A.G("__force = 'none'"); B.G("__force = 'none'");
++  const r = step(A, B, 'nextYear()'); const L = log(A);
++  check('B2FD-2a 첫 추첨(21세) 던전 적용 → 사건 없음 → 다음 해(22세) 추첨은 자동', L.length >= 2 && L[0].age === 21 && L[0].now === 'dungeon' && L[1].age === 22 && L.slice(1).every(x => x.now === null), L);
++  check('B2FD-2b 끝난 뒤 자동', A.G('b2FocusUi') === 'auto');
++  check('B2FD-2c 난수 A = B', r.ra === r.rb, r);
++  check('B2FD-2d S 차이는 뽑힌 사건 관련 키만', diffKeys(A, B).filter(k => !DRAW_KEYS.has(k)).length === 0, diffKeys(A, B));
++});
++
++test('B2FD-3 [합성 강제] 사건 재검사 실패로 continue', () => {
++  const { A, B } = pair({ age: 20, focus: 'dungeon' });
++  A.G("__force = 'recheck'"); B.G("__force = 'recheck'");
++  const r = step(A, B, 'nextYear()'); const L = log(A);
++  const diag = A.G("followupDiagLog.filter(d => d.event === 'event_recheck_failed').length");
++  check('B2FD-3a 재검사 실패 진단 1건 이상(실제 continue 분기를 지남)', diag >= 1, diag);
++  check('B2FD-3b 첫 추첨(21세) 던전 적용 → continue 뒤 22세 추첨은 자동', L.length >= 2 && L[0].age === 21 && L[0].now === 'dungeon' && L[1].age === 22 && L.slice(1).every(x => x.now === null), L);
++  check('B2FD-3c 난수 A = B', r.ra === r.rb, r);
++});
++
++test('B2FD-4 [실제 경로] 후속 선택 대기 중에는 유지, 풀린 뒤 추첨 1번에 적용', () => {
++  const { A, B } = pair({ age: 20, focus: 'training' });
++  A.G('S.pendingFollowup = { seq: 99, test: true }'); B.G('S.pendingFollowup = { seq: 99, test: true }');
++  const s0 = SS(A), r0 = step(A, B, 'nextYear()');
++  check('B2FD-4a 대기 중 nextYear → 추첨 없음 · 초점 유지 · S 그대로 · 난수 0', log(A).length === 0 && A.G('b2FocusUi') === 'training' && SS(A) === s0 && r0.ra === 0 && r0.rb === 0, r0);
++  A.G('S.pendingFollowup = null'); B.G('S.pendingFollowup = null');
++  const r = step(A, B, 'nextYear()'); const L = log(A);
++  check('B2FD-4b 풀린 뒤 첫 추첨(21세) 수련 적용 · 그 뒤 자동', L.length >= 1 && L[0].age === 21 && L[0].now === 'training' && L.slice(1).every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
++  check('B2FD-4c 난수 A = B', r.ra === r.rb, r);
++});
++
++test('B2FD-5 [실제 경로] 성찰 카드에서 돌아오는 경우(같은 해)', () => {
++  const prep = T => T.G("reflectionUiLifeGen = lifeGen; $('auto').checked = false");
++  const { A, B } = pair({ age: 14, job: 'farmer', focus: 'training', prep });
++  const r0 = step(A, B, 'nextYear()');
++  const shown = A.G('!!reflectionResume'), ageA = A.G('S.age');
++  check('B2FD-5a 15세 성찰 카드 표시(실제 reflectionDue) · 추첨 없음 · 초점 유지', shown && ageA === 15 && log(A).length === 0 && A.G('b2FocusUi') === 'training', { shown, ageA, log: log(A) });
++  check('B2FD-5b 성찰 단계 S: A = B · 난수 A = B', SS(A) === SS(B) && r0.ra === r0.rb, r0);
++  const r = step(A, B, 'nextYear()'); const L = log(A);
++  check('B2FD-5c 돌아온 뒤 같은 15세 추첨에 수련 1회 적용(나이 다시 안 늘어남) · 그 뒤 자동', L.length >= 1 && L[0].age === 15 && L[0].now === 'training' && L.slice(1).every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
++  check('B2FD-5d 난수 A = B', r.ra === r.rb, r);
++});
++
++test('B2FD-6 [합성 강제] 팔나 수여 카드가 먼저 표시되는 경우', () => {
++  // (가) 해 넘기기 전 카드(nextYear 첫머리): 추첨 없음 · 초점 유지 → 다음 nextYear 의 추첨에 적용
++  const stubFirst = "globalThis.__fr = [true]; falnaOfferReady = function () { return __fr.length ? __fr.shift() : false; }; falnaOfferEvent = function () { return EVENTS.find(e => e.id === 'falna_offer') || EVENTS[0]; }";
++  { const { A, B } = pair({ age: 20, focus: 'dungeon' }); A.G(stubFirst); B.G(stubFirst);
++    const s0 = SS(A), r0 = step(A, B, 'nextYear()');
++    check('B2FD-6a 첫머리 팔나 카드 → 추첨 없음 · 나이 그대로 · 초점 유지 · 난수 A = B', log(A).length === 0 && A.G('S.age') === 20 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
++    check('B2FD-6b 그 단계 S: A = B', SS(A) === SS(B));
++    const r = step(A, B, 'nextYear()'); const L = log(A);
++    check('B2FD-6c 다음 nextYear 의 21세 추첨에 던전 1회 적용 · 그 뒤 자동', L.length >= 1 && L[0].age === 21 && L[0].now === 'dungeon' && L.slice(1).every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
++    check('B2FD-6d 난수 A = B', r.ra === r.rb, r); }
++  // (나) 해를 넘긴 뒤 카드(그해 추첨 자리): 21세 추첨이 카드로 바뀜 → 다음 해(22세)로 넘어가지 않음
++  const stubIn = "globalThis.__fr = [false, true]; falnaOfferReady = function () { return __fr.length ? __fr.shift() : false; }; falnaOfferEvent = function () { return EVENTS.find(e => e.id === 'falna_offer') || EVENTS[0]; }";
++  { const { A, B } = pair({ age: 20, focus: 'dungeon' }); A.G(stubIn); B.G(stubIn);
++    const r0 = step(A, B, 'nextYear()');
++    check('B2FD-6e 21세 팔나 카드(추첨 자리) → 추첨 없음 · 초점 값은 남음(21 ≤ 고른 나이 + 1)', log(A).length === 0 && A.G('S.age') === 21 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
++    const r = step(A, B, 'nextYear()'); const L = log(A);
++    check('B2FD-6f 다음 추첨(22세)은 나이 범위 밖 → 자동 · 끝나면 초기화', L.length >= 1 && L[0].age === 22 && L.every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
++    check('B2FD-6g 난수 A = B', r.ra === r.rb, r); }
++});
++
++test('B2FD-7 [합성 호출] 직업 변경 즉시 검사(setJob 직접 호출 — 실제 생애의 직업 변경 사건이 아님)', () => {
++  const run = (job0, focus, job1) => { const { A, B } = pair({ age: 20, job: job0, focus }); const r = step(A, B, `setJob(${J(job1)})`); return { ui: A.G('b2FocusUi'), age: A.G('b2FocusAge'), now: A.G('b2FocusNow()'), sameS: SS(A) === SS(B), r }; };
++  const a = run('adventurer', 'dungeon', 'farmer'), b = run('farmer', 'work', 'adventurer'), c = run('adventurer', 'training', 'farmer'), d = run('farmer', 'family', 'adventurer'), e = run('adventurer', 'rest', 'merchant');
++  check('B2FD-7a 모험자 → 비모험자: 던전 즉시 자동(renderStats 없이)', a.ui === 'auto' && a.age === null && a.now === null, a);
++  check('B2FD-7b 비모험자 → 모험자: 일 즉시 자동', b.ui === 'auto' && b.age === null && b.now === null, b);
++  check('B2FD-7c 허용되는 초점(수련 · 가족 · 휴식)은 직업이 바뀌어도 유지', c.ui === 'training' && c.now === 'training' && d.ui === 'family' && d.now === 'family' && e.ui === 'rest' && e.now === 'rest', { c, d, e });
++  check('B2FD-7d 직업 변경 + 초점 검사: S 는 초점 선택 여부와 무관(A = B) · 난수 0', [a, b, c, d, e].every(x => x.sameS && x.r.ra === 0 && x.r.rb === 0), [a, b, c, d, e].map(x => x.r));
++});
++
++test('B2FD-8 [합성] 가중치 계산 직전 방어(화면 맞추기 · setJob 검사를 거치지 않은 경우)', () => {
++  const { A } = pair({ age: 20, job: 'adventurer', focus: 'dungeon' });
++  A.G("S.job = 'farmer'");   // setJob 을 거치지 않고 직접 바꿈(방어 확인용 합성)
++  const c0 = A.calls(), s0 = SS(A);
++  check('B2FD-8a b2FocusNow 가 허용 목록을 다시 봐서 null · 던전 사건 가중치 1', A.G('b2FocusNow()') === null && A.G("b2FocusWeight(EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')))") === 1);
++  check('B2FD-8b 판정은 읽기만: S 그대로 · 난수 0', SS(A) === s0 && A.calls() === c0);
++});
++
++test('B2FD-9 [실제 경로] 11세 선택 → 12세 추첨에 1회 적용 · 10세 선택은 12세로 넘어가지 않음', () => {
++  { const { A, B } = pair({ age: 11, job: 'child', focus: 'training' });
++    const r = step(A, B, 'nextYear()'); const L = log(A);
++    check('B2FD-9a 11세에 고른 수련 → 12세 추첨에 적용 · 그 뒤 자동', L.length >= 1 && L[0].age === 12 && L[0].now === 'training' && L.slice(1).every(x => x.now === null), L);
++    check('B2FD-9b 난수 A = B', r.ra === r.rb, r); }
++  { const { A } = pair({ age: 10, job: 'child', focus: 'training' });
++    A.G('nextYear()'); const L = log(A);
++    check('B2FD-9c 10세에 (합성으로) 넣은 수련 → 11세 추첨은 12세 전이라 자동(초점 시작 나이)', L.length >= 1 && L[0].age === 11 && L.every(x => x.now === null), L); }
++});
++
++R.finish('b2_focus_draw_test');
+diff --git a/tests/p1_verify.sh b/tests/p1_verify.sh
+index df2cfab..b150074 100755
+--- a/tests/p1_verify.sh
++++ b/tests/p1_verify.sh
+@@ -42,6 +42,7 @@ fi
+ # 10_w2_luck_test · 19l2_w2_luck_mutation = W-2 발전 어빌리티 행운(루카 결정 카드 2026-12-07 권장안, 관문 W2_GATES.luck 꺼짐) 시험 · 변이 11종(+ ChatGPT 1차 수정 2: 10_w2_gate_combo_test W1 성장 × W2 행운 4조합, 수정 3: 변이 판정 강화 · 대조 변이). 추가 항목.
+ # 10_b2_reflect_test · 19b2r_b2_reflect_mutation · 51_b2_reflect_browser_file · 52_b2_reflect_browser_inline = B2-1 #8 자동 진행 중 성찰 표시(루카 결정 카드 2026-12-07 B2-8 가, 결과 불변 · DOM 전용) 시험 · 변이 8종 · 실제 Chromium. 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_b2_gates_test · 19b2g_b2_gates_mutation = B2 결과가 바뀌는 화면 기능 관문(B2_GATES 시장 · 진학 · 치료 · 올해의 초점, 모두 꺼짐, 루카 결정 2026-12-07 "결정 요청 전부 권장으로") 시험 · 변이 10종. 추가 항목이며 기존 항목은 바꾸지 않는다.
++# 10_b2_focus_draw_test · 19b2d_b2_focus_draw_mutation = B2 QA1c 초점 추첨 경계(일반 · 사건 없음 · 재검사 실패 · 후속 선택 · 성찰 · 팔나 수여) · 직업 변경 즉시 검사 시험 · 변이 6종(ChatGPT B2 QA1b 재검수 2026-12-08). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 53_b2_focus_browser_file · 54_b2_focus_browser_inline = B2-4 올해의 초점 선택 상자 실제 Chromium(켠 사본 임시 폴더, ChatGPT B2 1차 2026-12-07 수정 3). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_b2_family_test · 19b2f_b2_family_mutation = B2 가족 3항목(B2F_GATES 가계 · 유산 · 고아, 모두 꺼짐, 루카 결정 카드 2026-12-07 "권장안 승인") 시험 · 변이 10종. 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_w1_chance_test · 10_w1_rollback_test · 19c_w1_chance_mutation · 19r_w1_rollback_mutation = 2026-12-06 ChatGPT 1차 QA(W-1 활성화) 보완 B1 · B3: 신비 0.5% 판정 · 롤백(합성 상태) 시험과 변이. 추가 항목.
+@@ -72,8 +73,8 @@ fi
+ # 05g·06g = G1 기준선(logs/baseline_main_605fdf4, P4 + G1-가, 사용자 승인 2026-11-28) 대조. 05·06·05m·06m·05p·06p 는 재정의하지 않으며 05g·06g 는 별도로 독립 판정한다.
+ # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
+ vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 07_verify_run_selftest \
+-    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test 10_w1_chance_test 10_w1_rollback_test 10_b1b_screens_test 10_b1b_seed_test 10_b1b_birth_test 10_b1b_heavy_test 10_b1b_source_test 10_b1b_storage_test 10_w2_luck_test 10_w2_gate_combo_test 10_b2_reflect_test 10_b2_gates_test 10_b2_family_test \
+-    11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation 18_c8_step2_mutation 19_b1a_hint_mutation 19s_b1a_speed_mutation 19l_b1a_life_mutation 19w_w1_mutation 19c_w1_chance_mutation 19r_w1_rollback_mutation 19b_b1b_screens_mutation 19f_b1b_features_mutation 19l2_w2_luck_mutation 19b2r_b2_reflect_mutation 19b2g_b2_gates_mutation 19b2f_b2_family_mutation \
++    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test 10_w1_chance_test 10_w1_rollback_test 10_b1b_screens_test 10_b1b_seed_test 10_b1b_birth_test 10_b1b_heavy_test 10_b1b_source_test 10_b1b_storage_test 10_w2_luck_test 10_w2_gate_combo_test 10_b2_reflect_test 10_b2_gates_test 10_b2_family_test 10_b2_focus_draw_test \
++    11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation 18_c8_step2_mutation 19_b1a_hint_mutation 19s_b1a_speed_mutation 19l_b1a_life_mutation 19w_w1_mutation 19c_w1_chance_mutation 19r_w1_rollback_mutation 19b_b1b_screens_mutation 19f_b1b_features_mutation 19l2_w2_luck_mutation 19b2r_b2_reflect_mutation 19b2g_b2_gates_mutation 19b2f_b2_family_mutation 19b2d_b2_focus_draw_mutation \
+     20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 49_b1b_browser_file 50_b1b_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 53_b2_focus_browser_file 54_b2_focus_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
+ syntax() { local bad=0; for f in *.js core/*.js tests/*.js tests/lib/*.js; do node --check "$f" || { echo "FAIL $f"; bad=1; }; done; return $bad; }
+ f1cmp() {   # F1 기록 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과)
+@@ -219,8 +220,8 @@ g1cmp() {   # G1 기준선(605fdf4) 로그와의 바이트 비교(증빙: 양쪽
+     done
+     return $bad
+ }
+-regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test p6_alias_test b1_text_test p3n1_gates_test p3n1_harness_test c8_sites_test c8_text_test ko_terms_test c8_revert_lib_test canon_r8_text_test c8_step2_test b1a_hint_test b1a_speed_test b1a_life_test devabil_test w1_test w1_chance_test w1_rollback_test b1b_screens_test b1b_seed_test b1b_birth_test b1b_heavy_test b1b_source_test b1b_storage_test w2_luck_test w2_gate_combo_test b2_reflect_test b2_gates_test b2_family_test; do run 10_$t node tests/$t.js; done; }
+-mut3() { run 15_b1_text_mutation node tests/b1_text_mutation.js; run 16_p3n1_gates_mutation node tests/p3n1_gates_mutation.js; run 17_c8_sites_mutation node tests/c8_sites_mutation.js; run 18_c8_step2_mutation node tests/c8_step2_mutation.js; run 19_b1a_hint_mutation node tests/b1a_hint_mutation.js; run 19s_b1a_speed_mutation node tests/b1a_speed_mutation.js; run 19l_b1a_life_mutation node tests/b1a_life_mutation.js; run 19w_w1_mutation node tests/w1_mutation.js; run 19c_w1_chance_mutation node tests/w1_chance_mutation.js; run 19r_w1_rollback_mutation node tests/w1_rollback_mutation.js; run 19b_b1b_screens_mutation node tests/b1b_screens_mutation.js; run 19f_b1b_features_mutation node tests/b1b_features_mutation.js; run 19l2_w2_luck_mutation node tests/w2_luck_mutation.js; run 19b2r_b2_reflect_mutation node tests/b2_reflect_mutation.js; run 19b2g_b2_gates_mutation node tests/b2_gates_mutation.js; run 19b2f_b2_family_mutation node tests/b2_family_mutation.js; run 12_jobsince_mutation node tests/jobsince_mutation.js; run 13_recruit_2bb_mutation node tests/recruit_2bb_mutation.js; run 14_d3_wiring_mutation node tests/d3_wiring_mutation.js; }
++regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test p6_alias_test b1_text_test p3n1_gates_test p3n1_harness_test c8_sites_test c8_text_test ko_terms_test c8_revert_lib_test canon_r8_text_test c8_step2_test b1a_hint_test b1a_speed_test b1a_life_test devabil_test w1_test w1_chance_test w1_rollback_test b1b_screens_test b1b_seed_test b1b_birth_test b1b_heavy_test b1b_source_test b1b_storage_test w2_luck_test w2_gate_combo_test b2_reflect_test b2_gates_test b2_family_test b2_focus_draw_test; do run 10_$t node tests/$t.js; done; }
++mut3() { run 15_b1_text_mutation node tests/b1_text_mutation.js; run 16_p3n1_gates_mutation node tests/p3n1_gates_mutation.js; run 17_c8_sites_mutation node tests/c8_sites_mutation.js; run 18_c8_step2_mutation node tests/c8_step2_mutation.js; run 19_b1a_hint_mutation node tests/b1a_hint_mutation.js; run 19s_b1a_speed_mutation node tests/b1a_speed_mutation.js; run 19l_b1a_life_mutation node tests/b1a_life_mutation.js; run 19w_w1_mutation node tests/w1_mutation.js; run 19c_w1_chance_mutation node tests/w1_chance_mutation.js; run 19r_w1_rollback_mutation node tests/w1_rollback_mutation.js; run 19b_b1b_screens_mutation node tests/b1b_screens_mutation.js; run 19f_b1b_features_mutation node tests/b1b_features_mutation.js; run 19l2_w2_luck_mutation node tests/w2_luck_mutation.js; run 19b2r_b2_reflect_mutation node tests/b2_reflect_mutation.js; run 19b2g_b2_gates_mutation node tests/b2_gates_mutation.js; run 19b2f_b2_family_mutation node tests/b2_family_mutation.js; run 19b2d_b2_focus_draw_mutation node tests/b2_focus_draw_mutation.js; run 12_jobsince_mutation node tests/jobsince_mutation.js; run 13_recruit_2bb_mutation node tests/recruit_2bb_mutation.js; run 14_d3_wiring_mutation node tests/d3_wiring_mutation.js; }
+ rngtests() { run 30_rng_sites_test node tests/rng_sites_test.js; run 31_rng_timer_test node tests/rng_timer_test.js lives=20; }
+ run 01_syntax syntax
+ run 07_verify_run_selftest bash tests/verify_run_selftest.sh

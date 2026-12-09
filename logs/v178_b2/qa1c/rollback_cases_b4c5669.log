@@ -1,0 +1,21 @@
+# 명령: node tests/b2_focus_draw_test.js
+# 환경: head=b4c5669 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T11:46:43Z
+INFO R1.0 롤백 직전 {"job":"adventurer","ui":"training","focusAge":30,"now":"training"}
+INFO R1.1 거래 안 setJob(merchant) 뒤 {"job":"merchant","ui":"training","focusAge":30,"now":"training"}
+INFO R1.2 롤백 직후 {"job":"adventurer","ui":"training","focusAge":30,"now":"training","rngRestore":0}
+INFO R2.0 롤백 직전 {"job":"adventurer","ui":"dungeon","focusAge":30,"now":"dungeon"}
+INFO R2.1 거래 안 setJob(merchant) 뒤 {"job":"merchant","ui":"auto","focusAge":null,"now":null}
+INFO R2.2 롤백 직후 {"job":"adventurer","ui":"auto","focusAge":null,"now":null}
+INFO R3.0 롤백 직전 {"job":"merchant","ui":"work","focusAge":30,"now":"work"}
+INFO R3.1 거래 안 setJob(adventurer) 뒤 {"job":"adventurer","ui":"auto","focusAge":null,"now":null}
+INFO R3.2 롤백 직후 {"job":"merchant","ui":"auto","focusAge":null,"now":null}
+INFO R3.3 합성 주입 뒤(복원 직업 상인 · UI 던전) {"job":"merchant","ui":"dungeon","focusAge":30,"now":null,"candidates":22,"candWeights":[1],"dungeonEventWeights":[1],"S_same":true,"rng":0}
+INFO R3.4 다음 nextYear {"job":"merchant","ui":"auto","focusAge":null,"now":null,"draws":[{"age":31,"ui":"dungeon","now":null}],"rngA":5,"rngB":5}
+PASS B2FD-12a R1 롤백 → 모험자 복원 · 허용되는 수련 유지 · b2FocusNow 수련
+PASS B2FD-12b R2 롤백 → 모험자 복원 · 초점은 자동으로 남음(보수적) · b2FocusNow null
+PASS B2FD-12c R3 복원 직업 상인 + UI 던전 남음 → b2FocusNow null
+PASS B2FD-12d R3 다음 추첨 후보(실제 조건 통과 사건) b2FocusWeight 모두 1 · 던전 사건 가중치도 1(×1.5 아님)
+PASS B2FD-12e R3 판정 · 가중치 계산: S 그대로 · Math.random 0
+PASS B2FD-12f R3 다음 실제 추첨: 초점 적용 없음(now null) · 난수 A = B(B = 같은 과정, 주입 없음)
+RESULT: PASS 53/53 (b2_focus_draw_test)
+# 종료 코드: 0

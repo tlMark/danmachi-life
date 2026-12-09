@@ -1,0 +1,13 @@
+# 명령: env BROWSER_LOAD=inline node tests/b2_focus_browser_test.js
+# 환경: head=a6314a0 dirty=5 node=v22.23.5 os=Linux 6.18.44-fc-v1300 date=2026-12-07T20:56:05Z
+ENV  chromium=158.0.8127.88 node=v22.23.5 os=Linux 6.18.44-fc-v1300 load=inline copy=/tmp/b2focus-tcLNBd
+PASS  B2FB-0 [inline] 켠 사본: 초점 관문만 켜짐
+PASS  B2FB-1 [실제 화면 · inline] 초점 선택 상자 보임 · 선택지 6개(자동 · 수련 · 일 · 가족 · 휴식 · 던전) · 기본 자동
+PASS  B2FB-2 [실제 화면 조작 · inline] 선택을 바꾸면 b2FocusUi 가 그 값
+PASS  B2FB-5 [실제 화면 조작 · inline] 선택 5회 변경 전후 S 같음 · S 에 초점 필드 없음 · Math.random 호출 0
+PASS  B2FB-3 [실제 화면 조작 + 합성 상태 · inline] 휴식 선택 → 던전 사건 가중치 ×0.7 · 무관 사건 ×1
+PASS  B2FB-3b [실제 화면 조작 + 합성 상태 · inline] 자동 → 20세 모험자도 초점 없음 · 던전 사건 ×1(B2-C)
+PASS  B2FB-4 [실제 화면 조작 + 합성 상태 · inline] 비모험자 + 던전 선택 → 던전 사건 자격 0개(가중치만 ×1.5)
+PASS  B2FB-6 [inline] 페이지 오류 · 콘솔 오류 0
+RESULT: PASS 8/8 (b2_focus_browser_test inline)
+# 종료 코드: 0

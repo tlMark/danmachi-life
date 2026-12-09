@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path');
 const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
 const { w2GatePatch } = require('./lib_w2_gates.js');
+// 2026-12-07 B2(루카 결정) 의도적 시험 변경: W2-1c 판정 확률 줄 뒤에 B2 의 ' + b2ChanceBonus(chance)' 가 같은 줄로 붙는 것을 허용한다(W-2 연결 자체는 그대로 검사).
 const R = makeReporter(); const { check, test } = R;
 const J = v => JSON.stringify(v);
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
@@ -23,7 +24,7 @@ test('W2-1 [정적] 관문 기본 켜짐(2026-12-07 활성화) · 코드 위치 
   check('W2-1a 디스크 관문 줄 = { luck: true } (1회, 2026-12-07 루카 승인으로 켬)', GATE_LINE === 'const W2_GATES = { luck: true };' && (JS.match(/const W2_GATES = /g) || []).length === 1, GATE_LINE);
   const blk = JS.slice(JS.indexOf('// ── W-2 발전 어빌리티'));
   check('W2-1b W-2 묶음은 파일 끝 · Math.random 없음', JS.indexOf('// ── W-2 발전 어빌리티') > JS.indexOf('// ── B1b-4: #14') && !/Math\.random/.test(blk));
-  check('W2-1c 기존 줄 연결 2곳(판정 확률 · 성장 연습 조건)', /devAbilityChanceBonus\(chance\) \+ w2LuckChanceBonus\(chance\);/.test(JS) && /DEVABIL_PRACTICE\[id\] \|\| \(id === 'luck' && W2_GATES\.luck \? W2_LUCK_PRACTICE : null\)/.test(JS));
+  check('W2-1c 기존 줄 연결 2곳(판정 확률 · 성장 연습 조건)', /devAbilityChanceBonus\(chance\) \+ w2LuckChanceBonus\(chance\)( \+ b2ChanceBonus\(chance\))?;/.test(JS) && /DEVABIL_PRACTICE\[id\] \|\| \(id === 'luck' && W2_GATES\.luck \? W2_LUCK_PRACTICE : null\)/.test(JS));
   const data = fs.readFileSync(path.join(ROOT, 'data.js'), 'utf8');
   check('W2-1d data.js luck 정의는 그대로(deferred W-2 · 수치 null)', /\{ id: "luck", ko: "행운", kanji: "幸運", rarity: "very_rare", weight: null, eligibility: null, deferred: "W-2"/.test(data));
 });

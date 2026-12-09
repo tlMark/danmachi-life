@@ -2,6 +2,7 @@
 // 표기: [정적] 등급 표가 데이터 · 원작 고증 등록부(CANON_REGISTRY_r8)와 맞는지. [합성 · Mock DOM] 결과 화면 칸. 실제 Chromium 은 b1b_browser_test.
 // 사용: node tests/b1b_source_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
+const __blk = (src, mark) => { const a = src.indexOf(mark), b = src.indexOf('\n// ── ', a + 1); return a < 0 ? '' : src.slice(a, b < 0 ? undefined : b); };   // 2026-12-07 B2(루카 결정) 의도적 시험 변경: 묶음 범위를 '다음 묶음 머리줄(// ── )'까지로 자른다(그 뒤에 붙은 B2 가족 묶음은 S.household 등을 쓰므로 파일 끝까지 보면 이 묶음 검사가 잘못 걸린다).
 const fs = require('fs'), path = require('path');
 const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
@@ -55,7 +56,7 @@ test('B1B4-3 [합성] 결과 화면 출처 칸', () => {
 test('B1B4-4 [정적] 화면 칸 · 코드 위치', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), js = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
   check('B1B4-4a 결과 화면 b1b-source 칸 1개', (html.match(/id="b1b-source"/g) || []).length === 1);
-  const blk = js.slice(js.indexOf('// ── B1b-4: #14'));
+  const blk = __blk(js, '// ── B1b-4: #14');
   check('B1B4-4b #14 코드는 파일 끝 · Math.random 없음 · S 대입 없음', js.indexOf('// ── B1b-4: #14') > js.indexOf('// ── B1b-3: #15') && !/Math\.random/.test(blk) && !/\bS\.[a-zA-Z]+\s*=[^=]/.test(blk));
 });
 

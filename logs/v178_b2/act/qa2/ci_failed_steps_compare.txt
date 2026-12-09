@@ -1,0 +1,51 @@
+# CI run 48120270359 p1verify 작업 147668626868 실패 목록 대조(기록 생성 2026-12-09T00:21:39Z, 원본 logs/v178_b2/act/p1verify_f815d59_job.log)
+# checkout: f815d59512f244d67cc9aa07e7c25469e68f4a9b
+## 작업 로그 원문(389~416 줄)
+p1_verify exit=1
+===== p1.out 끝 80줄 =====
+FAILED_STEPS: 24 (등록 항목 142 개, 기록 실패 0 건)
+05_f1_byte_compare exit=1
+05a_a1_byte_compare exit=1
+05b_p8n4c_byte_compare exit=1
+05c_d6_byte_compare exit=1
+05d_p3n1_byte_compare exit=1
+05e_c8_byte_compare exit=1
+05f_w1_byte_compare exit=1
+05g_g1_byte_compare exit=1
+05h_w2_byte_compare exit=1
+05m_main_byte_compare exit=1
+05n_n3b_byte_compare exit=1
+05p_p5_byte_compare exit=1
+06_digest10_strict exit=1
+06a_digest10_strict_a1 exit=1
+06b_digest10_strict_p8n4c exit=1
+06c_digest10_strict_d6 exit=1
+06d_digest10_strict_p3n1 exit=1
+06e_digest10_strict_c8 exit=1
+06f_digest10_strict_w1 exit=1
+06g_digest10_strict_g1 exit=1
+06h_digest10_strict_w2 exit=1
+06m_digest10_strict_main exit=1
+06n_digest10_strict_n3b exit=1
+06p_digest10_strict_p5 exit=1
+end 2026-12-08T19:49:29Z
+
+## 대조: 로그의 실패 24줄(392~415) vs logs/baseline_main_f02ca56/verify_after_creation/failed_steps.txt
+로그 줄 수 24 · 기준 줄 수 24
+diff 빈 결과(종료 코드 0) → 같음 · 신규 실패 0 · 사라진 실패 0
+
+## 필수 비교 05i · 06i: 등록됨 + 실패 목록에 없음
+tests/p1_verify.sh 언급 수: 3
+실패 목록 안 05i·06i 수: 0
+
+## 역사적 24건의 출처
+875fb92 기준선 목록 18건(그대로) + 이번 활성화로 tr · digest10 이 이전 기준선과 달라져 역사적이 된 6건:
+> 05e_c8_byte_compare exit=1
+> 05f_w1_byte_compare exit=1
+> 05h_w2_byte_compare exit=1
+> 06e_digest10_strict_c8 exit=1
+> 06f_digest10_strict_w1 exit=1
+> 06h_digest10_strict_w2 exit=1
+
+## 같은 작업 로그의 판정 줄
+판정: 기준선 실패 목록과 같음(역사적 비교만 실패)

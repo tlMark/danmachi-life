@@ -1,0 +1,74 @@
+# 명령: node tests/b2_focus_draw_test.js
+# 환경: head=6e0f25b dirty=12 node=v22.23.5 os=Linux 6.18.44-fc-v1362 date=2026-12-08T14:42:13Z
+INFO 6A.0 고른 직후 {"age":20,"ui":"dungeon","focusAge":20,"now":"dungeon"}
+INFO 6A.1 첫머리 카드 nextYear {"age":20,"ui":"dungeon","focusAge":20,"now":"dungeon","draws":[],"rngA":0,"rngB":0,"S_A_eq_B":true}
+INFO 6A.2 카드 처리 뒤 nextYear {"age":21,"ui":"auto","focusAge":null,"now":null,"draws":[{"age":21,"now":"dungeon"}],"rngA":5,"rngB":5}
+INFO 6B.0 고른 직후 {"age":20,"ui":"dungeon","focusAge":20,"now":"dungeon"}
+INFO 6B.1 21세 추첨 자리 카드 nextYear {"age":21,"ui":"dungeon","focusAge":20,"now":"dungeon","draws":[],"rngA":4,"rngB":4}
+INFO 6B.2 다음 nextYear {"age":22,"ui":"auto","focusAge":null,"now":null,"draws":[{"age":22,"ui":"dungeon","now":null}],"rngA":5,"rngB":5}
+INFO R1.0 롤백 직전 {"job":"adventurer","ui":"training","focusAge":30,"now":"training"}
+INFO R1.1 거래 안 setJob(merchant) 뒤 {"job":"merchant","ui":"training","focusAge":30,"now":"training"}
+INFO R1.2 롤백 직후 {"job":"adventurer","ui":"training","focusAge":30,"now":"training","rngRestore":0}
+INFO R2.0 롤백 직전 {"job":"adventurer","ui":"dungeon","focusAge":30,"now":"dungeon"}
+INFO R2.1 거래 안 setJob(merchant) 뒤 {"job":"merchant","ui":"auto","focusAge":null,"now":null}
+INFO R2.2 롤백 직후 {"job":"adventurer","ui":"auto","focusAge":null,"now":null}
+INFO R3.0 롤백 직전 {"job":"merchant","ui":"work","focusAge":30,"now":"work"}
+INFO R3.1 거래 안 setJob(adventurer) 뒤 {"job":"adventurer","ui":"auto","focusAge":null,"now":null}
+INFO R3.2 롤백 직후 {"job":"merchant","ui":"auto","focusAge":null,"now":null}
+INFO R3.3 합성 주입 뒤(복원 직업 상인 · UI 던전) {"job":"merchant","ui":"dungeon","focusAge":30,"now":null,"candidates":22,"candWeights":[1],"dungeonEventWeights":[1],"S_same":true,"rng":0}
+INFO R3.4 다음 nextYear {"job":"merchant","ui":"auto","focusAge":null,"now":null,"draws":[{"age":31,"ui":"dungeon","now":null}],"rngA":5,"rngB":5}
+PASS B2FD-0a 추첨 줄 끝에 b2FocusAfterDraw() (같은 줄)
+PASS B2FD-0b setJob 의 S.job = job 바로 뒤 b2FocusOnJobChange() (같은 줄)
+PASS B2FD-0c b2FocusNow 가 b2FocusValid(허용 목록 · 나이 범위)를 다시 봄
+PASS B2FD-0d 디스크 관문 = 4개 켬(2026-12-08 활성화)
+PASS B2FD-1a 첫 추첨(21세)에 수련 1회 적용 · 그 뒤 추첨은 자동
+PASS B2FD-1f 실제 후보 가중치: 수련 표지 사건은 A = B × 1.5, 나머지는 A = B(후보 목록 같음)
+PASS B2FD-1b 추첨 뒤 b2FocusUi 자동 · 나이 null
+PASS B2FD-1c 대조 B(자동)는 모든 추첨 null
+PASS B2FD-1d 난수 호출 수 A = B(초점이 난수를 더 쓰지 않음)
+PASS B2FD-1e S 차이는 뽑힌 사건 관련 키만
+PASS B2FD-2a 첫 추첨(21세) 던전 적용 → 사건 없음 → 다음 해(22세) 추첨은 자동
+PASS B2FD-2b 끝난 뒤 자동
+PASS B2FD-2c 난수 A = B
+PASS B2FD-2d S 차이는 뽑힌 사건 관련 키만
+PASS B2FD-3a 재검사 실패 진단 1건 이상(실제 continue 분기를 지남)
+PASS B2FD-3b 첫 추첨(21세) 던전 적용 → continue 뒤 22세 추첨은 자동
+PASS B2FD-3c 난수 A = B
+PASS B2FD-4a 대기 중 nextYear → 추첨 없음 · 초점 유지 · S 그대로 · 난수 0
+PASS B2FD-4b 풀린 뒤 첫 추첨(21세) 수련 적용 · 그 뒤 자동
+PASS B2FD-4c 난수 A = B
+PASS B2FD-5a 15세 성찰 카드 표시(실제 reflectionDue) · 추첨 없음 · 초점 유지
+PASS B2FD-5b 성찰 단계 S: A = B · 난수 A = B
+PASS B2FD-5c 돌아온 뒤 같은 15세 추첨에 수련 1회 적용(나이 다시 안 늘어남) · 그 뒤 자동
+PASS B2FD-5d 난수 A = B
+PASS B2FD-6a 첫머리 팔나 카드 → 추첨 없음 · 나이 그대로 · 초점 유지 · 난수 A = B
+PASS B2FD-6b 그 단계 S: A = B
+PASS B2FD-6c 다음 nextYear 의 21세 추첨에 던전 1회 적용 · 그 뒤 자동
+PASS B2FD-6d 난수 A = B
+PASS B2FD-6d2 추첨 직후 자동 초기화(b2FocusAge null)
+PASS B2FD-6e 21세 팔나 카드(추첨 자리) → 추첨 없음(21세 초점 소비 안 됨) · 초점 값은 남음(21 ≤ 고른 나이 + 1) · 난수 A = B
+PASS B2FD-6f 22세 추첨: b2FocusUi 는 아직 던전이지만 나이 범위 밖이라 b2FocusNow = null(이전 초점 적용 안 됨) · 추첨 뒤 초기화
+PASS B2FD-6g 난수 A = B
+PASS B2FD-7a 모험자 → 비모험자: 던전 즉시 자동(renderStats 없이)
+PASS B2FD-7b 비모험자 → 모험자: 일 즉시 자동
+PASS B2FD-7c 허용되는 초점(수련 · 가족 · 휴식)은 직업이 바뀌어도 유지
+PASS B2FD-7d 직업 변경 + 초점 검사: S 는 초점 선택 여부와 무관(A = B) · 난수 0
+PASS B2FD-10a career_pivot → 상인: dungeon 즉시 자동 · S A = B · 난수 A = B
+PASS B2FD-10b career_pivot → 상인: training 유지 · S A = B · 난수 A = B
+PASS B2FD-10c join → 모험자(실제 입단 경로의 setJob): 일 즉시 자동
+PASS B2FD-10d join → 서포터: 일 유지(비모험자끼리)
+PASS B2FD-11a 롤백 뒤에는 초점이 자동으로 남음(보수적) · b2FocusNow null
+PASS B2FD-11b 허용되지 않는 값이 남아도 가중치 직전 방어로 적용 안 됨
+PASS B2FD-12a R1 롤백 → 모험자 복원 · 허용되는 수련 유지 · b2FocusNow 수련
+PASS B2FD-12b R2 롤백 → 모험자 복원 · 초점은 자동으로 남음(보수적) · b2FocusNow null
+PASS B2FD-12c R3 복원 직업 상인 + UI 던전 남음 → b2FocusNow null
+PASS B2FD-12d R3 다음 추첨 후보(실제 조건 통과 사건) b2FocusWeight 모두 1 · 던전 사건 가중치도 1(×1.5 아님)
+PASS B2FD-12e R3 판정 · 가중치 계산: S 그대로 · Math.random 0
+PASS B2FD-12f R3 다음 실제 추첨: 초점 적용 없음(now null) · 난수 A = B(B = 같은 과정, 주입 없음)
+PASS B2FD-8a b2FocusNow 가 허용 목록을 다시 봐서 null · 던전 사건 가중치 1
+PASS B2FD-8b 판정은 읽기만: S 그대로 · 난수 0
+PASS B2FD-9a 11세에 고른 수련 → 12세 추첨에 적용 · 그 뒤 자동
+PASS B2FD-9b 난수 A = B
+PASS B2FD-9c 10세에 (합성으로) 넣은 수련 → 11세 추첨은 12세 전이라 자동(초점 시작 나이)
+RESULT: PASS 53/53 (b2_focus_draw_test)
+# 종료 코드: 0

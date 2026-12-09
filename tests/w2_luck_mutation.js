@@ -11,7 +11,7 @@ const MUT = [
   ['WM6 대상 사건의 아무 판정에나 효과', 'w2_luck_test', 'script.js', "        if (!ch || ch.chance !== chance) return 0;   // 그 선택지의 판정만\n", "", ["W2-4c"]],
   ['WM7 랭크 비례 빠짐', 'w2_luck_test', 'script.js', "return k < 0 ? 0 : (k + 1) * 0.01;", "return k < 0 ? 0 : 0.01;", ["W2-4a", "W2-4b"]],
   ['WM8 해마다 성장', 'w2_luck_test', 'script.js', "Number.isInteger(s.age) && s.age % 2 === 0;", "Number.isInteger(s.age);", ["W2-5a"]],
-  ['WM9 판정 확률에 연결 안 됨', 'w2_luck_test', 'script.js', " + w2LuckChanceBonus(chance);", ";", ["W2-1c", "W2-4f"]],
+  ['WM9 판정 확률에 연결 안 됨', 'w2_luck_test', 'script.js', " + w2LuckChanceBonus(chance)", "", ["W2-1c", "W2-4f"]],   // 2026-12-07 B2 의도적 시험 변경: 같은 줄 뒤에 ' + b2ChanceBonus(chance)' 가 붙어 치환 대상에서 ';' 를 뺐다(변이 내용은 같음)
   ['WM10 미룸 표시를 지우지 않음', 'w2_luck_test', 'script.js', " delete next.deferred;", "", ["W2-3a"]],
   ['WM11 전투 사건까지 효과', 'w2_luck_test', 'script.js', "const W2_LUCK_EFFECT = Object.freeze({ gods_whim: 0,", "const W2_LUCK_EFFECT = Object.freeze({ minotaur: 0, gods_whim: 0,", ["W2-4d"]]
 ];
