@@ -189,4 +189,39 @@
 | 최종 직업 adventurer / retired | +85 / −70 | +111 / −96 |
 | lifeDigest 다른 구성 | 16/16 | 16/16 |
 - b2_hidden_legacy 는 CI 통계 도구의 사건 목록(p3n1_stats EVS)에 없어 로컬 계수(§10.5: 6,000생애 42건)로 본다. 48k 에서도 고아 대상이 드물어(6,000생애 중 45) 종료 사유 변화는 난수열 갈라짐 수준(±10)으로 해석(추론).
-- p1verify 148095337956: 작성 시점 진행 중(미완료). 직전 두 판(4304176 · 39b8171)은 성공(§9.6 · §9.7). 79544fe 는 끝나면 덧붙인다.
+- p1verify 148095337956(06:22:47Z~08:03:48Z) success: 명령 자체는 역사적 비교 24건으로 exit 1(`FAILED_STEPS: 24 (등록 항목 142 개, 기록 실패 0 건)`), 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과(`판정: 기준선 실패 목록과 같음(역사적 비교만 실패)`)로 CI p1verify 작업 성공. 원문 qa1/ci_48243266398/p1verify.log.
+
+## 11. ChatGPT QA1 재검수(2026-12-09, 1차 보류 유지) 보완 — 숨겨진 유산 실제 엔진 경로
+상태 유지: B2F 3개 OFF · B2 4개 ON(치료 +15, 초점 자동 가중치 없음) · 기준선 f02ca56 · 활성화 · 기준선 갱신 · 병합 없음. **게임 코드 변경 0**(git diff 79544fe..03b33f0 -- script.js data.js events.js core index.html 빈 결과). 시험만 추가.
+
+### 11.1 통합 시험 tests/b2f_legacy_flow_test.js(20) — 실제 경로
+nextYear()(나이 진행 → b2fYearly → 추첨 pool → getRandomItemByWeight → showEvent) → 실제 버튼 click(clickEventChoice → choose → chooseBody → '다음 해로' 버튼) → 다음 nextYear() 의 b2fLegacyYearly. 관문은 격리 사본 패치로만 켬. 추첨은 원래 함수를 그대로 불러(난수 소비 동일) pool 을 기록하고, 강제 선택이 필요한 사례만 엔진이 만든 pool 의 그 후보 레코드를 돌려준다.
+| 요청 | 시험 |
+|---|---|
+| 18~30세 대상자에게 후보로 넣고 추첨 가능 | LF-1a 표지 · LF-1b 18세 pool 포함 · 가중치 > 0 · LF-1c 선택되면 showEvent 표시(버튼 2개 · once 기록) |
+| 판매 → 다음 해 원래 형편 발리스 1회 | LF-2a 클릭 직후 임시 표지만 · LF-2b 19세 처리에서 정확히 +1,000 · 1회(b2fLegacyYearly 감싸 발리스 변화 기록) · LF-2d 30세까지 지급 1회 |
+| 간직 → 인연 정확히 +2 | LF-3a 클릭 직후 bond +2 · 발리스 그대로 · LF-3b 지급 없음 |
+| 처리 뒤 표지 정리 | LF-2c · LF-3b(b2_legacy_ready · sell · keep 모두 없음) |
+| 처리된 H.legacy 는 다시 안 열림 | LF-2d · LF-3c(이후 pool 에 없음) · LF-4d(legacy = sold 상태로 시작 → 18~30세 pool · 표지 없음) |
+| 비대상: 위탁 · 원래 어려움 · 신이 거둠 · 30세 초과 | LF-4a · 4b · 4c · 4e(31~34세 pool · 표지 없음) |
+| 관문 하나라도 꺼지면 등록 · 상태 · 난수 · 결과 불변 | LF-5 유산만 · 고아만 · 가계+고아 · 모두 꺼짐: 8세 고아 → 35세 실제 진행(추첨 10회 이상), 실제 코드 vs 숨겨진 유산 3곳 무력화 사본의 S · 연표 · 난수 호출 수 동일, 사건 미등록. LF-5e 대조: 세 관문 모두 켜면 등록됨(시험 민감도) |
+
+### 11.2 변이(b2_family_mutation, 기존 11 + 신규 7 = 18/18 잡힘 · 오류 0 · 판정기 대조 통과)
+BFM12 판매 금액을 바뀐 형편으로(LF-2b) · BFM13 표지 정리 안 함(LF-2c · LF-3b) · BFM14 간직 인연 +3(LF-3a) · BFM15 처리 뒤 다시 열림(LF-4d) · BFM16 관문 하나만 켜도 등록(LF-5) · BFM17 30세 넘어도 표지(LF-4e) · BFM18 위탁받은 아이도 대상(b2f_qa1 Q6c). 원문 qa2/b2_family_mutation.log.
+- 작성 중 고친 것(시험 쪽): LF-5 무력화 사본이 관문 조건 식 문자열을 치환하던 방식은 BFM16 사본에서 치환 대상이 사라져 예외('오류')가 났다 → b2fLegacyApplied 초기값을 true 로 바꾸는 방식으로 바꿈(조건 식과 무관). LF-4e 에 표지 검사 추가(사건 cond 의 cage 가 pool 을 먼저 막아 BFM17 을 놓칠 수 있어서).
+
+### 11.3 시험 수 전후 · 삭제(qa2/test_count.txt)
+| 시험 | ChatGPT 재검수판 ab6f369 | 03b33f0 | 사라진 항목 |
+|---|---|---|---|
+| eventcond_test | 61 통과(항목 id 40) | 같음 | 0 |
+| b2_family_test | 34 | 34 | 0 |
+| b2_family_mutation | 11 | 18 | 0 |
+| b2f_qa1_test | 55 | 55 | 0 |
+| b2f_legacy_flow_test | — | 20 | — |
+- git diff --stat ab6f369..03b33f0 -- tests: 2 files changed, 109 insertions(+), 삭제 줄 0.
+- 의도적 시험 변경 2건(eventcond LK-S8a/LK-S8a5 · BFM11 대상 좁힘)은 그대로이며, 새 통합 시험 추가 뒤에도 eventcond 61/61 · 변이 18/18.
+- 참고: 39b8171 의 Q4-2h2(고아 → 유산 0 현행 고정)는 4e73306 에서 루카 결정(유산 위탁 25%)으로 동작이 바뀌어 Q5 로 대체(ab6f369 판에는 이미 반영).
+
+### 11.4 실행
+- 깨끗한 worktree 03b33f0 전체 88/88(Linux 6.18.44, Node v22.23.5, b2 Chromium file:// · inline 포함) — qa2/units_03b33f0/SUMMARY.txt.
+- CI: 게임 코드 변경이 없어 새 CI 실행 없음. 79544fe CI(run 48243266398) run48k 32/32 · p1verify 성공(§10.6)이 그대로 유효.
