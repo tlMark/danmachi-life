@@ -19,6 +19,11 @@ const MUT = [
   ['BGM15 초점 나이 범위 검사 빠짐', 'b2_gates_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return b2FocusAllowed().includes(b2FocusUi);", ['B2G-8b']],
   ['BGM16 직업별 허용 검사 빠짐', 'b2_gates_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return S.age <= b2FocusAge + 1;", ['B2G-8g', 'B2G-8h']],
   ['BGM10 진학 나이 12~13', 'b2_gates_test', 'script.js', "cond: { cage: [12, 12], job: ['child'], locationIn: ['orario'] }", "cond: { cage: [12, 13], job: ['child'], locationIn: ['orario'] }", ['B2G-5c']],
+  // 2026-12-08 B2 활성화 QA2 설계안 BGM17~20(루카 승인 2026-12-09): B2G-1d 디스크 기본 구성 전용 변이
+  ['BGM17 디스크 진학 관문 끔', 'b2_gates_test', 'script.js', "school: true, treatment: true, focus: true };", "school: false, treatment: true, focus: true };", ['B2G-1d1', 'B2G-1d3']],
+  ['BGM18 디스크 치료 관문 끔', 'b2_gates_test', 'script.js', "treatment: true, focus: true };", "treatment: false, focus: true };", ['B2G-1d1', 'B2G-1d3']],
+  ['BGM19 디스크 초점 관문 끔', 'b2_gates_test', 'script.js', "treatment: true, focus: true };", "treatment: true, focus: false };", ['B2G-1d3']],
+  ['BGM20 가족 관문 하나 켬(형편)', 'b2_gates_test', 'script.js', "const B2F_GATES = { household: false,", "const B2F_GATES = { household: true,", ['B2G-1d3']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.

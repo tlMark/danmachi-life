@@ -18,7 +18,7 @@ const life = (T, o = {}) => { T.G('startLife()'); const s = T.S(); setAge(s, o.a
   if (o.region) T.G(`S.location = { ...(S.location || {}), regionId: ${J(o.region)} }; S.residence = { ...(S.residence || {}), regionId: ${J(o.region)} }`); return s; };
 const ok = (T, id) => T.G(`match(EVENTS.find(e => e.id === ${J(id)}).cond || {}, EVENTS.find(e => e.id === ${J(id)}))`);
 
-test('B2G-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 2곳 · 난수 없음', () => {
+test('B2G-1 [정적] 관문 기본 켬(2026-12-08 활성화) · 위치 · 연결 2곳 · 난수 없음', () => {
   check('B2G-1a 디스크 관문 줄 = 4개 모두 켬(1회, 2026-12-08 활성화)', GATE_LINE === ACT && (JS.match(/const B2_GATES = /g) || []).length === 1, GATE_LINE);
   const at = JS.indexOf('// ── B2 결과가 바뀌는 화면 기능'), blk = JS.slice(at).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('B2G-1b 묶음은 파일 끝(B2-1 뒤) · Math.random 없음', at > JS.indexOf('// ── B2-1 #8 자동 진행 중 성찰 표시') && !/Math\.random/.test(blk));
@@ -30,7 +30,7 @@ test('B2G-1d [합성 · 디스크 기본] 활성화 뒤 기본 구성(2026-12-08
   check('B2G-1d1 기본 EVENTS 에 b2_market · b2_school · b2_treatment 각 1개(b2_borrow 없음)', ['b2_market', 'b2_school', 'b2_treatment'].every(x => L.filter(y => y === x).length === 1) && !L.includes('b2_borrow'), L.filter(x => /^b2_/.test(x)));
   check('B2G-1d2 세 사건 모두 EVENT_AREA 등록', ['b2_market', 'b2_school', 'b2_treatment'].every(x => Array.isArray(T.G(`EVENT_AREA[${J(x)}]`))));
   check('B2G-1d3 디스크 B2_GATES 4개 켬 · B2F_GATES 3개 꺼짐', J(T.G('B2_GATES')) === J({ market: true, school: true, treatment: true, focus: true }) && J(T.G('B2F_GATES')) === J({ household: false, inheritance: false, orphan: false }));
-  check('B2G-1d4 치료 회복량 +15 그대로', J(T.G("EVENTS.find(e => e.id === 'b2_treatment').choices[0].fx.hp")) === '15');
+  check('B2G-1d4 치료 회복량 +15 그대로', J(T.G("((EVENTS.find(e => e.id === 'b2_treatment') || {}).choices || [{}])[0].fx?.hp")) === '15');   // QA3(2026-12-09): 치료 사건이 없을 때 예외 대신 FAIL 로 끝나게(BGM18 첫 실행 '오류' 반영)
 });
 
 test('B2G-2 [합성 · 끈 사본] 꺼짐: 사건 · 화면 · 보정 모두 그대로', () => {
