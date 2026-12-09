@@ -3284,7 +3284,7 @@ const B2F_DATA = Object.freeze({
     adultAge: 18, childShare: Object.freeze({ rich: 0, normal: 0.5, poor: 1 }),
     inherit: Object.freeze({ rich: 5000, normal: 1500, poor: 0 }),
     borrowAmount: 1500, borrowRepayMul: 2, debtPenaltyYears: 5, debtPenaltyBond: 5,
-    orphanBefore: 12, guardianLabel: Object.freeze({ relative: '친척', facility: '보호 시설', god: '신' }), orphanageOrario: '다이달로스 거리의 고아원', recruitMul: 1.5,
+    orphanBefore: 12, guardianLabel: Object.freeze({ relative: '친척', facility: '보호 시설', god: '신' }), orphanageOrario: '다이달로스 거리의 고아원', recruitMul: 1.5, entrustPct: 25,
     borrow: { id: 'b2_borrow', w: 25, cool: 3, cond: { cage: [18, 45], flags: ['b2_can_borrow'], max: { valis: 999 } }, text: '돈이 바닥났다. 부모에게 사정을 이야기해 볼까 하는 생각이 든다.', choices: [
         { label: '부모에게 돈을 빌린다', text: '부모는 잔소리를 하면서도 돈주머니를 건네주었다.', fx: { valis: 1500, flags: ['b2_borrowed'] } },
         { label: '스스로 버텨 본다', text: '도움을 청하지 않고 허리띠를 졸라매기로 했다.' }] },
@@ -3311,7 +3311,7 @@ function b2fInitHousehold() {   // 출생 직후(lineageSeed 확정 뒤) 한 번
     try {
         if (!b2fOn() || !S) return false;
         const tier = b2fPickTier(S.origin && S.origin.id);
-        S.household = { tier, debt: 0, debtSince: null, debtPenalized: false, inheritedFrom: [], pendingInherit: 0, guardian: null };
+        S.household = { tier, debt: 0, debtSince: null, debtPenalized: false, inheritedFrom: [], pendingInherit: 0, guardian: null, entrustTier: null, entrustBy: null };
         if (B2F_GATES.household) say(`집안 형편: <b>${B2F_DATA.tierLabel[tier]}</b>`, 'result');
         b2fOrphanCheck();
         return true;
@@ -3329,7 +3329,7 @@ function b2fOrphanCheck() {   // OR-1 · OR-2 · OR-5
     const kin = (S.relations || []).some(r => r && r.isFamily === true && r.alive !== false && ['sibling', 'grandparent', 'relative'].includes(r.subType));
     const g = kin ? 'relative' : (b2fHash('guardian') % 2 === 0 ? 'facility' : 'god');
     S.household.guardian = g;
-    if (g !== 'god') S.household.tier = 'poor';
+    if (g !== 'god') { if (B2F_GATES.inheritance && S.household.tier !== 'poor' && b2fHash('entrust') % 100 < B2F_DATA.entrustPct) { S.household.entrustTier = S.household.tier; S.household.entrustBy = g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : B2F_DATA.guardianLabel[g]; } S.household.tier = 'poor'; }   // 유산 위탁(루카 2026-12-09): 부모가 죽기 전 아이를 맡긴 보호자가 유산(원래 형편 기준)도 맡아 두었다가 18세에 물려준다. 확률은 게임 고유(시드 해시 25%, 루카 결정 카드 2026-12-09 '드물게')
     say(g === 'god' ? '부모를 잃은 아이를 어느 신이 거두어 홈에서 키우게 되었다. (입단은 아니다)' : `부모를 잃은 아이는 ${g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : B2F_DATA.guardianLabel[g]}의 보호 아래 자라게 되었다.`, 'result', S.age);
     return true;
 }
@@ -3343,11 +3343,11 @@ function b2fYearly() {   // 해마다 1번(가족 나이 진행 직후). 난수 
         for (const r of (S.relations || [])) {   // IN-1: 별세한 부모 몫 1회
             if (!r || r.isFamily !== true || r.subType !== 'parent' || r.alive !== false || H.inheritedFrom.includes(r.id)) continue;
             H.inheritedFrom.push(r.id);
-            let amt = B2F_DATA.inherit[H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.debt -= cut; if (!H.debt) { H.debtSince = null; H.debtPenalized = false; }
+            let amt = B2F_DATA.inherit[H.entrustTier || H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.debt -= cut; if (!H.debt) { H.debtSince = null; H.debtPenalized = false; }
             if (adult) { S.valis += amt; if (amt || cut) say(`${r.name || '부모'}이(가) 남긴 것을 정리했다(${amt}발리스${cut ? `, 빌린 돈 ${cut}발리스를 갚음` : ''}).`, 'result', S.age); }
             else H.pendingInherit += amt;
         }
-        if (adult && H.pendingInherit) { S.valis += H.pendingInherit; say(`어른이 되어 부모가 남긴 ${H.pendingInherit}발리스를 받았다.`, 'result', S.age); H.pendingInherit = 0; }
+        if (adult && H.pendingInherit) { S.valis += H.pendingInherit; say(H.entrustTier ? `${H.entrustBy || '보호자'}이(가) 부모의 부탁으로 맡아 두었던 유산 ${H.pendingInherit}발리스를 어른이 된 당신에게 물려주었다.` : `어른이 되어 부모가 남긴 ${H.pendingInherit}발리스를 받았다.`, 'result', S.age); H.pendingInherit = 0; }
         if (H.debt > 0 && S.valis >= H.debt * B2F_DATA.borrowRepayMul) { S.valis -= H.debt; say(`부모에게 빌린 ${H.debt}발리스를 갚았다.`, 'result', S.age); H.debt = 0; H.debtSince = null; H.debtPenalized = false; }
         if (H.debt > 0 && !H.debtPenalized && H.debtSince != null && S.age - H.debtSince >= B2F_DATA.debtPenaltyYears) { H.debtPenalized = true; S.bond = Math.max(0, S.bond - B2F_DATA.debtPenaltyBond); say('빌린 돈을 오래 갚지 못해 부모와 서먹해졌다.', 'result bad', S.age); }
         const can = adult && H.tier !== 'poor' && !H.debt && b2fLivingParents().length > 0, has = S.flags.includes('b2_can_borrow');

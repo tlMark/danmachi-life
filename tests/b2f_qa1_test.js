@@ -51,8 +51,7 @@ test('Q4-2 [합성 · 켠 사본] 빚 상환 · 유산 차감 중첩: 중복 차
   T.G('S.age = 18'); T.G('b2fYearly()'); check('Q4-2g 18세 보류분 3,500 지급 1회', T.G('S.valis') === 3500 && T.G('S.household.pendingInherit') === 0);
   T.G('b2fYearly()'); check('Q4-2h 다시 지급하지 않음', T.G('S.valis') === 3500);
   const orph = g => { adult(T, { age: 10, tier: 'rich', relations: [{ id: 1, isFamily: true, subType: 'parent', alive: false }].concat(g === 'relative' ? [{ id: 2, isFamily: true, subType: 'sibling', alive: true }] : []) }); T.G('b2fYearly()'); return { g: T.G('S.household.guardian'), tier: T.G('S.household.tier'), pend: T.G('S.household.pendingInherit') }; };
-  const oRel = orph('relative');
-  check('Q4-2h2 [현행 동작 기록] 넉넉한 집 아이가 10세에 부모를 모두 잃고 친척 보호 → 같은 해 형편 어려움(OR-5)이 먼저 걸려 유산 0(설계 순서 그대로 · 보고서 참고 사항)', oRel.g === 'relative' && oRel.tier === 'poor' && oRel.pend === 0, oRel);
+  // Q4-2h2 은 유산 위탁 분기(루카 2026-12-09)로 바뀌어 Q5 에서 본다(기본 = 유산 0, 시드 해시 25% = 원래 형편 기준 위탁).
   adult(T, { tier: 'normal', debt: 1500, debtSince: 20, pen: true, valis: 0, relations: [{ id: 1, isFamily: true, subType: 'parent', alive: false }, { id: 2, isFamily: true, subType: 'parent', alive: true }] }); T.G('b2fYearly()');
   check('Q4-2i 미상환 표지가 있던 빚을 유산이 다 갚으면 표지도 지움(상환 경로와 같게, QA1 보완 수정)', T.G('S.household.debt') === 0 && T.G('S.household.debtPenalized') === false);
   T.G("S.flags.push('b2_borrowed')"); T.G('b2fYearly()'); T.G('S.age += 5; S.bond = 20'); T.G('b2fYearly()');
@@ -105,6 +104,30 @@ test('Q3 S.bond(전역 인연) — 빚 미상환 −5 가 바꾸는 범위 · �
   check('Q3g [정적] S.bond 는 부모 전용 값이 아님: startLife 의 전역 필드(bond: 0) · 화면 \'인연\' · 연애 고백 확률 stat 로도 읽힘(공유 점수)',
     /hidden: 0, bond: 0, valis: 0/.test(JS) && /\['인연', S\.bond\]/.test(JS) && /relationship: 'romance'/.test(fs.readFileSync(path.join(ROOT, 'events.js'), 'utf8')) && /stat: 'bond'/.test(fs.readFileSync(path.join(ROOT, 'events.js'), 'utf8')));
   check('Q3h [정적] 기존 선례: 부모 등 가족 별세도 같은 전역 S.bond 를 깎음(handleRelationEvents −4/−8/−10)', /S\.bond = Math\.max\(0, S\.bond - \(isPartner \? 8 : r\.subType === 'child' \? 10 : 4\)\)/.test(JS));
+});
+
+test('Q5 [합성 · 켠 사본] 유산 위탁(루카 2026-12-09 "맡아 두었다가 물려줌" — 게임 고유: 시드 해시 25%, 루카 결정 카드 「드물게」)', () => {
+  const T = makeCtx({ patch: gate(ALL) });
+  const orph = (seed, o = {}) => { T.G('startLife()'); setAge(T.S(), 10);
+    T.G(`S.lineageSeed = ${seed}; S.relations = ${J([{ id: 1, isFamily: true, subType: 'parent', alive: false }].concat(o.kin === false ? [] : [{ id: 2, isFamily: true, subType: 'sibling', alive: true }]))}; S.household.tier = ${J(o.tier || 'rich')}; S.household.guardian = null; S.household.entrustTier = null; S.household.pendingInherit = 0; S.household.inheritedFrom = []; S.valis = 300`);
+    const c0 = T.calls(); T.G('b2fYearly()');
+    return { g: T.G('S.household.guardian'), tier: T.G('S.household.tier'), et: T.G('S.household.entrustTier'), pend: T.G('S.household.pendingInherit'), by: T.G('S.household.entrustBy'), valis: T.G('S.valis'), rng: T.calls() - c0 }; };
+  const rs = []; for (let k = 0; k < 400; k++) rs.push(orph(k));
+  const yes = rs.filter(r => r.et === 'rich'), no = rs.filter(r => r.et === null);
+  check('Q5a 친척 보호 · 넉넉: 위탁이면 원래 형편 기준 보류 5,000, 아니면 0(기본 동작) · 형편은 둘 다 어려움', yes.every(r => r.pend === 5000 && r.tier === 'poor') && no.every(r => r.pend === 0 && r.tier === 'poor') && yes.length + no.length === 400);
+  check('Q5b 400 시드 중 위탁 비율 25% ±8%p', Math.abs(yes.length / 400 - 0.25) < 0.08, yes.length);
+  check('Q5c 같은 시드 = 같은 결과 · 난수 호출 0', J(orph(7)) === J(rs[7]) && rs.every(r => r.rng === 0));
+  check('Q5d 아이 소지금은 언제나 그대로(300)', rs.every(r => r.valis === 300));
+  const nm = [...Array(200).keys()].map(k => orph(k, { tier: 'normal' })).filter(r => r.et === 'normal');
+  check('Q5e 보통 집 위탁 → 1,500', nm.length > 0 && nm.every(r => r.pend === 1500));
+  check('Q5f 원래 어려움 → 위탁 없음 · 0', [...Array(100).keys()].map(k => orph(k, { tier: 'poor' })).every(r => r.et === null && r.pend === 0));
+  const fac = [...Array(200).keys()].map(k => orph(k, { kin: false }));
+  check('Q5g 보호 시설도 같은 규칙(위탁 · 0 둘 다) · 신이 거두면 형편 그대로라 위탁 표지 없이 원래 유산', fac.some(r => r.g === 'facility' && r.et === 'rich' && r.pend === 5000 && r.by === '보호 시설') && fac.some(r => r.g === 'facility' && r.et === null && r.pend === 0) && fac.filter(r => r.g === 'god').every(r => r.et === null && r.tier === 'rich' && r.pend === 5000));
+  const seedYes = rs.indexOf(yes[0]); orph(seedYes); T.G('S.age = 18'); T.G('b2fYearly()');
+  check('Q5h 18세 지급 1회 · 위탁한 보호자(친척)가 물려준다는 문구', T.G('S.valis') === 5300 && T.G('S.household.pendingInherit') === 0 && logs(T).filter(t => t.includes('친척이(가) 부모의 부탁으로 맡아 두었던 유산 5000발리스')).length === 1 && T.G('S.household.entrustBy') === '친척');
+  const U = makeCtx({ patch: gate({ orphan: true }) }); U.G('startLife()'); setAge(U.S(), 10);
+  let any = false; for (let k = 0; k < 100; k++) { U.G(`S.lineageSeed = ${k}; S.relations = [{ id: 1, isFamily: true, subType: 'parent', alive: false }, { id: 2, isFamily: true, subType: 'sibling', alive: true }]; S.household.tier = 'rich'; S.household.guardian = null; S.household.entrustTier = null`); U.G('b2fYearly()'); if (U.G('S.household.entrustTier')) any = true; }
+  check('Q5i 유산 관문이 꺼지면(고아만) 위탁 표지 없음', !any);
 });
 
 R.finish('b2f_qa1_test');

@@ -13,6 +13,7 @@ for (const v of vs) {
       a.lives++; const c = L.cause == null ? '(없음)' : (/hp|부상|상처|쓰러/.test(L.cause) ? 'hp계' : 'other'); a.causes[L.cause ? 'cause있음' : 'cause없음'] = (a.causes[L.cause ? 'cause있음' : 'cause없음'] || 0) + 1;
       const h = L.hh; if (!h) continue; a.hh++;
       a.tier[h.tier] = (a.tier[h.tier] || 0) + 1;
+      if (h.entrustTier) { a.ent = (a.ent || 0) + 1; a.entBy = a.entBy || {}; a.entBy[h.entrustBy] = (a.entBy[h.entrustBy] || 0) + 1; if (!(h.pendingInherit > 0)) a.entPaid = (a.entPaid || 0) + 1; }
       if (h.__orph) { a.orph[h.__orph] = (a.orph[h.__orph] || 0) + 1; a.orphAge.push(h.__orphAge); }
       if (h.__inhN) { a.inhLives++; a.inhN += h.__inhN; a.inhAmt += h.__inhAmt || 0; a.inhCut += h.__inhCut || 0; }
       if (h.__borrow) { a.borrowLives++; a.borrow += h.__borrow; }
@@ -26,6 +27,7 @@ for (const a of rows) {
   console.log(`[${a.v}] 생애 ${a.lives} · lifeDigest ${a.dig.join(' / ')} · S.household 있음 ${a.hh}`);
   console.log(`  형편 ${JSON.stringify(a.tier)}`);
   console.log(`  고아(12세 전 부모 0명 → 보호자) ${JSON.stringify(a.orph)} · 합 ${a.orphAge.length} · 보호 시작 나이 ${oa}`);
+  console.log(`  유산 위탁(보호자가 맡아 둠) 생애 ${a.ent || 0} · 맡은 이 ${JSON.stringify(a.entBy || {})} · 생애 끝 지급 끝남 ${a.entPaid || 0}`);
   console.log(`  유산 받은 생애 ${a.inhLives} · 건수 ${a.inhN} · 받은 발리스 ${a.inhAmt} · 빚 상계 ${a.inhCut} · 생애 끝 미수령(성인 전 사망) ${a.pending}`);
   console.log(`  빌린 돈 생애 ${a.borrowLives} · 건수 ${a.borrow} · 상환 ${a.repaid} · 5년 미상환 인연 −5 ${a.pen} · 생애 끝 빚 남음 ${a.debtLeft}`);
 }

@@ -14,7 +14,7 @@ const rep=(x,y)=>{if(s.split(x).length!==2)throw new Error('일치 아님: '+x.s
 rep('const B2F_GATES = { household: false, inheritance: false, orphan: false };',`const B2F_GATES = { household: ${a}, inheritance: ${b}, orphan: ${c} };`);
 rep('    S.household.guardian = g;\n','    S.household.guardian = g; S.household.__orph = g; S.household.__orphAge = S.age;\n');
 rep('            H.inheritedFrom.push(r.id);\n','            H.inheritedFrom.push(r.id); H.__inhN = (H.__inhN || 0) + 1;\n');
-rep("let amt = B2F_DATA.inherit[H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut;","let amt = B2F_DATA.inherit[H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.__inhAmt = (H.__inhAmt || 0) + amt; H.__inhCut = (H.__inhCut || 0) + cut;");
+rep("let amt = B2F_DATA.inherit[H.entrustTier || H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut;","let amt = B2F_DATA.inherit[H.entrustTier || H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.__inhAmt = (H.__inhAmt || 0) + amt; H.__inhCut = (H.__inhCut || 0) + cut;");
 rep("if (S.flags.includes('b2_borrowed')) { H.debt += B2F_DATA.borrowAmount;","if (S.flags.includes('b2_borrowed')) { H.__borrow = (H.__borrow || 0) + 1; H.debt += B2F_DATA.borrowAmount;");
 rep("say(`부모에게 빌린 ${H.debt}발리스를 갚았다.`, 'result', S.age);","say(`부모에게 빌린 ${H.debt}발리스를 갚았다.`, 'result', S.age); H.__repaid = (H.__repaid || 0) + 1;");
 rep("H.debtPenalized = true; S.bond","H.debtPenalized = true; H.__pen = (H.__pen || 0) + 1; S.bond");
