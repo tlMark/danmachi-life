@@ -30,9 +30,9 @@
 - run48k: 기준선 fc5ae5c 32/32 같음(디스크 결과 불변).
 - measure b2hr(reveal 만): 깨끗한 사본과 lifeDigest 16/16 같음.
 - measure b2h(둘 다 켬, 깨끗한 사본 A 대비 B): 불변식 16/16 · 예외 0 · gateViol 0. 주요 차이: b2_parent_past 표시 생애 45,288/48,000 · 팔나 생애 −168 · 파밀리아 생애 −185 · 사망 hp 3,044→2,973(−71) · 사건 사망 +12 · 자연사 +59 · b2_borrow +373 · 숨겨진 유산 +13 · 최종 직업 상인 +71 · 모험자 −115. 원인(추론): 6~16세 사건 슬롯 하나를 차지해 다른 사건(입단 · 신성문자 등) 표시가 조금 밀림. 능력치 공식 · 판정은 그대로.
-- p1verify: 진행 중(완료되면 §3.4 에 덧붙임).
+- p1verify(작업 148356607575): 명령 자체는 역사적 비교 26건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공. 등록 항목 160개(이전 156 + 10_b2h_test · 19b2h_b2h_mutation · 63/64_b2h_browser), 기록 실패 0건. 원문 ci_48319154131/p1verify.log.
 ### 3.3 CI Windows run 48319239605
-- verify(crlf=false) 성공: 65단계 exit=0, B_b2h_test · C_b2h_browser file/inline 포함. verify(crlf=true) 진행 중(완료되면 덧붙임).
+- verify(crlf=false) 성공: 65단계 exit=0, B_b2h_test · C_b2h_browser file/inline 포함. verify(crlf=true) 성공: 65단계 exit=0(win_verify_true.log).
 
 ## 4. 루카 확인이 필요한 값(게임 고유, 원작 근거 없음)
 1. 재능 출생 공개 비율 40%(징후 공개 60%).
