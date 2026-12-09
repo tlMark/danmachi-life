@@ -1,0 +1,463 @@
+diff --git a/.github/linux-verify.trigger b/.github/linux-verify.trigger
+index f227017..5a59eca 100644
+--- a/.github/linux-verify.trigger
++++ b/.github/linux-verify.trigger
+@@ -39,3 +39,4 @@ trigger: 가족 3개 측정(b2s · b2fh · b2fi · b2fo, 기준선 f02ca56) 2026
+ 2026-12-09 B2F QA1 보완(유산 상계 시 미상환 표지 초기화 + b2f_qa1_test) — run48k 결과 불변 · b2s/b2fh/b2fi/b2fo 재측정
+ 2026-12-09 B2F 유산 위탁 25%(루카 결정) — run48k 결과 불변 · 가족 변형 재측정
+ 2026-12-09 B2F 숨겨진 유산 발견(루카 결정) — run48k 결과 불변 · 가족 변형 재측정
++b2f activation fc5ae5c baseline + p1_verify 05j/06j 2026-12-09T10:08:06Z
+diff --git a/.github/long-run-extra.sh b/.github/long-run-extra.sh
+index 11910de..b0d4143 100755
+--- a/.github/long-run-extra.sh
++++ b/.github/long-run-extra.sh
+@@ -54,6 +54,9 @@ W2FROM=$(grep -o 'const W2_GATES = {[^}]*};' "$COPY/script.js"); W2TO=${W2:-'con
+ B2FROM=$(grep -o 'const B2_GATES = {[^}]*};' "$COPY/script.js"); B2TO=${B2:-'const B2_GATES = { market: false, school: false, treatment: false, focus: false };'}
+ [ "$B2FROM" = "$B2TO" ] || node -e "$PATCH" "$COPY/script.js" "$B2FROM" "$B2TO" || exit 3
+ if [ -n "${B2F:-}" ]; then B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2F" || exit 3; fi   # 2026-12-07 B2 가족 3항목(루카 승인) — b2s 변형만
++# 2026-12-09 B2F 가족 3개 활성화 뒤(루카 사전 승인 · ChatGPT B2F QA2 1차 통과): 디스크 기본값은 3개 켬. b2s · b2fh · b2fi · b2fo 는 위에서 각자 값, 나머지 변형은 B2F 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
++B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); B2FTO=${B2F:-'const B2F_GATES = { household: false, inheritance: false, orphan: false };'}
++[ "$B2FFROM" = "$B2FTO" ] || node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2FTO" || exit 3
+ { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")";
+   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
+ RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다
+diff --git a/.github/workflows/linux-verify.yml b/.github/workflows/linux-verify.yml
+index 1d3e0a4..4c1c8d4 100644
+--- a/.github/workflows/linux-verify.yml
++++ b/.github/workflows/linux-verify.yml
+@@ -31,7 +31,7 @@ jobs:
+           bash tests/p1_verify.sh "$PWD/wout/p1" < /dev/null > wout/p1.out 2>&1; echo "p1_verify exit=$?" | tee -a wout/env.txt   # stdin 을 /dev/null 로 연다(러너의 닫힌 stdin 은 vr__platform_check 의 /dev/fd/0 확인에 걸린다)
+           echo "===== p1.out 끝 80줄 ====="; tail -80 wout/p1.out
+           echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
+-          BL=logs/baseline_main_f02ca56/verify_after_creation/failed_steps.txt   # B2 4개 활성화 기준선(루카 결정 카드 2026-12-08). 이전: logs/baseline_main_875fb92 · W-2 행운 활성화 기준선(루카 승인 2026-12-07). 이전: logs/baseline_main_d938034 · W-1 활성화 기준선(루카 승인 2026-12-06). 그 전: logs/baseline_main_3a502b8 · C8 활성화 · G-04 기준선(사용자 결정 2026-12-05). 그 전: logs/baseline_main_36813b5 · 40a7c7a
++          BL=logs/baseline_main_fc5ae5c/verify_after_creation/failed_steps.txt   # 2026-12-09 B2F 가족 3개 활성화 기준선(루카 사전 승인). 이전: logs/baseline_main_f02ca56 · B2 4개 활성화 기준선(루카 결정 카드 2026-12-08). 이전: logs/baseline_main_875fb92 · W-2 행운 활성화 기준선(루카 승인 2026-12-07). 이전: logs/baseline_main_d938034 · W-1 활성화 기준선(루카 승인 2026-12-06). 그 전: logs/baseline_main_3a502b8 · C8 활성화 · G-04 기준선(사용자 결정 2026-12-05). 그 전: logs/baseline_main_36813b5 · 40a7c7a
+           echo "===== failed_steps (이번) ====="; cat wout/p1/failed_steps.txt
+           echo "===== 기준선 생성 때 실패 목록과의 차이(없으면 역사적 비교만 실패) ====="
+           diff <(sort "$BL") <(sort wout/p1/failed_steps.txt) | tee wout/failed_vs_baseline.diff; true
+@@ -62,14 +62,14 @@ jobs:
+           echo "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · start $(date -u +%FT%TZ)" | tee wout/env.txt
+           MAX_PARALLEL=$(nproc) node logs/v178_f1/tools/run48k.js "$PWD/clean" "$PWD/wout/48k" > wout/48k_run.out 2>&1; echo "run48k exit=$?" | tee -a wout/env.txt
+           (cd wout/48k && sha256sum life_*.json tr_*.log | sort -k2) > wout/48k_SHA256SUMS.txt
+-          BL=logs/baseline_main_f02ca56/48k_SHA256SUMS.txt   # 2026-12-08 B2 4개 활성화 기준선(이전 875fb92 · W-2 행운, 그 전 d938034)
++          BL=logs/baseline_main_fc5ae5c/48k_SHA256SUMS.txt   # 2026-12-09 B2F 가족 3개 활성화 기준선. 이전 2026-12-08 B2 4개 활성화 기준선(이전 875fb92 · W-2 행운, 그 전 d938034)
+           diff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | sort -k2) <(awk '{print $1, $2}' wout/48k_SHA256SUMS.txt) > wout/48k_vs_baseline.diff
+-          if [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 f02ca56 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 f02ca56 와 32/32 같음" | tee -a wout/env.txt; fi
++          if [ -s wout/48k_vs_baseline.diff ]; then echo "48k: 기준선 fc5ae5c 와 다름 ($(grep -c '^>' wout/48k_vs_baseline.diff) 파일)" | tee -a wout/env.txt; else echo "48k: 기준선 fc5ae5c 와 32/32 같음" | tee -a wout/env.txt; fi
+           cat wout/48k_vs_baseline.diff; cat wout/48k_run.out
+           echo "end $(date -u +%FT%TZ)" | tee -a wout/env.txt
+           # QA1 수정 2: 16개 구성 중 하나라도 exit≠0 이거나 기준선과 다르면 실패(측정 작업은 needs 로 함께 멈춘다)
+           if grep -Eq 'exit=[1-9]|exit=null' wout/48k_run.out || [ "$(grep -c 'exit=0' wout/48k_run.out)" != 16 ]; then echo "판정: run48k 하위 실행 실패"; exit 1; fi
+-          if [ -s wout/48k_vs_baseline.diff ]; then echo "판정: 기준선 f02ca56 와 다름"; exit 1; fi
++          if [ -s wout/48k_vs_baseline.diff ]; then echo "판정: 기준선 fc5ae5c 와 다름"; exit 1; fi
+       - uses: actions/upload-artifact@v4   # 측정 작업(measure)이 비교 대상으로 내려받는 깨끗한 사본 48k 출력
+         if: always()
+         with:
+diff --git a/.github/workflows/windows-verify.yml b/.github/workflows/windows-verify.yml
+index a6e6e71..1ef8987 100644
+--- a/.github/workflows/windows-verify.yml
++++ b/.github/workflows/windows-verify.yml
+@@ -38,7 +38,7 @@ jobs:
+           mkdir -p wout
+           S=wout/summary.txt; : > $S
+           echo "node $(node --version) · $(uname -a) · crlf=${{ matrix.crlf }} · $(date -u +%FT%TZ)" | tee -a $S
+-          BL=logs/baseline_main_f02ca56   # 13회차(2026-12-08): B2 4개 활성화 새 기준선(f02ca56, 루카 결정 카드). 12회차(2026-12-07): W-2 행운 활성화 새 기준선(875fb92, 루카 승인). 11회차(2026-12-06): W-1 활성화 새 기준선(d938034, 루카 승인). 10회차(2026-12-05): C8 활성화 · G-04 새 기준선(3a502b8, 사용자 결정 2026-12-05). 9회차(2026-12-04): P3/N1 활성화 새 기준선(36813b5, 사용자 승인 2026-12-04). 8회차(2026-12-01): D-6 새 기준선(40a7c7a, 사용자 승인 v40)과 대조. 7회차는 logs/baseline_main_8f94cc0, 6회차는 logs/v178_n4c/linux_ref_f316550
++          BL=logs/baseline_main_fc5ae5c   # 14회차(2026-12-09): B2F 가족 3개 활성화 새 기준선(fc5ae5c, 루카 사전 승인). 13회차(2026-12-08): B2 4개 활성화 새 기준선(f02ca56, 루카 결정 카드). 12회차(2026-12-07): W-2 행운 활성화 새 기준선(875fb92, 루카 승인). 11회차(2026-12-06): W-1 활성화 새 기준선(d938034, 루카 승인). 10회차(2026-12-05): C8 활성화 · G-04 새 기준선(3a502b8, 사용자 결정 2026-12-05). 9회차(2026-12-04): P3/N1 활성화 새 기준선(36813b5, 사용자 승인 2026-12-04). 8회차(2026-12-01): D-6 새 기준선(40a7c7a, 사용자 승인 v40)과 대조. 7회차는 logs/baseline_main_8f94cc0, 6회차는 logs/v178_n4c/linux_ref_f316550
+           step() { n=$1; shift; "$@" > "wout/$n.log" 2>&1; rc=$?; echo "exit=$rc" >> "wout/$n.log"; echo "$n exit=$rc" | tee -a $S; if [ $rc -ne 0 ]; then echo "----- $n 실패 로그(FAIL 줄·끝 25줄) -----"; grep -a -E '^FAIL|RESULT|Error|error' "wout/$n.log" | head -40; tail -25 "wout/$n.log"; echo "----- 끝 -----"; fi; }
+           for s in 20261104 777; do
+             SIM_SEED=$s node test_runner.js > wout/tr_$s.log 2>&1; printf 'exit=%s\n' $? >> wout/tr_$s.log
+@@ -46,7 +46,7 @@ jobs:
+           done
+           step A_digest10 node logs/v178_f1/tools/digest10.js "$(pwd)" wout/digest10.json
+           step A_digest10_strict node tests/digest10_strict.js wout/digest10.json $BL/digest10.json "기준선 $BL"
+-          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test w1_test w2_luck_test b2_reflect_test b2_gates_test b2_gates_mutation b2_focus_draw_test b2_focus_draw_mutation b2_family_test; do step B_$t node tests/$t.js; done   # 13회차(2026-12-08 B2 활성화, 루카 Windows 시험 승인 2026-12-09): w1 · w2 · b2 시험 추가
++          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test w1_test w2_luck_test b2_reflect_test b2_gates_test b2_gates_mutation b2_focus_draw_test b2_focus_draw_mutation b2_family_test b2_family_mutation b2f_qa1_test b2f_legacy_flow_test; do step B_$t node tests/$t.js; done   # 14회차(2026-12-09 B2F 활성화): b2_family_mutation · b2f_qa1 · b2f_legacy_flow 추가. 13회차(2026-12-08 B2 활성화, 루카 Windows 시험 승인 2026-12-09): w1 · w2 · b2 시험 추가
+           step C_browser_file node tests/browser_test.js 24
+           BROWSER_LOAD=inline step C_browser_inline node tests/browser_test.js 24
+           step C_origin_bias_browser_file node tests/origin_bias_browser_test.js
+@@ -55,6 +55,12 @@ jobs:
+           BROWSER_LOAD=inline step C_b2_focus_browser_inline node tests/b2_focus_browser_test.js
+           step C_b2_act_browser_file node tests/b2_act_browser_test.js
+           BROWSER_LOAD=inline step C_b2_act_browser_inline node tests/b2_act_browser_test.js
++          step C_b2f_act_browser_file node tests/b2f_act_browser_test.js   # 14회차(2026-12-09 B2F 활성화)
++          BROWSER_LOAD=inline step C_b2f_act_browser_inline node tests/b2f_act_browser_test.js
++          step C_n2_array_realm_browser_file node tests/n2_array_realm_browser_test.js   # 14회차: N2 Chromium 2개(ChatGPT B2F QA2)
++          BROWSER_LOAD=inline step C_n2_array_realm_browser_inline node tests/n2_array_realm_browser_test.js
++          step C_n2_browser_rollback_file node tests/n2_browser_rollback_test.js
++          BROWSER_LOAD=inline step C_n2_browser_rollback_inline node tests/n2_browser_rollback_test.js
+           step D_ast_check node measure/ast_check.js
+           step D_ast_neg node measure/tests/ast_neg_test.js
+           step D_meas_fault node measure/tests/meas_fault_test.js "$RUNNER_TEMP/meas_fault"
+diff --git a/tests/a34_text_test.js b/tests/a34_text_test.js
+index 030a0da..06390bc 100644
+--- a/tests/a34_text_test.js
++++ b/tests/a34_text_test.js
+@@ -13,7 +13,7 @@ const { r8EvOk, r8GOk, stripR8Ev, stripR8G } = require('./lib_canon_r8_text_appr
+ const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
+ const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+ const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_w2_gates.js').W2_OFF).concat(require('./lib_b2_gates.js').B2_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본   // 2026-12-07 W-2 행운 활성화(루카 승인) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 W-2 도 끈 사본
++const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_w2_gates.js').W2_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본   // 2026-12-07 W-2 행운 활성화(루카 승인) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 W-2 도 끈 사본   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
+    // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
+ const { p6Ok, stripP6 } = require('./lib_p6_approved.js');
+ const { w1Ok, stripW1 } = require('./lib_w1_approved.js');   // W-1a(루카 결정 2026-12-05) 의도적 시험 변경: 승인된 발전 어빌리티 정의 1키만 되돌린다   // P6 D-ALIAS(2026-12-02 AL-1 ~ AL-6) 의도적 시험 변경: 승인된 aliases 문안 5개 · aliasPools 키만 되돌린다
+diff --git a/tests/b2_act_browser_test.js b/tests/b2_act_browser_test.js
+index f61901c..46bb58b 100644
+--- a/tests/b2_act_browser_test.js
++++ b/tests/b2_act_browser_test.js
+@@ -26,7 +26,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok
+     if (LOAD === 'inline') await page.setContent(inlineHtml(root), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html');
+     if (seed === SEEDS[0]) {
+       const g = await page.evaluate(() => ({ b2: JSON.stringify(B2_GATES), b2f: JSON.stringify(B2F_GATES), n: EVENTS.length, ids: EVENTS.filter(e => /^b2_/.test(e.id)).map(e => e.id).sort().join(','), heal: EVENTS.find(e => e.id === 'b2_treatment').choices[0].fx.hp }));
+-      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 꺼짐 · 사건 89 · b2_ 사건 3개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: false, inheritance: false, orphan: false }) && g.n === 89 && g.ids === 'b2_market,b2_school,b2_treatment' && g.heal === 15, g);
++      // 2026-12-09 의도적 변경(B2F 가족 3개 활성화, 루카 사전 승인 · ChatGPT B2F QA2 1차 통과): 가족 3개 켬 · 사건 89→91(b2_borrow · b2_hidden_legacy) · b2_ 사건 3→5. 이전 기대값: 가족 3개 꺼짐 · 89 · b2_market,b2_school,b2_treatment
++      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 91 · b2_ 사건 5개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 91 && g.ids === 'b2_borrow,b2_hidden_legacy,b2_market,b2_school,b2_treatment' && g.heal === 15, g);
+     }
+     await page.fill('#life-seed', seed);
+     await page.click('#btn-start');   // [실제 화면 조작] 환생하기
+diff --git a/tests/b2_family_mutation.js b/tests/b2_family_mutation.js
+index 683cf64..cd0286e 100644
+--- a/tests/b2_family_mutation.js
++++ b/tests/b2_family_mutation.js
+@@ -3,7 +3,7 @@
+ const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
+ const root = path.resolve(__dirname, '..');
+ const MUT = [
+-  ['BFM1 관문 기본 켜짐(가계)', 'b2_family_test', 'script.js', "const B2F_GATES = { household: false,", "const B2F_GATES = { household: true,", ['B2F-1a', 'B2F-2a']],
++  ['BFM1 관문 기본 꺼짐(가계)', 'b2_family_test', 'script.js', "const B2F_GATES = { household: true,", "const B2F_GATES = { household: false,", ['B2F-1a']],   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 디스크 기본값이 켬이 되어 변이 방향을 '켬 → 끔'으로 바꿈(같은 기대 항목)
+   ['BFM2 등급을 난수로 고름', 'b2_family_test', 'script.js', "let r = b2fHash('tier') % sum;", "let r = Math.floor(Math.random() * sum);", ['B2F-1b', 'B2F-3a', 'B2F-3b']],
+   ['BFM3 성인도 분담', 'b2_family_test', 'script.js', "|| !(S.age < B2F_DATA.adultAge)) return d;", ") return d;", ['B2F-3e']],
+   ['BFM4 유산 중복 지급', 'b2_family_test', 'script.js', "|| H.inheritedFrom.includes(r.id)) continue;", ") continue;", ['B2F-4h']],
+diff --git a/tests/b2_family_test.js b/tests/b2_family_test.js
+index 807ae04..507d0ec 100644
+--- a/tests/b2_family_test.js
++++ b/tests/b2_family_test.js
+@@ -10,12 +10,13 @@ const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
+ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+ const LINE = (JS.match(/const B2F_GATES = \{[^}]*\};/g) || [])[0];
+ const OFF = 'const B2F_GATES = { household: false, inheritance: false, orphan: false };';
++const ACT = 'const B2F_GATES = { household: true, inheritance: true, orphan: true };';   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 디스크 기본값 = 3개 켬, 꺼진 동작은 끈 사본(gate({}))으로
+ const gate = o => { const to = `const B2F_GATES = { household: ${!!o.household}, inheritance: ${!!o.inheritance}, orphan: ${!!o.orphan} };`; return LINE && LINE !== to ? [['script.js', LINE, to]] : []; };
+ const ALL = { household: true, inheritance: true, orphan: true };
+ const INDEP = "JSON.stringify({ f: S.familia, j: S.job, p: S.partnerId, fs: S.falnaState, fl: (S.flags || []).filter(x => x === 'falna') })";
+ 
+ test('B2F-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 4곳 · 난수 없음', () => {
+-  check('B2F-1a 디스크 관문 줄 = 모두 꺼짐(1회)', LINE === OFF && (JS.match(/const B2F_GATES = /g) || []).length === 1, LINE);
++  check('B2F-1a 디스크 관문 줄 = 모두 켬(1회, 2026-12-09 활성화)', LINE === ACT && (JS.match(/const B2F_GATES = /g) || []).length === 1, LINE);
+   const at = JS.indexOf('// ── B2 가족 3항목'), blk = JS.slice(at).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+   check('B2F-1b 묶음은 파일 끝(B2 관문 뒤) · Math.random 없음', at > JS.indexOf('// ── B2 결과가 바뀌는 화면 기능') && !/Math\.random/.test(blk));
+   check('B2F-1c 연결: 출생(lineageSeed 줄) · 해마다(가족 나이 진행 줄) · 지출(applyEffects) · 가중치(b2FocusWeight)',
+@@ -24,7 +25,7 @@ test('B2F-1 [정적] 관문 기본 꺼짐 · 위치 · 연결 4곳 · 난수 없
+ });
+ 
+ test('B2F-2 [합성] 꺼짐: 상태 · 사건 · 값 그대로', () => {
+-  const T = makeCtx(); T.G('startLife()'); const s = T.S();
++  const T = makeCtx({ patch: gate({}) }); T.G('startLife()'); const s = T.S();   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 꺼진 동작은 끈 사본으로
+   check('B2F-2a S.household 없음 · b2_borrow 사건 없음', s.household === undefined && !T.G("EVENTS.some(e => e.id === 'b2_borrow')"));
+   setAge(s, 10); check('B2F-2b 아이 지출 그대로(−500 → −500)', T.G("b2fChildShare('valis', -500)") === -500);
+   const c0 = T.calls(), b0 = T.G('JSON.stringify(S)'); T.G('b2fYearly()');
+@@ -40,7 +41,7 @@ test('B2F-3 [합성 · 켠 사본] 가계(#3): 시드 해시 등급 · 지출 
+   const tiers = {}; let same = true;
+   for (let k = 0; k < 600; k++) { T.G(`S = S || {}; S.lineageSeed = ${k}`); const t = T.G("b2fPickTier('orario')"); tiers[t] = (tiers[t] || 0) + 1; if (T.G("b2fPickTier('orario')") !== t) same = false; }
+   check('B2F-3a 같은 시드 = 같은 등급 · 오라리오 600 시드 분포가 표(20/55/25)와 맞음(±8%p)', same && Math.abs(tiers.rich / 600 - 0.2) < 0.08 && Math.abs(tiers.normal / 600 - 0.55) < 0.08 && Math.abs(tiers.poor / 600 - 0.25) < 0.08, tiers);
+-  const U = makeCtx({ patch: gate({ household: true }) }), V = makeCtx();
++  const U = makeCtx({ patch: gate({ household: true }) }), V = makeCtx({ patch: gate({}) });   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 비교 대상은 끈 사본
+   U.G('startLife()'); V.G('startLife()');
+   check('B2F-3b 출생 때 S.household 생성 · 난수 호출 수는 끈 사본과 같음(해시만 씀)', !!U.S().household && U.calls() === V.calls(), { u: U.calls(), v: V.calls() });
+   const s = U.S(); setAge(s, 10);
+diff --git a/tests/b2_gates_mutation.js b/tests/b2_gates_mutation.js
+index 09b7f31..c77b4ca 100644
+--- a/tests/b2_gates_mutation.js
++++ b/tests/b2_gates_mutation.js
+@@ -23,7 +23,7 @@ const MUT = [
+   ['BGM17 디스크 진학 관문 끔', 'b2_gates_test', 'script.js', "school: true, treatment: true, focus: true };", "school: false, treatment: true, focus: true };", ['B2G-1d1', 'B2G-1d3']],
+   ['BGM18 디스크 치료 관문 끔', 'b2_gates_test', 'script.js', "treatment: true, focus: true };", "treatment: false, focus: true };", ['B2G-1d1', 'B2G-1d3']],
+   ['BGM19 디스크 초점 관문 끔', 'b2_gates_test', 'script.js', "treatment: true, focus: true };", "treatment: true, focus: false };", ['B2G-1d3']],
+-  ['BGM20 가족 관문 하나 켬(형편)', 'b2_gates_test', 'script.js', "const B2F_GATES = { household: false,", "const B2F_GATES = { household: true,", ['B2G-1d3']],
++  ['BGM20 가족 관문 하나 끔(형편)', 'b2_gates_test', 'script.js', "const B2F_GATES = { household: true,", "const B2F_GATES = { household: false,", ['B2G-1d3']],   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 디스크 기본값이 켬이 되어 변이 방향을 '켬 → 끔'으로 바꿈(같은 기대 항목)
+ ];
+ const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+ // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
+diff --git a/tests/b2_gates_test.js b/tests/b2_gates_test.js
+index 236e39a..3470575 100644
+--- a/tests/b2_gates_test.js
++++ b/tests/b2_gates_test.js
+@@ -11,7 +11,8 @@ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+ const GATE_LINE = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];
+ const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
+ const ACT = 'const B2_GATES = { market: true, school: true, treatment: true, focus: true };';   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행") 의도적 시험 변경: 디스크 기본값 = 4개 켬, 꺼진 동작은 끈 사본(gate({}))
+-const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []; };
++const B2F_OFF = require('./lib_b2f_gates.js').B2F_OFF;   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: B2 관문 시험의 격리 사본은 가족 관문을 끈다(B2 사건만 보려고)
++const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return (GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []).concat(B2F_OFF); };
+ const ALL = { market: true, school: true, treatment: true, focus: true };
+ const ids = T => T.G('EVENTS.map(e => e.id)');
+ const life = (T, o = {}) => { T.G('startLife()'); const s = T.S(); setAge(s, o.age == null ? 20 : o.age); T.G(`S.job = ${J(o.job || 'adventurer')}; S.valis = ${o.valis == null ? 5000 : o.valis}; S.hp = ${o.hp == null ? 80 : o.hp}; S.pendingFollowup = null; S.currentEventId = null`);
+@@ -27,9 +28,11 @@ test('B2G-1 [정적] 관문 기본 켬(2026-12-08 활성화) · 위치 · 연결
+ 
+ test('B2G-1d [합성 · 디스크 기본] 활성화 뒤 기본 구성(2026-12-08): b2_ 사건 3개 · 지역 등록 · 진학 보정 · 초점 켬 · 가족 3개 꺼짐', () => {
+   const T = makeCtx(); const L = ids(T);
+-  check('B2G-1d1 기본 EVENTS 에 b2_market · b2_school · b2_treatment 각 1개(b2_borrow 없음)', ['b2_market', 'b2_school', 'b2_treatment'].every(x => L.filter(y => y === x).length === 1) && !L.includes('b2_borrow'), L.filter(x => /^b2_/.test(x)));
++  // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 디스크 EVENTS 에 가족 사건 b2_borrow · b2_hidden_legacy 도 각 1개
++  check('B2G-1d1 기본 EVENTS 에 b2_market · b2_school · b2_treatment · b2_borrow · b2_hidden_legacy 각 1개', ['b2_market', 'b2_school', 'b2_treatment', 'b2_borrow', 'b2_hidden_legacy'].every(x => L.filter(y => y === x).length === 1), L.filter(x => /^b2_/.test(x)));
+   check('B2G-1d2 세 사건 모두 EVENT_AREA 등록', ['b2_market', 'b2_school', 'b2_treatment'].every(x => Array.isArray(T.G(`EVENT_AREA[${J(x)}]`))));
+-  check('B2G-1d3 디스크 B2_GATES 4개 켬 · B2F_GATES 3개 꺼짐', J(T.G('B2_GATES')) === J({ market: true, school: true, treatment: true, focus: true }) && J(T.G('B2F_GATES')) === J({ household: false, inheritance: false, orphan: false }));
++  // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: B2F_GATES 3개 켬
++  check('B2G-1d3 디스크 B2_GATES 4개 켬 · B2F_GATES 3개 켬', J(T.G('B2_GATES')) === J({ market: true, school: true, treatment: true, focus: true }) && J(T.G('B2F_GATES')) === J({ household: true, inheritance: true, orphan: true }));
+   check('B2G-1d4 치료 회복량 +15 그대로', J(T.G("((EVENTS.find(e => e.id === 'b2_treatment') || {}).choices || [{}])[0].fx?.hp")) === '15');   // QA3(2026-12-09): 치료 사건이 없을 때 예외 대신 FAIL 로 끝나게(BGM18 첫 실행 '오류' 반영)
+ });
+ 
+diff --git a/tests/b2f_act_browser_test.js b/tests/b2f_act_browser_test.js
+new file mode 100644
+index 0000000..070e8aa
+--- /dev/null
++++ b/tests/b2f_act_browser_test.js
+@@ -0,0 +1,62 @@
++// B2F 가족 3개(가계 · 유산 · 고아) 활성화(2026-12-09, 루카 사전 승인 · ChatGPT B2F QA2 1차 통과) 뒤 디스크 기본 구성 — 실제 Chromium 시험. Mock DOM 아님. 사본 패치 없음(디스크 게임 파일 그대로 연다).
++// 표기: [실제 화면 조작] = 환생하기 · 선택지 버튼 클릭으로 실제 생애를 진행. 합성 상태 주입 없음. 시드는 #life-seed 칸으로 고정.
++// 확인: 관문 구성(B2 4개 · 가족 3개 켬) · 사건 91 · 출생 직후 S.household 와 '집안 형편' 화면 줄 · 진행 중 페이지 오류 0 · 형편 값이 생애 내내 정해진 3값 안 · 진행 중 가족 사건 표시 기록(INFO).
++// 사용: node tests/b2f_act_browser_test.js — BROWSER_LOAD=file(기본) | inline. 시드는 B2FACT_SEEDS(기본 4,11,27,58). 실패 1건 이상이면 종료 코드 1.
++const { chromium } = require('playwright');
++const path = require('path'), fs = require('fs'), os = require('os');
++const { pathToFileURL } = require('url');
++const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
++const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
++function inlineHtml(dir) {
++  let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
++  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(dir, href), 'utf8') + '</style>');
++  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>' + fs.readFileSync(path.join(dir, src), 'utf8') + '\n</script>');
++  return html;
++}
++let fail = 0, total = 0;
++const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${note !== undefined && !ok ? '  | ' + JSON.stringify(note) : ''}`); };
++(async () => {
++  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
++  console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} root=${root}`);
++  const SEEDS = (process.env.B2FACT_SEEDS || '4,11,27,58').split(',');
++  const seenFam = {}, tiers = {}; let badTier = [], guardians = {};
++  for (const seed of SEEDS) {
++    const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();   // 시드마다 새 페이지(inline 전역 let 겹침 방지)
++    const errors = [];
++    page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
++    if (LOAD === 'inline') await page.setContent(inlineHtml(root), { waitUntil: 'load' }); else await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
++    if (seed === SEEDS[0]) {
++      const g = await page.evaluate(() => ({ b2: JSON.stringify(B2_GATES), b2f: JSON.stringify(B2F_GATES), n: EVENTS.length, fam: EVENTS.filter(e => e.id === 'b2_borrow' || e.id === 'b2_hidden_legacy').map(e => e.id).sort().join(',') }));
++      check(`B2FA-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 91 · 가족 사건 2개(b2_borrow · b2_hidden_legacy)`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 91 && g.fam === 'b2_borrow,b2_hidden_legacy', g);
++    }
++    await page.fill('#life-seed', seed);
++    await page.click('#btn-start');   // [실제 화면 조작] 환생하기
++    await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0, null, { timeout: 60000 });
++    const born = await page.evaluate(() => ({ tier: S.household && S.household.tier, line: /집안 형편: /.test(document.getElementById('log').textContent) }));
++    tiers[born.tier] = (tiers[born.tier] || 0) + 1;
++    check(`B2FA-1 [실제 화면 조작 · ${LOAD}] 시드 ${seed} 출생 직후 S.household.tier 가 3값 중 하나 · 화면에 '집안 형편' 줄`, ['rich', 'normal', 'poor'].includes(born.tier) && born.line, born);
++    let clicks = 0;
++    while (clicks < 900) {
++      const st = await page.evaluate(() => ({ age: S.age, ev: S.currentEventId, tier: S.household && S.household.tier, g: S.household && S.household.guardian }));
++      if (st.ev && (st.ev === 'b2_borrow' || st.ev === 'b2_hidden_legacy')) (seenFam[st.ev] = seenFam[st.ev] || []).push(`${seed}@${st.age}`);
++      if (!['rich', 'normal', 'poor'].includes(st.tier)) badTier.push(`${seed}@${st.age}:${st.tier}`);
++      if (st.g) guardians[`${seed}`] = st.g;
++      const btn = page.locator('#choices button').first();
++      if (!(await btn.count())) break;
++      const txt = await btn.textContent();
++      if (/다시 환생|환생하기/.test(txt || '')) break;
++      await page.evaluate(() => { document.querySelectorAll('#choices button').forEach(b => b.dataset.old = '1'); });
++      await btn.click(); clicks++;   // [실제 화면 조작] 첫 선택지
++      await page.waitForFunction(() => { const bs = document.querySelectorAll('#choices button'); return bs.length === 0 || [...bs].some(b => !b.dataset.old); }, null, { timeout: 30000 }).catch(() => {});
++    }
++    const endAge = await page.evaluate(() => S.age);
++    console.log(`INFO seed=${seed} clicks=${clicks} endAge=${endAge} tier=${born.tier}`);
++    check(`B2FA-2 [실제 화면 조작 · ${LOAD}] 시드 ${seed} 생애 진행 중 페이지 오류 · 콘솔 오류 0`, errors.length === 0, errors.slice(0, 3));
++    await page.context().close();
++  }
++  console.log(`INFO 형편분포 ${JSON.stringify(tiers)} 가족사건표시 ${JSON.stringify(seenFam)} 보호자 ${JSON.stringify(guardians)}`);
++  check(`B2FA-3 [실제 화면 조작 · ${LOAD}] 진행 중 모든 화면에서 형편 값이 rich · normal · poor 중 하나`, badTier.length === 0, badTier.slice(0, 5));
++  await browser.close();
++  console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (b2f_act_browser_test ${LOAD})`);
++  process.exit(fail ? 1 : 0);
++})().catch(e => { console.error(e); console.log('RESULT: FAIL (예외)'); process.exit(1); });
+diff --git a/tests/engine_p2_test.js b/tests/engine_p2_test.js
+index 759bf2c..48c54d9 100644
+--- a/tests/engine_p2_test.js
++++ b/tests/engine_p2_test.js
+@@ -99,7 +99,8 @@ test('E-2 match 두 번째 인자: 지금은 판정에 쓰지 않음(인자 1개
+   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
+   // P3/N1 묶음 2 · 3 활성화(사용자 승인 2026-12-04 결정 카드, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment). 2026-12-09 Windows 시험에서 발견(이 시험은 로컬 실행기 · p1_verify 미등록이라 활성화 때 놓침)
+-  check('E2-3 89개 사건 모두 같음', same && T.G('EVENTS').length === 89);
++  // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
++  check('E2-3 91개 사건 모두 같음', same && T.G('EVENTS').length === 91);
+ });
+ 
+ // ── E-1.1 choiceMatch · visibleChoices ─────────────────────────────────────────
+@@ -568,7 +569,8 @@ test('P2 보완 4 F-14a: 실제 로드된 EVENTS(events.js) 전체 — Proxy 0 
+   const T = makeCtx(); const r = scanOf(T);
+   // P3/N1 묶음 2 · 3 활성화(2026-12-04) 의도적 시험 변경: 84 → 86(local_tavern · ares_mobilization)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment). 2026-12-09 Windows 시험에서 발견(이 시험은 로컬 실행기 · p1_verify 미등록이라 활성화 때 놓침)
+-  check('PF-14a 실제 EVENTS 89개(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 89 && T.G('EVENTS.length') === 89 && r.choices > 0 && scanOk(r), r);
++  // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
++  check('PF-14a 실제 EVENTS 91개(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 91 && T.G('EVENTS.length') === 91 && r.choices > 0 && scanOk(r), r);
+ });
+ test('P2 보완 4 F-14b: EVENTS 안에 Proxy 가 있으면 검사 실패 · 검사 중 trap 호출 0', () => {
+   const inject = [['사건 cond 에 Proxy', "EVENTS[3].cond = new Proxy({}, __rec)"], ['선택지 cond 에 Proxy', "EVENTS[5].choices[0].cond = new Proxy({}, __rec)"],
+diff --git a/tests/eventcond_test.js b/tests/eventcond_test.js
+index fd3a2df..f3bc3c1 100644
+--- a/tests/eventcond_test.js
++++ b/tests/eventcond_test.js
+@@ -17,9 +17,10 @@ test('LK-11a 실제 EVENTS 81개 전부 형식 통과(제외 0) · 구조 동일
+   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
+   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment, EVENT_AREA 도 applyB2Gates 가 등록)
+-  check('LK-11a 89개 · 전부 ok', n === 89 && res.every(r => r.ok), res.filter(r => !r.ok));
++  // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
++  check('LK-11a 91개 · 전부 ok', n === 91 && res.every(r => r.ok), res.filter(r => !r.ok));
+   check('LK-11b null 조건 0', res.filter(r => r.nul).length === 0);
+-  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 89);
++  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 91);
+   const same = T.G(`EVENTS.every(e => { const c = e.cond, sn = eventCondSnapshot(c).snap; if (c === undefined) return Object.keys(sn).length === 0 && Object.getPrototypeOf(sn) === null;
+     const ks = Object.keys(c); if (Object.getPrototypeOf(sn) !== null || Object.keys(sn).join() !== ks.join()) return false;
+     return ks.every(k => { const a = c[k], b = sn[k]; if (Array.isArray(a)) return Array.isArray(b) && b !== a && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+diff --git a/tests/lib_b2f_gates.js b/tests/lib_b2f_gates.js
+new file mode 100644
+index 0000000..087276f
+--- /dev/null
++++ b/tests/lib_b2f_gates.js
+@@ -0,0 +1,18 @@
++// B2 가족 3항목 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 2026-12-09) 공용 시험 도구.
++// 활성화 뒤 디스크의 B2F_GATES 기본값은 3개 모두 true 다. 꺼진 동작 · 활성화 전 기준(f02ca56)과의 비교가 필요한 시험은
++// 이 패치로 관문을 끈 격리 사본을 만든다(의도적 시험 변경). 디스크의 게임 파일은 바꾸지 않는다. lib_b2_gates.js 의 B2_OFF 와 같은 방식.
++'use strict';
++const fs = require('fs'), path = require('path');
++const GAME_ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
++function b2fLineOf(root = GAME_ROOT) {
++  const m = fs.readFileSync(path.join(root, 'script.js'), 'utf8').match(/const B2F_GATES = \{[^}]*\};/g) || [];
++  if (m.length !== 1) throw new Error('B2F_GATES 줄 1회 일치 아님: ' + m.length);
++  return m[0];
++}
++function b2fGatePatch(g = {}, root = GAME_ROOT) {
++  const v = k => !!g[k];
++  const cur = b2fLineOf(root), to = `const B2F_GATES = { household: ${v('household')}, inheritance: ${v('inheritance')}, orphan: ${v('orphan')} };`;
++  return cur === to ? [] : [['script.js', cur, to]];
++}
++const B2F_OFF = b2fGatePatch({});
++module.exports = { B2F_OFF, b2fGatePatch, b2fLineOf };
+diff --git a/tests/n3a_test.js b/tests/n3a_test.js
+index c43738d..fbb1ebd 100644
+--- a/tests/n3a_test.js
++++ b/tests/n3a_test.js
+@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
+ const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
+ const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+ const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
++const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
+ const R = makeReporter(); const { check, test } = R;
+ 
+ const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',
+diff --git a/tests/n3b_test.js b/tests/n3b_test.js
+index ef06eef..57eb6f8 100644
+--- a/tests/n3b_test.js
++++ b/tests/n3b_test.js
+@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
+ const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
+ const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+ const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
++const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
+ const R = makeReporter(); const { check, test } = R;
+ const T1 = ['mid_floor_expedition', 'deep_floor_survey'];
+ const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',
+diff --git a/tests/p1_verify.sh b/tests/p1_verify.sh
+index df4206d..bc4c2d8 100755
+--- a/tests/p1_verify.sh
++++ b/tests/p1_verify.sh
+@@ -63,6 +63,8 @@ fi
+ # 22_a34_browser_file · 23_a34_browser_inline = N3C·A3·A4 화면 표시 Chromium 시험(합성 표시, 실제 생애 결과 아님. 사용자 승인 2026-11-30 등록). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 10_p4_test = F1D4A P4 시험(F-A dungeonReach · F-A2 이주 선택 · HS-1 · 규칙 D, D-REGION §8.5.5). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 05·06 = F1 역사적 기준(logs/v178_f1, 보존·불변) 대조. 05m·06m = 현재 main 기준선(logs/baseline_main_f63c851) 대조. 서로 섞지 않고 각각 판정한다.
++# 05j·06j = B2F 가족 3개 활성화 기준선(logs/baseline_main_fc5ae5c, 루카 사전 승인 2026-12-09 · ChatGPT B2F QA2 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05i·06i 는 이제 역사적 비교(달라지면 실패 예상).
++# 10_engine_p2_test · 10_eventcond_test · 10_n2_rollback_test · 10_region_p3_test · 10_b2f_qa1_test · 10_b2f_legacy_flow_test · 57/58_b2f_act_browser · 59/60_n2_array_realm_browser · 61/62_n2_browser_rollback = 2026-12-09 미등록 시험 등록(ChatGPT B2F QA2 활성화 범위). n2_link_test 는 기준 사본(406a03b) 인자가 필요하고 옛 사본과 비교하는 역사적 시험이라 등록하지 않는다(활성화 전 95391d9 에서도 같은 4건 실패). 추가 항목이며 기존 항목은 바꾸지 않는다.
+ # 05i·06i = B2 4개 활성화 기준선(logs/baseline_main_f02ca56, 루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행") 대조. 현재 판정에 쓰는 필수 비교다. 05h·06h 는 이제 역사적 비교(달라지면 실패 예상).
+ # 05h·06h = W-2 행운 활성화 기준선(logs/baseline_main_875fb92, 루카 승인 2026-12-07 "행운 게이트 활성화와 기준선 갱신의 승인을 허가합니다") 대조. 현재 판정에 쓰는 필수 비교다. 05f·06f 는 이제 역사적 비교(달라지면 실패 예상).
+ # 05f·06f = W-1 발전 어빌리티 활성화 기준선(logs/baseline_main_d938034, 루카 승인 2026-12-06 "W-1 기능을 활성화하고 기준선 갱신", 신비 0.5% 포함) 대조. 현재 판정에 쓰는 필수 비교다. 05e·06e 는 이제 역사적 비교(실패 예상).
+@@ -74,10 +76,10 @@ fi
+ # 05n·06n = N3-b 기준선(logs/baseline_main_2a11d7f, N3-a + N3-b, 사용자 승인 2026-11-29) 대조. 현재 판정에 쓰는 필수 비교다. 05g·06g 는 이제 역사적 비교다(재정의하지 않음).
+ # 05g·06g = G1 기준선(logs/baseline_main_605fdf4, P4 + G1-가, 사용자 승인 2026-11-28) 대조. 05·06·05m·06m·05p·06p 는 재정의하지 않으며 05g·06g 는 별도로 독립 판정한다.
+ # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
+-vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 05i_b2_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 06i_digest10_strict_b2 07_verify_run_selftest \
+-    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test 10_w1_chance_test 10_w1_rollback_test 10_b1b_screens_test 10_b1b_seed_test 10_b1b_birth_test 10_b1b_heavy_test 10_b1b_source_test 10_b1b_storage_test 10_w2_luck_test 10_w2_gate_combo_test 10_b2_reflect_test 10_b2_gates_test 10_b2_family_test 10_b2_focus_draw_test \
++vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 05i_b2_byte_compare 05j_b2f_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 06i_digest10_strict_b2 06j_digest10_strict_b2f 07_verify_run_selftest \
++    10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test 10_w1_chance_test 10_w1_rollback_test 10_b1b_screens_test 10_b1b_seed_test 10_b1b_birth_test 10_b1b_heavy_test 10_b1b_source_test 10_b1b_storage_test 10_w2_luck_test 10_w2_gate_combo_test 10_b2_reflect_test 10_b2_gates_test 10_b2_family_test 10_b2_focus_draw_test 10_engine_p2_test 10_eventcond_test 10_n2_rollback_test 10_region_p3_test 10_b2f_qa1_test 10_b2f_legacy_flow_test \
+     11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation 18_c8_step2_mutation 19_b1a_hint_mutation 19s_b1a_speed_mutation 19l_b1a_life_mutation 19w_w1_mutation 19c_w1_chance_mutation 19r_w1_rollback_mutation 19b_b1b_screens_mutation 19f_b1b_features_mutation 19l2_w2_luck_mutation 19b2r_b2_reflect_mutation 19b2g_b2_gates_mutation 19b2f_b2_family_mutation 19b2d_b2_focus_draw_mutation \
+-    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 49_b1b_browser_file 50_b1b_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 53_b2_focus_browser_file 54_b2_focus_browser_inline 55_b2_act_browser_file 56_b2_act_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
++    20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 49_b1b_browser_file 50_b1b_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 53_b2_focus_browser_file 54_b2_focus_browser_inline 55_b2_act_browser_file 56_b2_act_browser_inline 57_b2f_act_browser_file 58_b2f_act_browser_inline 59_n2_array_realm_browser_file 60_n2_array_realm_browser_inline 61_n2_browser_rollback_file 62_n2_browser_rollback_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
+ syntax() { local bad=0; for f in *.js core/*.js tests/*.js tests/lib/*.js; do node --check "$f" || { echo "FAIL $f"; bad=1; }; done; return $bad; }
+ f1cmp() {   # F1 기록 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과)
+     local bad=0
+@@ -124,6 +126,18 @@ C8B=logs/baseline_main_3a502b8
+ W1B=logs/baseline_main_d938034
+ W2B=logs/baseline_main_875fb92
+ B2B=logs/baseline_main_f02ca56
++B2FB=logs/baseline_main_fc5ae5c
++b2fcmp() {   # B2F 가족 3개 활성화 기준선(fc5ae5c) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). b2cmp 와 같은 방식, 별개 판정
++    local bad=0
++    for s in 20261104 777; do
++        local n=02; [ "$s" = 777 ] && n=03
++        echo "seed $s"
++        echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
++        echo "  B2F 기준   $(sha256sum < "$B2FB/tr_$s.log" | cut -d' ' -f1)  (저장소) $B2FB/tr_$s.log"
++        if cmp "$L/${n}_tr_$s.log" "$B2FB/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
++    done
++    return $bad
++}
+ b2cmp() {   # B2 4개 활성화 기준선(f02ca56) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). w2cmp 와 같은 방식, 별개 판정
+     local bad=0
+     for s in 20261104 777; do
+@@ -234,7 +248,7 @@ g1cmp() {   # G1 기준선(605fdf4) 로그와의 바이트 비교(증빙: 양쪽
+     done
+     return $bad
+ }
+-regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test p6_alias_test b1_text_test p3n1_gates_test p3n1_harness_test c8_sites_test c8_text_test ko_terms_test c8_revert_lib_test canon_r8_text_test c8_step2_test b1a_hint_test b1a_speed_test b1a_life_test devabil_test w1_test w1_chance_test w1_rollback_test b1b_screens_test b1b_seed_test b1b_birth_test b1b_heavy_test b1b_source_test b1b_storage_test w2_luck_test w2_gate_combo_test b2_reflect_test b2_gates_test b2_family_test b2_focus_draw_test; do run 10_$t node tests/$t.js; done; }
++regress9() { local t; for t in followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test p4_test fsr_g1_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test d9_conversion_1y_test d9_qa1_test p6_alias_test b1_text_test p3n1_gates_test p3n1_harness_test c8_sites_test c8_text_test ko_terms_test c8_revert_lib_test canon_r8_text_test c8_step2_test b1a_hint_test b1a_speed_test b1a_life_test devabil_test w1_test w1_chance_test w1_rollback_test b1b_screens_test b1b_seed_test b1b_birth_test b1b_heavy_test b1b_source_test b1b_storage_test w2_luck_test w2_gate_combo_test b2_reflect_test b2_gates_test b2_family_test b2_focus_draw_test engine_p2_test eventcond_test n2_rollback_test region_p3_test b2f_qa1_test b2f_legacy_flow_test; do run 10_$t node tests/$t.js; done; }
+ mut3() { run 15_b1_text_mutation node tests/b1_text_mutation.js; run 16_p3n1_gates_mutation node tests/p3n1_gates_mutation.js; run 17_c8_sites_mutation node tests/c8_sites_mutation.js; run 18_c8_step2_mutation node tests/c8_step2_mutation.js; run 19_b1a_hint_mutation node tests/b1a_hint_mutation.js; run 19s_b1a_speed_mutation node tests/b1a_speed_mutation.js; run 19l_b1a_life_mutation node tests/b1a_life_mutation.js; run 19w_w1_mutation node tests/w1_mutation.js; run 19c_w1_chance_mutation node tests/w1_chance_mutation.js; run 19r_w1_rollback_mutation node tests/w1_rollback_mutation.js; run 19b_b1b_screens_mutation node tests/b1b_screens_mutation.js; run 19f_b1b_features_mutation node tests/b1b_features_mutation.js; run 19l2_w2_luck_mutation node tests/w2_luck_mutation.js; run 19b2r_b2_reflect_mutation node tests/b2_reflect_mutation.js; run 19b2g_b2_gates_mutation node tests/b2_gates_mutation.js; run 19b2f_b2_family_mutation node tests/b2_family_mutation.js; run 19b2d_b2_focus_draw_mutation node tests/b2_focus_draw_mutation.js; run 12_jobsince_mutation node tests/jobsince_mutation.js; run 13_recruit_2bb_mutation node tests/recruit_2bb_mutation.js; run 14_d3_wiring_mutation node tests/d3_wiring_mutation.js; }
+ rngtests() { run 30_rng_sites_test node tests/rng_sites_test.js; run 31_rng_timer_test node tests/rng_timer_test.js lives=20; }
+ run 01_syntax syntax
+@@ -260,6 +274,7 @@ run 05e_c8_byte_compare c8cmp
+ run 05f_w1_byte_compare w1cmp
+ run 05h_w2_byte_compare w2cmp
+ run 05i_b2_byte_compare b2cmp
++run 05j_b2f_byte_compare b2fcmp
+ vr_bg regress9 regress9
+ vr_bg f1_mutation run 11_f1_mutation node tests/f1_mutation.js
+ vr_bg mut3 mut3
+@@ -297,6 +312,12 @@ run 53_b2_focus_browser_file node tests/b2_focus_browser_test.js
+ run 54_b2_focus_browser_inline env BROWSER_LOAD=inline node tests/b2_focus_browser_test.js
+ run 55_b2_act_browser_file node tests/b2_act_browser_test.js
+ run 56_b2_act_browser_inline env BROWSER_LOAD=inline node tests/b2_act_browser_test.js
++run 57_b2f_act_browser_file node tests/b2f_act_browser_test.js
++run 58_b2f_act_browser_inline env BROWSER_LOAD=inline node tests/b2f_act_browser_test.js
++run 59_n2_array_realm_browser_file node tests/n2_array_realm_browser_test.js
++run 60_n2_array_realm_browser_inline env BROWSER_LOAD=inline node tests/n2_array_realm_browser_test.js
++run 61_n2_browser_rollback_file node tests/n2_browser_rollback_test.js
++run 62_n2_browser_rollback_inline env BROWSER_LOAD=inline node tests/n2_browser_rollback_test.js
+ # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
+ run 06_digest10_strict node tests/digest10_strict.js "$L/04_digest10.json" logs/v178_f1/digest10_vs_s3.json
+ # 같은 04 실행 결과를 현재 main 기준선(f63c851)과 엄격 대조(판정 규칙은 06 과 같고 기준 파일만 다름)
+@@ -314,5 +335,6 @@ run 06e_digest10_strict_c8 node tests/digest10_strict.js "$L/04_digest10.json" "
+ run 06f_digest10_strict_w1 node tests/digest10_strict.js "$L/04_digest10.json" "$W1B/digest10.json" 'W-1 활성화 d938034 기준'
+ run 06h_digest10_strict_w2 node tests/digest10_strict.js "$L/04_digest10.json" "$W2B/digest10.json" 'W-2 행운 활성화 875fb92 기준'
+ run 06i_digest10_strict_b2 node tests/digest10_strict.js "$L/04_digest10.json" "$B2B/digest10.json" 'B2 4개 활성화 f02ca56 기준'
++run 06j_digest10_strict_b2f node tests/digest10_strict.js "$L/04_digest10.json" "$B2FB/digest10.json" 'B2F 가족 3개 활성화 fc5ae5c 기준'
+ vr_finish
+ exit $?
+diff --git a/tests/sync_2i_test.js b/tests/sync_2i_test.js
+index ee548c3..b99b895 100644
+--- a/tests/sync_2i_test.js
++++ b/tests/sync_2i_test.js
+@@ -450,7 +450,8 @@ test('§8 완전성', () => {
+   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
+   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization, EVENT_AREA 도 같이 등록)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment, EVENT_AREA 도 applyB2Gates 가 등록)
+-  check('§8 EVENT_AREA 89개 전수(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 89, T.G('EVENTS').length);
++  // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
++  check('§8 EVENT_AREA 91개 전수(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 91, T.G('EVENTS').length);
+ });
+ 
+ // ───────── §3f R1~R7 (r1 'roll' ↔ 2-i 'rebind') ─────────

@@ -225,3 +225,45 @@ BFM12 판매 금액을 바뀐 형편으로(LF-2b) · BFM13 표지 정리 안 함
 ### 11.4 실행
 - 깨끗한 worktree 03b33f0 전체 88/88(Linux 6.18.44, Node v22.23.5, b2 Chromium file:// · inline 포함) — qa2/units_03b33f0/SUMMARY.txt.
 - CI: 게임 코드 변경이 없어 새 CI 실행 없음. 79544fe CI(run 48243266398) run48k 32/32 · p1verify 성공(§10.6)이 그대로 유효.
+
+## 12. B2F 가족 3개 활성화 · 새 기준선(2026-12-09, 루카 사전 승인 · ChatGPT B2F QA2 1차 통과)
+
+### 12.1 범위(QA2 검수문 그대로)
+- B2F household · inheritance · orphan 켬 / 끈 사본 tests/lib_b2f_gates.js B2F_OFF / 끈 전제 시험은 끈 사본으로 / 새 기준선 / p1_verify 05j·06j 추가, 05i·06i 역사적 / 로컬 전체 시험 · 미등록 시험 검색 / Chromium file:// · inline / Linux · Windows CI / engine_p2 · eventcond · n2_rollback · region_p3 p1_verify 등록 / N2 Chromium 2개 실행 기록.
+- 유지: B2 4개 켬 · 치료 +15 · 자동 초점 = 가중치 없음. 하지 않은 것: main 병합(사용자 별도 확인 전), 재능 · 혈통 설계안 구현.
+
+### 12.2 커밋
+| 커밋 | 내용 |
+|---|---|
+| fc5ae5c | script.js B2F_GATES 한 줄(false×3 → true×3). 다른 게임 코드 불변(마지막 게임 코드 변경 79544fe). 시험 의도적 변경 · lib_b2f_gates · b2f_act_browser_test · long-run-extra.sh · 로컬 로그 |
+| f3b8290 | 기준선 logs/baseline_main_fc5ae5c · p1_verify 05j/06j · 등록 · CI 기준선 경로 · Windows 시험 목록 |
+실제 diff: logs/v178_b2/family_act/script_js_activation.diff(13줄) · tests_ci_activation.diff(463줄, 95391d9..f3b8290 의 tests/ · .github/).
+
+### 12.3 시험 의도적 변경(모두 기대값 교체, check 삭제 0 · 시험 수 전후 동일 — 03b33f0 실행과 RESULT 줄 비교)
+| 시험 | 이전 | 이후 |
+|---|---|---|
+| eventcond LK-11a · LK-11c / engine_p2 E2-3 · PF-14a / sync_2i §8 / b2_act_browser B2A-0 | 사건 89 | 91(b2_borrow · b2_hidden_legacy) |
+| a34_text · n3a · n3b(활성화 전 기준과 바이트 대조) | P3N1_OFF + B2_OFF | + B2F_OFF(끈 사본) |
+| b2_gates_test gate() · B2G-1d1 · B2G-1d3 | 가족 꺼짐 전제 | 끈 사본 B2F_OFF 를 붙임 · 가족 사건 2개 각 1회 · B2F 3개 켬 |
+| b2_family_test B2F-1a · B2F-2 · B2F-3b | LINE === OFF | LINE === ACT, 꺼짐 비교는 gate({}) |
+| 변이 BGM20 · BFM1 | 꺼짐→켬 변이 | 켬→끔 변이(같은 시험이 잡음) |
+| long-run-extra.sh | B2F 는 변수 있을 때만 | 변수 없으면 3개 끔(가족 외 변형은 활성화 전 구성 유지) |
+
+### 12.4 로컬 실행(작성자, Linux 6.18.44 · node v22.23.5 · Chromium 158.0.8127.88, 작업 트리 = fc5ae5c 내용)
+- tests/*_test.js + *_mutation.js(브라우저 제외) 83개: 82 통과. n2_link_test 65/67 = 기준 사본 인자 없음 '미실행' 2건(통과로 세지 않음). 기준 사본 406a03b 를 주면 72/76 이고 활성화 전 95391d9 사본도 같은 4건(CV-7 · S1×3, 옛 406a03b 소스와 비교하는 역사적 시험) → 활성화와 무관, p1_verify 미등록 유지(사유 주석). 원문 logs/v178_b2/family_act/units/.
+- 변이: b2_family 18/18 · b2_gates 20/20 · b2_focus_draw 6/6 · b2_reflect 8/8(오류 0 · 판정기 대조 통과).
+- 새로 등록한 시험: engine_p2 639/639 · eventcond 61/61 · n2_rollback 191/191 · region_p3 167/167 · b2f_qa1 55/55 · b2f_legacy_flow 20/20.
+- 실제 Chromium(file:// / inline 따로): n2_array_realm 12/12 · 12/12 · n2_browser_rollback 23/23 · 23/23 · b2_act 6/6 · 6/6 · b2f_act(신규, 사본 패치 없이 디스크 그대로, 시드 4 · 11 · 27 · 58 실제 화면 조작) 10/10 · 10/10 · b2_focus 21/21 · 21/21 · b2_reflect 4/4 · 4/4. 원문 logs/v178_b2/family_act/browser/.
+  - b2f_act INFO: 형편 어려움 2 · 보통 2, b2_borrow 표시 3회(27@22 · 27@44 · 58@18), 보호자 경로 0(4생애 표본, 고아 경로는 단위 · 통합 시험이 담당).
+
+### 12.5 새 기준선 logs/baseline_main_fc5ae5c(로컬 생성, PROVENANCE.txt)
+- tr_20261104 · tr_777: f02ca56 와 다름(의도적), exit=0 · allInvariantsPassed true.
+- digest10: f02ca56 와 0/10(10구성 exit=0 · completed 3000 · inv=true · exc=0).
+- 48k: 16구성 모두 exit=0, lifeDigest 가 CI 48243266398(79544fe) measure b2s B 열 16/16 과 같음 → 활성화 사본 = 켠 사본 측정 구성.
+- 끈 사본(B2F 3개 false) tr 2개 = f02ca56 기준선 바이트 동일(off_cmp.txt).
+- 예상 실패 26 = 이전 24 + 05i_b2 · 06i_b2.
+
+### 12.6 CI(작업 브랜치, checkout f3b8290547f14ae98fe77c0a431c4af4bbeed85e — 작업 로그 checkout 줄)
+- Linux run 48277976316(ubuntu-24.04): run48k 작업 148212643842 성공 — "48k: 기준선 fc5ae5c 와 32/32 같음"(CI 재생성 = 로컬 기준선). measure 12변형 모두 성공: b2s(가족 켬 = 디스크) A=B 16/16, b2a · off · c8 등 가족 외 변형은 가족 끔 구성으로 정상 종료. 원문 logs/v178_b2/family_act/ci_48277976316/.
+- Windows run 48278037165(windows-2025 · MINGW64 · node v22.23.4): verify(crlf=false) · verify(crlf=true) 둘 다 성공, 각 62단계 exit=0 · tr 2개 기준선 fc5ae5c 와 바이트 동일 · 새 단계 C_b2f_act · C_n2_array_realm · C_n2_browser_rollback file/inline 모두 exit=0. 원문 logs/v178_b2/family_act/ci_win_48278037165/.
+- p1verify 작업 148212644292: 12.7 에 적는다.
