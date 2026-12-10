@@ -64,6 +64,7 @@ fi
 # 10_p4_test = F1D4A P4 시험(F-A dungeonReach · F-A2 이주 선택 · HS-1 · 규칙 D, D-REGION §8.5.5). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 05·06 = F1 역사적 기준(logs/v178_f1, 보존·불변) 대조. 05m·06m = 현재 main 기준선(logs/baseline_main_f63c851) 대조. 서로 섞지 않고 각각 판정한다.
 # 10_b2h_test · 19b2h_b2h_mutation · 63_b2h_browser_file · 64_b2h_browser_inline = B2H 재능 공개 시점 · 부모의 과거(관문 B2H_GATES 2개 꺼짐, 루카 승인 2026-12-09 "재능·혈통 설계안 구현") 시험 · 변이 14종 · 켠 사본 Chromium. 추가 항목이며 기존 항목은 바꾸지 않는다.
+# 05k·06k = B2H 재능 공개 · 부모의 과거 활성화 기준선(logs/baseline_main_a29b041, 루카 승인 2026-12-10 "승인합니다" · ChatGPT B2H QA2 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05j·06j 는 이제 역사적 비교(달라지면 실패 예상).
 # 05j·06j = B2F 가족 3개 활성화 기준선(logs/baseline_main_fc5ae5c, 루카 사전 승인 2026-12-09 · ChatGPT B2F QA2 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05i·06i 는 이제 역사적 비교(달라지면 실패 예상).
 # 10_engine_p2_test · 10_eventcond_test · 10_n2_rollback_test · 10_region_p3_test · 10_b2f_qa1_test · 10_b2f_legacy_flow_test · 57/58_b2f_act_browser · 59/60_n2_array_realm_browser · 61/62_n2_browser_rollback = 2026-12-09 미등록 시험 등록(ChatGPT B2F QA2 활성화 범위). n2_link_test 는 기준 사본(406a03b) 인자가 필요하고 옛 사본과 비교하는 역사적 시험이라 등록하지 않는다(활성화 전 95391d9 에서도 같은 4건 실패). 추가 항목이며 기존 항목은 바꾸지 않는다.
 # 05i·06i = B2 4개 활성화 기준선(logs/baseline_main_f02ca56, 루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행") 대조. 현재 판정에 쓰는 필수 비교다. 05h·06h 는 이제 역사적 비교(달라지면 실패 예상).
@@ -77,7 +78,7 @@ fi
 # 05n·06n = N3-b 기준선(logs/baseline_main_2a11d7f, N3-a + N3-b, 사용자 승인 2026-11-29) 대조. 현재 판정에 쓰는 필수 비교다. 05g·06g 는 이제 역사적 비교다(재정의하지 않음).
 # 05g·06g = G1 기준선(logs/baseline_main_605fdf4, P4 + G1-가, 사용자 승인 2026-11-28) 대조. 05·06·05m·06m·05p·06p 는 재정의하지 않으며 05g·06g 는 별도로 독립 판정한다.
 # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
-vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 05i_b2_byte_compare 05j_b2f_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 06i_digest10_strict_b2 06j_digest10_strict_b2f 07_verify_run_selftest \
+vr_expect 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 05i_b2_byte_compare 05j_b2f_byte_compare 05k_b2h_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 06i_digest10_strict_b2 06j_digest10_strict_b2f 06k_digest10_strict_b2h 07_verify_run_selftest \
     10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test 10_w1_chance_test 10_w1_rollback_test 10_b1b_screens_test 10_b1b_seed_test 10_b1b_birth_test 10_b1b_heavy_test 10_b1b_source_test 10_b1b_storage_test 10_w2_luck_test 10_w2_gate_combo_test 10_b2_reflect_test 10_b2_gates_test 10_b2_family_test 10_b2_focus_draw_test 10_engine_p2_test 10_eventcond_test 10_n2_rollback_test 10_region_p3_test 10_b2f_qa1_test 10_b2f_legacy_flow_test 10_b2h_test \
     11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation 18_c8_step2_mutation 19_b1a_hint_mutation 19s_b1a_speed_mutation 19l_b1a_life_mutation 19w_w1_mutation 19c_w1_chance_mutation 19r_w1_rollback_mutation 19b_b1b_screens_mutation 19f_b1b_features_mutation 19l2_w2_luck_mutation 19b2r_b2_reflect_mutation 19b2g_b2_gates_mutation 19b2f_b2_family_mutation 19b2d_b2_focus_draw_mutation 19b2h_b2h_mutation \
     20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 49_b1b_browser_file 50_b1b_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 53_b2_focus_browser_file 54_b2_focus_browser_inline 55_b2_act_browser_file 56_b2_act_browser_inline 57_b2f_act_browser_file 58_b2f_act_browser_inline 59_n2_array_realm_browser_file 60_n2_array_realm_browser_inline 61_n2_browser_rollback_file 62_n2_browser_rollback_inline 63_b2h_browser_file 64_b2h_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn
@@ -128,6 +129,18 @@ W1B=logs/baseline_main_d938034
 W2B=logs/baseline_main_875fb92
 B2B=logs/baseline_main_f02ca56
 B2FB=logs/baseline_main_fc5ae5c
+B2HB=logs/baseline_main_a29b041
+b2hcmp() {   # B2H 활성화 기준선(a29b041) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). b2fcmp 와 같은 방식, 별개 판정
+    local bad=0
+    for s in 20261104 777; do
+        local n=02; [ "$s" = 777 ] && n=03
+        echo "seed $s"
+        echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
+        echo "  B2H 기준   $(sha256sum < "$B2HB/tr_$s.log" | cut -d' ' -f1)  (저장소) $B2HB/tr_$s.log"
+        if cmp "$L/${n}_tr_$s.log" "$B2HB/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
+    done
+    return $bad
+}
 b2fcmp() {   # B2F 가족 3개 활성화 기준선(fc5ae5c) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). b2cmp 와 같은 방식, 별개 판정
     local bad=0
     for s in 20261104 777; do
@@ -276,6 +289,7 @@ run 05f_w1_byte_compare w1cmp
 run 05h_w2_byte_compare w2cmp
 run 05i_b2_byte_compare b2cmp
 run 05j_b2f_byte_compare b2fcmp
+run 05k_b2h_byte_compare b2hcmp
 vr_bg regress9 regress9
 vr_bg f1_mutation run 11_f1_mutation node tests/f1_mutation.js
 vr_bg mut3 mut3
@@ -339,5 +353,6 @@ run 06f_digest10_strict_w1 node tests/digest10_strict.js "$L/04_digest10.json" "
 run 06h_digest10_strict_w2 node tests/digest10_strict.js "$L/04_digest10.json" "$W2B/digest10.json" 'W-2 행운 활성화 875fb92 기준'
 run 06i_digest10_strict_b2 node tests/digest10_strict.js "$L/04_digest10.json" "$B2B/digest10.json" 'B2 4개 활성화 f02ca56 기준'
 run 06j_digest10_strict_b2f node tests/digest10_strict.js "$L/04_digest10.json" "$B2FB/digest10.json" 'B2F 가족 3개 활성화 fc5ae5c 기준'
+run 06k_digest10_strict_b2h node tests/digest10_strict.js "$L/04_digest10.json" "$B2HB/digest10.json" 'B2H 활성화 a29b041 기준'
 vr_finish
 exit $?
