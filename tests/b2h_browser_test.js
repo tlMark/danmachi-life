@@ -11,9 +11,9 @@ function onCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2h-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
-  const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), from = 'const B2H_GATES = { reveal: false, parentPast: false };';
-  if (s.split(from).length !== 2) throw new Error('관문 줄 일치 1회 아님');
-  fs.writeFileSync(p, s.replace(from, 'const B2H_GATES = { reveal: true, parentPast: true };'));
+  const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), m = s.match(/const B2H_GATES = \{[^}]*\};/g) || [], to = 'const B2H_GATES = { reveal: true, parentPast: true };';   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: 디스크가 이미 켬이면 그대로(현재 줄을 읽어 맞춤)
+  if (m.length !== 1) throw new Error('관문 줄 일치 1회 아님');
+  if (m[0] !== to) fs.writeFileSync(p, s.replace(m[0], to));
   return dir;
 }
 function inlineHtml(dir) {
