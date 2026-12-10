@@ -1,0 +1,45 @@
+diff --git a/script.js b/script.js
+index 5092c2e..2356c34 100644
+--- a/script.js
++++ b/script.js
+@@ -2106,7 +2106,7 @@ function showEvent(e) {
+     if (vis.length === 0) { followupDiag('event_no_visible_choice', { where: 'showEvent', eventId: e.id }); return false; }
+     S.currentEventId = e.id;   // v1.7.8-2i: 기록 전용, choose() 의 finally 에서 null
+     const show = activeEventShow = { seq: ++eventShowSeq, event: e };   // P2 보완 4: 이번 표시(버튼이 캡처)
+-    say(e.text, 'event', S.age);
++    say(e && e.id === 'b2_parent_past' && typeof b2hEventText === 'function' ? b2hEventText(e) : e.text, 'event', S.age);   // B2H 부모의 과거: 사건 데이터는 평범한 문자열 그대로, 화면 본문만 그 아이의 부모 · 옛 직업으로(2026-12-10 활성화 때 engine_p2 PF-14a 접근자 검출로 getter 대신)
+     if (e.once) S.done.push(e.id);
+     S.eventCounts[e.id] = (S.eventCounts[e.id] || 0) + 1;
+     S.lastEventPhase[e.id] = S.phase;
+@@ -3431,13 +3431,13 @@ function b2fLegacyYearly() {   // b2fYearly 안에서(유산 관문 켜짐) 해
+ // parentPast(HD-2, 가족 상태 모델 S.household.parentPast): 출생 때 부모 한 명의 옛 직업(게임 직업 9종, '마법사'는 모험자의 수식)을 해시로 정하고, 6~16세에 회상 · 유품 사건으로 한 번 드러낸다. 효과는 기록 + 인연 +2(듣기)뿐, 능력치 불변.
+ //   모험자 부모도 회상 문구만(던전 사건 노출 없음, 지역 surface). 비율 · 나이 · 인연 값은 모두 게임 고유 규칙(원작 근거 없음). 고대 영웅 사례(§9)는 분위기 참고(2차 자료 · 미확인)일 뿐 문구에 쓰지 않는다.
+ // 두 관문 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 출생 문구 · 사건 · 상태 · 난수 모두 그대로.
+-const B2H_GATES = { reveal: false, parentPast: false };
++const B2H_GATES = { reveal: true, parentPast: true };   // 2026-12-10 활성화(루카 승인 2026-12-10 "승인합니다" — 권장안: 두 관문 켜고 기준선 갱신, 재능 공개 40/60 · 부모 직업 가중치 · 마법 30% · 인연 +2 확정. ChatGPT B2H QA2 1차 통과 뒤). 끈 사본은 tests/lib_b2h_gates.js B2H_OFF
+ const B2H_DATA = Object.freeze({
+     revealBirthPct: 40,
+     ppJobs: Object.freeze([['farmer', 20], ['merchant', 16], ['waitstaff', 12], ['blacksmith', 10], ['soldier', 10], ['adventurer', 10], ['healer', 8], ['guild_staff', 8], ['supporter', 6]]),
+     ppMagicPct: 30, ppAgeMin: 6, ppAgeMax: 16, ppBond: 2, ppTargetPct: 25,   // ppTargetPct: 부모가 있는 아이 중 부모의 과거를 알게 되는 비율(루카 2026-12-09 "한 25퍼로 해주세요" — 카드 '절반 정도'를 바로 정정, 시드 해시, 게임 고유)
+     ppPast: Object.freeze({ farmer: '넓은 밭을 일구던 농부', merchant: '제법 이름이 알려진 상인', waitstaff: '북적이는 주점에서 일하던 종업원', blacksmith: '대장간에서 망치를 잡던 대장장이', soldier: '나라를 지키던 병사', adventurer: '용맹한 모험자', adventurer_magic: '마법을 쓰던 모험자', healer: '다친 사람을 돌보던 치유사', guild_staff: '길드 창구에서 모험자들을 맞던 길드 직원', supporter: '모험자들의 짐을 지고 다니던 서포터' }),
+-    event: { id: 'b2_parent_past', w: 30, once: true, cond: { cage: [6, 16], flags: ['b2_pp_ready'] }, text: '부모의 옛이야기', choices: [
++    event: { id: 'b2_parent_past', w: 30, once: true, cond: { cage: [6, 16], flags: ['b2_pp_ready'] }, text: '어린 시절, 부모의 옛이야기를 알게 되었다.', choices: [
+         { label: '그 시절 이야기를 더 알아본다', text: '부모의 젊은 날을 알게 되자, 늘 보던 얼굴이 조금 다르게 보였다.', fx: { bond: 2, flags: ['b2_pp_heard'] } },
+         { label: '마음속에만 담아 둔다', text: '들은 이야기를 마음 한구석에 조용히 넣어 두었다.', fx: { flags: ['b2_pp_passed'] } }] } });
+ let b2hApplied = false;   // S 밖
+@@ -3447,6 +3447,7 @@ function b2hBirthTalent(talent) {   // 출생 줄의 재능 부분. 관문 꺼
+     if (!B2H_GATES.reveal) return `<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`;
+     return '';   // 켜짐: lineageSeed 확정 뒤 b2hInit 이 따로 한 줄
+ }
++function b2hEventText(e) { try { return B2H_GATES.parentPast && S && S.household && S.household.parentPast ? b2hPPText() : e.text; } catch (_) { return e.text; } }   // showEvent 의 본문 줄에서만 부른다(2026-12-10: 사건 데이터 접근자(getter) 대신 — 사건 데이터는 평범한 값으로 둔다)
+ function b2hPPText() {   // 사건 본문(표시 때 계산). 상태를 바꾸지 않는다
+     try {
+         const P = S && S.household && S.household.parentPast; if (!P) return '어린 시절, 부모의 옛이야기를 알게 되었다.';
+@@ -3460,7 +3461,6 @@ function b2hPPText() {   // 사건 본문(표시 때 계산). 상태를 바꾸
+     for (const k of Object.keys(B2H_GATES)) if (!['reveal', 'parentPast'].includes(k) || typeof B2H_GATES[k] !== 'boolean') throw new Error('B2H: 관문 키 · 값 오류 ' + k);
+     if (!B2H_GATES.parentPast) return;
+     const D = p3n1Copy(B2H_DATA.event); if (EVENTS.some(x => x.id === D.id)) throw new Error('B2H: 사건 중복 ' + D.id);
+-    Object.defineProperty(D, 'text', { get: b2hPPText, enumerable: true, configurable: true });
+     EVENTS.push(D); EVENT_AREA[D.id] = ['surface'];
+ })();
+ function b2hInit() {   // 출생 직후(lineageSeed · S.household 확정 뒤) 한 번. 난수 0
