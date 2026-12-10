@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['BFM1 관문 기본 켜짐(가계)', 'b2_family_test', 'script.js', "const B2F_GATES = { household: false,", "const B2F_GATES = { household: true,", ['B2F-1a', 'B2F-2a']],
+  ['BFM1 관문 기본 꺼짐(가계)', 'b2_family_test', 'script.js', "const B2F_GATES = { household: true,", "const B2F_GATES = { household: false,", ['B2F-1a']],   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 디스크 기본값이 켬이 되어 변이 방향을 '켬 → 끔'으로 바꿈(같은 기대 항목)
   ['BFM2 등급을 난수로 고름', 'b2_family_test', 'script.js', "let r = b2fHash('tier') % sum;", "let r = Math.floor(Math.random() * sum);", ['B2F-1b', 'B2F-3a', 'B2F-3b']],
   ['BFM3 성인도 분담', 'b2_family_test', 'script.js', "|| !(S.age < B2F_DATA.adultAge)) return d;", ") return d;", ['B2F-3e']],
   ['BFM4 유산 중복 지급', 'b2_family_test', 'script.js', "|| H.inheritedFrom.includes(r.id)) continue;", ") continue;", ['B2F-4h']],
@@ -13,7 +13,15 @@ const MUT = [
   ['BFM8 보호 나이 경계 12 포함', 'b2_family_test', 'script.js', "!(S.age < B2F_DATA.orphanBefore)", "!(S.age <= B2F_DATA.orphanBefore)", ['B2F-5f']],
   ['BFM9 어려움도 빌림', 'b2_family_test', 'script.js', "const can = adult && H.tier !== 'poor' && !H.debt", "const can = adult && !H.debt", ['B2F-4k']],
   ['BFM10 보호자 성인 뒤 유지', 'b2_family_test', 'script.js', "if (adult && H.guardian) { H.guardian = null;", "if (false) { H.guardian = null;", ['B2F-5e']],
-  ['BFM11 오라리오 고아원 이름 빠짐(OR-4)', 'b2_family_test', 'script.js', "g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : ", "", ['B2F-5h']],
+  ['BFM11 오라리오 고아원 이름 빠짐(OR-4)', 'b2_family_test', 'script.js', "${g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : ", "${", ['B2F-5h']],   // 2026-12-09 유산 위탁(entrustBy)이 같은 식을 써서 치환 대상을 say 문구 쪽(${ 포함)으로 좁힘(의도적 시험 변경)
+  // 2026-12-09 숨겨진 유산(ChatGPT B2F QA1 재검수 보완): 실제 엔진 경로 통합 시험 b2f_legacy_flow_test · b2f_qa1_test 대상 변이 추가(기존 11개 그대로)
+  ['BFM12 판매 금액을 바뀐 형편(어려움)으로', 'b2f_legacy_flow_test', 'script.js', "const v = B2F_LEGACY.value[H.lostTier] || 0;", "const v = B2F_LEGACY.value[H.tier] || 0;", ['LF-2b']],
+  ['BFM13 처리 뒤 표지 정리 안 함', 'b2f_legacy_flow_test', 'script.js', "del('b2_legacy_sell'); del('b2_legacy_keep'); del('b2_legacy_ready'); return;", "return;", ['LF-2c', 'LF-3b']],
+  ['BFM14 간직 인연 +3', 'b2f_legacy_flow_test', 'script.js', "fx: { bond: 2, flags: ['b2_legacy_keep'] }", "fx: { bond: 3, flags: ['b2_legacy_keep'] }", ['LF-3a']],
+  ['BFM15 처리 뒤 다시 열림', 'b2f_legacy_flow_test', 'script.js', "const open = !!H.lostTier && !H.legacy &&", "const open = !!H.lostTier &&", ['LF-4d']],
+  ['BFM16 관문 하나만 켜도 사건 등록', 'b2f_legacy_flow_test', 'script.js', "!(B2F_GATES.inheritance && B2F_GATES.orphan)) return; b2fLegacyApplied", "!(B2F_GATES.inheritance || B2F_GATES.orphan)) return; b2fLegacyApplied", ['LF-5']],
+  ['BFM17 30세 넘어도 표지', 'b2f_legacy_flow_test', 'script.js', "S.age <= B2F_LEGACY.ageMax", "S.age <= B2F_LEGACY.ageMax + 5", ['LF-4e']],
+  ['BFM18 위탁받은 아이도 대상', 'b2f_qa1_test', 'script.js', "!(b2fHash('entrust') % 100 < B2F_DATA.entrustPct)) S.household.lostTier", "true) S.household.lostTier", ['Q6c']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.

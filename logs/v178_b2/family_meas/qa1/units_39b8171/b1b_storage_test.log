@@ -1,0 +1,24 @@
+# 명령: node tests/b1b_storage_test.js
+# 환경: head=39b8171 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1422 date=2026-12-09T04:15:56Z
+PASS B1BS-1a 환생 6번 · 전생 4건 표시
+PASS B1BS-1b 안내 두 가지 모두 없음 · saved 둘 다 참
+PASS B1BS-1c 저장소 값 갱신(전생 4건 · 환생 6번)
+PASS B1BS-2a 환생 1번 · 전생 1건(이전 기록을 저장된 것처럼 보이지 않음)
+PASS B1BS-2b 도감 · 전생 기록 안내 둘 다 표시 · saved 둘 다 거짓
+PASS B1BS-2c 저장소의 이전 값은 그대로(손상 없음)
+PASS B1BS-2d 쓰기 실패에도 S · 난수 호출 불변
+PASS B1BS-3a 전생 4건(저장됨, 안내 없음) · 도감 환생 1번(안내 있음)
+PASS B1BS-3b saved = { past: 참, col: 거짓 } · 저장소: 전생 4건 · 도감은 이전 값(환생 5번)
+PASS B1BS-3c 도감 "새" 표시는 빈 도감 기준(이번 생애 것이 모두 새로 열림)
+PASS B1BS-3d S · 난수 불변
+PASS B1BS-4a 전생 1건(안내 있음) · 도감 환생 6번(안내 없음)
+PASS B1BS-4b saved = { past: 거짓, col: 참 } · 저장소: 전생은 이전 값 3건 · 도감 환생 6번
+PASS B1BS-4c S · 난수 불변
+PASS B1BS-5a 다시 그려도 같은 화면 글
+PASS B1BS-5b 다시 그리기는 저장소에 쓰지 않음(이전 값 그대로)
+PASS B1BS-5c 다음 생애(저장소 회복)는 정상 저장 · 안내 없음
+PASS B1BS-6a 저장소 없음: 두 안내 · 이번 생애만 · S · 난수 불변
+PASS B1BS-6b 읽기 실패 · 쓰기 성공: 이번 생애부터 저장(1건) · 안내 없음
+PASS B1BS-6c 깨진 전생 기록: 새로 시작(1건) · 저장 성공이라 안내 없음
+RESULT: PASS 20/20 (b1b_storage_test)
+# 종료 코드: 0

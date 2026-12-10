@@ -1,0 +1,24 @@
+# 명령: node tests/b2f_legacy_flow_test.js
+# 환경: head=03b33f0 dirty=0 node=v22.23.5 os=Linux 6.18.44-fc-v1422 date=2026-12-09T08:25:07Z
+PASS LF-1a 17→18세 b2fYearly 뒤 표지 b2_legacy_ready
+PASS LF-1b 18세 추첨 pool 에 b2_hidden_legacy · 가중치 > 0
+PASS LF-1c 추첨 결과가 이 사건이면 showEvent 로 실제 표시(currentEventId · 버튼 2개 · once 기록)
+PASS LF-2a 판매 클릭 직후: 임시 표지 b2_legacy_sell · 인연 그대로 · 발리스는 아직 그대로
+PASS LF-2b 다음 해(19세) 처리에서 정확히 +1,000 · 1회
+PASS LF-2c H.legacy = sold · b2_legacy_ready / sell / keep 표지 모두 없음
+PASS LF-2d 30세까지 진행: 이후 pool 에 다시 없음 · 지급 메시지 1번뿐
+PASS LF-3a 간직 클릭 직후 인연 +2 · 발리스 그대로
+PASS LF-3b 다음 해: H.legacy = kept · 표지 없음 · 판매 지급 메시지 없음
+PASS LF-3c 이후 다시 열리지 않음
+PASS LF-4a 위탁받은 아이(entrustTier)
+PASS LF-4b 원래 어려움(lostTier 없음)
+PASS LF-4c 신이 거둔 아이(lostTier 없음)
+PASS LF-4d 이미 처리됨(H.legacy = sold)
+PASS LF-4e 30세에 시작 → 31세부터는 열리지 않음(31~34세 pool 에 없음 · 표지 없음)
+PASS LF-5 유산만: 사건 미등록 · 상태 · 연표 · 난수 호출 수 동일(실제로 진행: 추첨 10회 이상)
+PASS LF-5 고아만: 사건 미등록 · 상태 · 연표 · 난수 호출 수 동일(실제로 진행: 추첨 10회 이상)
+PASS LF-5 가계 + 고아: 사건 미등록 · 상태 · 연표 · 난수 호출 수 동일(실제로 진행: 추첨 10회 이상)
+PASS LF-5 모두 꺼짐: 사건 미등록 · 상태 · 연표 · 난수 호출 수 동일(실제로 진행: 추첨 10회 이상)
+PASS LF-5e 대조: 세 관문을 모두 켜면 사건 등록 · 대상 기록이 생김(무력화 사본과 달라야 시험이 민감함)
+RESULT: PASS 20/20 (b2f_legacy_flow_test)
+# 종료 코드: 0

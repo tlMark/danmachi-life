@@ -1,0 +1,13 @@
+diff --git a/script.js b/script.js
+index 4ff388d..2ddbecc 100644
+--- a/script.js
++++ b/script.js
+@@ -3343,7 +3343,7 @@ function b2fYearly() {   // 해마다 1번(가족 나이 진행 직후). 난수
+         for (const r of (S.relations || [])) {   // IN-1: 별세한 부모 몫 1회
+             if (!r || r.isFamily !== true || r.subType !== 'parent' || r.alive !== false || H.inheritedFrom.includes(r.id)) continue;
+             H.inheritedFrom.push(r.id);
+-            let amt = B2F_DATA.inherit[H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.debt -= cut; if (!H.debt) H.debtSince = null;
++            let amt = B2F_DATA.inherit[H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.debt -= cut; if (!H.debt) { H.debtSince = null; H.debtPenalized = false; }
+             if (adult) { S.valis += amt; if (amt || cut) say(`${r.name || '부모'}이(가) 남긴 것을 정리했다(${amt}발리스${cut ? `, 빌린 돈 ${cut}발리스를 갚음` : ''}).`, 'result', S.age); }
+             else H.pendingInherit += amt;
+         }

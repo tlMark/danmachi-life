@@ -1,0 +1,13 @@
+diff --git a/script.js b/script.js
+index 394ed5a..72f25d8 100644
+--- a/script.js
++++ b/script.js
+@@ -3276,7 +3276,7 @@ if (B2_GATES.focus && typeof document !== 'undefined') {   // 초점 선택 칸(
+ //   household   = #3 가계(HH-1 3단계 · HH-2 출신지 표 · HH-3 18세 전 지출 분담 · HH-5 표시)
+ //   inheritance = #21 유산(IN-1 · IN-2) · 빌린 돈(DB-1 부모에게 빌리는 사건 · DB-3 자동 상환 · DB-4 5년 미상환 인연 −5)
+ //   orphan      = #22 고아 · 보호 경로(OR-1 12세 전 부모 0명 · OR-2 보호자 · OR-3 입단 사건 ×1.5 · OR-5 형편 '어려움')
+-const B2F_GATES = { household: false, inheritance: false, orphan: false };
++const B2F_GATES = { household: true, inheritance: true, orphan: true };   // 2026-12-09 활성화(루카 사전 승인 2026-12-09 "그 다음 활성화도 승인합니다" · ChatGPT B2F QA2 1차 통과). 끈 사본은 tests/lib_b2f_gates.js B2F_OFF
+ const B2F_DATA = Object.freeze({
+     tiers: Object.freeze(['rich', 'normal', 'poor']),
+     tierLabel: Object.freeze({ rich: '넉넉', normal: '보통', poor: '어려움' }),

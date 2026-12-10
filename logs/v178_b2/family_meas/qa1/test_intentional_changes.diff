@@ -1,0 +1,28 @@
+diff --git a/tests/b2_family_mutation.js b/tests/b2_family_mutation.js
+index 9880392..e6d3e47 100644
+--- a/tests/b2_family_mutation.js
++++ b/tests/b2_family_mutation.js
+@@ -13,7 +13,7 @@ const MUT = [
+   ['BFM8 보호 나이 경계 12 포함', 'b2_family_test', 'script.js', "!(S.age < B2F_DATA.orphanBefore)", "!(S.age <= B2F_DATA.orphanBefore)", ['B2F-5f']],
+   ['BFM9 어려움도 빌림', 'b2_family_test', 'script.js', "const can = adult && H.tier !== 'poor' && !H.debt", "const can = adult && !H.debt", ['B2F-4k']],
+   ['BFM10 보호자 성인 뒤 유지', 'b2_family_test', 'script.js', "if (adult && H.guardian) { H.guardian = null;", "if (false) { H.guardian = null;", ['B2F-5e']],
+-  ['BFM11 오라리오 고아원 이름 빠짐(OR-4)', 'b2_family_test', 'script.js', "g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : ", "", ['B2F-5h']],
++  ['BFM11 오라리오 고아원 이름 빠짐(OR-4)', 'b2_family_test', 'script.js', "${g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : ", "${", ['B2F-5h']],   // 2026-12-09 유산 위탁(entrustBy)이 같은 식을 써서 치환 대상을 say 문구 쪽(${ 포함)으로 좁힘(의도적 시험 변경)
+ ];
+ const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+ // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
+diff --git a/tests/eventcond_test.js b/tests/eventcond_test.js
+index b609ba8..fd3a2df 100644
+--- a/tests/eventcond_test.js
++++ b/tests/eventcond_test.js
+@@ -141,7 +141,9 @@ test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
+   const cut = (src, a, b) => (a > 0 && b > a ? src.slice(0, a) + src.slice(b) : src);
+   const BFS = SRC.indexOf('function applyB2FGates('), BFE = SRC.indexOf('applyB2FGates(B2F_GATES);');   // B2 가족(루카 승인 2026-12-07): b2_borrow 를 넣는 승인된 적재 시 반영 함수(b2fApplied 가드)도 뺀다
+   check('LK-S8a4 applyB2FGates 정의 1곳 · 호출은 적재 시 1곳 · b2fApplied 가드', BFS > 0 && BFE > BFS && SRC.split('applyB2FGates(').length - 1 === 2 && /if \(b2fApplied\) return false; b2fApplied = true;/.test(SRC.slice(BFS, BFE)));
+-  const code = cut(cut(cut(SRC, BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
++  const LGS = SRC.indexOf('(function applyB2FLegacy('), LGE = SRC.indexOf('})();', LGS);   // 2026-12-09 숨겨진 유산(루카 결정 카드 "유산 구현 + 재능·혈통 설계서"): 유산 · 고아 관문이 켜질 때만 b2_hidden_legacy 를 넣는 적재 시 1회 반영 함수(b2fLegacyApplied 가드)도 뺀다(의도적 시험 변경)
++  check('LK-S8a5 applyB2FLegacy 정의 · 즉시 실행 1곳 · b2fLegacyApplied 가드', LGS > 0 && LGE > LGS && SRC.split('applyB2FLegacy').length - 1 === 1 && /if \(b2fLegacyApplied \|\| !\(B2F_GATES\.inheritance && B2F_GATES\.orphan\)\) return; b2fLegacyApplied = true;/.test(SRC.slice(LGS, LGE)));
++  const code = cut(cut(cut(cut(SRC, LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+   check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/\bEVENTS\s*=[^=]|\bEVENTS\.(push|splice|pop|shift|unshift)\(|\bEVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
+   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
+   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);

@@ -1763,12 +1763,12 @@ function startLife() {
     apply((MODS.origins[origin.id] || {}).fx);
     apply((MODS.races[race.id] || {}).fx);
     apply((MODS.talents[talent.id] || {}).fx);
-    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>${josa(race.label, '으로로')} 태어났다.<br>${origin.desc}<br>${race.desc}<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}${originBiasHint(origin.id)}`, 'event', 0);   // D-6(D6-5 가): 출생지 성장 편향 안내 한 줄
+    say(`<b>${origin.label}</b>에서 <b>${race.label}</b>${josa(race.label, '으로로')} 태어났다.<br>${origin.desc}<br>${race.desc}${b2hBirthTalent(talent)}${originBiasHint(origin.id)}`, 'event', 0);   // D-6(D6-5 가): 출생지 성장 편향 안내 한 줄 · B2H reveal: 재능 부분은 b2hBirthTalent(관문 꺼짐 = 원래 문자열 그대로)
     const family = GameCore.Relations.generateFamily(S, relationCtx());
     const parents = family.filter(r => r.subType === 'parent').length, elder = family.filter(r => r.subType === 'sibling').length;
     say(parents || elder ? `곁에는 ${[parents ? `부모 ${parents}명` : '', elder ? `손위 형제 ${elder}명` : ''].filter(Boolean).join('과 ')}이(가) 있었다.` : '의지할 가족 없이 홀로 태어났다.', 'result', 0);
     // 가족 생성 후의 상태로 파생 시드를 확정하고, 수인이면 하위 유형을 정한다(게임 난수열 미사용).
-    S.lineageSeed = GameCore.Lineage.lifeSeed(S); b2fInitHousehold();   // B2 가족(#3 · #22): 관문 B2F_GATES 꺼지면 아무것도 안 함(난수 0)
+    S.lineageSeed = GameCore.Lineage.lifeSeed(S); b2fInitHousehold(); b2hInit();   // B2 가족(#3 · #22): 관문 B2F_GATES 꺼지면 아무것도 안 함(난수 0) · B2H 재능 공개 · 부모의 과거(관문 B2H_GATES 꺼지면 아무것도 안 함, 난수 0)
     if (S.race.id === 'beastman') {
         S.raceSubtype = GameCore.Lineage.pickBeastmanSubtype(S.lineageSeed);
         say(`수인 중에서도 <b>${S.raceSubtype.label}</b>의 특징을 지니고 태어났다.${S.raceSubtype.canon === 'unverified' ? ' <small>(비공식 게임 설정)</small>' : ''}`, 'result', 0);
@@ -2016,9 +2016,9 @@ function nextYear() {
     while (true) {
       if (!resume) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
-        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
+        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly(); b2hYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
-        if (S.age >= 3 && S.age <= 11) recordTalentSign(S.age);   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음)
+        if (S.age >= 3 && S.age <= 11 && recordTalentSign(S.age)) b2hRevealAfterSign();   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음) · B2H reveal: 숨긴 재능은 징후 직후 공개(관문 꺼짐 = 아무것도 안 함)
         markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
         yearlyActivity(); devAbilityYearlyGrowth();   // W-1d: 발전 어빌리티 랭크 성장(관문 W1_GATES.growth 꺼지면 아무것도 안 함, 난수 0)
         if (S.phase > 60) S.hp -= aging.rate;
@@ -3276,7 +3276,7 @@ if (B2_GATES.focus && typeof document !== 'undefined') {   // 초점 선택 칸(
 //   household   = #3 가계(HH-1 3단계 · HH-2 출신지 표 · HH-3 18세 전 지출 분담 · HH-5 표시)
 //   inheritance = #21 유산(IN-1 · IN-2) · 빌린 돈(DB-1 부모에게 빌리는 사건 · DB-3 자동 상환 · DB-4 5년 미상환 인연 −5)
 //   orphan      = #22 고아 · 보호 경로(OR-1 12세 전 부모 0명 · OR-2 보호자 · OR-3 입단 사건 ×1.5 · OR-5 형편 '어려움')
-const B2F_GATES = { household: false, inheritance: false, orphan: false };
+const B2F_GATES = { household: true, inheritance: true, orphan: true };   // 2026-12-09 활성화(루카 사전 승인 2026-12-09 "그 다음 활성화도 승인합니다" · ChatGPT B2F QA2 1차 통과). 끈 사본은 tests/lib_b2f_gates.js B2F_OFF
 const B2F_DATA = Object.freeze({
     tiers: Object.freeze(['rich', 'normal', 'poor']),
     tierLabel: Object.freeze({ rich: '넉넉', normal: '보통', poor: '어려움' }),
@@ -3284,7 +3284,7 @@ const B2F_DATA = Object.freeze({
     adultAge: 18, childShare: Object.freeze({ rich: 0, normal: 0.5, poor: 1 }),
     inherit: Object.freeze({ rich: 5000, normal: 1500, poor: 0 }),
     borrowAmount: 1500, borrowRepayMul: 2, debtPenaltyYears: 5, debtPenaltyBond: 5,
-    orphanBefore: 12, guardianLabel: Object.freeze({ relative: '친척', facility: '보호 시설', god: '신' }), orphanageOrario: '다이달로스 거리의 고아원', recruitMul: 1.5,
+    orphanBefore: 12, guardianLabel: Object.freeze({ relative: '친척', facility: '보호 시설', god: '신' }), orphanageOrario: '다이달로스 거리의 고아원', recruitMul: 1.5, entrustPct: 25,
     borrow: { id: 'b2_borrow', w: 25, cool: 3, cond: { cage: [18, 45], flags: ['b2_can_borrow'], max: { valis: 999 } }, text: '돈이 바닥났다. 부모에게 사정을 이야기해 볼까 하는 생각이 든다.', choices: [
         { label: '부모에게 돈을 빌린다', text: '부모는 잔소리를 하면서도 돈주머니를 건네주었다.', fx: { valis: 1500, flags: ['b2_borrowed'] } },
         { label: '스스로 버텨 본다', text: '도움을 청하지 않고 허리띠를 졸라매기로 했다.' }] },
@@ -3311,7 +3311,7 @@ function b2fInitHousehold() {   // 출생 직후(lineageSeed 확정 뒤) 한 번
     try {
         if (!b2fOn() || !S) return false;
         const tier = b2fPickTier(S.origin && S.origin.id);
-        S.household = { tier, debt: 0, debtSince: null, debtPenalized: false, inheritedFrom: [], pendingInherit: 0, guardian: null };
+        S.household = { tier, debt: 0, debtSince: null, debtPenalized: false, inheritedFrom: [], pendingInherit: 0, guardian: null, entrustTier: null, entrustBy: null, lostTier: null, legacy: null };
         if (B2F_GATES.household) say(`집안 형편: <b>${B2F_DATA.tierLabel[tier]}</b>`, 'result');
         b2fOrphanCheck();
         return true;
@@ -3329,7 +3329,7 @@ function b2fOrphanCheck() {   // OR-1 · OR-2 · OR-5
     const kin = (S.relations || []).some(r => r && r.isFamily === true && r.alive !== false && ['sibling', 'grandparent', 'relative'].includes(r.subType));
     const g = kin ? 'relative' : (b2fHash('guardian') % 2 === 0 ? 'facility' : 'god');
     S.household.guardian = g;
-    if (g !== 'god') S.household.tier = 'poor';
+    if (g !== 'god') { if (B2F_GATES.inheritance && S.household.tier !== 'poor' && !(b2fHash('entrust') % 100 < B2F_DATA.entrustPct)) S.household.lostTier = S.household.tier; if (B2F_GATES.inheritance && S.household.tier !== 'poor' && b2fHash('entrust') % 100 < B2F_DATA.entrustPct) { S.household.entrustTier = S.household.tier; S.household.entrustBy = g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : B2F_DATA.guardianLabel[g]; } S.household.tier = 'poor'; }   // 유산 위탁(루카 2026-12-09): 부모가 죽기 전 아이를 맡긴 보호자가 유산(원래 형편 기준)도 맡아 두었다가 18세에 물려준다. 확률은 게임 고유(시드 해시 25%, 루카 결정 카드 2026-12-09 '드물게')
     say(g === 'god' ? '부모를 잃은 아이를 어느 신이 거두어 홈에서 키우게 되었다. (입단은 아니다)' : `부모를 잃은 아이는 ${g === 'facility' && S.location && S.location.regionId === 'orario' ? B2F_DATA.orphanageOrario : B2F_DATA.guardianLabel[g]}의 보호 아래 자라게 되었다.`, 'result', S.age);
     return true;
 }
@@ -3343,15 +3343,15 @@ function b2fYearly() {   // 해마다 1번(가족 나이 진행 직후). 난수 
         for (const r of (S.relations || [])) {   // IN-1: 별세한 부모 몫 1회
             if (!r || r.isFamily !== true || r.subType !== 'parent' || r.alive !== false || H.inheritedFrom.includes(r.id)) continue;
             H.inheritedFrom.push(r.id);
-            let amt = B2F_DATA.inherit[H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.debt -= cut; if (!H.debt) H.debtSince = null;
+            let amt = B2F_DATA.inherit[H.entrustTier || H.tier] || 0; const cut = Math.min(amt, H.debt); amt -= cut; H.debt -= cut; if (!H.debt) { H.debtSince = null; H.debtPenalized = false; }
             if (adult) { S.valis += amt; if (amt || cut) say(`${r.name || '부모'}이(가) 남긴 것을 정리했다(${amt}발리스${cut ? `, 빌린 돈 ${cut}발리스를 갚음` : ''}).`, 'result', S.age); }
             else H.pendingInherit += amt;
         }
-        if (adult && H.pendingInherit) { S.valis += H.pendingInherit; say(`어른이 되어 부모가 남긴 ${H.pendingInherit}발리스를 받았다.`, 'result', S.age); H.pendingInherit = 0; }
+        if (adult && H.pendingInherit) { S.valis += H.pendingInherit; say(H.entrustTier ? `${H.entrustBy || '보호자'}이(가) 부모의 부탁으로 맡아 두었던 유산 ${H.pendingInherit}발리스를 어른이 된 당신에게 물려주었다.` : `어른이 되어 부모가 남긴 ${H.pendingInherit}발리스를 받았다.`, 'result', S.age); H.pendingInherit = 0; }
         if (H.debt > 0 && S.valis >= H.debt * B2F_DATA.borrowRepayMul) { S.valis -= H.debt; say(`부모에게 빌린 ${H.debt}발리스를 갚았다.`, 'result', S.age); H.debt = 0; H.debtSince = null; H.debtPenalized = false; }
         if (H.debt > 0 && !H.debtPenalized && H.debtSince != null && S.age - H.debtSince >= B2F_DATA.debtPenaltyYears) { H.debtPenalized = true; S.bond = Math.max(0, S.bond - B2F_DATA.debtPenaltyBond); say('빌린 돈을 오래 갚지 못해 부모와 서먹해졌다.', 'result bad', S.age); }
         const can = adult && H.tier !== 'poor' && !H.debt && b2fLivingParents().length > 0, has = S.flags.includes('b2_can_borrow');
-        if (can && !has) S.flags.push('b2_can_borrow'); else if (!can && has) S.flags.splice(S.flags.indexOf('b2_can_borrow'), 1);
+        b2fLegacyYearly(); if (can && !has) S.flags.push('b2_can_borrow'); else if (!can && has) S.flags.splice(S.flags.indexOf('b2_can_borrow'), 1);
     } catch (_) {}
 }
 function b2fGuardianWeight(e) {   // OR-3: 신이 거둔 아이(성인 전) → 입단 사건 ×1.5. 꺼지면 1
@@ -3394,5 +3394,101 @@ function b2FocusOnJobChange() {
     try {
         if (b2FocusUi !== 'auto' && !b2FocusAllowed().includes(b2FocusUi)) { b2FocusUi = 'auto'; b2FocusAge = null; }
         b2FocusRefresh();
+    } catch (_) {}
+}
+
+// ── B2 가족 #21 보강: 숨겨진 유산 발견(루카 결정 카드 2026-12-09 "유산 구현 + 재능·혈통 설계서") ──
+// 고아가 되어 형편이 '어려움'으로 바뀌고 유산 위탁(25%)도 없던 아이(H.lostTier = 원래 형편)에게, 18~30세 사이 부모의 옛 물건을 찾는 사건이 한 번 열린다.
+// 팔면 원래 형편 기준 발리스(넉넉 1,000 · 보통 500), 간직하면 인연 +2. 금액 · 나이 · 가중치는 게임 고유 규칙(원작 근거 없음).
+// 유산 · 고아 관문이 둘 다 켜질 때만 사건을 등록한다. 꺼지면 사건 · 상태 · 난수 모두 그대로(결과 불변). 사건 선택은 기존 추첨 그대로, 추가 난수 0.
+const B2F_LEGACY = Object.freeze({ ageMin: 18, ageMax: 30, value: Object.freeze({ rich: 1000, normal: 500 }),
+    event: { id: 'b2_hidden_legacy', w: 40, once: true, cond: { cage: [18, 30], flags: ['b2_legacy_ready'] }, text: '오래 묵혀 두었던 짐을 정리하다가, 부모가 남긴 낡은 상자를 발견했다. 안에는 어릴 적 기억 속의 물건들이 들어 있었다.', choices: [
+        { label: '값나가는 물건을 팔아 생활에 보탠다', text: '부모가 남긴 물건이 마지막으로 힘이 되어 주었다.', fx: { flags: ['b2_legacy_sell'] } },
+        { label: '팔지 않고 간직한다', text: '물건을 팔지 않고 곁에 두기로 했다. 부모를 떠올릴 때마다 마음이 조금 든든해졌다.', fx: { bond: 2, flags: ['b2_legacy_keep'] } }] } });
+let b2fLegacyApplied = false;   // S 밖
+(function applyB2FLegacy() {
+    if (b2fLegacyApplied || !(B2F_GATES.inheritance && B2F_GATES.orphan)) return; b2fLegacyApplied = true;
+    const D = p3n1Copy(B2F_LEGACY.event); if (EVENTS.some(x => x.id === D.id)) throw new Error('B2F: 사건 중복 ' + D.id);
+    EVENTS.push(D); EVENT_AREA[D.id] = ['surface'];
+})();
+function b2fLegacyYearly() {   // b2fYearly 안에서(유산 관문 켜짐) 해마다 1번. 난수 0
+    try {
+        if (!B2F_GATES.orphan || !S || !S.household) return;
+        const H = S.household, del = f => { const i = S.flags.indexOf(f); if (i >= 0) S.flags.splice(i, 1); };
+        if (S.flags.includes('b2_legacy_sell') || S.flags.includes('b2_legacy_keep')) {
+            const sold = S.flags.includes('b2_legacy_sell'); H.legacy = sold ? 'sold' : 'kept';
+            if (sold) { const v = B2F_LEGACY.value[H.lostTier] || 0; S.valis += v; say(`부모가 남긴 물건을 판 값으로 ${v}발리스를 얻었다.`, 'result', S.age); }
+            del('b2_legacy_sell'); del('b2_legacy_keep'); del('b2_legacy_ready'); return;
+        }
+        const open = !!H.lostTier && !H.legacy && S.age >= B2F_LEGACY.ageMin && S.age <= B2F_LEGACY.ageMax, has = S.flags.includes('b2_legacy_ready');
+        if (open && !has) S.flags.push('b2_legacy_ready'); else if (!open && has) del('b2_legacy_ready');
+    } catch (_) {}
+}
+
+// ── B2 숨겨진 재능 공개 시점 · 부모의 과거(설계 docs/f1d4a/D-B2_HIDDEN_r1.md §6 · §8, 루카 승인 2026-12-09 "재능·혈통 설계안 구현: 승인하고 실행") ──
+// reveal(A1, 화면 문구만): 재능을 출생 때 바로 보여 줄지(40%), 재능의 징후 나이(3~11세)에 처음 보여 줄지(60%)를 lineageSeed 해시로 정한다. 무재능은 출생 때 숨기고 징후 때 작은 줄로 알린다.
+//   S.talent · 성장 · 판정 · 난수는 그대로(S 에 새 필드 없음). 크로조 혈통(B2)은 넣지 않고(루카: 벨프는 선조 환생), 실제 재능 발현(A2)은 원작 근거(권 · 쪽) 뒤 r2.
+// parentPast(HD-2, 가족 상태 모델 S.household.parentPast): 출생 때 부모 한 명의 옛 직업(게임 직업 9종, '마법사'는 모험자의 수식)을 해시로 정하고, 6~16세에 회상 · 유품 사건으로 한 번 드러낸다. 효과는 기록 + 인연 +2(듣기)뿐, 능력치 불변.
+//   모험자 부모도 회상 문구만(던전 사건 노출 없음, 지역 surface). 비율 · 나이 · 인연 값은 모두 게임 고유 규칙(원작 근거 없음). 고대 영웅 사례(§9)는 분위기 참고(2차 자료 · 미확인)일 뿐 문구에 쓰지 않는다.
+// 두 관문 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 출생 문구 · 사건 · 상태 · 난수 모두 그대로.
+const B2H_GATES = { reveal: false, parentPast: false };
+const B2H_DATA = Object.freeze({
+    revealBirthPct: 40,
+    ppJobs: Object.freeze([['farmer', 20], ['merchant', 16], ['waitstaff', 12], ['blacksmith', 10], ['soldier', 10], ['adventurer', 10], ['healer', 8], ['guild_staff', 8], ['supporter', 6]]),
+    ppMagicPct: 30, ppAgeMin: 6, ppAgeMax: 16, ppBond: 2, ppTargetPct: 25,   // ppTargetPct: 부모가 있는 아이 중 부모의 과거를 알게 되는 비율(루카 2026-12-09 "한 25퍼로 해주세요" — 카드 '절반 정도'를 바로 정정, 시드 해시, 게임 고유)
+    ppPast: Object.freeze({ farmer: '넓은 밭을 일구던 농부', merchant: '제법 이름이 알려진 상인', waitstaff: '북적이는 주점에서 일하던 종업원', blacksmith: '대장간에서 망치를 잡던 대장장이', soldier: '나라를 지키던 병사', adventurer: '용맹한 모험자', adventurer_magic: '마법을 쓰던 모험자', healer: '다친 사람을 돌보던 치유사', guild_staff: '길드 창구에서 모험자들을 맞던 길드 직원', supporter: '모험자들의 짐을 지고 다니던 서포터' }),
+    event: { id: 'b2_parent_past', w: 30, once: true, cond: { cage: [6, 16], flags: ['b2_pp_ready'] }, text: '부모의 옛이야기', choices: [
+        { label: '그 시절 이야기를 더 알아본다', text: '부모의 젊은 날을 알게 되자, 늘 보던 얼굴이 조금 다르게 보였다.', fx: { bond: 2, flags: ['b2_pp_heard'] } },
+        { label: '마음속에만 담아 둔다', text: '들은 이야기를 마음 한구석에 조용히 넣어 두었다.', fx: { flags: ['b2_pp_passed'] } }] } });
+let b2hApplied = false;   // S 밖
+function b2hHash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['b2h', tag, S.lineageSeed])) >>> 0; }
+function b2hRevealAtBirth() { return !!(S && S.talent && S.talent.id !== 'none' && b2hHash('reveal') % 100 < B2H_DATA.revealBirthPct); }
+function b2hBirthTalent(talent) {   // 출생 줄의 재능 부분. 관문 꺼짐 = 원래 문자열 그대로
+    if (!B2H_GATES.reveal) return `<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`;
+    return '';   // 켜짐: lineageSeed 확정 뒤 b2hInit 이 따로 한 줄
+}
+function b2hPPText() {   // 사건 본문(표시 때 계산). 상태를 바꾸지 않는다
+    try {
+        const P = S && S.household && S.household.parentPast; if (!P) return '어린 시절, 부모의 옛이야기를 알게 되었다.';
+        const r = (S.relations || []).find(x => x && x.id === P.parentId), past = B2H_DATA.ppPast[P.magic ? 'adventurer_magic' : P.job];
+        const lead = r && r.alive !== false ? `${P.parent}${josa(P.parent, '이가')} 문득 젊은 시절 이야기를 꺼냈다.` : `${P.parent}${josa(P.parent, '이가')} 남긴 물건 속에서 오래된 흔적을 발견했다.`;
+        return `${lead} ${P.parent}${josa(P.parent, '은는')} 한때 ${past}였다고 한다.`;
+    } catch (_) { return '어린 시절, 부모의 옛이야기를 알게 되었다.'; }
+}
+(function applyB2HGates() {
+    if (b2hApplied) return; b2hApplied = true;
+    for (const k of Object.keys(B2H_GATES)) if (!['reveal', 'parentPast'].includes(k) || typeof B2H_GATES[k] !== 'boolean') throw new Error('B2H: 관문 키 · 값 오류 ' + k);
+    if (!B2H_GATES.parentPast) return;
+    const D = p3n1Copy(B2H_DATA.event); if (EVENTS.some(x => x.id === D.id)) throw new Error('B2H: 사건 중복 ' + D.id);
+    Object.defineProperty(D, 'text', { get: b2hPPText, enumerable: true, configurable: true });
+    EVENTS.push(D); EVENT_AREA[D.id] = ['surface'];
+})();
+function b2hInit() {   // 출생 직후(lineageSeed · S.household 확정 뒤) 한 번. 난수 0
+    try {
+        if (!S) return false;
+        if (B2H_GATES.reveal && S.talent) say(b2hRevealAtBirth() ? `타고난 재능: <b>${S.talent.label}</b> — ${S.talent.desc}` : '타고난 재능: <b>아직 드러나지 않았다</b>', 'result', 0);
+        if (B2H_GATES.parentPast && S.household && !S.household.parentPast) {
+            const ps = b2fLivingParents(); if (!ps.length || !(b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct)) return true;
+            const p = ps[b2hHash('pp_parent') % ps.length], W = B2H_DATA.ppJobs, sum = W.reduce((a, x) => a + x[1], 0);
+            let r = b2hHash('pp_job') % sum, job = W[0][0]; for (const [k, w] of W) { if (r < w) { job = k; break; } r -= w; }
+            S.household.parentPast = { parentId: p.id, parent: p.name || '부모', job, magic: job === 'adventurer' && b2hHash('pp_magic') % 100 < B2H_DATA.ppMagicPct, revealedAt: null };
+            if (!S.flags.includes('b2_pp_ready')) S.flags.push('b2_pp_ready');
+        }
+        return true;
+    } catch (_) { return false; }
+}
+function b2hRevealAfterSign() {   // 재능의 징후 줄을 남긴 직후. 출생 때 숨긴 재능만 공개
+    try {
+        if (!B2H_GATES.reveal || !S || !S.talent || b2hRevealAtBirth()) return false;
+        say(S.talent.id === 'none' ? '<small>(타고난 재능: 무재능)</small>' : `이 무렵 타고난 재능이 처음 드러났다: <b>${S.talent.label}</b> — ${S.talent.desc}`, 'trait', S.age);
+        return true;
+    } catch (_) { return false; }
+}
+function b2hYearly() {   // 해마다 1번(b2fYearly 직후, 나이 +1 진행 뒤). 표지 정리만, 난수 0. revealedAt = 사건이 화면에 표시된(선택한) 나이 = 처리하는 해의 나이 − 1(ChatGPT B2H 1차 보완 2026-12-09: 이전엔 처리 나이를 저장해 표시 나이보다 1 컸음)
+    try {
+        if (!B2H_GATES.parentPast || !S || !S.household || !S.household.parentPast) return;
+        const P = S.household.parentPast, del = f => { const i = S.flags.indexOf(f); if (i >= 0) S.flags.splice(i, 1); };
+        if (S.flags.includes('b2_pp_heard') || S.flags.includes('b2_pp_passed')) { if (P.revealedAt == null) P.revealedAt = S.age - 1; del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return; }
+        if (S.age > B2H_DATA.ppAgeMax || P.revealedAt != null) del('b2_pp_ready');
     } catch (_) {}
 }

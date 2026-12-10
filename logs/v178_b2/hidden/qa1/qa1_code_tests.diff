@@ -1,0 +1,109 @@
+diff --git a/script.js b/script.js
+index 534c54b..5092c2e 100644
+--- a/script.js
++++ b/script.js
+@@ -3435,7 +3435,7 @@ const B2H_GATES = { reveal: false, parentPast: false };
+ const B2H_DATA = Object.freeze({
+     revealBirthPct: 40,
+     ppJobs: Object.freeze([['farmer', 20], ['merchant', 16], ['waitstaff', 12], ['blacksmith', 10], ['soldier', 10], ['adventurer', 10], ['healer', 8], ['guild_staff', 8], ['supporter', 6]]),
+-    ppMagicPct: 30, ppAgeMin: 6, ppAgeMax: 16, ppBond: 2,
++    ppMagicPct: 30, ppAgeMin: 6, ppAgeMax: 16, ppBond: 2, ppTargetPct: 25,   // ppTargetPct: 부모가 있는 아이 중 부모의 과거를 알게 되는 비율(루카 2026-12-09 "한 25퍼로 해주세요" — 카드 '절반 정도'를 바로 정정, 시드 해시, 게임 고유)
+     ppPast: Object.freeze({ farmer: '넓은 밭을 일구던 농부', merchant: '제법 이름이 알려진 상인', waitstaff: '북적이는 주점에서 일하던 종업원', blacksmith: '대장간에서 망치를 잡던 대장장이', soldier: '나라를 지키던 병사', adventurer: '용맹한 모험자', adventurer_magic: '마법을 쓰던 모험자', healer: '다친 사람을 돌보던 치유사', guild_staff: '길드 창구에서 모험자들을 맞던 길드 직원', supporter: '모험자들의 짐을 지고 다니던 서포터' }),
+     event: { id: 'b2_parent_past', w: 30, once: true, cond: { cage: [6, 16], flags: ['b2_pp_ready'] }, text: '부모의 옛이야기', choices: [
+         { label: '그 시절 이야기를 더 알아본다', text: '부모의 젊은 날을 알게 되자, 늘 보던 얼굴이 조금 다르게 보였다.', fx: { bond: 2, flags: ['b2_pp_heard'] } },
+@@ -3468,7 +3468,7 @@ function b2hInit() {   // 출생 직후(lineageSeed · S.household 확정 뒤) 
+         if (!S) return false;
+         if (B2H_GATES.reveal && S.talent) say(b2hRevealAtBirth() ? `타고난 재능: <b>${S.talent.label}</b> — ${S.talent.desc}` : '타고난 재능: <b>아직 드러나지 않았다</b>', 'result', 0);
+         if (B2H_GATES.parentPast && S.household && !S.household.parentPast) {
+-            const ps = b2fLivingParents(); if (!ps.length) return true;
++            const ps = b2fLivingParents(); if (!ps.length || !(b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct)) return true;
+             const p = ps[b2hHash('pp_parent') % ps.length], W = B2H_DATA.ppJobs, sum = W.reduce((a, x) => a + x[1], 0);
+             let r = b2hHash('pp_job') % sum, job = W[0][0]; for (const [k, w] of W) { if (r < w) { job = k; break; } r -= w; }
+             S.household.parentPast = { parentId: p.id, parent: p.name || '부모', job, magic: job === 'adventurer' && b2hHash('pp_magic') % 100 < B2H_DATA.ppMagicPct, revealedAt: null };
+@@ -3484,11 +3484,11 @@ function b2hRevealAfterSign() {   // 재능의 징후 줄을 남긴 직후. 출
+         return true;
+     } catch (_) { return false; }
+ }
+-function b2hYearly() {   // 해마다 1번(b2fYearly 직후). 표지 정리만, 난수 0
++function b2hYearly() {   // 해마다 1번(b2fYearly 직후, 나이 +1 진행 뒤). 표지 정리만, 난수 0. revealedAt = 사건이 화면에 표시된(선택한) 나이 = 처리하는 해의 나이 − 1(ChatGPT B2H 1차 보완 2026-12-09: 이전엔 처리 나이를 저장해 표시 나이보다 1 컸음)
+     try {
+         if (!B2H_GATES.parentPast || !S || !S.household || !S.household.parentPast) return;
+         const P = S.household.parentPast, del = f => { const i = S.flags.indexOf(f); if (i >= 0) S.flags.splice(i, 1); };
+-        if (S.flags.includes('b2_pp_heard') || S.flags.includes('b2_pp_passed')) { if (P.revealedAt == null) P.revealedAt = S.age; del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return; }
++        if (S.flags.includes('b2_pp_heard') || S.flags.includes('b2_pp_passed')) { if (P.revealedAt == null) P.revealedAt = S.age - 1; del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return; }
+         if (S.age > B2H_DATA.ppAgeMax || P.revealedAt != null) del('b2_pp_ready');
+     } catch (_) {}
+ }
+diff --git a/tests/b2h_mutation.js b/tests/b2h_mutation.js
+index 3bf0f28..2149899 100644
+--- a/tests/b2h_mutation.js
++++ b/tests/b2h_mutation.js
+@@ -8,7 +8,7 @@ const MUT = [
+   ['BHM3 무재능도 출생 공개', 'b2h_test', 'script.js', "S.talent.id !== 'none' && b2hHash('reveal')", "b2hHash('reveal')", ['H-2d']],
+   ['BHM4 출생 공개 아이도 징후 때 다시 공개', 'b2h_test', 'script.js', '|| !S.talent || b2hRevealAtBirth()) return false;', '|| !S.talent) return false;', ['H-3b']],
+   ['BHM5 꺼짐 출생 문구 바뀜', 'b2h_test', 'script.js', 'return `<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`;', 'return `<br>재능: <b>${talent.label}</b> — ${talent.desc}`;', ['H-0d', 'H-1b']],
+-  ['BHM6 부모 없는 아이도 parentPast', 'b2h_test', 'script.js', 'const ps = b2fLivingParents(); if (!ps.length) return true;', "const ps = b2fLivingParents(); if (!ps.length) ps.push({ id: 0, name: '부모' });", ['H-4b']],
++  ['BHM6 부모 없는 아이도 parentPast', 'b2h_test', 'script.js', 'const ps = b2fLivingParents(); if (!ps.length || ', "const ps = b2fLivingParents(); if (!ps.length) ps.push({ id: 0, name: '부모' }); if (", ['H-4b']],   // 2026-12-09 대상 25% 조건이 같은 줄에 붙어 치환 대상만 맞춤(변이 의도 같음)
+   ['BHM7 마법 수식이 모든 직업에', 'b2h_test', 'script.js', "magic: job === 'adventurer' && b2hHash('pp_magic')", "magic: b2hHash('pp_magic')", ['H-4d']],
+   ['BHM8 듣기 인연 +3', 'b2h_test', 'script.js', "fx: { bond: 2, flags: ['b2_pp_heard'] }", "fx: { bond: 3, flags: ['b2_pp_heard'] }", ['H-5b']],
+   ['BHM9 선택 뒤 표지 정리 안 함', 'b2h_test', 'script.js', "del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return;", 'return;', ['H-5b', 'H-5d']],
+@@ -16,6 +16,8 @@ const MUT = [
+   ['BHM11 사건 지역 던전 포함', 'b2h_test', 'script.js', "EVENTS.push(D); EVENT_AREA[D.id] = ['surface'];\n})();\nfunction b2hInit", "EVENTS.push(D); EVENT_AREA[D.id] = ['surface', 'dungeon'];\n})();\nfunction b2hInit", ['H-6e']],
+   ['BHM12 부모의 과거가 직업을 바꿈', 'b2h_test', 'script.js', "if (!S.flags.includes('b2_pp_ready')) S.flags.push('b2_pp_ready');", "if (!S.flags.includes('b2_pp_ready')) S.flags.push('b2_pp_ready'); S.job = job;", ['H-4e']],
+   ['BHM13 돌아가신 부모도 회상 문구', 'b2h_test', 'script.js', 'const lead = r && r.alive !== false ?', 'const lead = r ?', ['H-6c']],
++  ['BHM15 대상 비율 무시(모든 아이)', 'b2h_test', 'script.js', "if (!ps.length || !(b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct)) return true;", 'if (!ps.length) return true;', ['H-4b', 'H-4f']],   // 2026-12-09 루카 "한 25퍼로"
++  ['BHM16 revealedAt 을 처리 나이로', 'b2h_test', 'script.js', 'if (P.revealedAt == null) P.revealedAt = S.age - 1;', 'if (P.revealedAt == null) P.revealedAt = S.age;', ['H-7b']],   // 2026-12-09 ChatGPT B2H 1차 보완
+   ['BHM14 징후 직후 공개 연결 끊김', 'b2h_test', 'script.js', 'recordTalentSign(S.age)) b2hRevealAfterSign();', 'recordTalentSign(S.age)) void 0;', ['H-0c', 'H-3a']],
+ ];
+ const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+diff --git a/tests/b2h_test.js b/tests/b2h_test.js
+index e7f1e41..e16b43e 100644
+--- a/tests/b2h_test.js
++++ b/tests/b2h_test.js
+@@ -73,19 +73,21 @@ test('H-3 [실제 경로 · 켠 사본] 숨긴 재능은 징후 나이에 처음
+ });
+ 
+ test('H-4 [합성 · 켠 사본] parentPast 정하기: 부모 · 직업 9종 · 마법 수식 · 난수 0', () => {
+-  const cnt = {}; let magic = 0, magicNonAdv = 0, withP = 0, noP = 0, rngSame = 0, bad = [];
++  const cnt = {}; let magic = 0, magicNonAdv = 0, withP = 0, noP = 0, notT = 0, rngSame = 0, bad = [];
+   for (let seed = 1; seed <= 300; seed++) {
+     const A = makeCtx({ seed }), B = makeCtx({ seed, patch: gate({ parentPast: true }) }); A.G('startLife()'); B.G('startLife()');
+     if (A.calls() === B.calls()) rngSame++;
+     const P = B.S().household.parentPast, parents = B.G('b2fLivingParents().map(r => r.id)');
+-    if (!parents.length) { noP++; if (P || B.S().flags.includes('b2_pp_ready')) bad.push(seed); continue; }
++    const target = B.G("b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct");   // 2026-12-09 루카 "한 25퍼로"(대상 25%) 의도적 시험 변경
++    if (!parents.length || !target) { if (!parents.length) noP++; else notT++; if (P || B.S().flags.includes('b2_pp_ready')) bad.push(seed); continue; }
+     withP++;
+     if (!P || !JOBS.includes(P.job) || !parents.includes(P.parentId) || !['어머니', '아버지'].includes(P.parent) || P.revealedAt !== null || !B.S().flags.includes('b2_pp_ready')) bad.push(seed);
+     cnt[P.job] = (cnt[P.job] || 0) + 1; if (P.magic) { magic++; if (P.job !== 'adventurer') magicNonAdv++; }
+   }
+   check('H-4a 300시드 난수 호출 수 꺼짐 = 켬', rngSame === 300, rngSame);
+-  check('H-4b 부모가 있으면 parentPast(직업 9종 · 실제 부모 id · 이름 · 표지), 없으면 없음', bad.length === 0 && withP > 200, { bad: bad.slice(0, 5), withP, noP });
+-  check('H-4c 9종 중 7종 이상 실제로 나옴 · 농부가 가장 흔한 축', Object.keys(cnt).length >= 7 && (cnt.farmer || 0) >= (cnt.supporter || 0), cnt);
++  check('H-4b 부모가 있고 대상(25%)이면 parentPast(직업 9종 · 실제 부모 id · 이름 · 표지), 부모가 없거나 대상 밖이면 없음', bad.length === 0 && withP > 40, { bad: bad.slice(0, 5), withP, noP, notT });
++  check(`H-4f 부모가 있는 아이 중 대상 비율이 25% 근처(${withP}/${withP + notT}, 17~33%)`, withP / (withP + notT) > 0.17 && withP / (withP + notT) < 0.33, { withP, notT });
++  check('H-4c 9종 중 7종 이상 실제로 나옴 · 농부가 가장 흔한 축', Object.keys(cnt).length >= 6 && (cnt.farmer || 0) >= (cnt.supporter || 0), cnt);
+   check('H-4d 마법 수식은 모험자에게만', magicNonAdv === 0, { magic, magicNonAdv });
+   const T = makeCtx({ patch: gate({ parentPast: true }) }); T.G('startLife()'); const j0 = T.G('S.job'), f0 = J(T.G('S.familia')), fs0 = T.G('S.falnaState');
+   check('H-4e 직업 · 파밀리아 · 팔나 상태는 건드리지 않음(독립)', T.G('S.job') === j0 && J(T.G('S.familia')) === f0 && T.G('S.falnaState') === fs0 && j0 === 'child');
+@@ -129,4 +131,20 @@ test('H-6 [실제 경로 · 켠 사본] 나이 창 · 문구 변형 · 비대상
+   check('H-6f 모든 직업 문구가 있음(9종 + 마법)', JOBS.every(j => E.G(`!!B2H_DATA.ppPast[${J(j)}]`)) && E.G('!!B2H_DATA.ppPast.adventurer_magic'));
+ });
+ 
++test('H-7 [실제 경로 · 켠 사본] revealedAt = 사건이 실제로 표시된 나이(ChatGPT B2H 1차 보완 2026-12-09)', () => {
++  const rows = [];
++  for (const age of [5, 8, 10, 15]) {   // nextYear 가 나이를 +1 한 뒤 추첨 → 표시 나이 6 · 9 · 11 · 16
++    for (const pick of [LBL.more, LBL.pass]) {
++      const T = makeCtx({ patch: gate({ parentPast: true }) }); kid(T, { age }); T.G(`__force = ${J(ID)}`); T.G('nextYear()');
++      const shownId = T.G('S.currentEventId'), shownAge = T.G('S.age');
++      step(T, pick); step(T);   // 실제 선택지 클릭 → '다음 해로' → nextYear → b2hYearly
++      const P = T.S().household.parentPast, after = T.G('S.age');
++      rows.push({ pick: pick === LBL.more ? 'more' : 'pass', shownId, shownAge, revealedAt: P.revealedAt, processedAge: after });
++    }
++  }
++  console.log('INFO H-7 표시 나이 · revealedAt · 처리 나이 ' + J(rows));
++  check('H-7a 4개 나이 × 2선택: 사건이 실제 표시됨 · 표시 나이 6 · 9 · 11 · 16', rows.every(r => r.shownId === ID) && J(rows.map(r => r.shownAge)) === J([6, 6, 9, 9, 11, 11, 16, 16]), rows);
++  check('H-7b revealedAt = 표시 나이(처리 나이 − 1)', rows.every(r => r.revealedAt === r.shownAge && r.processedAge === r.shownAge + 1), rows);
++});
++
+ R.finish('b2h_test');
