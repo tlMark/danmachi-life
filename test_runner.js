@@ -1283,7 +1283,7 @@ let context;
 try {
     context = vm.createContext(sandbox);
     const script = new vm.Script(source + '\n' + integrationScript, { filename: 'danmachi-integration-test.js' });
-    script.runInContext(context, { timeout: 10 * 60 * 1000 });
+    script.runInContext(context, { timeout: 30 * 60 * 1000 });   // 2026-12-11 10분 → 30분: W3 · B4 · B2M 활성화로 한 실행이 약 19% 길어져 CI p1_verify 병렬 부하에서 10분 제한에 걸림(실패 단계 로그 "Script execution timed out after 600000ms"). 결과 · 난수에는 영향 없음
 } catch (error) {
     console.error('테스트 러너 자체 실행 오류:', error && error.stack || error);
     process.exitCode = 1;
