@@ -179,7 +179,7 @@ ChatGPT W3/B4 r3 1차 통과 · B2M(A2) 1차 통과 뒤 W3 3개 · B4 3개 · B2
 ### 9.1 바뀐 것(b148962)
 - script.js 관문 줄 3개: `B2M_GATES = { awaken: true }` · `W3_GATES` 3개 true · `B4_GATES` 3개 true.
 - **게임 코드 변경 1건(활성화 때 발견, 공개)**: `w3_magic_stone`(마석 환전, 지상 사건)의 cond 에 `dungeonReach: true` 가 있었다. P4 계약은 "dungeonReach 는 던전 지역 사건에만" 이다. 관문이 켜지자 p4_test FA-T2d 와 engine_p2_test EN-12c 가 이를 검출했다(관문 꺼진 r1~r3 에서는 사건이 EVENTS 에 없어 검출되지 않았다). 고친 조건: `{ canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'], locationIn: ['orario'] }`. 환전소는 오라리오 길드 시설이므로 오라리오 조건을 넣었다. 새 시험 W-2i(지상 W3/B4 사건 중 dungeonReach 0 · 마석 환전 = 오라리오 + canEnterDungeon) · 변이 WBM32(dungeonReach 되살리면 W-2i 실패).
-  - 영향: r3 CI measure (w3b4) 는 고치기 전 조건이라 이 기준선의 48k 와 lifeDigest 가 같지 않다. 새 CI 의 measure (w3b4) 변형(= 디스크 구성)이 깨끗한 사본과 같아야 한다.
+  - 영향: **결과 불변**. 새 기준선 48k lifeDigest 16구성이 r3 CI(48771420227) measure (w3b4) B 열(고치기 전 조건)과 16/16 같다(act/base/w_r3B_vs_new.txt). 사유: `dungeonReach(e) = reachO1() || reachSecret(e)` 에서 reachO1 은 현재 위치가 오라리오인지이고, reachSecret 은 비밀 경로 대상 사건 id 만 보므로(마석 환전은 대상 아님) `locationIn: ['orario']` 와 후보 조건이 같다. 그래서 §7 · §8 의 r2 · r3 켠 사본 측정 수치가 활성화 결과 그대로다.
 - 끈 사본 도구 `tests/lib_w3b4_gates.js`(W3B4_OFF: 7개 false). 기존 비교 시험(a34_text · n3a · n3b · feat_p5 FD-6)은 P3N1_OFF 에 W3B4_OFF 를 이어 붙여 활성화 전 구성과 대조한다.
 - long-run-extra.sh: w3 · b4x · w3b4 · b2m 변형만 각자 값, 지정하지 않은 관문과 나머지 변형은 셋 다 끔(활성화 전 측정과 같은 구성).
 
