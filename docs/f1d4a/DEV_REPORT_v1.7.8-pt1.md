@@ -1,7 +1,7 @@
 # DEV_REPORT v1.7.8-pt1 — 웹 플레이 피드백 결과 불변 화면 기능
 
 - 작성 · 실행: Claude(작성자 실행, 독립 검수 아님). ChatGPT 1차: 미요청(이 보고서로 요청). Codex: 미요청.
-- 기준: main de37e51(기준선 logs/baseline_main_a29b041). 작업 브랜치 claude/project-thread-2z4gxa. 구현 커밋 4dc5edf, 문서 4676bd8.
+- 기준: main de37e51(기준선 logs/baseline_main_a29b041). 작업 브랜치 claude/project-thread-2z4gxa. 커밋 4dc5edf(화면 기능) · 4676bd8(팔나 I0 설계) · 8843ce4 · 9adbd0b(시험 반영) · 8821163(팔나 I0 안 B 관문 꺼짐 · 의견 설문) · 이 보고서 커밋.
 - 계기: 2026-12-11 루카가 GitHub Pages(tlmark.github.io, 배포 sha de37e51 — deployments API 로 확인)에서 직접 플레이한 피드백.
 
 ## 1. 변경 요약
@@ -12,6 +12,8 @@
 | 도움말 툴팁 | 시드 · 성찰 지점 보기 · 무거운 장면 요약 · 시간 흐름 · 자동 결정 옆 `?`(마우스 올림 · 키보드 초점 · 모바일 탭) | 없음 |
 | 시간 막대 · 시간 흐름 | 진행 화면 위 고정 막대: 나이(체감 나이) · 진행 막대 · ▶ 시간 흐르게 · 속도 · 일시정지. 시간 흐름을 켜면 '다음 해로'를 `1500ms × 속도 배율` 뒤 저절로 누름. 선택지 · 성찰 카드 · 후속 선택에서는 기다림. 기본 꺼짐(이전 동작과 같음), 켬 상태는 localStorage `danmachi.timeFlow` | 없음(사람이 누르는 것과 같은 클릭 경로) |
 | 성찰 카드 보조 정보 | '이 아이에 대해 더 보기': 타고난 재능(공개 전이면 '아직 드러나지 않았다') · 꿈 · 능력치(팔나 뒤) · 인연/발리스 · 곁에 있는 사람 · 최근 있었던 일 3개(0세 출생 줄 제외). 질문별 예시 답(누르면 입력 칸만 채움) | 없음(읽기 전용, 저장은 기존 '적어 두기'만) |
+| 팔나 I0 안 B(관문 꺼짐) | 루카 결정 카드 2026-12-11. `FALNA_I0_GATES.atGrant = false`. 켜면 최초 수여 때 능력치 I0 · 잠재력 × 2.5 를 숨은 기반으로. 상세 · 48k 측정은 D-FALNA_I0_r1 §6 · §7 | 꺼짐 = 없음(켜면 결과 변경, 활성화는 별도 승인) |
+| 의견 · 오류 설문 | 루카 결정 카드 2026-12-11(구글 설문지). 끝 화면 '의견 · 오류 남기기' → 사이트 안 iframe(누를 때만), 새 창 링크. 시드 · 생애 요약 미리 채움, 이름 · 성찰 글 제외, docs.google.com/forms 주소만 허용. `PT_FEEDBACK.url` 비어 있으면 그리지 않음(루카 설문지 링크 대기) | 없음 |
 | 대장장이 사건 문구 | `blacksmith_forge` 화면 문구: 발전 어빌리티 단야가 없으면 '대장간에서 갈고닦은 솜씨로 직접 무기를 벼려냈다.' 사건 데이터 · id · 선택지 · 효과 불변 | 없음(lifeDigest 는 사건 id 만 씀) |
 
 원인 기록: 속도 선택은 자동 결정 타이머에만 걸려 있었음 · 'Lv.1 단야'는 사건 문구가 직업만 보고 나온 것(실제 단야 습득은 Lv.2, 해당 생애 56세) · 팔나 직후 능력치는 `carryPotential` → 별도 설계 D-FALNA_I0_r1(게이트, 코드 불변).
@@ -24,16 +26,22 @@
 |---|---|---|
 | 문법(`node --check` 전체) | 통과 | 로컬 |
 | 3,000생애 시드 20261104 · 777 | 완주 3000 · 불변식 통과 · 출력이 기준선 a29b041 의 tr_*.log 와 줄 단위 동일(lifeDigest 4080521218 / 4031452768) | logs/pt1/falna_i0_measure/tr_*.log |
-| 48k(CI run 48778998560, run48k) | 기준선 a29b041 와 32/32 같음, 하위 실행 16/16 exit 0 | CI 작업 로그 |
+| 48k(CI run48k) | 4dc5edf · 8821163 두 번 모두 기준선 a29b041 와 32/32 같음, 하위 실행 16/16 exit 0 | CI 작업 로그 |
+| 관문 끔 3,000생애(8821163, 로컬) | 2시드 출력 = 기준선 기록 | /tmp 로그(보고 본문) |
+| 팔나 I0 켠 사본 48k(CI 측정 falnai0) | D-FALNA_I0_r1 §7 | logs/pt1/ci/measure_falnai0_*.log |
 | p1_verify(CI p1verify) | §2.1 | CI 작업 로그 |
-| 새 Chromium 시험 pt1_web_feedback_browser_test | file:// 18/18 · inline 18/18 | logs/pt1/browser/ |
+| 새 Chromium 시험 pt1_web_feedback_browser_test | 8821163: file:// 23/23 · inline 23/23(로컬). CI p1_verify 69 · 70 성공 | logs/pt1/browser/ |
 | 관련 기존 시험(로컬) | b1a_life 56/56 · b1a_speed 27/27 · b1a_hint 27/27 · b1b_seed 20/20 · b1b_heavy 32/32 · b2_reflect 23/23 · n4b_browser 10/10 · b2_reflect_browser 4/4 · b1a_browser 17/17 · b1b_browser 17/17(모두 file://) | 로컬 |
 | Windows(CI windows-verify 48779057332) | §2.1 | CI |
 | lifeDigest 10/10 | p1_verify 04 · 06 계열에 포함(§2.1) | CI |
 
 ### 2.1 CI p1_verify · Windows
 
-(CI 완료 뒤 기입)
+- 1회차(4dc5edf, run 48778998560): p1_verify 신규 실패 3개 — 10_w2_luck_test(파일 끝 PT-1 주석의 'Math.random' 낱말, W2-1b), 19l_b1a_life_mutation(M9 치환 대상 줄 이동), 30_rng_sites_test(줄 번호 +1~+3). Windows 2구성 모두 앞의 두 시험(rng_sites · w2_luck) 실패. → 8843ce4 · 9adbd0b 수정(시험 기대 줄 · 치환 대상만, 의도적 시험 변경, 새 난수 0).
+- 최종(8821163, run 48797528084, Linux ubuntu-24.04 · Node 22.23.4): p1_verify 명령 자체는 역사적 비교 28건으로 exit 1, 실패 목록 기준선 a29b041 과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 164 = 162 + 69 · 70). lifeDigest 10/10 은 04 · 06 계열에 포함되어 기준선과 같음.
+- Windows(run 48797583165, Windows Server 2025 · Chrome for Testing 153.0.8010.12): verify(true) 131/131 · verify(false) 131/131 exit 0. Windows 시험 목록에는 pt1 시험이 없음(미등록 — Windows 에서 pt1 미실행).
+- 측정 15변형 모두 성공(falnai0 포함).
+- 원시 로그: logs/pt1/ci/(p1verify_job150026555953.log · win_true/false_8821163.log · measure_*).
 
 ## 3. 시험 설계 메모
 
