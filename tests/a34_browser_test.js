@@ -28,9 +28,14 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   await page.evaluate(() => { document.getElementById('auto').checked = false; });   // 자동 진행 끔(표시 확인만)
 
   // [합성] A4: 재능 목록을 무재능 1개로 잠시 바꿔 startLife 를 부르고 되돌린다 → 출생 기록 줄
-  const birth = await page.evaluate(() => { const keep = gachaData.talents; gachaData.talents = [keep.find(t => t.id === 'none')]; try { startLife(); } finally { gachaData.talents = keep; }
-    return { log: document.getElementById('log').innerText, talent: S.talent && S.talent.id, screen: document.getElementById('screen-play').classList.contains('active') }; });
-  check('A34-B1 [합성] 출생 줄에 무재능 새 설명 표시(A4 가)', birth.screen && birth.log.includes('타고난 재능: 무재능 — ' + NEW.none), birth.log.slice(0, 300));
+  // 의도적 변경(2026-12-10 B2H 재능 공개 활성화, 루카 승인): 켜진 상태에서 무재능은 출생 때 '아직 드러나지 않았다'로 숨긴다(설계 D-B2_HIDDEN_r1 §6, 보고서 DEV_REPORT_v1.7.8-b2h §7.7).
+  //   그래서 A4 설명 표시는 B2H_GATES.reveal 을 이 페이지에서만 잠시 false 로 둔 상태(끈 상태 = 이전 화면)에서 확인하고(A34-B1), 켠 상태 화면은 A34-B1h 로 따로 본다. 게임 파일은 바꾸지 않는다.
+  const birth = await page.evaluate(() => { const keep = gachaData.talents, keepR = B2H_GATES.reveal; gachaData.talents = [keep.find(t => t.id === 'none')]; B2H_GATES.reveal = false; try { startLife(); } finally { gachaData.talents = keep; B2H_GATES.reveal = keepR; }
+    return { log: document.getElementById('log').innerText, talent: S.talent && S.talent.id, screen: document.getElementById('screen-play').classList.contains('active'), revealBack: B2H_GATES.reveal }; });
+  check('A34-B1 [합성 · 재능 공개 잠시 끔] 출생 줄에 무재능 새 설명 표시(A4 가)', birth.screen && birth.revealBack === true && birth.log.includes('타고난 재능: 무재능 — ' + NEW.none), birth.log.slice(0, 300));
+  const birthH = await page.evaluate(() => { const keep = gachaData.talents; gachaData.talents = [keep.find(t => t.id === 'none')]; try { startLife(); } finally { gachaData.talents = keep; }
+    return { log: document.getElementById('log').innerText, reveal: B2H_GATES.reveal }; });
+  check('A34-B1h [합성 · 켠 상태] 무재능은 출생 때 숨김(B2H 재능 공개)', birthH.reveal === true && birthH.log.includes('타고난 재능: 아직 드러나지 않았다') && !birthH.log.includes('타고난 재능: 무재능 — '), birthH.log.slice(0, 300));
 
   // [합성] N3C: dive1 을 showEvent 로 직접 표시 → 사건 줄
   const d1 = await page.evaluate(() => { document.getElementById('choices').innerHTML = ''; const r = showEvent(EVENTS.find(e => e.id === 'dive1'));

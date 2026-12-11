@@ -61,6 +61,9 @@ B2FFROM=$(grep -o 'const B2F_GATES = {[^}]*};' "$COPY/script.js"); B2FTO=${B2F:-
 [ "$B2FFROM" = "$B2FTO" ] || node -e "$PATCH" "$COPY/script.js" "$B2FFROM" "$B2FTO" || exit 3
 # 2026-12-09 B2H 재능 공개 · 부모의 과거: 디스크 기본값은 꺼짐. b2h · b2hr 변형만 켠다(다른 변형은 디스크 값 그대로). 현재 줄을 읽어 치환한다.
 if [ -n "${B2H:-}" ]; then B2HFROM=$(grep -o 'const B2H_GATES = {[^}]*};' "$COPY/script.js"); [ "$B2HFROM" = "$B2H" ] || node -e "$PATCH" "$COPY/script.js" "$B2HFROM" "$B2H" || exit 3; fi
+# 2026-12-10 B2H 활성화 뒤(루카 승인): 디스크 기본값은 2개 켬. b2h · b2hr 는 위에서 각자 값, 나머지 변형은 B2H 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
+B2HFROM=$(grep -o 'const B2H_GATES = {[^}]*};' "$COPY/script.js"); B2HTO=${B2H:-'const B2H_GATES = { reveal: false, parentPast: false };'}
+[ "$B2HFROM" = "$B2HTO" ] || node -e "$PATCH" "$COPY/script.js" "$B2HFROM" "$B2HTO" || exit 3
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")"; echo "b2h: $(grep -n 'const B2H_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다

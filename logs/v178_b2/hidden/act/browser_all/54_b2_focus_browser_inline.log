@@ -1,0 +1,23 @@
+ENV  chromium=158.0.8127.88 node=v22.23.5 os=Linux 6.18.44-fc-v1478 load=inline copy=/tmp/b2focus-P4V5S8
+PASS  B2FB-0 [inline] 켠 사본: 초점 관문만 켜짐
+PASS  B2FB-1 [실제 화면 + 합성 상태 · inline] 초점 선택 상자 보임 · 비모험자 선택지 5개(자동 · 수련 · 일 · 가족 · 휴식) · 기본 자동
+PASS  B2FB-2 [실제 화면 조작 · inline] 선택을 바꾸면 b2FocusUi 가 그 값
+PASS  B2FB-5 [실제 화면 조작 · inline] 선택 5회 변경 전후 S 같음 · S 에 초점 필드 없음 · Math.random 호출 0
+PASS  B2FB-3 [실제 화면 조작 + 합성 상태 · inline] 휴식 선택 → 던전 사건 가중치 ×0.7 · 무관 사건 ×1
+PASS  B2FB-3b [실제 화면 조작 + 합성 상태 · inline] 자동 → 20세 모험자도 초점 없음 · 던전 사건 ×1(B2-C)
+PASS  B2FB-4 [실제 화면 조작 + 합성 상태 · inline] 비모험자 → 던전 선택지 없음 · 던전 사건 자격 0개 · 초점 없음
+PASS  B2FB-Q1 [실제 진행 · inline] 10세 이하 화면에서는 초점 칸 꺼짐 · 11세(다가오는 12세) 화면에서 켜짐
+PASS  B2FB-Q5a [실제 진행 · inline] 비모험자 선택지 = 자동 · 수련 · 일 · 가족 · 휴식(던전 없음)
+PASS  B2FB-Q7a [실제 화면 조작 · inline] 선택 변경: S 그대로 · Math.random 0 · b2FocusUi = 수련
+PASS  B2FB-Q2 [실제 진행 · inline] 11세 화면에서 고른 초점(수련)은 12세 추첨에만 쓰이고 그다음 해 추첨은 자동
+PASS  B2FB-Q3 [실제 진행 · inline] 해가 넘어간 뒤 화면 칸 · b2FocusUi 모두 자동
+PASS  B2FB-Q5b [합성 상태 · inline] 모험자 선택지 = 자동 · 던전 · 수련 · 휴식 · 가족(일 없음)
+PASS  B2FB-Q6 [합성 상태 · inline] 모험자 던전 선택 뒤 비모험자로 바뀌면 자동으로 초기화 · 선택지 비모험자용
+PASS  B2FB-Q7b [합성 상태 · inline] 초기화 과정에서 S 그대로 · Math.random 0
+PASS  B2FB-Q6b [합성 호출 · inline] setJob 모험자→비모험자: 던전 즉시 자동 · 칸도 자동 · 선택지 비모험자용(renderStats 없이)
+PASS  B2FB-Q6c [합성 호출 · inline] setJob 비모험자→모험자: 일 즉시 자동 · 선택지 모험자용
+PASS  B2FB-Q6d [합성 호출 · inline] 허용되는 수련은 직업이 바뀌어도 유지 · 이 과정 Math.random 0
+PASS  B2FB-Q8 [합성 상태 · inline] 비모험자: 던전 선택지 없음 · 던전 사건 자격 0개
+PASS  B2FB-Q4 [실제 화면 조작 · inline] 다시 환생하기로 새 생애 → 이전 선택(휴식) 남지 않음
+PASS  B2FB-6 [inline] 페이지 오류 · 콘솔 오류 0
+RESULT: PASS 21/21 (b2_focus_browser_test inline)

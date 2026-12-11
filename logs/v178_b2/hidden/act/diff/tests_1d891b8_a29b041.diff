@@ -1,0 +1,247 @@
+diff --git a/tests/a34_text_test.js b/tests/a34_text_test.js
+index 06390bc..3fc1df4 100644
+--- a/tests/a34_text_test.js
++++ b/tests/a34_text_test.js
+@@ -13,7 +13,8 @@ const { r8EvOk, r8GOk, stripR8Ev, stripR8G } = require('./lib_canon_r8_text_appr
+ const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
+ const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+ const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_w2_gates.js').W2_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본   // 2026-12-07 W-2 행운 활성화(루카 승인) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 W-2 도 끈 사본   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
++const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_w2_gates.js').W2_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF);   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
++//   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본   // 2026-12-07 W-2 행운 활성화(루카 승인) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 W-2 도 끈 사본   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
+    // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
+ const { p6Ok, stripP6 } = require('./lib_p6_approved.js');
+ const { w1Ok, stripW1 } = require('./lib_w1_approved.js');   // W-1a(루카 결정 2026-12-05) 의도적 시험 변경: 승인된 발전 어빌리티 정의 1키만 되돌린다   // P6 D-ALIAS(2026-12-02 AL-1 ~ AL-6) 의도적 시험 변경: 승인된 aliases 문안 5개 · aliasPools 키만 되돌린다
+diff --git a/tests/b2_act_browser_test.js b/tests/b2_act_browser_test.js
+index 46bb58b..ba11655 100644
+--- a/tests/b2_act_browser_test.js
++++ b/tests/b2_act_browser_test.js
+@@ -27,7 +27,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok
+     if (seed === SEEDS[0]) {
+       const g = await page.evaluate(() => ({ b2: JSON.stringify(B2_GATES), b2f: JSON.stringify(B2F_GATES), n: EVENTS.length, ids: EVENTS.filter(e => /^b2_/.test(e.id)).map(e => e.id).sort().join(','), heal: EVENTS.find(e => e.id === 'b2_treatment').choices[0].fx.hp }));
+       // 2026-12-09 의도적 변경(B2F 가족 3개 활성화, 루카 사전 승인 · ChatGPT B2F QA2 1차 통과): 가족 3개 켬 · 사건 89→91(b2_borrow · b2_hidden_legacy) · b2_ 사건 3→5. 이전 기대값: 가족 3개 꺼짐 · 89 · b2_market,b2_school,b2_treatment
+-      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 91 · b2_ 사건 5개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 91 && g.ids === 'b2_borrow,b2_hidden_legacy,b2_market,b2_school,b2_treatment' && g.heal === 15, g);
++      // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 사건 91 → 92 · b2_ 사건 5 → 6(b2_parent_past). 이전 기대값: 91 · b2_borrow,b2_hidden_legacy,b2_market,b2_school,b2_treatment
++      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 92 · b2_ 사건 6개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 92 && g.ids === 'b2_borrow,b2_hidden_legacy,b2_market,b2_parent_past,b2_school,b2_treatment' && g.heal === 15, g);
+     }
+     await page.fill('#life-seed', seed);
+     await page.click('#btn-start');   // [실제 화면 조작] 환생하기
+diff --git a/tests/b2_gates_test.js b/tests/b2_gates_test.js
+index 3470575..61b04ca 100644
+--- a/tests/b2_gates_test.js
++++ b/tests/b2_gates_test.js
+@@ -12,7 +12,7 @@ const GATE_LINE = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];
+ const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
+ const ACT = 'const B2_GATES = { market: true, school: true, treatment: true, focus: true };';   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행") 의도적 시험 변경: 디스크 기본값 = 4개 켬, 꺼진 동작은 끈 사본(gate({}))
+ const B2F_OFF = require('./lib_b2f_gates.js').B2F_OFF;   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: B2 관문 시험의 격리 사본은 가족 관문을 끈다(B2 사건만 보려고)
+-const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return (GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []).concat(B2F_OFF); };
++const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return (GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []).concat(B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF); };   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: B2 관문 시험의 격리 사본은 B2H 관문도 끈다
+ const ALL = { market: true, school: true, treatment: true, focus: true };
+ const ids = T => T.G('EVENTS.map(e => e.id)');
+ const life = (T, o = {}) => { T.G('startLife()'); const s = T.S(); setAge(s, o.age == null ? 20 : o.age); T.G(`S.job = ${J(o.job || 'adventurer')}; S.valis = ${o.valis == null ? 5000 : o.valis}; S.hp = ${o.hp == null ? 80 : o.hp}; S.pendingFollowup = null; S.currentEventId = null`);
+diff --git a/tests/b2f_act_browser_test.js b/tests/b2f_act_browser_test.js
+index 070e8aa..ab81a7d 100644
+--- a/tests/b2f_act_browser_test.js
++++ b/tests/b2f_act_browser_test.js
+@@ -27,7 +27,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok
+     if (LOAD === 'inline') await page.setContent(inlineHtml(root), { waitUntil: 'load' }); else await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
+     if (seed === SEEDS[0]) {
+       const g = await page.evaluate(() => ({ b2: JSON.stringify(B2_GATES), b2f: JSON.stringify(B2F_GATES), n: EVENTS.length, fam: EVENTS.filter(e => e.id === 'b2_borrow' || e.id === 'b2_hidden_legacy').map(e => e.id).sort().join(',') }));
+-      check(`B2FA-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 91 · 가족 사건 2개(b2_borrow · b2_hidden_legacy)`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 91 && g.fam === 'b2_borrow,b2_hidden_legacy', g);
++      // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 사건 91 → 92(b2_parent_past)
++      check(`B2FA-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 92 · 가족 사건 2개(b2_borrow · b2_hidden_legacy)`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 92 && g.fam === 'b2_borrow,b2_hidden_legacy', g);
+     }
+     await page.fill('#life-seed', seed);
+     await page.click('#btn-start');   // [실제 화면 조작] 환생하기
+diff --git a/tests/b2h_browser_test.js b/tests/b2h_browser_test.js
+index 039f5eb..e359509 100644
+--- a/tests/b2h_browser_test.js
++++ b/tests/b2h_browser_test.js
+@@ -11,9 +11,9 @@ function onCopy() {
+   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2h-'));
+   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
+-  const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), from = 'const B2H_GATES = { reveal: false, parentPast: false };';
+-  if (s.split(from).length !== 2) throw new Error('관문 줄 일치 1회 아님');
+-  fs.writeFileSync(p, s.replace(from, 'const B2H_GATES = { reveal: true, parentPast: true };'));
++  const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), m = s.match(/const B2H_GATES = \{[^}]*\};/g) || [], to = 'const B2H_GATES = { reveal: true, parentPast: true };';   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: 디스크가 이미 켬이면 그대로(현재 줄을 읽어 맞춤)
++  if (m.length !== 1) throw new Error('관문 줄 일치 1회 아님');
++  if (m[0] !== to) fs.writeFileSync(p, s.replace(m[0], to));
+   return dir;
+ }
+ function inlineHtml(dir) {
+diff --git a/tests/b2h_mutation.js b/tests/b2h_mutation.js
+index 2149899..f98207e 100644
+--- a/tests/b2h_mutation.js
++++ b/tests/b2h_mutation.js
+@@ -3,7 +3,7 @@
+ const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
+ const root = path.resolve(__dirname, '..');
+ const MUT = [
+-  ['BHM1 관문 기본 켜짐(reveal)', 'b2h_test', 'script.js', 'const B2H_GATES = { reveal: false,', 'const B2H_GATES = { reveal: true,', ['H-0a', 'H-1b']],
++  ['BHM1 관문 기본 꺼짐(reveal)', 'b2h_test', 'script.js', 'const B2H_GATES = { reveal: true,', 'const B2H_GATES = { reveal: false,', ['H-0a']],   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: 켬 → 끔 방향(이전: 꺼짐 → 켬, 기대 H-0a · H-1b)
+   ['BHM2 공개 판정에 난수', 'b2h_test', 'script.js', "b2hHash('reveal') % 100 < B2H_DATA.revealBirthPct", 'Math.random() * 100 < B2H_DATA.revealBirthPct', ['H-0b', 'H-2a']],
+   ['BHM3 무재능도 출생 공개', 'b2h_test', 'script.js', "S.talent.id !== 'none' && b2hHash('reveal')", "b2hHash('reveal')", ['H-2d']],
+   ['BHM4 출생 공개 아이도 징후 때 다시 공개', 'b2h_test', 'script.js', '|| !S.talent || b2hRevealAtBirth()) return false;', '|| !S.talent) return false;', ['H-3b']],
+diff --git a/tests/b2h_test.js b/tests/b2h_test.js
+index e16b43e..706fd96 100644
+--- a/tests/b2h_test.js
++++ b/tests/b2h_test.js
+@@ -11,6 +11,7 @@ const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
+ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+ const LINE = (JS.match(/const B2H_GATES = \{[^}]*\};/g) || [])[0];
+ const OFF = 'const B2H_GATES = { reveal: false, parentPast: false };';
++const ACT = 'const B2H_GATES = { reveal: true, parentPast: true };';   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: 디스크 기본은 2개 켬, 꺼짐 비교는 gate({}) 끈 사본
+ const gate = o => { const to = `const B2H_GATES = { reveal: ${!!o.reveal}, parentPast: ${!!o.parentPast} };`; return LINE && LINE !== to ? [['script.js', LINE, to]] : []; };
+ const BLK = (() => { const a = JS.indexOf('// ── B2 숨겨진 재능 공개 시점'); const b = JS.indexOf('\n// ── ', a + 10); return JS.slice(a, b > a ? b : undefined).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n'); })();
+ const ID = 'b2_parent_past', JOBS = ['farmer', 'merchant', 'waitstaff', 'blacksmith', 'soldier', 'adventurer', 'healer', 'guild_staff', 'supporter'];
+@@ -24,15 +25,15 @@ const SPY = `globalThis.__pools = []; globalThis.__force = null; (function () {
+ const step = (T, label) => { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (!bs.length) { T.G('nextYear()'); return; } (label && bs.find(b => b.textContent === label) || bs[0]).click(); };
+ 
+ test('H-0 [정적] 관문 줄 · 블록 · 연결', () => {
+-  check('H-0a 디스크 관문 줄 = 2개 모두 꺼짐(1회)', LINE === OFF && (JS.match(/const B2H_GATES = /g) || []).length === 1, LINE);
++  check('H-0a 디스크 관문 줄 = 2개 모두 켬(1회, 2026-12-10 활성화)', LINE === ACT && (JS.match(/const B2H_GATES = /g) || []).length === 1, LINE);
+   check('H-0b 블록 안에 Math.random 없음(난수 0)', BLK.length > 500 && !/Math\.random/.test(BLK));
+   check('H-0c 출생 줄 연결(b2hBirthTalent) · 출생 직후 b2hInit · 해마다 b2hYearly · 징후 직후 b2hRevealAfterSign 각 1회', ['${b2hBirthTalent(talent)}', 'b2fInitHousehold(); b2hInit();', 'b2fYearly(); b2hYearly();', 'recordTalentSign(S.age)) b2hRevealAfterSign();'].every(x => JS.split(x).length === 2));
+   check('H-0d 꺼짐 문자열 = 이전 출생 줄 재능 부분 그대로', BLK.includes("return `<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`;"));
+   check('H-0e 크로조 · 혈통 문구 없음(B2 제외), 사건 문구에 던전 없음', !/크로조|혈통/.test(BLK) && !/던전/.test(BLK));
+ });
+ 
+-test('H-1 [합성 · 디스크 그대로] 꺼짐: 사건 없음 · 출생 문구 이전과 같음 · 상태 필드 없음', () => {
+-  const T = makeCtx(); T.G('startLife()');
++test('H-1 [합성 · 끈 사본] 꺼짐: 사건 없음 · 출생 문구 이전과 같음 · 상태 필드 없음', () => {
++  const T = makeCtx({ patch: gate({}) }); T.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경
+   check('H-1a EVENTS 에 b2_parent_past 없음', !T.G(`EVENTS.some(e => e.id === ${J(ID)})`));
+   const birth = logs(T).find(t => t.includes('태어났다.'));
+   check('H-1b 출생 줄에 "타고난 재능: 이름 — 설명" 그대로', birth.includes(`타고난 재능: ${T.G('S.talent.label')} — ${T.G('S.talent.desc')}`), birth);
+@@ -42,7 +43,7 @@ test('H-1 [합성 · 디스크 그대로] 꺼짐: 사건 없음 · 출생 문구
+ test('H-2 [합성 · 켠 사본] reveal: 출생 공개 비율 · 무재능 · 난수 · 상태 불변', () => {
+   let n = 0, shown = 0, noneShown = 0, rngSame = 0, sSame = 0, bad = [];
+   for (let seed = 1; seed <= 240; seed++) {
+-    const A = makeCtx({ seed }), B = makeCtx({ seed, patch: gate({ reveal: true }) }); A.G('startLife()'); B.G('startLife()');
++    const A = makeCtx({ seed, patch: gate({}) }), B = makeCtx({ seed, patch: gate({ reveal: true }) }); A.G('startLife()'); B.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: A = 끈 사본
+     if (A.calls() === B.calls()) rngSame++;
+     if (snap(A.S(), ['logHistory']) === snap(B.S(), ['logHistory'])) sSame++;
+     const tid = B.G('S.talent.id'), L = logs(B), atBirth = L.some(t => t.startsWith('타고난 재능: ' + B.G('S.talent.label') + ' —')), hidden = L.some(t => t === '타고난 재능: 아직 드러나지 않았다');
+@@ -68,14 +69,14 @@ test('H-3 [실제 경로 · 켠 사본] 숨긴 재능은 징후 나이에 처음
+   const N = makeCtx({ patch: gate({ reveal: true }) }); N.G('startLife()'); N.G("S.talent = gachaData.talents.find(t => t.id === 'none'); S.talentSignAt = null"); setAge(N.S(), N.G('talentSignAge()'));
+   N.G('recordTalentSign(S.age) && b2hRevealAfterSign()');
+   check('H-3c 무재능: 징후 뒤 작은 줄 "(타고난 재능: 무재능)"', logs(N).some(t => t === '(타고난 재능: 무재능)'), logs(N).slice(-3));
+-  const F = makeCtx(); F.G('startLife()');
++  const F = makeCtx({ patch: gate({}) }); F.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경
+   check('H-3d 꺼짐: b2hRevealAfterSign 은 아무것도 하지 않음(false)', F.G('b2hRevealAfterSign()') === false);
+ });
+ 
+ test('H-4 [합성 · 켠 사본] parentPast 정하기: 부모 · 직업 9종 · 마법 수식 · 난수 0', () => {
+   const cnt = {}; let magic = 0, magicNonAdv = 0, withP = 0, noP = 0, notT = 0, rngSame = 0, bad = [];
+   for (let seed = 1; seed <= 300; seed++) {
+-    const A = makeCtx({ seed }), B = makeCtx({ seed, patch: gate({ parentPast: true }) }); A.G('startLife()'); B.G('startLife()');
++    const A = makeCtx({ seed, patch: gate({}) }), B = makeCtx({ seed, patch: gate({ parentPast: true }) }); A.G('startLife()'); B.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: A = 끈 사본
+     if (A.calls() === B.calls()) rngSame++;
+     const P = B.S().household.parentPast, parents = B.G('b2fLivingParents().map(r => r.id)');
+     const target = B.G("b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct");   // 2026-12-09 루카 "한 25퍼로"(대상 25%) 의도적 시험 변경
+diff --git a/tests/engine_p2_test.js b/tests/engine_p2_test.js
+index 48c54d9..bac2260 100644
+--- a/tests/engine_p2_test.js
++++ b/tests/engine_p2_test.js
+@@ -100,7 +100,8 @@ test('E-2 match 두 번째 인자: 지금은 판정에 쓰지 않음(인자 1개
+   // P3/N1 묶음 2 · 3 활성화(사용자 승인 2026-12-04 결정 카드, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment). 2026-12-09 Windows 시험에서 발견(이 시험은 로컬 실행기 · p1_verify 미등록이라 활성화 때 놓침)
+   // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
+-  check('E2-3 91개 사건 모두 같음', same && T.G('EVENTS').length === 91);
++  // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 사건 91 → 92(b2_parent_past, EVENT_AREA 는 applyB2HGates 가 등록)
++  check('E2-3 92개 사건 모두 같음', same && T.G('EVENTS').length === 92);
+ });
+ 
+ // ── E-1.1 choiceMatch · visibleChoices ─────────────────────────────────────────
+@@ -570,7 +571,7 @@ test('P2 보완 4 F-14a: 실제 로드된 EVENTS(events.js) 전체 — Proxy 0 
+   // P3/N1 묶음 2 · 3 활성화(2026-12-04) 의도적 시험 변경: 84 → 86(local_tavern · ares_mobilization)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment). 2026-12-09 Windows 시험에서 발견(이 시험은 로컬 실행기 · p1_verify 미등록이라 활성화 때 놓침)
+   // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
+-  check('PF-14a 실제 EVENTS 91개(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 91 && T.G('EVENTS.length') === 91 && r.choices > 0 && scanOk(r), r);
++  check('PF-14a 실제 EVENTS 92개(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 · B2H 활성화 1건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 92 && T.G('EVENTS.length') === 92 && r.choices > 0 && scanOk(r), r);
+ });
+ test('P2 보완 4 F-14b: EVENTS 안에 Proxy 가 있으면 검사 실패 · 검사 중 trap 호출 0', () => {
+   const inject = [['사건 cond 에 Proxy', "EVENTS[3].cond = new Proxy({}, __rec)"], ['선택지 cond 에 Proxy', "EVENTS[5].choices[0].cond = new Proxy({}, __rec)"],
+diff --git a/tests/eventcond_test.js b/tests/eventcond_test.js
+index 8171ec6..d87675f 100644
+--- a/tests/eventcond_test.js
++++ b/tests/eventcond_test.js
+@@ -18,9 +18,10 @@ test('LK-11a 실제 EVENTS 81개 전부 형식 통과(제외 0) · 구조 동일
+   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment, EVENT_AREA 도 applyB2Gates 가 등록)
+   // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
+-  check('LK-11a 91개 · 전부 ok', n === 91 && res.every(r => r.ok), res.filter(r => !r.ok));
++  // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 사건 91 → 92(b2_parent_past)
++  check('LK-11a 92개 · 전부 ok', n === 92 && res.every(r => r.ok), res.filter(r => !r.ok));
+   check('LK-11b null 조건 0', res.filter(r => r.nul).length === 0);
+-  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 91);
++  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 92);
+   const same = T.G(`EVENTS.every(e => { const c = e.cond, sn = eventCondSnapshot(c).snap; if (c === undefined) return Object.keys(sn).length === 0 && Object.getPrototypeOf(sn) === null;
+     const ks = Object.keys(c); if (Object.getPrototypeOf(sn) !== null || Object.keys(sn).join() !== ks.join()) return false;
+     return ks.every(k => { const a = c[k], b = sn[k]; if (Array.isArray(a)) return Array.isArray(b) && b !== a && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+diff --git a/tests/lib_b2h_gates.js b/tests/lib_b2h_gates.js
+new file mode 100644
+index 0000000..2bfaeb6
+--- /dev/null
++++ b/tests/lib_b2h_gates.js
+@@ -0,0 +1,18 @@
++// B2H 재능 공개 · 부모의 과거 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과) 공용 시험 도구.
++// 활성화 뒤 디스크의 B2H_GATES 기본값은 2개 모두 true 다. 꺼진 동작 · 활성화 전 기준(fc5ae5c)과의 비교가 필요한 시험은
++// 이 패치로 관문을 끈 격리 사본을 만든다(의도적 시험 변경). 디스크의 게임 파일은 바꾸지 않는다. lib_b2f_gates.js 의 B2F_OFF 와 같은 방식.
++'use strict';
++const fs = require('fs'), path = require('path');
++const GAME_ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
++function b2hLineOf(root = GAME_ROOT) {
++  const m = fs.readFileSync(path.join(root, 'script.js'), 'utf8').match(/const B2H_GATES = \{[^}]*\};/g) || [];
++  if (m.length !== 1) throw new Error('B2H_GATES 줄 1회 일치 아님: ' + m.length);
++  return m[0];
++}
++function b2hGatePatch(g = {}, root = GAME_ROOT) {
++  const v = k => !!g[k];
++  const cur = b2hLineOf(root), to = `const B2H_GATES = { reveal: ${v('reveal')}, parentPast: ${v('parentPast')} };`;
++  return cur === to ? [] : [['script.js', cur, to]];
++}
++const B2H_OFF = b2hGatePatch({});
++module.exports = { B2H_OFF, b2hGatePatch, b2hLineOf };
+diff --git a/tests/n3a_test.js b/tests/n3a_test.js
+index fbb1ebd..be1fd9f 100644
+--- a/tests/n3a_test.js
++++ b/tests/n3a_test.js
+@@ -9,7 +9,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
+ const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
+ const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+ const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
++const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF);   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
++//   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
+ const R = makeReporter(); const { check, test } = R;
+ 
+ const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',
+diff --git a/tests/n3b_test.js b/tests/n3b_test.js
+index 57eb6f8..82bbb86 100644
+--- a/tests/n3b_test.js
++++ b/tests/n3b_test.js
+@@ -5,7 +5,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
+ const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
+ const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
+ const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
+-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF);   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
++const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF);   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
++//   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
+ const R = makeReporter(); const { check, test } = R;
+ const T1 = ['mid_floor_expedition', 'deep_floor_survey'];
+ const DUN17 = ['dive1', 'routine', 'minotaur', 'expedition', 'xenos', 'purple_moth', 'high_excelia', 'guild_advisor', 'encounter_goliath', 'find_grimoire',
+diff --git a/tests/sync_2i_test.js b/tests/sync_2i_test.js
+index b99b895..d91d940 100644
+--- a/tests/sync_2i_test.js
++++ b/tests/sync_2i_test.js
+@@ -451,7 +451,7 @@ test('§8 완전성', () => {
+   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 사건 84 → 86(local_tavern · ares_mobilization, EVENT_AREA 도 같이 등록)
+   // B2 4개 활성화(루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment, EVENT_AREA 도 applyB2Gates 가 등록)
+   // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
+-  check('§8 EVENT_AREA 91개 전수(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 91, T.G('EVENTS').length);
++  check('§8 EVENT_AREA 92개 전수(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 · B2H 활성화 1건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 92, T.G('EVENTS').length);   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 91 → 92
+ });
+ 
+ // ───────── §3f R1~R7 (r1 'roll' ↔ 2-i 'rebind') ─────────

@@ -42,3 +42,5 @@ trigger: 가족 3개 측정(b2s · b2fh · b2fi · b2fo, 기준선 f02ca56) 2026
 b2f activation fc5ae5c baseline + p1_verify 05j/06j 2026-12-09T10:08:06Z
 b2h 재능 공개 · 부모의 과거(관문 꺼짐) 측정 2026-12-09T14:02:47Z
 b2h 25% · revealedAt 보완 2026-12-09T16:51:55Z
+2026-12-10T09:43:29Z B2H 활성화 기준선 a29b041 첫 CI(p1verify 예상 실패 28 · 등록 162 · run48k 32/32)
+2026-12-10T12:30:15Z a34_browser 시험 수정 뒤 재실행(B2H 활성화 a29b041 기준선, 예상 실패 28)

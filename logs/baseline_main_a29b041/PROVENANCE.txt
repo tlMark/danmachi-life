@@ -1,0 +1,21 @@
+B2H 재능 공개 시점 · 부모의 과거 활성화 기준선 — a29b041 (루카 승인 2026-12-10 "승인합니다". ChatGPT B2H QA1 · QA1 재검수 · QA2(BHM6) 1차 통과 뒤)
+기준 커밋: a29b041 (fc5ae5c 구성 + B2H_GATES reveal · parentPast = true). B2 4개 · B2F 가족 3개 켬 유지.
+게임 코드 변경 공개(QA 뒤 변경): a29b041 에서 관문 줄 외에 script.js 2곳을 바꿨다. (1) b2_parent_past 사건의 text 를 Object.defineProperty 접근자(getter)로 바꾸던 코드를 지움 — engine_p2 PF-14a 가 EVENTS 데이터 접근자("accessors EVENTS.91.text")로 검출. (2) showEvent 의 say 줄에서 b2_parent_past 일 때만 b2hEventText(e) 로 표시 문구를 만든다. 표시 문구만 바뀌고 난수 · 상태는 같다: 48k lifeDigest 가 접근자 판(1d891b8)의 CI b2h 측정 B 열과 16/16 같다(아래).
+포함된 의도적 변경(모두 게임 고유 규칙, 원작 근거 아님): 재능 공개 시점(출생 때 40% · 징후 나이에 60%, lineageSeed 해시 · 결과 불변) · 부모의 과거 S.household.parentPast(직업 9종 가중치 농부 20 · 상인 16 · 종업원 12 · 대장장이 10 · 병사 10 · 모험자 10(마법 30%) · 치유사 8 · 길드 직원 8 · 서포터 6, 대상 비율 25%) · 사건 b2_parent_past(6~16세, w30, 1회, 이야기를 더 알아보면 인연 +2). 사건 91 → 92. 실제 재능 발현(A2) · 크로조 혈통은 넣지 않았다.
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 이전 기준선 fc5ae5c 와 다르다(cmp). 두 로그 모두 exit=0, allInvariantsPassed true.
+  digest10: fc5ae5c 와 0/10 같다(digest10_strict FAIL 10건 = 의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/v178_b2/hidden/act/base/h_d10_vs_fc.txt
+  48k: 16구성 lifeDigest 가 CI run 48354444462(1d891b8) measure (b2h) 작업의 B 열(= fc5ae5c 구성 + B2H 2개 켠 사본, 25%) 16/16 과 같다(h_new_digests.txt · h_ci_b2h_B.txt diff 없음) → 활성화한 깨끗한 사본 = 켠 사본 측정 구성, getter 제거는 결과 불변.
+  끈 사본 대조: a29b041 사본의 B2H_GATES 를 2개 false 로 바꾸면 tr_20261104 · tr_777 이 fc5ae5c 기준선과 바이트 동일(logs/v178_b2/hidden/act/base/h_off_cmp.txt).
+기존 기준선 logs/v178_f1 · baseline_main_f63c851 · 3859123 · 605fdf4 · 2a11d7f · 571ff95 · 8f94cc0 · 40a7c7a · 36813b5 · 3a502b8 · d938034 · 875fb92 · f02ca56 · fc5ae5c 는 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive a29b041 | tar -x" 로 꺼낸 깨끗한 사본 두 개(tr · digest10 용, 48k 용)에서 실행(logs/v178_b2/hidden/act/base/mkbase_a29b041.sh = act/mkbase.sh 의 REV 만 바꿈).
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, digest10 exit=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 다른 깨끗한 사본에서 MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js 로 만든 32개 산출물 해시와 16구성 lifeDigest(16구성 모두 exit=0)
+  실행 시각: 2026-12-10T09:19:31Z 시작, tr end=2026-12-10T09:23:18Z, digest10 exit=0 end=2026-12-10T09:32:59Z, run48k exit=0 end=2026-12-10T09:37:19Z
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44-fc-v1422, Ubuntu 24.04, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = fc5ae5c 기준선의 역사적 비교 실패 26개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05j_b2f · 06j_b2f, tr · digest10 이 fc5ae5c 와 달라짐) = 28개. 새 05k · 06k 는 통과 예상. 첫 CI p1_verify 결과로 확인한다(다르면 CI 가 실패로 끝난다).
+사용처: tests/p1_verify.sh 의 05k_b2h_byte_compare(로그 바이트 비교), 06k_digest10_strict_b2h(digest 엄격 대조). .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL). 05j · 06j 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).

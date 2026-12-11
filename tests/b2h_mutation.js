@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['BHM1 관문 기본 켜짐(reveal)', 'b2h_test', 'script.js', 'const B2H_GATES = { reveal: false,', 'const B2H_GATES = { reveal: true,', ['H-0a', 'H-1b']],
+  ['BHM1 관문 기본 꺼짐(reveal)', 'b2h_test', 'script.js', 'const B2H_GATES = { reveal: true,', 'const B2H_GATES = { reveal: false,', ['H-0a']],   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: 켬 → 끔 방향(이전: 꺼짐 → 켬, 기대 H-0a · H-1b)
   ['BHM2 공개 판정에 난수', 'b2h_test', 'script.js', "b2hHash('reveal') % 100 < B2H_DATA.revealBirthPct", 'Math.random() * 100 < B2H_DATA.revealBirthPct', ['H-0b', 'H-2a']],
   ['BHM3 무재능도 출생 공개', 'b2h_test', 'script.js', "S.talent.id !== 'none' && b2hHash('reveal')", "b2hHash('reveal')", ['H-2d']],
   ['BHM4 출생 공개 아이도 징후 때 다시 공개', 'b2h_test', 'script.js', '|| !S.talent || b2hRevealAtBirth()) return false;', '|| !S.talent) return false;', ['H-3b']],

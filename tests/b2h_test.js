@@ -11,6 +11,7 @@ const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const LINE = (JS.match(/const B2H_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const B2H_GATES = { reveal: false, parentPast: false };';
+const ACT = 'const B2H_GATES = { reveal: true, parentPast: true };';   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: 디스크 기본은 2개 켬, 꺼짐 비교는 gate({}) 끈 사본
 const gate = o => { const to = `const B2H_GATES = { reveal: ${!!o.reveal}, parentPast: ${!!o.parentPast} };`; return LINE && LINE !== to ? [['script.js', LINE, to]] : []; };
 const BLK = (() => { const a = JS.indexOf('// ── B2 숨겨진 재능 공개 시점'); const b = JS.indexOf('\n// ── ', a + 10); return JS.slice(a, b > a ? b : undefined).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n'); })();
 const ID = 'b2_parent_past', JOBS = ['farmer', 'merchant', 'waitstaff', 'blacksmith', 'soldier', 'adventurer', 'healer', 'guild_staff', 'supporter'];
@@ -24,15 +25,15 @@ const SPY = `globalThis.__pools = []; globalThis.__force = null; (function () { 
 const step = (T, label) => { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (!bs.length) { T.G('nextYear()'); return; } (label && bs.find(b => b.textContent === label) || bs[0]).click(); };
 
 test('H-0 [정적] 관문 줄 · 블록 · 연결', () => {
-  check('H-0a 디스크 관문 줄 = 2개 모두 꺼짐(1회)', LINE === OFF && (JS.match(/const B2H_GATES = /g) || []).length === 1, LINE);
+  check('H-0a 디스크 관문 줄 = 2개 모두 켬(1회, 2026-12-10 활성화)', LINE === ACT && (JS.match(/const B2H_GATES = /g) || []).length === 1, LINE);
   check('H-0b 블록 안에 Math.random 없음(난수 0)', BLK.length > 500 && !/Math\.random/.test(BLK));
   check('H-0c 출생 줄 연결(b2hBirthTalent) · 출생 직후 b2hInit · 해마다 b2hYearly · 징후 직후 b2hRevealAfterSign 각 1회', ['${b2hBirthTalent(talent)}', 'b2fInitHousehold(); b2hInit();', 'b2fYearly(); b2hYearly();', 'recordTalentSign(S.age)) b2hRevealAfterSign();'].every(x => JS.split(x).length === 2));
   check('H-0d 꺼짐 문자열 = 이전 출생 줄 재능 부분 그대로', BLK.includes("return `<br>타고난 재능: <b>${talent.label}</b> — ${talent.desc}`;"));
   check('H-0e 크로조 · 혈통 문구 없음(B2 제외), 사건 문구에 던전 없음', !/크로조|혈통/.test(BLK) && !/던전/.test(BLK));
 });
 
-test('H-1 [합성 · 디스크 그대로] 꺼짐: 사건 없음 · 출생 문구 이전과 같음 · 상태 필드 없음', () => {
-  const T = makeCtx(); T.G('startLife()');
+test('H-1 [합성 · 끈 사본] 꺼짐: 사건 없음 · 출생 문구 이전과 같음 · 상태 필드 없음', () => {
+  const T = makeCtx({ patch: gate({}) }); T.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경
   check('H-1a EVENTS 에 b2_parent_past 없음', !T.G(`EVENTS.some(e => e.id === ${J(ID)})`));
   const birth = logs(T).find(t => t.includes('태어났다.'));
   check('H-1b 출생 줄에 "타고난 재능: 이름 — 설명" 그대로', birth.includes(`타고난 재능: ${T.G('S.talent.label')} — ${T.G('S.talent.desc')}`), birth);
@@ -42,7 +43,7 @@ test('H-1 [합성 · 디스크 그대로] 꺼짐: 사건 없음 · 출생 문구
 test('H-2 [합성 · 켠 사본] reveal: 출생 공개 비율 · 무재능 · 난수 · 상태 불변', () => {
   let n = 0, shown = 0, noneShown = 0, rngSame = 0, sSame = 0, bad = [];
   for (let seed = 1; seed <= 240; seed++) {
-    const A = makeCtx({ seed }), B = makeCtx({ seed, patch: gate({ reveal: true }) }); A.G('startLife()'); B.G('startLife()');
+    const A = makeCtx({ seed, patch: gate({}) }), B = makeCtx({ seed, patch: gate({ reveal: true }) }); A.G('startLife()'); B.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: A = 끈 사본
     if (A.calls() === B.calls()) rngSame++;
     if (snap(A.S(), ['logHistory']) === snap(B.S(), ['logHistory'])) sSame++;
     const tid = B.G('S.talent.id'), L = logs(B), atBirth = L.some(t => t.startsWith('타고난 재능: ' + B.G('S.talent.label') + ' —')), hidden = L.some(t => t === '타고난 재능: 아직 드러나지 않았다');
@@ -68,14 +69,14 @@ test('H-3 [실제 경로 · 켠 사본] 숨긴 재능은 징후 나이에 처음
   const N = makeCtx({ patch: gate({ reveal: true }) }); N.G('startLife()'); N.G("S.talent = gachaData.talents.find(t => t.id === 'none'); S.talentSignAt = null"); setAge(N.S(), N.G('talentSignAge()'));
   N.G('recordTalentSign(S.age) && b2hRevealAfterSign()');
   check('H-3c 무재능: 징후 뒤 작은 줄 "(타고난 재능: 무재능)"', logs(N).some(t => t === '(타고난 재능: 무재능)'), logs(N).slice(-3));
-  const F = makeCtx(); F.G('startLife()');
+  const F = makeCtx({ patch: gate({}) }); F.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경
   check('H-3d 꺼짐: b2hRevealAfterSign 은 아무것도 하지 않음(false)', F.G('b2hRevealAfterSign()') === false);
 });
 
 test('H-4 [합성 · 켠 사본] parentPast 정하기: 부모 · 직업 9종 · 마법 수식 · 난수 0', () => {
   const cnt = {}; let magic = 0, magicNonAdv = 0, withP = 0, noP = 0, notT = 0, rngSame = 0, bad = [];
   for (let seed = 1; seed <= 300; seed++) {
-    const A = makeCtx({ seed }), B = makeCtx({ seed, patch: gate({ parentPast: true }) }); A.G('startLife()'); B.G('startLife()');
+    const A = makeCtx({ seed, patch: gate({}) }), B = makeCtx({ seed, patch: gate({ parentPast: true }) }); A.G('startLife()'); B.G('startLife()');   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다") 의도적 시험 변경: A = 끈 사본
     if (A.calls() === B.calls()) rngSame++;
     const P = B.S().household.parentPast, parents = B.G('b2fLivingParents().map(r => r.id)');
     const target = B.G("b2hHash('pp_target') % 100 < B2H_DATA.ppTargetPct");   // 2026-12-09 루카 "한 25퍼로"(대상 25%) 의도적 시험 변경
