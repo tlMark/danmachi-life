@@ -3,8 +3,8 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['WBM1 W3 관문 기본 켬', 'w3b4_test', 'script.js', 'const W3_GATES = { wargame: false,', 'const W3_GATES = { wargame: true,', ['W-0a', 'W-1a']],
-  ['WBM2 B4 관문 기본 켬', 'w3b4_test', 'script.js', 'const B4_GATES = { companion: false,', 'const B4_GATES = { companion: true,', ['W-0a', 'W-1a']],
+  ['WBM1 W3 관문 기본 끔(활성화 되돌림)', 'w3b4_test', 'script.js', 'const W3_GATES = { wargame: true,', 'const W3_GATES = { wargame: false,', ['W-0a']],   // 2026-12-11 활성화: 켬 → 끔 변이로 뒤집음
+  ['WBM2 B4 관문 기본 끔(활성화 되돌림)', 'w3b4_test', 'script.js', 'const B4_GATES = { companion: true,', 'const B4_GATES = { companion: false,', ['W-0a']],
   ['WBM3 동료 진행에 난수', 'w3b4_test', 'script.js', "const p = w3b4Hash(`cmpy:${C.key}:${i}:${S.age}`) % 1000", 'const p = Math.floor(Math.random() * 1000)', ['W-0b']],
   ['WBM4 비모험자 사건이 던전 지역', 'w3b4_test', 'script.js', "b4_companion_work: { gate: ['B4', 'companion'], area: ['surface']", "b4_companion_work: { gate: ['B4', 'companion'], area: ['dungeon']", ['W-2b']],
   ['WBM5 길드 의뢰 직업 조건 빠짐', 'w3b4_test', 'script.js', "w3_guild_quest', w: 8, cool: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [13, 60], job: ['adventurer'],", "w3_guild_quest', w: 8, cool: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [13, 60],", ['W-2b']],
@@ -35,6 +35,7 @@ const MUT = [
   ['WBM29 동행 선택이 적격 조건을 안 씀', 'w3b4_test', 'script.js', "dive ? b4DiveEligible(c) : c.status === 'active'", "c.status === 'active'", ['W-6k3', 'W-6k5']],
   ['WBM30 후보 표지가 부상을 안 봄', 'w3b4_test', 'script.js', 'if (C.list.some(b4DiveEligible))', "if (C.list.some(c => c.status === 'active' && c.adventurer))", ['W-6k1', 'W-6k4']],
   ['WBM31 동행 없을 때 본문이 동행을 말함', 'w3b4_test', 'script.js', "'함께 들어갈 동료가 없어, 던전 입구에서 발길을 돌렸다.'", "'동료와 함께 던전에 들어갔다.'", ['W-6k1']],
+  ['WBM32 지상 마석 환전에 dungeonReach(활성화 때 고친 것 되돌림)', 'w3b4_test', 'script.js', "cond: { canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'], locationIn: ['orario'] }", "cond: { dungeonReach: true, canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'] }", ['W-2i']],
   ['WBM26 B1 승진 가중치 60 그대로', 'w3b4_test', 'script.js', "id: 'b4_promotion', w: 20,", "id: 'b4_promotion', w: 60,", ['W-6j']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

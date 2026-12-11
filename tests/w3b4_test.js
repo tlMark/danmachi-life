@@ -24,7 +24,8 @@ const logs = T => T.G('S.logHistory.map(x => x.text)');
 const life = (T, max = 600) => { for (let i = 0; i < max && !T.G('S.cause'); i++) { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); } };
 
 test('W-0 [정적] 관문 줄 · 블록 · 연결 · 원작 인물 없음', () => {
-  check('W-0a 디스크 관문 줄 = 모두 꺼짐(각 1회)', W3L === W3OFF && B4L === B4OFF && JS.split('const W3_GATES = ').length === 2 && JS.split('const B4_GATES = ').length === 2, { W3L, B4L });
+  // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 디스크 기본값은 켬. 꺼짐 동작은 끈 사본(패치)으로 본다.
+  check('W-0a 디스크 관문 줄 = 모두 켬(각 1회)', W3L === 'const W3_GATES = { wargame: true, guild: true, denatus: true };' && B4L === 'const B4_GATES = { companion: true, promotion: true, canonEvents: true };' && JS.split('const W3_GATES = ').length === 2 && JS.split('const B4_GATES = ').length === 2, { W3L, B4L });
   check('W-0b 블록 안에 Math.random 없음(난수 0)', CODE.length > 3000 && !/Math\.random/.test(CODE));
   check('W-0c 해마다 연결 1회 · 사건 본문 연결 1회 · 요약 연결 1회', JS.split('b2mYearly(); w3b4Yearly();').length === 2 && JS.split("typeof b4EventText === 'function' ? b4EventText(e)").length === 2 && JS.split('b4SummaryLines(S)').length === 2);
   const texts = BLK.match(/'[^']*[가-힣][^']*'/g) || [];
@@ -34,17 +35,18 @@ test('W-0 [정적] 관문 줄 · 블록 · 연결 · 원작 인물 없음', () =
   check('W-0f S.relations · S.talent · S.level · S.abil 쓰기 없음', !/S\.relations\s*[=.]|S\.talent\s*=[^=]|S\.level\s*=[^=]|S\.abil\b/.test(CODE));
 });
 
-test('W-1 [합성 · 꺼짐] 디스크 기본: 사건 없음 · 상태 없음 · 연결 전후 같음', () => {
-  const T = makeCtx({}); T.G('startLife()');
+test('W-1 [합성 · 꺼짐 = 끈 사본] 사건 없음 · 상태 없음 · 연결 전후 같음', () => {
+  const OFF = gate({}, {});   // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 디스크 기본값은 켬. 꺼짐 동작은 끈 사본(패치)으로 본다.
+  const T = makeCtx({ patch: OFF }); T.G('startLife()');
   check('W-1a EVENTS 에 새 사건 없음', IDS.every(id => !T.G(`EVENTS.some(e => e.id === ${JSON.stringify(id)})`)));
   let same = 0;
   for (let seed = 1; seed <= 16; seed++) {
-    const A = makeCtx({ seed }), B = makeCtx({ seed, patch: JS.includes('b2mYearly(); w3b4Yearly();') ? [['script.js', 'b2mYearly(); w3b4Yearly();', 'b2mYearly();']] : [] });   // 연결이 없는 사본(변이)에서는 같은 사본끼리(연결 여부는 W-0c)
+    const A = makeCtx({ seed, patch: OFF }), B = makeCtx({ seed, patch: [...OFF, ...(JS.includes('b2mYearly(); w3b4Yearly();') ? [['script.js', 'b2mYearly(); w3b4Yearly();', 'b2mYearly();']] : [])] });   // 연결이 없는 사본(변이)에서는 같은 사본끼리(연결 여부는 W-0c)
     for (const X of [A, B]) { X.G('startLife()'); life(X, 80); }
     if (A.calls() === B.calls() && snap(A.S()) === snap(B.S())) same++;
   }
   check('W-1b 16시드 80단계: 꺼짐 = 연결 없음(난수 호출 수 · S 전체)', same === 16, same);
-  const T2 = makeCtx({ seed: 3 }); T2.G('startLife()'); life(T2, 200);
+  const T2 = makeCtx({ seed: 3, patch: OFF }); T2.G('startLife()'); life(T2, 200);
   check('W-1c 꺼짐: b4Companions · b4JobRank 없음 · b4_ 표지 없음', T2.S().b4Companions === undefined && T2.S().b4JobRank === undefined && !T2.S().flags.some(f => /^b4_/.test(f)));
 });
 
@@ -53,6 +55,9 @@ test('W-2 [합성 · 켬] 관문별 사건 · 지역 · 던전 조건', () => {
   check('W-2a 13개 사건 모두 1회씩 있음', IDS.every(id => T.G(`EVENTS.filter(e => e.id === ${JSON.stringify(id)}).length`) === 1));
   const dun = T.G(`EVENTS.filter(e => /^(w3_|b4_)/.test(e.id) && (EVENT_AREA[e.id] || []).includes('dungeon')).map(e => ({ id: e.id, job: e.cond.job, ce: e.cond.canEnterDungeon, dr: e.cond.dungeonReach }))`);
   check('W-2b 던전 사건은 모험자 · 던전 진입 조건만(비모험자 노출 없음)', dun.length === 2 && dun.every(d => JSON.stringify(d.job) === '["adventurer"]' && d.ce === true && d.dr === true), dun);
+  // 2026-12-11 활성화 때 발견(p4 FA-T2d · engine_p2 EN-12c): w3_magic_stone 이 지상 지역인데 dungeonReach 를 갖고 있었다 → locationIn ['orario'] 로 바꿈. P4 계약(dungeonReach 는 던전 지역 사건에만)을 여기서도 본다.
+  const surfDR = T.G(`EVENTS.filter(e => /^(w3_|b4_)/.test(e.id) && !(EVENT_AREA[e.id] || []).includes('dungeon') && e.cond && 'dungeonReach' in e.cond).map(e => e.id)`);
+  check('W-2i 지상 W3/B4 사건에 dungeonReach 없음(P4 계약) · 마석 환전은 오라리오 · 모험자 · 던전 진입 가능', surfDR.length === 0 && T.G("JSON.stringify(EVENTS.find(e => e.id === 'w3_magic_stone').cond.locationIn)") === '["orario"]' && T.G("EVENTS.find(e => e.id === 'w3_magic_stone').cond.canEnterDungeon") === true, surfDR);
   const only = (w, b, want) => { const X = makeCtx({ patch: gate(w, b) }); X.G('startLife()'); const got = IDS.filter(id => X.G(`EVENTS.some(e => e.id === ${JSON.stringify(id)})`)); return JSON.stringify(got) === JSON.stringify(want) ? true : got; };
   check('W-2c wargame 만 → 2개', only({ wargame: 1 }, {}, ['w3_wargame_watch', 'w3_wargame_support']) === true);
   check('W-2d guild 만 → 3개', only({ guild: 1 }, {}, ['w3_guild_register', 'w3_magic_stone', 'w3_guild_quest']) === true);

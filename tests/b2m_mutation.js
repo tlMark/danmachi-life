@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['BMM1 관문 기본 켬', 'b2m_test', 'script.js', 'const B2M_GATES = { awaken: false };', 'const B2M_GATES = { awaken: true };', ['M-0a', 'M-1a']],
+  ['BMM1 관문 기본 끔(활성화 되돌림)', 'b2m_test', 'script.js', 'const B2M_GATES = { awaken: true };', 'const B2M_GATES = { awaken: false };', ['M-0a']],   // 2026-12-11 활성화: 켬 → 끔 변이로 뒤집음
   ['BMM2 대상 판정에 난수', 'b2m_test', 'script.js', "b2mHash('target') % 100 < B2M_DATA.pct", 'Math.random() * 100 < B2M_DATA.pct', ['M-0b']],
   ['BMM3 재능 있는 아이도 대상', 'b2m_test', 'script.js', "S.talent.id === 'none' && b2mHash('target')", "b2mHash('target')", ['M-2h']],
   ['BMM4 발현 해 기다리지 않음', 'b2m_test', 'script.js', 'if (fa == null || S.age - fa < b2mAwakenYear()) return false;', 'if (fa == null) return false;', ['M-2b']],

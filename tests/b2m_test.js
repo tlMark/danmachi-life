@@ -24,15 +24,16 @@ const prep = (T, { fa = 14, age = 15, falna = 'active' } = {}) => {
 const findSeed = (T, want) => { for (let s = 1; s < 200000; s++) { T.G(`S.lineageSeed = ${s}`); if (T.G('b2mIsLateBloomer()') === want) return s; } return null; };
 
 test('M-0 [정적] 관문 줄 · 블록 · 연결', () => {
-  check('M-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === OFF && (JS.match(/const B2M_GATES = /g) || []).length === 1, LINE);
+  // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 디스크 기본값은 켬. 꺼짐 동작은 끈 사본(패치)으로 본다.
+  check('M-0a 디스크 관문 줄 = 켬(1회)', LINE === ON && (JS.match(/const B2M_GATES = /g) || []).length === 1, LINE);
   check('M-0b 블록 안에 Math.random 없음(난수 0)', BLK.length > 500 && !/Math\.random/.test(BLK));
   check('M-0c 해마다 연결 1회(b2hYearly 뒤) · 요약 줄 연결 1회', JS.split('b2fYearly(); b2hYearly(); b2mYearly();').length === 2 && JS.split('b2mTalentLine(S)').length === 2);
   check('M-0d growth.js 재능 편향이 S.talentAwaken.id 를 먼저 봄(1회)', GR.split('S.talentAwaken && typeof S.talentAwaken === \'object\' && S.talentAwaken.id').length === 2);
   check('M-0e S.talent 를 쓰지 않음 · 던전 · 원작 인물 문구 없음', !/S\.talent\s*=[^=]/.test(BLK) && !/던전|크로조|혈통|벨|릴리|하루히메|리아리스/.test(BLK.replace(/b2m[A-Za-z]*/g, '')));
 });
 
-test('M-1 [합성 · 꺼짐] 디스크 기본: 아무것도 안 함', () => {
-  const T = makeCtx({}); T.G('startLife()'); prep(T, { fa: 10, age: 20 });
+test('M-1 [합성 · 꺼짐 = 끈 사본] 아무것도 안 함', () => {
+  const T = makeCtx({ patch: gate(false) }); T.G('startLife()'); prep(T, { fa: 10, age: 20 });
   const s = findSeed(T, true); prep(T, { fa: 10, age: 20 }); T.G(`S.lineageSeed = ${s}`);
   const before = snap(T.S()), c0 = T.calls();
   check('M-1a 대상 생애라도 b2mYearly = false', T.G('b2mYearly()') === false);

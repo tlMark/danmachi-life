@@ -3500,7 +3500,7 @@ function b2hYearly() {   // 해마다 1번(b2fYearly 직후, 나이 +1 진행 �
 //   S.talent 는 바꾸지 않는다(lineageSeed · 이명 · 수집 기록 · 입단 판정의 재능은 출생 재능 그대로). 레벨업 공식 · 능력치 5종 · 위업 구조 불변.
 //   원작 인물과 직 · 간접으로 엮인 문구 없음(루카 원칙 2026-12-11). 비율 · 시기 값은 모두 게임 고유 규칙(원작 근거 아님). 원작의 '팔나 뒤 마법 발현' 일반 설정은 권 · 쪽 미기재 → 미확인.
 // 관문은 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 상태 · 문구 · 난수 모두 그대로.
-const B2M_GATES = { awaken: false };
+const B2M_GATES = { awaken: true };
 const B2M_DATA = Object.freeze({ pct: 3, yearsMin: 1, yearsMax: 5, talent: 'basic_magic' });
 function b2mHash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['b2m', tag, S.lineageSeed])) >>> 0; }
 function b2mIsLateBloomer() { return !!(S && S.talent && S.talent.id === 'none' && b2mHash('target') % 100 < B2M_DATA.pct); }
@@ -3527,8 +3527,8 @@ function b2mTalentLine(s) { return s && s.talentAwaken ? ` → ${((gachaData.tal
 // 직급은 새 상태 없이 근속 연수(S.age − S.jobSince)로 계산하고, 승진 수락 기록만 S.b4JobRank 에 둔다(관문 켜짐에서만). 팔나 · 능력치 · 레벨업 · 사망 판정은 바꾸지 않는다.
 // 비모험자에게 던전 사건을 내지 않는다: 던전 사건은 job adventurer · canEnterDungeon · dungeonReach 조건 + EVENT_AREA dungeon.
 // 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 · 상태 · 문구 · 난수 모두 그대로.
-const W3_GATES = { wargame: false, guild: false, denatus: false };
-const B4_GATES = { companion: false, promotion: false, canonEvents: false };
+const W3_GATES = { wargame: true, guild: true, denatus: true };
+const B4_GATES = { companion: true, promotion: true, canonEvents: true };
 const W3B4_DATA = Object.freeze({
     events: Object.freeze({
         w3_wargame_watch: { gate: ['W3', 'wargame'], area: ['surface'], ev: { id: 'w3_wargame_watch', w: 6, cool: 5, cond: { age: [8, 85], locationIn: ['orario'] }, text: '파밀리아 사이의 전쟁유희가 열려, 도시 곳곳에서 그 싸움이 중계되었다.', choices: [
@@ -3540,7 +3540,7 @@ const W3B4_DATA = Object.freeze({
         w3_guild_register: { gate: ['W3', 'guild'], area: ['surface'], ev: { id: 'w3_guild_register', w: 30, once: true, cond: { age: [10, 45], job: ['adventurer'], flags: ['falna'], locationIn: ['orario'] }, text: '길드 창구에서 모험자 등록을 마쳤다. 담당 직원이 던전 규칙을 설명해 주었다.', choices: [
             { label: '규칙을 하나하나 받아 적는다', text: '귀찮을 만큼 꼼꼼히 들었지만, 그만큼 마음이 놓였다.', fx: { bond: 1, hp: 2 } },
             { label: '대충 듣고 서둘러 나선다', text: '설명은 반쯤 흘려들었다. 어떻게든 되겠지.', fx: {} }] } },
-        w3_magic_stone: { gate: ['W3', 'guild'], area: ['surface'], ev: { id: 'w3_magic_stone', w: 10, cool: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'] }, text: '던전에서 모은 마석과 드롭 아이템을 길드 환전소에 가져갔다.', choices: [
+        w3_magic_stone: { gate: ['W3', 'guild'], area: ['surface'], ev: { id: 'w3_magic_stone', w: 10, cool: 2, cond: { canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'], locationIn: ['orario'] }, text: '던전에서 모은 마석과 드롭 아이템을 길드 환전소에 가져갔다.', choices: [
             { label: '그날 시세로 바로 바꾼다', text: '많지는 않아도 확실한 돈이 손에 들어왔다.', fx: { valis: 400 } },
             { label: '시세가 오를 때까지 기다린다', chance: { p: 0.5, ok: { text: '시세가 올라 제값보다 더 받았다.', fx: { valis: 700 } }, fail: { text: '시세가 떨어져 아쉬운 값에 넘겼다.', fx: { valis: 150 } } } }] } },
         w3_guild_quest: { gate: ['W3', 'guild'], area: ['dungeon'], ev: { id: 'w3_guild_quest', w: 8, cool: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [13, 60], job: ['adventurer'], flags: ['falna'] }, text: '길드 게시판에 붙은 의뢰 하나를 맡았다.', choices: [

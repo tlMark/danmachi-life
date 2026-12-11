@@ -13,6 +13,7 @@
 // 사용: node tests/feat_p5_test.js — FAIL 1건 이상이면 종료 코드 1. BLOCKED 는 실패도 통과도 아니며 따로 센다.
 const { makeCtx, makeReporter, setAge, snap } = require('./lib_f1_ctx.js');
 const { P3N1_OFF } = require('./lib_p3n1_approved.js');
+const { W3B4_OFF } = require('./lib_w3b4_gates.js');   // 2026-12-11 W3 · B4 · A2 활성화: 승인 표 대조는 W3/B4 를 끈 사본으로(의도적 시험 변경)
 const R = makeReporter(); const { check, test } = R;
 const blocked = [];
 const block = (id, why) => { blocked.push('BLOCKED ' + id + ' — ' + why); };
@@ -307,7 +308,7 @@ const CHANGED_BEFORE = {
 
 test('FD-6 위업 지급 표 정적 전후 대조', () => {
   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 승인 표(P5 · A1)는 활성화 전 데이터 기준이므로 관문을 끈 사본으로 대조한다. 켠 상태의 추가분은 FD-6h 에서 따로 본다.
-  const T = makeCtx({ patch: P3N1_OFF }); const ev = T.G('EVENTS'); const now = [];
+  const T = makeCtx({ patch: [...P3N1_OFF, ...W3B4_OFF] }); const ev = T.G('EVENTS'); const now = [];
   ev.forEach(e => e.choices.forEach((c, i) => {
     const br = [['fx', c.fx]]; if (c.chance) br.push(['ok', c.chance.ok && c.chance.ok.fx], ['fail', c.chance.fail && c.chance.fail.fx]);
     br.forEach(([b, fx]) => { if (fx && 'feat' in fx) now.push(`${e.id}[${i}].${b}${c.cond && c.cond.flags ? '{' + c.cond.flags.join() + '}' : ''}=${fx.feat}`); });
@@ -335,7 +336,8 @@ test('FD-6 위업 지급 표 정적 전후 대조', () => {
   const T3 = makeCtx(); const on = [];
   T3.G('EVENTS').forEach(e => e.choices.forEach((c, i) => { const br = [['fx', c.fx]]; if (c.chance) br.push(['ok', c.chance.ok && c.chance.ok.fx], ['fail', c.chance.fail && c.chance.fail.fx]);
     br.forEach(([b, fx]) => { if (fx && 'feat' in fx) on.push(`${e.id}[${i}].${b}${c.cond && c.cond.flags ? '{' + c.cond.flags.join() + '}' : ''}=${fx.feat}`); }); }));
-  check('FD-6h 관문 켬: 끈 사본 대비 추가 지급 = ares_mobilization[0].ok{falna}=1 뿐 · 제거 0', J(on.filter(x => !now.includes(x))) === J(['ares_mobilization[0].ok{falna}=1']) && now.every(x => on.includes(x)), on.filter(x => !now.includes(x)));
+  // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신", 보고서 DEV_REPORT_v1.7.8-w3b4 §1 · §5-3 공개) 의도적 시험 변경: W-3 길드 의뢰 토벌 성공 w3_guild_quest[1].ok feat 1 한 갈래가 더해진다(기존 feat 키 · 기존 위업 구조 그대로)
+  check('FD-6h 관문 켬: 끈 사본 대비 추가 지급 = ares_mobilization[0].ok{falna}=1 · w3_guild_quest[1].ok=1 뿐 · 제거 0', J(on.filter(x => !now.includes(x)).sort()) === J(['ares_mobilization[0].ok{falna}=1', 'w3_guild_quest[1].ok=1']) && now.every(x => on.includes(x)), on.filter(x => !now.includes(x)));
 });
 
 // ── 실제 경로 확인: 바뀐 선택지를 실제 choose 로 고르면 feat 가 오르지 않음(합성 상태, 실제 데이터·실제 apply) ──────

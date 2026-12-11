@@ -73,6 +73,13 @@ if [ -n "${W3:-}" ]; then W3FROM=$(grep -o 'const W3_GATES = {[^}]*};' "$COPY/sc
 if [ -n "${B4:-}" ]; then B4FROM=$(grep -o 'const B4_GATES = {[^}]*};' "$COPY/script.js"); [ "$B4FROM" = "$B4" ] || node -e "$PATCH" "$COPY/script.js" "$B4FROM" "$B4" || exit 3; fi
 # 2026-12-11 B2M(A2) 늦게 발현하는 재능: 디스크 기본값은 꺼짐. b2m 변형만 켠다. 현재 줄을 읽어 치환한다.
 if [ -n "${B2M:-}" ]; then B2MFROM=$(grep -o 'const B2M_GATES = {[^}]*};' "$COPY/script.js"); [ "$B2MFROM" = "$B2M" ] || node -e "$PATCH" "$COPY/script.js" "$B2MFROM" "$B2M" || exit 3; fi
+# 2026-12-11 W3 · B4 · B2M 활성화 뒤(루카 결정 카드 "둘 다 켜고 기준선 한 번 갱신"): 디스크 기본값은 7개 켬. w3 · b4x · w3b4 · b2m 은 위에서 각자 값, 지정하지 않은 관문과 나머지 변형은 끔(활성화 전 측정과 같은 구성). 현재 줄을 읽어 치환한다.
+W3FROM=$(grep -o 'const W3_GATES = {[^}]*};' "$COPY/script.js"); W3TO=${W3:-'const W3_GATES = { wargame: false, guild: false, denatus: false };'}
+[ "$W3FROM" = "$W3TO" ] || node -e "$PATCH" "$COPY/script.js" "$W3FROM" "$W3TO" || exit 3
+B4FROM=$(grep -o 'const B4_GATES = {[^}]*};' "$COPY/script.js"); B4TO=${B4:-'const B4_GATES = { companion: false, promotion: false, canonEvents: false };'}
+[ "$B4FROM" = "$B4TO" ] || node -e "$PATCH" "$COPY/script.js" "$B4FROM" "$B4TO" || exit 3
+B2MFROM=$(grep -o 'const B2M_GATES = {[^}]*};' "$COPY/script.js"); B2MTO=${B2M:-'const B2M_GATES = { awaken: false };'}
+[ "$B2MFROM" = "$B2MTO" ] || node -e "$PATCH" "$COPY/script.js" "$B2MFROM" "$B2MTO" || exit 3
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")"; echo "b2h: $(grep -n 'const B2H_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다
