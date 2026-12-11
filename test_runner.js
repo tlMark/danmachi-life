@@ -614,7 +614,7 @@ const integrationScript = `
             checkFalna();
             const sum = GameCore.Growth.getAbilityTotal(S);
             T.potentialCarry = { powerBefore, powerAfter: S.power, abilityTotal: sum, potentialAfter: S.potential };
-            assert(S.flags.includes('falna') && S.potential === 0 && sum > 0 && S.power >= Math.floor(powerBefore / 2), 'potential carry-over failed: ' + JSON.stringify(T.potentialCarry));
+            assert(S.flags.includes('falna') && S.potential === 0 && ((typeof FALNA_I0_GATES !== 'undefined' && FALNA_I0_GATES.atGrant) ? sum === 0 && S.hidden > 0 : sum > 0) && S.power >= Math.floor(powerBefore / 2), 'potential carry-over failed: ' + JSON.stringify(T.potentialCarry));
         }
 
         // (h) Event reachability preconditions: Lv6 qualifies hero_sacrifice by the real match().

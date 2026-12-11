@@ -1653,7 +1653,7 @@ function checkFalnaBody() {
     if (S.level < 1) { S.level = 1; recordLevel('falna', 0, 1); say(`<b class="lv">팔나 없음 → Lv.1</b>`, 'levelup', S.age); }
     else { recordLevel('falna_again', S.level, S.level); say(`<b class="lv">팔나 재취득 · Lv.${S.level}</b>`, 'levelup', S.age); }
     say(`${S.familia.label}의 신에게 팔나를 받았다. 등에 스테이터스가 새겨졌다.`, 'event', S.age);
-    GameCore.Growth.carryPotential(S);     // 팔나 전 잠재력의 일부가 엑세리아로 이월된다
+    if (FALNA_I0_GATES.atGrant) falnaI0CarryToHidden(); else GameCore.Growth.carryPotential(S);     // 팔나 전 잠재력의 일부가 엑세리아로 이월된다 · D-FALNA_I0 안 B(관문, 파일 끝): 켜면 능력치는 I0, 이월분은 숨은 기반으로
     convertExp(); recompute(); renderStats();
 }
 // F1D4A P-8: 결정 카드 사건(정적 EVENTS 의 system 사건). 없으면 null(데이터 손상 — 대기 표지는 그대로 두고 진단).
@@ -2426,7 +2426,7 @@ function endLife() {
     { const lt = lifeTexture(S); if (lt) lines.push('', `삶의 결: ${lt.label}`, lt.reason); }   // B1a #13: 표시 전용(계산은 S 읽기만)
     if (Array.isArray(S.reflections) && S.reflections.length) lines.push('', '남긴 말', ...S.reflections.map(r => `- ${r.age}세: ${r.text == null ? '(마음에 담아 두었다)' : r.text}`));   // F1D4A N4B: 결과 화면 표시(innerText)
     $('result-content').innerText = lines.join('\n');
-    renderLifeMap(S); renderB1bResult(S); renderB1bSeed(); renderHeavyNotice(); renderB1bSources(S);   // B1a #31: 인생 지도(연도 칸). 표시 전용 · B1b-1 #12 · #23 · #24(파일 끝)
+    renderLifeMap(S); renderB1bResult(S); renderB1bSeed(); renderHeavyNotice(); renderB1bSources(S); renderPtFeedback(S);   // PT-1 의견 보내기(파일 끝, 설문지 주소 없으면 아무것도 안 그림) · B1a #31: 인생 지도(연도 칸). 표시 전용 · B1b-1 #12 · #23 · #24(파일 끝)
     switchScreen('screen-result');
     window.scrollTo(0, 0);
 }
@@ -3639,5 +3639,59 @@ function ptDecorateReflection(box, input, p) {
             ex.forEach(t => { const c = document.createElement('button'); c.type = 'button'; c.className = 'reflect-chip'; c.textContent = t; c.onclick = () => { input.value = t; if (input.focus) input.focus(); }; row.appendChild(c); });
             box.appendChild(row);
         }
+    } catch (_) {}
+}
+// ── D-FALNA_I0 안 B(루카 결정 카드 2026-12-11 "B: I0 + 숨은 기반으로 이월"): 팔나 최초 수여 때 보이는 능력치는 I0 에서 시작하고, ──
+//   팔나 전 잠재력의 이월분은 숨은 기반(S.hidden)으로 옮긴다. 랭크업 때 능력치가 숨은 기반이 되는 기존 규칙(tryLevelUp: 합/5 × 0.5, 레지스트리 C5-15 원작 확정)과
+//   같은 환산을 쓴다: 이월 엑세리아(잠재력 × 0.5)가 능력치로 바뀌었다면 될 합(× 50)의 /5 × 0.5 → 잠재력 × 2.5. 비율은 게임 고유(C5-14 '팔나 전 기술이 랭크업을 돕는다' 작가 발언과 방향 일치).
+//   'I0 에서 시작'은 루카 진술(권·쪽 근거 요청 중) — 원작 확정으로 표기하지 않는다. 봉인 뒤 재수여(N2-3c)는 이번 범위 밖(현행 carryPotential 유지).
+//   관문 꺼짐 = 이전과 같음(기존 carryPotential 호출). 난수 0. 기존 공식(convertExcelia · tryLevelUp · recompute · carryPotential) 불변.
+const FALNA_I0_GATES = { atGrant: false };
+const FALNA_I0_DATA = Object.freeze({ hiddenPerPotential: 2.5 });
+function falnaI0CarryToHidden() {
+    if (!S || !Array.isArray(S.flags) || !S.flags.includes('falna')) return 0;
+    const p = Number.isFinite(S.potential) ? Math.max(0, S.potential) : 0;
+    S.potential = 0;
+    if (p <= 0) return 0;
+    const add = p * FALNA_I0_DATA.hiddenPerPotential;
+    S.hidden = Math.max(0, Number.isFinite(S.hidden) ? S.hidden : 0) + add;
+    return add;
+}
+// ── PT-1 의견 · 오류 보내기(루카 결정 카드 2026-12-11 "구글 설문지(비공개 응답)"). 표시 전용 — S 쓰기 0 · 난수 0. ──
+//   설문지 주소(url)와 칸 번호(entry.숫자)는 루카가 만든 설문지의 '미리 채워진 링크'에서 옮긴다. 비어 있으면 끝 화면에 아무것도 그리지 않는다.
+//   보내는 정보: 시드 · 생애 요약(종족 · 출신 · 소속 · 직업 · 최고 레벨 · 나이 · 사인) · 화면 설정 · 브라우저 종류. 플레이어 이름 · 성찰 글은 넣지 않는다(개인정보 최소화).
+const PT_FEEDBACK = { url: '', entryOpinion: '', entryInfo: '' };
+function ptFeedbackInfo(s) {
+    try {
+        const lv = Number.isFinite(s.maxLevel) ? s.maxLevel : s.level;
+        return [`시드: ${typeof b1bSeed !== 'undefined' && b1bSeed != null ? b1bSeed : '알 수 없음'}`,
+            `생애: ${s.origin ? s.origin.label : ''} 출신 ${GameCore.Lineage.raceLabel(s)} · 소속 ${s.familia ? s.familia.label : '없음'} · 직업 ${JOB_LABELS[s.job] || s.job} · 최고 Lv.${lv} · 향년 ${s.age}세`,
+            `사인: ${s.cause || ''}`,
+            `설정: 자동 결정 ${$('auto') && $('auto').checked ? '켬' : '끔'} · 시간 흐름 ${ptTimeFlow() ? '켬' : '끔'} · 속도 ${autoSpeed()}`,
+            `브라우저: ${typeof navigator !== 'undefined' ? String(navigator.userAgent).slice(0, 160) : ''}`].join('\n');
+    } catch (_) { return ''; }
+}
+function ptFeedbackUrl(info) {
+    if (!PT_FEEDBACK.url || !/^https:\/\/docs\.google\.com\/forms\//.test(PT_FEEDBACK.url)) return null;
+    const q = PT_FEEDBACK.entryInfo ? `${PT_FEEDBACK.url.includes('?') ? '&' : '?'}usp=pp_url&${PT_FEEDBACK.entryInfo}=${encodeURIComponent(info)}` : '';
+    return PT_FEEDBACK.url + q;
+}
+function renderPtFeedback(s) {
+    try {
+        const box = $('pt-feedback'); if (!box) return;
+        box.innerHTML = '';
+        const info = ptFeedbackInfo(s), url = ptFeedbackUrl(info);
+        if (!url) return;
+        const head = document.createElement('div'); head.className = 'b1b-head'; head.textContent = '의견 · 오류 보내기'; box.appendChild(head);
+        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지). 이번 생애의 시드와 요약이 미리 채워지며, 이름 · 이메일은 받지 않습니다.'; box.appendChild(note);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pt-feedback-open'; btn.textContent = '의견 · 오류 남기기'; box.appendChild(btn);
+        const frameUrl = url + (url.includes('?') ? '&' : '?') + 'embedded=true';
+        btn.addEventListener('click', () => {   // 사이트 안 설문(iframe). 누를 때만 불러온다(끝 화면마다 구글에 접속하지 않음)
+            const old = box.querySelector('iframe.pt-feedback-frame');
+            if (old) { old.remove(); btn.textContent = '의견 · 오류 남기기'; return; }
+            const f = document.createElement('iframe'); f.className = 'pt-feedback-frame'; f.src = frameUrl; f.title = '의견 · 오류 설문'; f.loading = 'lazy';
+            box.appendChild(f); btn.textContent = '설문 닫기';
+        });
+        const a = document.createElement('a'); a.className = 'pt-feedback-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '새 창에서 열기'; box.appendChild(a);
     } catch (_) {}
 }

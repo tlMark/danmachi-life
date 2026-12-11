@@ -62,3 +62,12 @@ B 는 기존 공식(`convertExcelia` · `tryLevelUp` · `recompute`)을 바꾸�
 2. 관문 끈 상태: lifeDigest 10/10 · 48k 32/32 기준선 a29b041 과 같음 확인.
 3. 켠 측정 사본 48k(CI 측정 변형 `falnai0`) 전후 차이 보고 → ChatGPT 1차.
 4. 루카 승인 시 활성화 · 기준선 갱신(별도 승인 항목).
+
+## 6. 결정 · 구현 상태(2026-12-11)
+
+- 루카 결정 카드(2026-12-11 13:54Z): **안 B**.
+- 구현(관문 꺼짐): `script.js` `checkFalnaBody` 의 한 줄을 `if (FALNA_I0_GATES.atGrant) falnaI0CarryToHidden(); else GameCore.Growth.carryPotential(S);` 로 바꿈(줄 수 그대로). 파일 끝 `FALNA_I0_GATES = { atGrant: false }` · `FALNA_I0_DATA.hiddenPerPotential = 2.5` · `falnaI0CarryToHidden()`. `core/growth.js` 불변, 봉인 뒤 재수여 경로 불변.
+- 하네스 `test_runner.js:617` 이월 단언: 관문 켬이면 능력치 합 0 · 숨은 기반 > 0(전투력 하한 단언은 같음).
+- 확인(작성자 실행): 관문 끔 3,000생애 2시드 출력 = 기준선 a29b041 기록과 같음. 관문 켬 사본 시드 777 lifeDigest 1911984471 = §4 측정 사본 B 와 같음. Chromium PT1-19 · 20(합성 주입) file · inline 통과.
+- 측정: CI 측정 변형 `falnai0`(현재 기준 a29b041 구성 + 관문 켬) 48k — 결과는 보고서에 기입.
+- 활성화 · 기준선 갱신: 별도 승인 항목(미승인).

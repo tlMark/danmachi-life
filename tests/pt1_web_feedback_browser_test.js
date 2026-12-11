@@ -129,6 +129,39 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
     return { orig, plain, held, dataSame: e.text === orig, other };
   });
   check('PT1-17 [합성 주입] 단야 없음 → 일반 솜씨 문구 · 단야 있음 → 원래 문구 · 사건 데이터 불변', forge.plain === '대장간에서 갈고닦은 솜씨로 직접 무기를 벼려냈다.' && forge.held === forge.orig && forge.dataSame && forge.orig.includes('단야'), forge);
+  // ⑥ D-FALNA_I0 안 B 관문 [합성 주입]: 기본 꺼짐 = 현행(능력치로 이월) · 켬 = 능력치 I0 + 숨은 기반(잠재력 × 2.5)
+  const falna = await page.evaluate(() => {
+    const real = S, out = { gateDefault: FALNA_I0_GATES.atGrant };
+    const run = on => {
+      S = JSON.parse(JSON.stringify(real)); S.flags = (S.flags || []).filter(f => f !== 'falna'); S.level = 0; S.hidden = 0; S.excelia = 0; S.potential = 20;
+      S.abil = { str: 0, vit: 0, dex: 0, agi: 0, mag: 0 }; S.familia = gachaData.familias.find(f => f.id === 'loki'); S.falnaAt = S.age; S.age = Math.max(S.age, 12);
+      FALNA_I0_GATES.atGrant = on; checkFalna(); FALNA_I0_GATES.atGrant = false;
+      return { falna: S.flags.includes('falna'), level: S.level, abil: GameCore.Growth.getAbilityTotal(S), hidden: S.hidden, potential: S.potential, power: S.power };
+    };
+    try { out.off = run(false); out.on = run(true); } finally { S = real; }
+    return out;
+  });
+  check('PT1-19 [합성 주입] 팔나 I0 관문 기본 꺼짐 · 꺼짐 = 능력치로 이월(현행)', falna.gateDefault === false && falna.off.falna && falna.off.abil > 0 && falna.off.potential === 0, falna);
+  check('PT1-20 [합성 주입] 관문 켬 = 능력치 합 0(I0) · 숨은 기반 50(잠재력 20 × 2.5) · 잠재력 0 · Lv.1 · 전투력 > 0', falna.on.falna && falna.on.level === 1 && falna.on.abil === 0 && falna.on.hidden === 50 && falna.on.potential === 0 && falna.on.power > 0, falna);
+  // ⑦ 의견 · 오류 남기기 [합성 주입]: 설문지 주소가 없으면 그리지 않음 · 있으면 사이트 안 iframe(누를 때만) · 이름은 보내지 않음
+  const fb = await page.evaluate(() => {
+    const out = {};
+    renderPtFeedback(S); out.emptyHtml = document.getElementById('pt-feedback').innerHTML;
+    playerName = '비밀이름';
+    PT_FEEDBACK.url = 'https://docs.google.com/forms/d/e/TEST/viewform'; PT_FEEDBACK.entryInfo = 'entry.222';
+    renderPtFeedback(S);
+    const box = document.getElementById('pt-feedback'), btn = box.querySelector('button.pt-feedback-open'), a = box.querySelector('a.pt-feedback-link');
+    out.btn = !!btn; out.frameBefore = box.querySelectorAll('iframe').length; out.href = a && a.href; out.target = a && a.target;
+    btn.click(); const f = box.querySelector('iframe.pt-feedback-frame'); out.frameSrc = f && f.getAttribute('src'); out.frames = box.querySelectorAll('iframe').length;
+    btn.click(); out.framesAfterClose = box.querySelectorAll('iframe').length;
+    out.info = decodeURIComponent((out.href.split('entry.222=')[1] || ''));
+    PT_FEEDBACK.url = 'http://evil.example/'; renderPtFeedback(S); out.badHtml = box.innerHTML;
+    PT_FEEDBACK.url = ''; PT_FEEDBACK.entryInfo = '';
+    return out;
+  });
+  check('PT1-21 [합성 주입] 설문지 주소 없음 → 아무것도 그리지 않음 · 구글 설문지 주소가 아니면 거부', fb.emptyHtml === '' && fb.badHtml === '', fb);
+  check('PT1-22 [합성 주입] 단추를 누를 때만 사이트 안 설문(iframe, embedded=true) · 다시 누르면 닫힘 · 새 창 링크', fb.btn && fb.frameBefore === 0 && fb.frames === 1 && /embedded=true/.test(fb.frameSrc) && /usp=pp_url&entry\.222=/.test(fb.frameSrc) && fb.framesAfterClose === 0 && fb.target === '_blank', fb);
+  check('PT1-23 [합성 주입] 미리 채운 정보: 시드 · 생애 요약 포함, 플레이어 이름 미포함', fb.info.startsWith('시드: ') && fb.info.includes('생애: ') && !fb.info.includes('비밀이름'), fb.info);
   await page.context().close();
   check('PT1-18 페이지 오류 · console.error 0', errors.length === 0, errors);
   await browser.close();
