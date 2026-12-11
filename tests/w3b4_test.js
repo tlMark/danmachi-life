@@ -154,6 +154,37 @@ test('W-6 [합성 · 켬] 권장안 반영(루카 카드 2026-12-11): N1 무소�
   check('W-6g N3 동료 부상은 플레이어 hp · 사망과 무관 · 다친 동료는 던전 동행에서 빠짐', hpSame && pickOk);
   const E = makeCtx({ seed: 11, patch: gate({}, { companion: 1 }) }); E.G('startLife()'); setAge(E.S(), 16); famPrep(E); E.G('b4CompanionsInit()'); E.G('S.b4Companions.list.length = 1'); E.G("S.b4Companions.list[0].injured = S.age; S.b4Companions.news = { i: 0, kind: 'injured', age: S.age }");
   check('W-6h N3 부상 소식 본문 · 요약 줄 "부상"', E.G("b4EventText(EVENTS.find(e => e.id === 'b4_companion_news'))").includes('크게 다쳐') && E.G('b4SummaryLines(S)').some(t => t.includes(', 부상')));
+  // r3(ChatGPT r2 1차 수정 1): 던전 동행 적격 = 활동 · 모험자 · 부상 아님. 사건 후보(b4_cmp_dive 표지)와 실제 선택(b4CompanionPick(true))이 같아야 한다.
+  const diveCtx = (seed, list) => {   // [합성] 플레이어 = 오라리오 · 팔나 · 모험자. 동료 목록을 정해 넣고(since 99 = 그해 진행 없음) 해마다 갱신 1번
+    const T = makeCtx({ seed, patch: gate({}, { companion: 1 }) }); T.G('startLife()'); setAge(T.S(), 16); famPrep(T, 'adventurer');
+    T.G("if (!S.flags.includes('falna')) S.flags.push('falna'); S.location = { regionId: 'orario', since: 0 }; S.residence = { regionId: 'orario', since: 0 }; S.falnaState = 'active';");
+    T.G('b4CompanionsInit()'); T.G(`S.b4Companions.list = ${JSON.stringify(list)}.map((c, i) => ({ name: 'N' + i, trait: '말수가 적지만 믿음직한', race: 'human', familia: 'ganesha', job: 'adventurer', since: 99, level: 1, news: null, injured: null, ...c }))`);
+    setAge(T.S(), 17); T.G('b4CompanionsYearly()'); return T;
+  };
+  const cand = T => T.G("(function () { const e = EVENTS.find(x => x.id === 'b4_companion_dive'); const cs = eventCondSnapshot(e.cond); return cs.ok && match(cs.snap, e); })()");
+  const picks = T => { const out = []; for (let a = 17; a <= 60; a++) { setAge(T.S(), a); const c = T.G('b4CompanionPick(true)'); out.push(c ? c.name : null); } setAge(T.S(), 17); return out; };
+  const diveTx = T => T.G("b4EventText(EVENTS.find(e => e.id === 'b4_companion_dive'))");
+  { const T = diveCtx(31, [{ status: 'active', adventurer: true, injured: 16 }, { status: 'active', adventurer: true, injured: 16 }]);
+    check('W-6k1 활동 동료가 모두 부상: 던전 동행 사건 후보 0 · 선택 0 · 본문이 동행을 말하지 않음', cand(T) === false && picks(T).every(x => x === null) && !/함께 던전에 들어갔다/.test(diveTx(T)), diveTx(T)); }
+  { const T = diveCtx(32, [{ status: 'active', adventurer: false }, { status: 'active', adventurer: false }]);
+    check('W-6k2 활동 동료가 모두 비모험자: 후보 0 · 선택 0', cand(T) === false && picks(T).every(x => x === null) && T.S().flags.includes('b4_cmp_active')); }
+  { const T = diveCtx(33, [{ status: 'active', adventurer: false }, { status: 'active', adventurer: true }, { status: 'active', adventurer: false }]);
+    const P = picks(T); check('W-6k3 모험자 · 비모험자 섞임: 후보 있음 · 44해 선택이 모두 모험자(N1)', cand(T) === true && P.every(x => x === 'N1'), P); }
+  { const T = diveCtx(34, [{ status: 'active', adventurer: true, injured: 16 }, { status: 'active', adventurer: false }]);
+    check('W-6k4 모험자 동료는 부상 · 비모험자만 활동: 후보 0 · 선택 0', cand(T) === false && picks(T).every(x => x === null)); }
+  { const T = diveCtx(35, [{ status: 'active', adventurer: true, injured: 16 }, { status: 'apart', adventurer: true }, { status: 'dead', adventurer: true }, { status: 'active', adventurer: false }, { status: 'active', adventurer: true }]);
+    const P = picks(T); check('W-6k5 적격 1명(N4)일 때만 후보 · 선택은 적격 동료로만', cand(T) === true && P.every(x => x === 'N4') && /N4/.test(diveTx(T)), P); }
+  { let bad = [], years = 0, yes = 0, no = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const T = diveCtx(seed, [{ adventurer: true }, { adventurer: false }, { adventurer: true }].map(c => ({ ...c, status: 'active', since: 10 })));
+      for (let a = 18; a <= 60; a++) {
+        setAge(T.S(), a); T.G('b4CompanionsYearly()'); years++;
+        const elig = T.G("S.b4Companions.list.filter(b4DiveEligible).map(c => c.name)"), c = T.G('b4CompanionPick(true)'), k = cand(T);
+        if (k) yes++; else no++;
+        if (k !== (elig.length > 0) || (k ? !(c && elig.includes(c.name)) : c !== null)) { bad.push({ seed, a, k, elig, c: c && c.name }); break; }
+      }
+    }
+    check(`W-6k6 해마다 갱신(실제 해시 진행 · 부상 · 회복 · 은퇴 · 죽음) 뒤에도 후보 = 적격 동료 있음, 선택 ⊂ 적격(40시드 ${years}해, 후보 ${yes} · 아님 ${no})`, bad.length === 0 && yes > 0 && no > 0, bad.slice(0, 3)); }
   // N5 · B1
   const F = makeCtx({ patch: gate({}, { canonEvents: 1, promotion: 1 }) }); F.G('startLife()');
   const up = F.G("EVENTS.find(e => e.id === 'b4_city_upheaval')");

@@ -26,9 +26,15 @@ const MUT = [
   ['WBM20 N2 아마조네스 · 제노스 허용', 'w3b4_test', 'script.js', "cmpRaceExclude: Object.freeze(['amazon', 'xenos'])", 'cmpRaceExclude: Object.freeze([])', ['W-6d']],
   ['WBM21 N2 종족을 난수로', 'w3b4_test', 'script.js', "race: b4CompanionRace(w3b4Hash('cmprace:' + key + ':' + i))", 'race: b4CompanionRace(Math.floor(Math.random() * 1e9))', ['W-0b', 'W-6d']],
   ['WBM22 N3 부상이 풀리지 않음', 'w3b4_test', 'script.js', '                c.injured = null;\n', '', ['W-6f']],
-  ['WBM23 N3 다친 동료도 던전 동행', 'w3b4_test', 'script.js', ' && !(noInjured && c.injured != null)', '', ['W-6g']],
+  ['WBM23 N3 다친 동료도 던전 동행(적격 조건에서 부상 빠짐)', 'w3b4_test', 'script.js', "c.adventurer === true && c.injured == null; }", 'c.adventurer === true; }', ['W-6g', 'W-6k1']],   // r3: 적격 함수로 바뀌어 대상 갱신
   ['WBM24 N3 동료 부상이 플레이어 hp 를 깎음', 'w3b4_test', 'script.js', '{ c.injured = S.age; news', '{ c.injured = S.age; S.hp -= 5; news', ['W-6g']],
   ['WBM25 N5 도시 사건에 hp 피해', 'w3b4_test', 'script.js', "text: '겁에 질린 아이들의 손을 잡고 길드 쪽으로 이끌었다.', fx: { bond: 2 } }", "text: '겁에 질린 아이들의 손을 잡고 길드 쪽으로 이끌었다.', fx: { bond: 2, hp: -30 } }", ['W-6i']],
+  // r3(ChatGPT r2 1차 수정 1): 던전 동행자 적격 조건 변이
+  ['WBM27 적격 조건에서 모험자 빠짐', 'w3b4_test', 'script.js', "c.status === 'active' && c.adventurer === true && c.injured == null", "c.status === 'active' && c.injured == null", ['W-6k2', 'W-6k3']],
+  ['WBM28 동행 사건이 활동 표지만 봄', 'w3b4_test', 'script.js', "flags: ['falna', 'b4_cmp_dive']", "flags: ['falna', 'b4_cmp_active']", ['W-6k1', 'W-6k2', 'W-6k4']],
+  ['WBM29 동행 선택이 적격 조건을 안 씀', 'w3b4_test', 'script.js', "dive ? b4DiveEligible(c) : c.status === 'active'", "c.status === 'active'", ['W-6k3', 'W-6k5']],
+  ['WBM30 후보 표지가 부상을 안 봄', 'w3b4_test', 'script.js', 'if (C.list.some(b4DiveEligible))', "if (C.list.some(c => c.status === 'active' && c.adventurer))", ['W-6k1', 'W-6k4']],
+  ['WBM31 동행 없을 때 본문이 동행을 말함', 'w3b4_test', 'script.js', "'함께 들어갈 동료가 없어, 던전 입구에서 발길을 돌렸다.'", "'동료와 함께 던전에 들어갔다.'", ['W-6k1']],
   ['WBM26 B1 승진 가중치 60 그대로', 'w3b4_test', 'script.js', "id: 'b4_promotion', w: 20,", "id: 'b4_promotion', w: 60,", ['W-6j']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];

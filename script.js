@@ -3549,7 +3549,7 @@ const W3B4_DATA = Object.freeze({
         w3_denatus_news: { gate: ['W3', 'denatus'], area: ['surface'], ev: { id: 'w3_denatus_news', w: 8, cool: 4, cond: { age: [10, 90], hasFamilia: true, locationIn: ['orario'] }, text: '주신이 신회에서 돌아와, 신들 사이에서 오간 이야기를 들려주었다.', choices: [
             { label: '귀 기울여 듣는다', text: '이름이 정해진 모험자들과 도시의 소문을 알게 되었다.', fx: { bond: 2 } },
             { label: '신들의 장난이라며 웃어넘긴다', text: '주신도 따라 웃었다.', fx: { bond: 1 } }] } },
-        b4_companion_dive: { gate: ['B4', 'companion'], area: ['dungeon'], text: 'companion', ev: { id: 'b4_companion_dive', w: 14, cool: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna', 'b4_cmp_active'] }, text: '동료와 함께 던전에 들어갔다.', choices: [
+        b4_companion_dive: { gate: ['B4', 'companion'], area: ['dungeon'], text: 'companion', ev: { id: 'b4_companion_dive', w: 14, cool: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna', 'b4_cmp_dive'] }, text: '던전에 들어갈 채비를 했다.', choices: [
             { label: '서로 등을 맡긴다', chance: { p: 0.7, stat: 'power', per: 0.002, ok: { text: '호흡이 맞아 무사히 사냥을 마쳤다.', fx: { valis: 400, bond: 2 } }, fail: { text: '빈틈을 찔려 함께 물러났다.', fx: { hp: -12, bond: 1 } } } },
             { label: '각자 사냥감을 쫓는다', text: '수확은 적당했지만 조금 허전했다.', fx: { valis: 250 } }] } },
         b4_companion_work: { gate: ['B4', 'companion'], area: ['surface'], text: 'companion', ev: { id: 'b4_companion_work', w: 10, cool: 2, cond: { age: [12, 70], job: ['blacksmith', 'healer', 'farmer', 'merchant', 'soldier', 'supporter', 'guild_staff', 'waitstaff', 'adventurer'], flags: ['b4_cmp_active'] }, text: '일이 끝난 뒤 동기와 한잔했다.', choices: [
@@ -3649,8 +3649,11 @@ function b4CompanionsYearly() {
     }
     if (news) { C.news = { ...news, age: S.age }; w3b4AddFlag('b4_cmp_news'); }
     if (C.list.some(c => c.status === 'active')) w3b4AddFlag('b4_cmp_active'); else w3b4DelFlag('b4_cmp_active');
+    if (C.list.some(b4DiveEligible)) w3b4AddFlag('b4_cmp_dive'); else w3b4DelFlag('b4_cmp_dive');   // r3(ChatGPT r2 1차 수정 1): 던전 동행 사건 후보 = 적격 동료가 있을 때만
 }
-function b4CompanionPick(noInjured) { const C = S.b4Companions; if (!C) return null; const a = C.list.filter(c => c.status === 'active' && !(noInjured && c.injured != null)); return a.length ? a[w3b4Hash('pick:' + S.age) % a.length] : null; }
+// 던전 동행 적격 동료 = 활동 중 · 모험자 · 부상 아님. 사건 후보(b4_cmp_dive 표지)와 실제 선택(b4CompanionPick(true))이 같은 조건을 쓴다.
+function b4DiveEligible(c) { return !!c && c.status === 'active' && c.adventurer === true && c.injured == null; }
+function b4CompanionPick(dive) { const C = S.b4Companions; if (!C) return null; const a = C.list.filter(c => dive ? b4DiveEligible(c) : c.status === 'active'); return a.length ? a[w3b4Hash('pick:' + S.age) % a.length] : null; }
 // 승진(B4-2 안 A): 직급 = 근속 연수 문턱(0 · 3 · 8년). 오를 때마다 승진 사건 표지. 수락 기록만 S.b4JobRank.
 function b4RankOf(job, years) { const N = W3B4_DATA.rankNames[job]; if (!N) return -1; let r = 0; W3B4_DATA.rankYears.forEach((y, i) => { if (years >= y) r = i; }); return r; }
 function b4PromotionYearly() {
@@ -3671,7 +3674,7 @@ function w3b4Yearly() {   // 해마다 1번(b2mYearly 직후). 난수 0
 function b4EventText(e) {   // showEvent 본문 줄에서만 부른다(사건 데이터는 평범한 문자열)
     try {
         const d = W3B4_DATA.events[e.id]; if (!d || !d.text) return e.text;
-        if (d.text === 'companion') { const dive = e.id === 'b4_companion_dive', c = b4CompanionPick(dive); if (!c) return e.text; const who = `${c.trait} ${c.race ? b4RaceLabel(c.race) + ' ' : ''}${dive ? '동료' : '동기'} ${c.name}${josa(c.name, '과와')}`; return dive ? `${who} 함께 던전에 들어갔다.` : `일이 끝난 뒤 ${who} 한잔했다.`; }
+        if (d.text === 'companion') { const dive = e.id === 'b4_companion_dive', c = b4CompanionPick(dive); if (!c) return dive ? '함께 들어갈 동료가 없어, 던전 입구에서 발길을 돌렸다.' : e.text; const who = `${c.trait} ${c.race ? b4RaceLabel(c.race) + ' ' : ''}${dive ? '동료' : '동기'} ${c.name}${josa(c.name, '과와')}`; return dive ? `${who} 함께 던전에 들어갔다.` : `일이 끝난 뒤 ${who} 한잔했다.`; }
         if (d.text === 'news') {
             const C = S.b4Companions, n = C && C.news, c = n && C.list[n.i]; if (!c) return e.text;
             const t = { dead: `${c.familia ? '함께 입단했던' : '같은 해에 모험을 시작한'} ${c.name}${josa(c.name, '이가')} 던전에서 돌아오지 못했다는 소식을 들었다.`, injured: `${c.name}${josa(c.name, '이가')} 던전에서 크게 다쳐 한동안 쉬게 되었다는 소식을 들었다.`, recovered: `${c.name}${josa(c.name, '이가')} 부상을 털고 다시 던전에 나섰다는 소식을 들었다.`, retired: `${c.name}${josa(c.name, '이가')} 부상 끝에 모험자를 그만두었다는 소식을 들었다.`, level: `${c.name}${josa(c.name, '이가')} Lv.${c.level}${josa('Lv.' + c.level, '으로로')} 올랐다는 소식을 들었다.`, moved: `${c.name}${josa(c.name, '이가')} 다른 곳으로 일자리를 옮긴다는 소식을 들었다.` }[n.kind];
