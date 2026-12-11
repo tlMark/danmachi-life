@@ -147,7 +147,9 @@ test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
   check('LK-S8a5 applyB2FLegacy 정의 · 즉시 실행 1곳 · b2fLegacyApplied 가드', LGS > 0 && LGE > LGS && SRC.split('applyB2FLegacy').length - 1 === 1 && /if \(b2fLegacyApplied \|\| !\(B2F_GATES\.inheritance && B2F_GATES\.orphan\)\) return; b2fLegacyApplied = true;/.test(SRC.slice(LGS, LGE)));
   const HGS = SRC.indexOf('(function applyB2HGates('), HGE = SRC.indexOf('})();', HGS);   // 2026-12-09 B2H 부모의 과거(루카 승인 "재능·혈통 설계안 구현"): parentPast 관문이 켜질 때만 b2_parent_past 를 넣는 적재 시 1회 반영 함수(b2hApplied 가드)도 뺀다(의도적 시험 변경, 파일에서 가장 뒤라 먼저 자른다)
   check('LK-S8a6 applyB2HGates 정의 · 즉시 실행 1곳 · b2hApplied 가드 · 관문 꺼지면 돌아감', HGS > LGE && HGE > HGS && SRC.split('applyB2HGates').length - 1 === 1 && /if \(b2hApplied\) return; b2hApplied = true;/.test(SRC.slice(HGS, HGE)) && /if \(!B2H_GATES\.parentPast\) return;/.test(SRC.slice(HGS, HGE)));
-  const code = cut(cut(cut(cut(cut(SRC, HGS, HGE), LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  const WBS = SRC.indexOf('(function applyW3B4Gates('), WBE = SRC.indexOf('})();', WBS);   // 2026-12-11 W-3 · B4(루카 결정 카드 "권장안 전부(W-3도 함께)"): 관문이 켜질 때만 w3_ · b4_ 사건을 넣는 적재 시 1회 반영 함수(w3b4Applied 가드)도 뺀다(의도적 시험 변경, B2H 보다 뒤라 먼저 자른다)
+  check('LK-S8a7 applyW3B4Gates 정의 · 즉시 실행 1곳 · w3b4Applied 가드', WBS > HGE && WBE > WBS && SRC.split('applyW3B4Gates').length - 1 === 1 && /if \(w3b4Applied\) return; w3b4Applied = true;/.test(SRC.slice(WBS, WBE)));
+  const code = cut(cut(cut(cut(cut(cut(SRC, WBS, WBE), HGS, HGE), LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/\bEVENTS\s*=[^=]|\bEVENTS\.(push|splice|pop|shift|unshift)\(|\bEVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);

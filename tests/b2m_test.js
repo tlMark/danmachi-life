@@ -89,7 +89,7 @@ test('M-5 [실제 경로 · 켠 사본(대상 100%)] 생애 끝까지 진행', (
   for (let seed = 1; seed <= 160; seed++) {
     const T = makeCtx({ seed, patch: PCT(100, gate(true)) }); T.G('startLife()');
     if (T.G('S.talent.id') !== 'none') continue; lives++;
-    for (let i = 0; i < 400 && !T.G('S.dead'); i++) { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); }
+    for (let i = 0; i < 400 && !T.G('S.cause'); i++) { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); }
     const A = T.S().talentAwaken; if (!A) continue; aw++;
     const fa = T.G("(S.levelHistory.find(r => r.kind === 'falna') || {}).age");
     if (!(A.age - fa >= 1 && A.age - fa <= 5 + 80)) bad.push({ seed, A, fa });
@@ -106,7 +106,7 @@ test('M-6 [합성] 끈 상태 = 이전 동작(난수 · 상태 · 줄)', () => {
   let same = 0;
   for (let seed = 1; seed <= 20; seed++) {
     const A = makeCtx({ seed }), B = makeCtx({ seed, patch: JS.includes('b2fYearly(); b2hYearly(); b2mYearly();') ? [['script.js', 'b2fYearly(); b2hYearly(); b2mYearly();', 'b2fYearly(); b2hYearly();']] : [] });   // 연결이 없는 사본(변이)에서는 같은 사본끼리 비교(연결 여부는 M-0c 가 본다)
-    for (const T of [A, B]) { T.G('startLife()'); for (let i = 0; i < 60 && !T.G('S.dead'); i++) { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); } }
+    for (const T of [A, B]) { T.G('startLife()'); for (let i = 0; i < 60 && !T.G('S.cause'); i++) { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); } }
     if (A.calls() === B.calls() && snap(A.S()) === snap(B.S())) same++;
   }
   check('M-6a 20시드 60단계: 꺼짐 = 연결 없음(난수 호출 수 · S 전체)', same === 20, same);

@@ -2016,7 +2016,7 @@ function nextYear() {
     while (true) {
       if (!resume) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
-        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly(); b2hYearly(); b2mYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
+        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly(); b2hYearly(); b2mYearly(); w3b4Yearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
         if (S.age >= 3 && S.age <= 11 && recordTalentSign(S.age)) b2hRevealAfterSign();   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음) · B2H reveal: 숨긴 재능은 징후 직후 공개(관문 꺼짐 = 아무것도 안 함)
         markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
@@ -2106,7 +2106,7 @@ function showEvent(e) {
     if (vis.length === 0) { followupDiag('event_no_visible_choice', { where: 'showEvent', eventId: e.id }); return false; }
     S.currentEventId = e.id;   // v1.7.8-2i: 기록 전용, choose() 의 finally 에서 null
     const show = activeEventShow = { seq: ++eventShowSeq, event: e };   // P2 보완 4: 이번 표시(버튼이 캡처)
-    say(e && e.id === 'b2_parent_past' && typeof b2hEventText === 'function' ? b2hEventText(e) : e.text, 'event', S.age);   // B2H 부모의 과거: 사건 데이터는 평범한 문자열 그대로, 화면 본문만 그 아이의 부모 · 옛 직업으로(2026-12-10 활성화 때 engine_p2 PF-14a 접근자 검출로 getter 대신)
+    say(e && e.id === 'b2_parent_past' && typeof b2hEventText === 'function' ? b2hEventText(e) : (e && /^b4_/.test(e.id) && typeof b4EventText === 'function' ? b4EventText(e) : e.text), 'event', S.age);   // B2H 부모의 과거: 사건 데이터는 평범한 문자열 그대로, 화면 본문만 그 아이의 부모 · 옛 직업으로(2026-12-10 활성화 때 engine_p2 PF-14a 접근자 검출로 getter 대신)
     if (e.once) S.done.push(e.id);
     S.eventCounts[e.id] = (S.eventCounts[e.id] || 0) + 1;
     S.lastEventPhase[e.id] = S.phase;
@@ -2408,7 +2408,7 @@ function endLife() {
         `소속: ${S.familia ? S.familia.label : '없음'}${S.employer ? ' (고용처: ' + S.employer.label + ')' : ''}`,
         `직업: ${JOB_LABELS[S.job] || S.job}`,
         `재능: ${S.talent.label}${typeof b2mTalentLine === 'function' ? b2mTalentLine(S) : ''}`,   // A2 늦게 발현(B2M): 발현한 생애만 덧붙임
-        ...(S.temperament && TEMPERAMENTS[S.temperament.id] ? [`기질: ${TEMPERAMENTS[S.temperament.id]} 아이였다`] : []),   // F1D4A N4-4c: 표시만
+        ...(S.temperament && TEMPERAMENTS[S.temperament.id] ? [`기질: ${TEMPERAMENTS[S.temperament.id]} 아이였다`] : []), ...(typeof b4SummaryLines === 'function' ? b4SummaryLines(S) : []),   // F1D4A N4-4c: 표시만 · B4 동기 · 직급(관문 켜짐에서 상태가 있을 때만)
         ''
     ];
     lines.push(`최고 레벨: ${(S.maxLevel || 0) >= 1 ? 'Lv.' + S.maxLevel : '팔나 없음'}${(S.maxLevel || 0) >= 1 && !hasFalna() ? ' (생애 말 팔나 봉인)' : ''}`);
@@ -3519,3 +3519,150 @@ function b2mYearly() {   // 해마다 1번(b2hYearly 직후). 난수 0. 발현�
     } catch (_) { return false; }
 }
 function b2mTalentLine(s) { return s && s.talentAwaken ? ` → ${((gachaData.talents.find(t => t.id === s.talentAwaken.id) || {}).label) || s.talentAwaken.id}(${s.talentAwaken.age}세에 늦게 발현)` : ''; }
+
+// ── W-3 · B4 · W13 전쟁유희 · 길드 · 신회 · 동기 동료 · 승진 · 오라리오의 큰 사건(설계 docs/f1d4a/D-B4_W13_DESIGN_r1.md, 루카 카드 2026-12-11 "권장안 전부(W-3도 함께)") ──
+// 루카 원칙(2026-12-11): 원작 인물과는 스쳐 지나가는 정도만, 직 · 간접으로 엮인 사건 금지. 이 블록의 동료 · 상사 · 문구는 모두 게임 고유 인물이고 원작 인물 이름 · 이명을 쓰지 않는다.
+// 수치 · 비율 · 직급 이름은 모두 게임 고유 규칙. 원작 사건(전쟁유희 중계 · 괴물제 · 신회)은 일반 설정 수준이며 권 · 쪽 미기재 → 미확인.
+// 동료는 S.relations 가 아니라 S.b4Companions(관문 켜짐에서만 생김)에 둔다: 관계 모듈의 해마다 난수(사망 위험 등)와 엮지 않기 위해서다. 진행은 lineageSeed 해시(주 난수 0).
+// 직급은 새 상태 없이 근속 연수(S.age − S.jobSince)로 계산하고, 승진 수락 기록만 S.b4JobRank 에 둔다(관문 켜짐에서만). 팔나 · 능력치 · 레벨업 · 사망 판정은 바꾸지 않는다.
+// 비모험자에게 던전 사건을 내지 않는다: 던전 사건은 job adventurer · canEnterDungeon · dungeonReach 조건 + EVENT_AREA dungeon.
+// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 · 상태 · 문구 · 난수 모두 그대로.
+const W3_GATES = { wargame: false, guild: false, denatus: false };
+const B4_GATES = { companion: false, promotion: false, canonEvents: false };
+const W3B4_DATA = Object.freeze({
+    events: Object.freeze({
+        w3_wargame_watch: { gate: ['W3', 'wargame'], area: ['surface'], ev: { id: 'w3_wargame_watch', w: 6, cool: 5, cond: { age: [8, 85], locationIn: ['orario'] }, text: '파밀리아 사이의 전쟁유희가 열려, 도시 곳곳에서 그 싸움이 중계되었다.', choices: [
+            { label: '광장에서 끝까지 지켜본다', text: '함성과 탄식이 뒤섞인 광장에서 낯선 사람들과 함께 승부를 지켜보았다.', fx: { bond: 1 } },
+            { label: '어느 쪽이 이길지 내기를 건다', chance: { p: 0.5, ok: { text: '건 쪽이 이겨 배당금을 받았다.', fx: { valis: 300 } }, fail: { text: '건 쪽이 져서 판돈을 잃었다.', fx: { valis: -300 } } } }] } },
+        w3_wargame_support: { gate: ['W3', 'wargame'], area: ['surface'], ev: { id: 'w3_wargame_support', w: 6, cool: 6, cond: { age: [14, 70], hasFamilia: true, job: ['blacksmith', 'healer', 'farmer', 'merchant', 'soldier', 'supporter'] }, text: '우리 파밀리아가 전쟁유희에 나서게 되어, 뒤에서 물자와 장비를 챙기게 되었다.', choices: [
+            { label: '밤을 새워 준비를 돕는다', text: '지친 몸으로도 끝까지 손을 보탰고, 동료들이 고맙다고 했다.', fx: { bond: 3, hp: -3 } },
+            { label: '평소 맡은 일을 지킨다', text: '내 자리를 지키는 것도 싸움을 돕는 일이라 여겼다.', fx: { bond: 1 } }] } },
+        w3_guild_register: { gate: ['W3', 'guild'], area: ['surface'], ev: { id: 'w3_guild_register', w: 30, once: true, cond: { age: [10, 45], job: ['adventurer'], flags: ['falna'], locationIn: ['orario'] }, text: '길드 창구에서 모험자 등록을 마쳤다. 담당 직원이 던전 규칙을 설명해 주었다.', choices: [
+            { label: '규칙을 하나하나 받아 적는다', text: '귀찮을 만큼 꼼꼼히 들었지만, 그만큼 마음이 놓였다.', fx: { bond: 1, hp: 2 } },
+            { label: '대충 듣고 서둘러 나선다', text: '설명은 반쯤 흘려들었다. 어떻게든 되겠지.', fx: {} }] } },
+        w3_magic_stone: { gate: ['W3', 'guild'], area: ['surface'], ev: { id: 'w3_magic_stone', w: 10, cool: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'] }, text: '던전에서 모은 마석과 드롭 아이템을 길드 환전소에 가져갔다.', choices: [
+            { label: '그날 시세로 바로 바꾼다', text: '많지는 않아도 확실한 돈이 손에 들어왔다.', fx: { valis: 400 } },
+            { label: '시세가 오를 때까지 기다린다', chance: { p: 0.5, ok: { text: '시세가 올라 제값보다 더 받았다.', fx: { valis: 700 } }, fail: { text: '시세가 떨어져 아쉬운 값에 넘겼다.', fx: { valis: 150 } } } }] } },
+        w3_guild_quest: { gate: ['W3', 'guild'], area: ['dungeon'], ev: { id: 'w3_guild_quest', w: 8, cool: 3, cond: { dungeonReach: true, canEnterDungeon: true, age: [13, 60], job: ['adventurer'], flags: ['falna'] }, text: '길드 게시판에 붙은 의뢰 하나를 맡았다.', choices: [
+            { label: '상층 채집 의뢰를 맡는다', text: '정해진 재료를 모아 무사히 납품했다.', fx: { valis: 300, bond: 1 } },
+            { label: '몬스터 토벌 의뢰를 맡는다', chance: { p: 0.6, stat: 'power', per: 0.003, ok: { text: '목표를 처리하고 보수와 평판을 함께 얻었다.', fx: { valis: 900, feat: 1 } }, fail: { text: '토벌에는 성공했지만 상처를 입었다.', fx: { valis: 400, hp: -15 } } } }] } },
+        w3_denatus_news: { gate: ['W3', 'denatus'], area: ['surface'], ev: { id: 'w3_denatus_news', w: 8, cool: 4, cond: { age: [10, 90], hasFamilia: true, locationIn: ['orario'] }, text: '주신이 신회에서 돌아와, 신들 사이에서 오간 이야기를 들려주었다.', choices: [
+            { label: '귀 기울여 듣는다', text: '이름이 정해진 모험자들과 도시의 소문을 알게 되었다.', fx: { bond: 2 } },
+            { label: '신들의 장난이라며 웃어넘긴다', text: '주신도 따라 웃었다.', fx: { bond: 1 } }] } },
+        b4_companion_dive: { gate: ['B4', 'companion'], area: ['dungeon'], text: 'companion', ev: { id: 'b4_companion_dive', w: 14, cool: 2, cond: { dungeonReach: true, canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna', 'b4_cmp_active'] }, text: '동료와 함께 던전에 들어갔다.', choices: [
+            { label: '서로 등을 맡긴다', chance: { p: 0.7, stat: 'power', per: 0.002, ok: { text: '호흡이 맞아 무사히 사냥을 마쳤다.', fx: { valis: 400, bond: 2 } }, fail: { text: '빈틈을 찔려 함께 물러났다.', fx: { hp: -12, bond: 1 } } } },
+            { label: '각자 사냥감을 쫓는다', text: '수확은 적당했지만 조금 허전했다.', fx: { valis: 250 } }] } },
+        b4_companion_work: { gate: ['B4', 'companion'], area: ['surface'], text: 'companion', ev: { id: 'b4_companion_work', w: 10, cool: 2, cond: { age: [12, 70], job: ['blacksmith', 'healer', 'farmer', 'merchant', 'soldier', 'supporter', 'adventurer'], flags: ['b4_cmp_active'] }, text: '일이 끝난 뒤 동기와 한잔했다.', choices: [
+            { label: '요즘 고민을 털어놓는다', text: '말하고 나니 한결 가벼워졌다.', fx: { bond: 2 } },
+            { label: '시시한 이야기로 웃는다', text: '오랜만에 실컷 웃었다.', fx: { bond: 1, hp: 2 } }] } },
+        b4_companion_news: { gate: ['B4', 'companion'], area: ['surface'], text: 'news', ev: { id: 'b4_companion_news', w: 60, cond: { age: [10, 90], flags: ['b4_cmp_news'] }, text: '동기의 소식을 들었다.', choices: [
+            { label: '찾아가 이야기를 나눈다', text: '얼굴을 보고 나서야 마음이 놓였다.', fx: { bond: 2 } },
+            { label: '마음속으로만 생각한다', text: '언젠가 다시 만날 날을 떠올렸다.', fx: { bond: 1 } }] } },
+        b4_promotion: { gate: ['B4', 'promotion'], area: ['surface'], text: 'promotion', ev: { id: 'b4_promotion', w: 60, cond: { age: [14, 80], flags: ['b4_promo_ready'] }, text: '윗사람이 한 단계 높은 자리를 맡아 달라고 했다.', choices: [
+            { label: '자리를 맡는다', text: '책임은 무거워졌지만 그만큼 인정받았다.', fx: { valis: 600, bond: 1, flags: ['b4_promo_yes'] } },
+            { label: '지금 자리에 남는다', text: '아직은 손에 익은 일을 하고 싶다고 답했다.', fx: { bond: 1, flags: ['b4_promo_no'] } }] } },
+        b4_monster_festival: { gate: ['B4', 'canonEvents'], area: ['surface'], ev: { id: 'b4_monster_festival', w: 6, cool: 4, cond: { age: [6, 85], locationIn: ['orario'] }, text: '몬스터를 길들여 보여 주는 괴물제가 열려, 원형 경기장 주변이 사람들로 가득 찼다.', choices: [
+            { label: '조련 공연을 구경한다', text: '사나운 몬스터가 사람 말을 듣는 모습에 넋을 잃었다.', fx: { bond: 1 } },
+            { label: '노점을 돌며 축제를 즐긴다', text: '군것질거리를 잔뜩 사 먹었다.', fx: { valis: -60, bond: 1, hp: 1 } }] } },
+        b4_city_rumor: { gate: ['B4', 'canonEvents'], area: ['surface'], ev: { id: 'b4_city_rumor', w: 5, cool: 5, cond: { age: [10, 85], locationIn: ['orario'] }, text: '어느 작은 파밀리아의 신참이 믿기 힘든 속도로 강해지고 있다는 소문이 거리에 돌았다.', choices: [
+            { label: '흥미롭게 듣는다', text: '세상에는 별일이 다 있다고 생각했다.', fx: { bond: 1 } },
+            { label: '과장된 이야기라며 흘려듣는다', text: '소문은 금세 다른 이야기에 묻혔다.', fx: {} }] } }
+    }),
+    cmpNames: Object.freeze(['로웬', '미라', '테오도르', '실바', '카일', '엘라', '도린', '하넬', '브람', '세린', '오르토', '펠라', '닐스', '아네타', '루벤', '카샤']),
+    cmpTraits: Object.freeze(['말수가 적지만 믿음직한', '늘 먼저 웃음을 터뜨리는', '고집이 세고 승부욕이 강한', '꼼꼼하고 걱정이 많은', '누구에게나 친절한', '허세가 있지만 의리 있는']),
+    cmpCount: Object.freeze([[1, 50], [2, 35], [3, 15]]),
+    cmpPermille: Object.freeze({ levelUp: 80, retire: 40, death: 20, workMove: 50 }), cmpMaxLevel: 5,
+    rankYears: Object.freeze([0, 3, 8]),
+    rankNames: Object.freeze({ blacksmith: ['견습 대장장이', '숙련 대장장이', '공방 장인'], merchant: ['점원', '숙련 상인', '점포 책임자'], farmer: ['일꾼', '숙련 농부', '농장 책임자'], healer: ['견습 치유사', '치유사', '치료소 책임자'],
+        guild_staff: ['견습 직원', '창구 직원', '창구 책임자'], soldier: ['신병', '고참병', '분대장'], waitstaff: ['견습 종업원', '종업원', '홀 책임자'], supporter: ['짐꾼', '숙련 서포터', '서포터 반장'] })
+});
+let w3b4Applied = false;   // S 밖
+(function applyW3B4Gates() {
+    if (w3b4Applied) return; w3b4Applied = true;
+    for (const k of Object.keys(W3_GATES)) if (!['wargame', 'guild', 'denatus'].includes(k) || typeof W3_GATES[k] !== 'boolean') throw new Error('W3: 관문 키 · 값 오류 ' + k);
+    for (const k of Object.keys(B4_GATES)) if (!['companion', 'promotion', 'canonEvents'].includes(k) || typeof B4_GATES[k] !== 'boolean') throw new Error('B4: 관문 키 · 값 오류 ' + k);
+    for (const id of Object.keys(W3B4_DATA.events)) {
+        const d = W3B4_DATA.events[id], G = d.gate[0] === 'W3' ? W3_GATES : B4_GATES; if (!G[d.gate[1]]) continue;
+        const D = p3n1Copy(d.ev); if (EVENTS.some(x => x.id === D.id)) throw new Error('W3B4: 사건 중복 ' + D.id);
+        EVENTS.push(D); EVENT_AREA[D.id] = d.area.slice();
+    }
+})();
+function w3b4Hash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['w3b4', tag, S.lineageSeed])) >>> 0; }
+function w3b4DelFlag(f) { const i = S.flags.indexOf(f); if (i >= 0) S.flags.splice(i, 1); }
+function w3b4AddFlag(f) { if (!S.flags.includes(f)) S.flags.push(f); }
+// 동기 동료(B4-1 안 A): 파밀리아에 든 뒤 첫 해 한 번 1~3명을 만든다. 소속이 바뀌면 지난 동료는 '떨어짐'이 되고 새 소속에서 다시 만든다.
+function b4CompanionsInit() {
+    const fid = S.familia && S.familia.id; if (!fid) return false;
+    const key = fid + '@' + (S.familiaAt ?? '');
+    if (S.b4Companions && S.b4Companions.key === key) return false;
+    if (S.b4Companions) S.b4Companions.list.forEach(c => { if (c.status === 'active') c.status = 'apart'; });
+    const prev = S.b4Companions ? S.b4Companions.list : [];
+    const h = w3b4Hash('cmp:' + key), r = h % 100; let n = 1, acc = 0; for (const [k, w] of W3B4_DATA.cmpCount) { acc += w; if (r < acc) { n = k; break; } }
+    const used = new Set(prev.map(c => c.name)), list = prev.slice();
+    for (let i = 0; i < n; i++) {
+        const hi = w3b4Hash('cmp:' + key + ':' + i); let nm = W3B4_DATA.cmpNames[(hi >>> 16) % W3B4_DATA.cmpNames.length], g = 0;   // 윗자리 비트로 고른다(아랫자리는 i 마다 항상 달라 겹침 처리가 의미 없어짐)
+        while (used.has(nm) && g++ < W3B4_DATA.cmpNames.length) nm = W3B4_DATA.cmpNames[((hi >>> 16) + g) % W3B4_DATA.cmpNames.length];
+        used.add(nm);
+        list.push({ name: nm, trait: W3B4_DATA.cmpTraits[(hi >>> 8) % W3B4_DATA.cmpTraits.length], familia: fid, since: S.age, level: 1, status: 'active', adventurer: S.job === 'adventurer', news: null });
+    }
+    S.b4Companions = { key, list };
+    return true;
+}
+function b4CompanionsYearly() {
+    if (!B4_GATES.companion) return;
+    w3b4DelFlag('b4_cmp_news');   // 지난해 소식 표지는 한 해만 유효
+    b4CompanionsInit();
+    const C = S.b4Companions; if (!C) return;
+    if (!S.familia) C.list.forEach(c => { if (c.status === 'active') c.status = 'apart'; });
+    let news = null;
+    for (let i = 0; i < C.list.length; i++) {
+        const c = C.list[i]; if (c.status !== 'active' || c.since >= S.age) continue;
+        const p = w3b4Hash(`cmpy:${C.key}:${i}:${S.age}`) % 1000, P = W3B4_DATA.cmpPermille;
+        if (c.adventurer) {
+            if (p < P.death) { c.status = 'dead'; news = news || { i, kind: 'dead' }; }
+            else if (p < P.death + P.retire) { c.status = 'retired'; news = news || { i, kind: 'retired' }; }
+            else if (p < P.death + P.retire + P.levelUp && c.level < W3B4_DATA.cmpMaxLevel) { c.level++; news = news || { i, kind: 'level' }; }
+        } else if (p < P.workMove) { c.status = 'moved'; news = news || { i, kind: 'moved' }; }
+    }
+    if (news) { C.news = { ...news, age: S.age }; w3b4AddFlag('b4_cmp_news'); }
+    if (C.list.some(c => c.status === 'active')) w3b4AddFlag('b4_cmp_active'); else w3b4DelFlag('b4_cmp_active');
+}
+function b4CompanionPick() { const C = S.b4Companions; if (!C) return null; const a = C.list.filter(c => c.status === 'active'); return a.length ? a[w3b4Hash('pick:' + S.age) % a.length] : null; }
+// 승진(B4-2 안 A): 직급 = 근속 연수 문턱(0 · 3 · 8년). 오를 때마다 승진 사건 표지. 수락 기록만 S.b4JobRank.
+function b4RankOf(job, years) { const N = W3B4_DATA.rankNames[job]; if (!N) return -1; let r = 0; W3B4_DATA.rankYears.forEach((y, i) => { if (years >= y) r = i; }); return r; }
+function b4PromotionYearly() {
+    if (!B4_GATES.promotion) return;
+    if (S.flags.includes('b4_promo_yes') || S.flags.includes('b4_promo_no')) {
+        const R = S.b4JobRank; if (R && R.offer != null) { if (S.flags.includes('b4_promo_yes')) R.rank = R.offer; R.asked = R.offer; R.offer = null; }
+        w3b4DelFlag('b4_promo_yes'); w3b4DelFlag('b4_promo_no'); w3b4DelFlag('b4_promo_ready');
+    }
+    const job = S.job, N = W3B4_DATA.rankNames[job];
+    if (!N || !Number.isFinite(S.jobSince)) { w3b4DelFlag('b4_promo_ready'); return; }
+    if (!S.b4JobRank || S.b4JobRank.job !== job || S.b4JobRank.since !== S.jobSince) { S.b4JobRank = { job, since: S.jobSince, rank: 0, asked: 0, offer: null }; w3b4DelFlag('b4_promo_ready'); }
+    const R = S.b4JobRank, can = b4RankOf(job, S.age - S.jobSince);
+    if (R.offer == null && can > R.asked) { R.offer = R.asked + 1; w3b4AddFlag('b4_promo_ready'); }
+}
+function w3b4Yearly() {   // 해마다 1번(b2mYearly 직후). 난수 0
+    try { if (!S || !Array.isArray(S.flags)) return; b4CompanionsYearly(); b4PromotionYearly(); } catch (_) {}
+}
+function b4EventText(e) {   // showEvent 본문 줄에서만 부른다(사건 데이터는 평범한 문자열)
+    try {
+        const d = W3B4_DATA.events[e.id]; if (!d || !d.text) return e.text;
+        if (d.text === 'companion') { const c = b4CompanionPick(); if (!c) return e.text; return e.id === 'b4_companion_dive' ? `${c.trait} 동료 ${c.name}${josa(c.name, '과와')} 함께 던전에 들어갔다.` : `일이 끝난 뒤 ${c.trait} 동기 ${c.name}${josa(c.name, '과와')} 한잔했다.`; }
+        if (d.text === 'news') {
+            const C = S.b4Companions, n = C && C.news, c = n && C.list[n.i]; if (!c) return e.text;
+            const t = { dead: `함께 입단했던 ${c.name}${josa(c.name, '이가')} 던전에서 돌아오지 못했다는 소식을 들었다.`, retired: `${c.name}${josa(c.name, '이가')} 부상 끝에 모험자를 그만두었다는 소식을 들었다.`, level: `${c.name}${josa(c.name, '이가')} Lv.${c.level}${josa('Lv.' + c.level, '으로로')} 올랐다는 소식을 들었다.`, moved: `${c.name}${josa(c.name, '이가')} 다른 곳으로 일자리를 옮긴다는 소식을 들었다.` }[n.kind];
+            return t || e.text;
+        }
+        if (d.text === 'promotion') { const R = S.b4JobRank, N = R && W3B4_DATA.rankNames[R.job]; if (!N || R.offer == null) return e.text; const y = S.age - R.since; return `${JOB_LABELS[R.job] || R.job} 일을 한 지 ${y}년, 윗사람이 '${N[R.offer]}' 자리를 맡아 달라고 했다.`; }
+        return e.text;
+    } catch (_) { return e.text; }
+}
+function b4SummaryLines(s) {   // 생애 요약에 덧붙임(관문 켜짐에서 상태가 있을 때만)
+    const out = [];
+    try {
+        if (s.b4JobRank && W3B4_DATA.rankNames[s.b4JobRank.job] && s.b4JobRank.rank > 0) out.push(`직급: ${W3B4_DATA.rankNames[s.b4JobRank.job][s.b4JobRank.rank]}`);
+        if (s.b4Companions && s.b4Companions.list.length) out.push('동기: ' + s.b4Companions.list.map(c => `${c.name}(${{ active: '함께', apart: '헤어짐', dead: '죽음', retired: '은퇴', moved: '이직' }[c.status] || c.status}${c.adventurer ? ', Lv.' + c.level : ''})`).join(' · '));
+    } catch (_) {}
+    return out;
+}
