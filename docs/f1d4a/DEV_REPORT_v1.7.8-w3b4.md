@@ -171,3 +171,35 @@
 - CI p1verify(작업 149936225675, 8dce5aa): 명령 자체는 역사적 비교 28건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 항목 170, 기록 실패 0). 원문 logs/v178_b2/w3b4/r3/ci_48771420227/p1verify.log.
 - CI Windows run 48771417838: crlf false · true 모두 71단계 exit 0. 원문 logs/v178_b2/w3b4/r3/ci_win_48771417838/.
 - 상태: ChatGPT 재검수 대기 · Codex 미요청. 관문 6개 · B2M 꺼짐, 기준선 a29b041 · main 변경 없음.
+
+## 9. 활성화 — 루카 결정 카드 2026-12-11 "둘 다 켜고 기준선 한 번 갱신" (커밋 b148962 · 기준선 514eda3)
+
+ChatGPT W3/B4 r3 1차 통과 · B2M(A2) 1차 통과 뒤 W3 3개 · B4 3개 · B2M 1개를 함께 켜고 새 기준선 하나를 만들었다. 값은 보고서대로 확정(B2M 3% · 1~5년 · 일반 마법만, 승진 w20 등 §7). main 병합은 하지 않았다(루카에게 따로 묻는다).
+
+### 9.1 바뀐 것(b148962)
+- script.js 관문 줄 3개: `B2M_GATES = { awaken: true }` · `W3_GATES` 3개 true · `B4_GATES` 3개 true.
+- **게임 코드 변경 1건(활성화 때 발견, 공개)**: `w3_magic_stone`(마석 환전, 지상 사건)의 cond 에 `dungeonReach: true` 가 있었다. P4 계약은 "dungeonReach 는 던전 지역 사건에만" 이다. 관문이 켜지자 p4_test FA-T2d 와 engine_p2_test EN-12c 가 이를 검출했다(관문 꺼진 r1~r3 에서는 사건이 EVENTS 에 없어 검출되지 않았다). 고친 조건: `{ canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'], locationIn: ['orario'] }`. 환전소는 오라리오 길드 시설이므로 오라리오 조건을 넣었다. 새 시험 W-2i(지상 W3/B4 사건 중 dungeonReach 0 · 마석 환전 = 오라리오 + canEnterDungeon) · 변이 WBM32(dungeonReach 되살리면 W-2i 실패).
+  - 영향: r3 CI measure (w3b4) 는 고치기 전 조건이라 이 기준선의 48k 와 lifeDigest 가 같지 않다. 새 CI 의 measure (w3b4) 변형(= 디스크 구성)이 깨끗한 사본과 같아야 한다.
+- 끈 사본 도구 `tests/lib_w3b4_gates.js`(W3B4_OFF: 7개 false). 기존 비교 시험(a34_text · n3a · n3b · feat_p5 FD-6)은 P3N1_OFF 에 W3B4_OFF 를 이어 붙여 활성화 전 구성과 대조한다.
+- long-run-extra.sh: w3 · b4x · w3b4 · b2m 변형만 각자 값, 지정하지 않은 관문과 나머지 변형은 셋 다 끔(활성화 전 측정과 같은 구성).
+
+### 9.2 의도적 시험 변경(모두 "2026-12-11 … 의도적 시험 변경" 주석과 이전 기대값을 남김, 시험 삭제 없음)
+| 시험 | 바뀐 기대 | 사유 |
+|---|---|---|
+| sync_2i §8 · engine_p2 E2-3 · PF-14a · eventcond LK-11a · LK-11c · b2_act_browser B2A-0 · b2f_act_browser B2FA-0 | 사건 92 → 105 | W3 6개 · B4 7개 |
+| engine_p2 EN-12c | 던전 사건 17 → 19 | w3_guild_quest · b4_companion_dive |
+| p4 FA-T2a/FA-T2a2/FA-T2d/FA-T2e | 던전 19 · 오라리오 목록에 7개 추가 | 위와 같음, 지상 오라리오 사건 7개 |
+| feat_p5 FD-6h | 위업 부여 분기 추가 2건: `ares_mobilization[0].ok{falna}=1` · `w3_guild_quest[1].ok=1` | 활성화로 위업 부여 경로가 새로 생김(§1 에 공개한 대로, 선례 A1). **위업 구조는 바꾸지 않았다**(기존 부여 함수 호출만) |
+| w3b4_test W-0a · b2m_test M-0a | 디스크 기본 켬 기대 | 활성화 |
+| w3b4_mutation WBM1/WBM2 · b2m_mutation BMM1 | 변이 방향 켬→끔(활성화 되돌림) | 활성화 |
+
+### 9.3 로컬(작성자 실행: Linux 6.18.44 · Ubuntu 24.04.5 · node v22.23.5 · Chromium 158.0.8127.88, 원문 logs/v178_b2/w3b4/act/)
+- 1회차(시험 고치기 전, units_r1/SUMMARY): 의도적 변경으로 11개 실패(위 표) + 마석 환전 P4 위반 발견.
+- 2회차 단위 · 변이 89개(units/SUMMARY): n2_link_test 65/67 실패(기존 실패, 활성화 전과 같음) 외 88개 통과. w3b4_test 59/59 · w3b4_mutation 32/32 · b2m_test 27/27 · b2m_mutation 13/13 · p4 168/168 · engine_p2 639/639 · feat_p5 235/235.
+- Chromium 44단계(file:// 22 · inline 22, browser/SUMMARY): 1차 40/44 — b2_act · b2f_act 의 사건 수 92 기대(file · inline 각각) → 105 로 고친 뒤 그 4단계 재실행 4/4(*.r2.log). 합계 44/44.
+- 끈 사본: b148962 의 관문 7개를 false 로 바꾼 사본의 tr_20261104 · tr_777 이 a29b041 기준선과 바이트 동일(base/w_off_cmp.txt).
+
+### 9.4 새 기준선 logs/baseline_main_b148962(로컬 생성, PROVENANCE.txt)
+- git archive b148962 깨끗한 사본 2개. tr 2개 exit=0 · allInvariantsPassed true. digest10 a29b041 대비 0/10(의도적, 10구성 exit=0 · completed 3000 · inv=true · exc=0). 48k 16구성 exit=0.
+- p1_verify: 05l_w3b4_byte_compare · 06l_digest10_strict_w3b4 추가, 05k · 06k 는 역사적. 예상 실패 30 = 28 + 05k/06k.
+- CI 경로: linux-verify.yml(p1verify 실패 목록 · run48k 해시) · windows-verify.yml BL → b148962.
