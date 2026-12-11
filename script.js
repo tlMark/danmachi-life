@@ -3496,9 +3496,9 @@ function b2hYearly() {   // 해마다 1번(b2fYearly 직후, 나이 +1 진행 �
     } catch (_) {}
 }
 // ── PT-1(2026-12-11 루카 웹 플레이 피드백, 결과 불변 화면 기능): 무작위 이름 · 시간 흐름 막대 · 성찰 카드 정보 · 대장장이 사건 화면 문구. ──
-//   모두 표시 전용이다: S 를 쓰지 않고(성찰 칸 채우기는 입력창 값만) 게임 난수(Math.random · 시드 생성기)를 부르지 않는다. 문구 · 이름 목록 · 지연 시간은 게임 고유.
+//   모두 표시 전용이다: S 를 쓰지 않고(성찰 칸 채우기는 입력창 값만) 게임 난수(페이지 난수 함수 · 시드 생성기)를 부르지 않는다. 문구 · 이름 목록 · 지연 시간은 게임 고유.
 const PT_NAMES = Object.freeze(['알렌', '리나', '카일', '에르나', '노아', '세라', '루크', '미라', '테오', '아냐', '레온', '엘리', '단테', '니나', '오린', '유나', '하이스', '클로에', '바르트', '릴라', '로이', '에마', '펠릭스', '시엘', '도란', '로제', '케이', '마야', '에반', '실비아']);
-function ptRandomIndex(n) {   // 게임 난수와 분리된 이름 전용 난수(crypto). 없으면 시각 기반 — Math.random 은 쓰지 않는다(시드 생애의 난수열 보호)
+function ptRandomIndex(n) {   // 게임 난수와 분리된 이름 전용 난수(crypto). 없으면 시각 기반 — 페이지 난수 함수는 쓰지 않는다(시드 생애의 난수열 보호)
     try { if (typeof crypto !== 'undefined' && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } } catch (_) {}
     return Math.abs(Date.now()) % n;
 }
