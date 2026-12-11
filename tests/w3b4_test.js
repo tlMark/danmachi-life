@@ -17,7 +17,7 @@ const gate = (w = {}, b = {}) => {
 const ALL = gate({ wargame: 1, guild: 1, denatus: 1 }, { companion: 1, promotion: 1, canonEvents: 1 });
 const BLK = (() => { const a = JS.indexOf('// ── W-3 · B4 · W13'); const b = JS.indexOf('\n// ── ', a + 10); return JS.slice(a, b > a ? b : undefined); })();
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
-const IDS = ['w3_wargame_watch', 'w3_wargame_support', 'w3_guild_register', 'w3_magic_stone', 'w3_guild_quest', 'w3_denatus_news', 'b4_companion_dive', 'b4_companion_work', 'b4_companion_news', 'b4_promotion', 'b4_monster_festival', 'b4_city_rumor'];
+const IDS = ['w3_wargame_watch', 'w3_wargame_support', 'w3_guild_register', 'w3_magic_stone', 'w3_guild_quest', 'w3_denatus_news', 'b4_companion_dive', 'b4_companion_work', 'b4_companion_news', 'b4_promotion', 'b4_monster_festival', 'b4_city_rumor', 'b4_city_upheaval'];   // b4_city_upheaval = N5(루카 카드 2026-12-11 "권장안 전부")
 // 원작 인물 이름(일부, 문구에 쓰지 않음 검사용 — 루카 원칙 2026-12-11)
 const CANON = ['벨', '아이즈', '헤스티아', '로키', '프레이야', '릴리', '벨프', '미코토', '하루히메', '베이트', '핀', '리베리아', '가레스', '오타르', '에이나', '류', '시르', '헤르메스', '아폴론', '이슈타르', '가네샤', '헤파이스토스', '미아흐', '나자', '크로조', '레피야', '티오나', '티오네'];
 const logs = T => T.G('S.logHistory.map(x => x.text)');
@@ -50,7 +50,7 @@ test('W-1 [합성 · 꺼짐] 디스크 기본: 사건 없음 · 상태 없음 ·
 
 test('W-2 [합성 · 켬] 관문별 사건 · 지역 · 던전 조건', () => {
   const T = makeCtx({ patch: ALL }); T.G('startLife()');
-  check('W-2a 12개 사건 모두 1회씩 있음', IDS.every(id => T.G(`EVENTS.filter(e => e.id === ${JSON.stringify(id)}).length`) === 1));
+  check('W-2a 13개 사건 모두 1회씩 있음', IDS.every(id => T.G(`EVENTS.filter(e => e.id === ${JSON.stringify(id)}).length`) === 1));
   const dun = T.G(`EVENTS.filter(e => /^(w3_|b4_)/.test(e.id) && (EVENT_AREA[e.id] || []).includes('dungeon')).map(e => ({ id: e.id, job: e.cond.job, ce: e.cond.canEnterDungeon, dr: e.cond.dungeonReach }))`);
   check('W-2b 던전 사건은 모험자 · 던전 진입 조건만(비모험자 노출 없음)', dun.length === 2 && dun.every(d => JSON.stringify(d.job) === '["adventurer"]' && d.ce === true && d.dr === true), dun);
   const only = (w, b, want) => { const X = makeCtx({ patch: gate(w, b) }); X.G('startLife()'); const got = IDS.filter(id => X.G(`EVENTS.some(e => e.id === ${JSON.stringify(id)})`)); return JSON.stringify(got) === JSON.stringify(want) ? true : got; };
@@ -59,7 +59,7 @@ test('W-2 [합성 · 켬] 관문별 사건 · 지역 · 던전 조건', () => {
   check('W-2e denatus 만 → 1개', only({ denatus: 1 }, {}, ['w3_denatus_news']) === true);
   check('W-2f companion 만 → 3개', only({}, { companion: 1 }, ['b4_companion_dive', 'b4_companion_work', 'b4_companion_news']) === true);
   check('W-2g promotion 만 → 1개', only({}, { promotion: 1 }, ['b4_promotion']) === true);
-  check('W-2h canonEvents 만 → 2개', only({}, { canonEvents: 1 }, ['b4_monster_festival', 'b4_city_rumor']) === true);
+  check('W-2h canonEvents 만 → 3개(N5 도시 사건 포함)', only({}, { canonEvents: 1 }, ['b4_monster_festival', 'b4_city_rumor', 'b4_city_upheaval']) === true);
 });
 
 const famPrep = (T, job = 'adventurer', fid) => { T.G(`S.familia = gachaData.familias.find(f => f.id === ${JSON.stringify(fid || 'ganesha')}) || gachaData.familias[1]; S.familiaAt = S.age; S.job = ${JSON.stringify(job)};`); };
@@ -89,7 +89,10 @@ test('W-3 [합성 · 켬] 동기 동료: 생성 · 분포 · 진행 · 소식 ·
   check('W-3f 소속이 바뀌면 이전 동료는 헤어짐(active 아님) · 새 동료 생성', T4.S().b4Companions.list.filter(c => c.familia === 'hephaestus').length > 0 && T4.S().b4Companions.list.filter(c => c.familia === 'hephaestus').every(c => c.status === 'apart') && T4.S().b4Companions.list.some(c => c.familia === 'ganesha' && c.status === 'active'), T4.S().b4Companions.list);
   check('W-3e 비모험자 동료는 죽음 · 은퇴 · 레벨 없음(이직만)', T2.S().b4Companions.list.every(c => !c.adventurer && c.level === 1 && ['active', 'moved'].includes(c.status)), T2.S().b4Companions.list);
   T2.G('S.familia = null'); T2.G('b4CompanionsYearly()');
-  check('W-3g 소속이 없어지면 모두 헤어짐 · b4_cmp_active 표지 없음', T2.S().b4Companions.list.every(c => c.status !== 'active') && !T2.S().flags.includes('b4_cmp_active'));
+  // 2026-12-11 N1(루카 카드 "권장안 전부") 의도적 시험 변경: 소속이 없어져도 동기 대상 직업이면 '같은 해에 같은 직업을 시작한 동기'가 새로 생긴다. 파밀리아 동료는 모두 헤어짐.
+  check('W-3g 소속이 없어지면 파밀리아 동료는 모두 헤어짐 · 직업 동기(familia null)가 새로 생김', T2.S().b4Companions.list.filter(c => c.familia === 'hephaestus').every(c => c.status !== 'active') && T2.S().b4Companions.list.some(c => c.familia === null && c.status === 'active') && /^job:blacksmith@/.test(T2.S().b4Companions.key), T2.S().b4Companions);
+  T2.G("S.job = 'retired'"); T2.G('b4CompanionsYearly()');
+  check('W-3g2 소속도 동기 대상 직업도 없으면 모두 헤어짐 · b4_cmp_active 표지 없음', T2.S().b4Companions.list.every(c => c.status !== 'active') && !T2.S().flags.includes('b4_cmp_active'));
   const T3 = makeCtx({ seed: 11, patch: gate({}, { companion: 1 }) }); T3.G('startLife()'); setAge(T3.S(), 16); famPrep(T3); T3.G('b4CompanionsInit()');
   const name = T3.S().b4Companions.list[0].name; T3.G('S.b4Companions.list.length = 1');
   const tx = T3.G("b4EventText(EVENTS.find(e => e.id === 'b4_companion_dive'))");
@@ -116,6 +119,48 @@ test('W-4 [합성 · 켬] 승진: 문턱 · 수락 · 거절 · 전직', () => {
   check('W-4j 모험자는 승진 없음(레벨이 그 역할)', !T.S().flags.includes('b4_promo_ready'));
 });
 
+test('W-6 [합성 · 켬] 권장안 반영(루카 카드 2026-12-11): N1 무소속 동기 · N2 종족 · N3 부상 · N5 도시 사건 · B1 승진 가중치', () => {
+  // N1
+  const A = makeCtx({ seed: 21, patch: gate({}, { companion: 1 }) }); A.G('startLife()'); setAge(A.S(), 18); A.G("S.familia = null; setJob('merchant')");
+  const c0 = A.calls(); A.G('b4CompanionsYearly()');
+  const AC = A.S().b4Companions;
+  check('W-6a N1 무소속 직장인: 같은 해 같은 직업 동기 생성(키 job:merchant@시작 나이, familia null) · 난수 0', !!AC && AC.key === 'job:merchant@' + A.G('S.jobSince') && AC.list.length >= 1 && AC.list.every(c => c.familia === null && c.job === 'merchant' && !c.adventurer) && A.calls() === c0 && A.S().flags.includes('b4_cmp_active'), AC);
+  const B = makeCtx({ seed: 22, patch: gate({}, { companion: 1 }) }); B.G('startLife()'); setAge(B.S(), 18); B.G("S.familia = null; S.job = 'adventurer'; S.jobSince = 18;"); B.G('b4CompanionsYearly()');
+  const hasB = !!B.S().b4Companions; if (hasB) { B.G('S.b4Companions.list.length = 1'); B.G("S.b4Companions.news = { i: 0, kind: 'dead', age: S.age }"); }   // 변이(동기 없음)에서도 예외 없이 실패로 끝나게
+  check('W-6b N1 무소속 모험자 동기 · 죽음 소식은 "같은 해에 모험을 시작한"', hasB && B.S().b4Companions.list[0].adventurer === true && B.G("b4EventText(EVENTS.find(e => e.id === 'b4_companion_news'))").includes('같은 해에 모험을 시작한'));
+  const Cc = makeCtx({ seed: 23, patch: gate({}, { companion: 1 }) }); Cc.G('startLife()'); setAge(Cc.S(), 12); Cc.G("S.familia = null; S.job = 'child';"); Cc.G('b4CompanionsYearly()');
+  check('W-6c N1 동기 대상 직업이 아니면(child) 동료 없음', Cc.S().b4Companions === undefined);
+  // N2
+  const races = {}; let det = true;
+  for (let s = 1; s <= 400; s++) { const T = makeCtx({ seed: s, patch: gate({}, { companion: 1 }) }); T.G('startLife()'); setAge(T.S(), 16); famPrep(T); T.G('b4CompanionsInit()'); const L1 = T.G('S.b4Companions.list.map(c => c.race)'); T.G('S.b4Companions = undefined'); T.G('b4CompanionsInit()'); if (JSON.stringify(L1) !== JSON.stringify(T.G('S.b4Companions.list.map(c => c.race)'))) det = false; L1.forEach(r => { races[r] = (races[r] || 0) + 1; }); }
+  console.log('INFO W-6d 동료 종족 분포(400시드) ' + JSON.stringify(races));
+  check('W-6d N2 종족: 모든 동료에 종족 · 아마조네스 · 제노스 없음 · 5종 이상 · 같은 시드 같은 종족', !races.null && !races.undefined && !races.amazon && !races.xenos && Object.keys(races).length >= 5 && races.human > races.elf && det, races);
+  const D = makeCtx({ seed: 11, patch: gate({}, { companion: 1 }) }); D.G('startLife()'); setAge(D.S(), 16); famPrep(D); D.G('b4CompanionsInit()'); D.G('S.b4Companions.list.length = 1'); const lab = D.G('b4RaceLabel(S.b4Companions.list[0].race)');
+  check('W-6e N2 종족 이름이 사건 본문 · 요약 줄에 나옴(표시만)', lab.length > 0 && D.G("b4EventText(EVENTS.find(e => e.id === 'b4_companion_dive'))").includes(lab + ' 동료') && D.G('b4SummaryLines(S)').some(t => t.startsWith('동기: ') && t.includes(lab)), lab);
+  // N3
+  let inj = 0, rec = 0, ret = 0, follow = true, hpSame = true, pickOk = true;
+  for (let s = 1; s <= 40; s++) {
+    const T = makeCtx({ seed: s, patch: gate({}, { companion: 1 }) }); T.G('startLife()'); setAge(T.S(), 16); famPrep(T); T.G('b4CompanionsInit()'); T.G('S.b4Companions.list.forEach(c => { c.since = 10; })');
+    const hp0 = T.S().hp;
+    for (let a = 17; a <= 45; a++) {
+      setAge(T.S(), a); const before = T.G('S.b4Companions.list.map(c => c.injured)'); T.G('b4CompanionsYearly()');
+      const n = T.S().b4Companions.news; if (n && n.age === a) { if (n.kind === 'injured') inj++; if (n.kind === 'recovered') rec++; }
+      before.forEach((v, i) => { if (v != null) { const c = T.S().b4Companions.list[i]; if (c.injured != null) follow = false; if (c.status === 'retired') ret++; } });
+      if (T.G('S.b4Companions.list.some(c => c.injured != null && c.status === "active")')) { const p = T.G("(function(){ const c = b4CompanionPick(true); return c ? c.injured : 'none'; })()"); if (p !== 'none' && p != null) pickOk = false; }
+    }
+    if (T.S().hp !== hp0 || T.S().cause) hpSame = false;
+  }
+  check(`W-6f N3 동료 부상 발생 · 다음 해 회복 또는 은퇴(부상 ${inj} · 회복 소식 ${rec} · 부상 뒤 은퇴 ${ret})`, inj > 0 && rec > 0 && ret > 0 && follow, { inj, rec, ret, follow });
+  check('W-6g N3 동료 부상은 플레이어 hp · 사망과 무관 · 다친 동료는 던전 동행에서 빠짐', hpSame && pickOk);
+  const E = makeCtx({ seed: 11, patch: gate({}, { companion: 1 }) }); E.G('startLife()'); setAge(E.S(), 16); famPrep(E); E.G('b4CompanionsInit()'); E.G('S.b4Companions.list.length = 1'); E.G("S.b4Companions.list[0].injured = S.age; S.b4Companions.news = { i: 0, kind: 'injured', age: S.age }");
+  check('W-6h N3 부상 소식 본문 · 요약 줄 "부상"', E.G("b4EventText(EVENTS.find(e => e.id === 'b4_companion_news'))").includes('크게 다쳐') && E.G('b4SummaryLines(S)').some(t => t.includes(', 부상')));
+  // N5 · B1
+  const F = makeCtx({ patch: gate({}, { canonEvents: 1, promotion: 1 }) }); F.G('startLife()');
+  const up = F.G("EVENTS.find(e => e.id === 'b4_city_upheaval')");
+  check('W-6i N5 도시 사건: 오라리오 · 지상 · hp 감소 없음(사망 불가)', up && JSON.stringify(up.cond.locationIn) === '["orario"]' && F.G("JSON.stringify(EVENT_AREA['b4_city_upheaval'])") === '["surface"]' && up.choices.every(c => !c.fx || !('hp' in c.fx)), up && up.cond);
+  check('W-6j B1 승진 사건 가중치 20', F.G("EVENTS.find(e => e.id === 'b4_promotion').w") === 20);
+});
+
 test('W-5 [실제 경로 · 켠 사본(모두 켬)] 생애 끝까지: 사건 표시 · 던전 노출 · 예외', () => {
   const shown = {}, bad = [], dunNonAdv = []; let lives = 0, promoLines = 0, cmpLines = 0;
   for (let seed = 1; seed <= 60; seed++) {
@@ -123,12 +168,12 @@ test('W-5 [실제 경로 · 켠 사본(모두 켬)] 생애 끝까지: 사건 표
     T.G(`globalThis.__ev = []; (function () { const s0 = showEvent; showEvent = function (e) { __ev.push({ id: e && e.id, job: S.job, adv: S.job === 'adventurer' }); return s0.apply(this, arguments); }; })();`);
     T.G('startLife()'); life(T); lives++;
     for (const x of T.G('__ev')) { if (/^(w3_|b4_)/.test(x.id)) { shown[x.id] = (shown[x.id] || 0) + 1; if (T.G(`(EVENT_AREA[${JSON.stringify(x.id)}] || []).includes('dungeon')`) && !x.adv) dunNonAdv.push({ seed, x }); } }
-    const L = logs(T); if (L.some(t => /^(동료|일이 끝난 뒤|함께 입단했던)/.test(t) || /동료 .+ 함께 던전/.test(t))) cmpLines++;
+    const L = logs(T); if (L.some(t => /^(동료|일이 끝난 뒤|함께 입단했던|같은 해에)/.test(t) || /동료 .+ 함께 던전/.test(t))) cmpLines++;
     if (L.some(t => /일을 한 지 \d+년, 윗사람이 '/.test(t))) promoLines++;
     if (!T.G('S.cause')) bad.push({ seed, t: 'not ended' });
   }
   console.log('INFO W-5 표시 횟수 ' + JSON.stringify(shown) + ` · 동료 문구 생애 ${cmpLines} · 승진 문구 생애 ${promoLines} / ${lives}`);
-  check('W-5a 12개 중 10개 이상 실제로 표시됨', Object.keys(shown).length >= 10, Object.keys(shown));
+  check('W-5a 13개 중 10개 이상 실제로 표시됨', Object.keys(shown).length >= 10, Object.keys(shown));
   check('W-5b 비모험자에게 던전 사건 0', dunNonAdv.length === 0, dunNonAdv.slice(0, 3));
   check('W-5c 동료 · 승진 본문이 실제 화면 기록에 나옴', cmpLines > 0 && promoLines > 0, { cmpLines, promoLines });
   check('W-5d 60생애 모두 끝까지 진행', bad.length === 0, bad.slice(0, 3));

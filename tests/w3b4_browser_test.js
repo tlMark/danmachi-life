@@ -36,7 +36,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     const errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
     if (LOAD === 'inline') await page.setContent(inlineHtml(dir), { waitUntil: 'load' }); else await page.goto(pathToFileURL(path.join(dir, 'index.html')).href);
-    if (seed === SEEDS[0]) check(`W3BB-0 [켠 사본 · ${LOAD}] 관문 6개 켬 · 새 사건 12개`, await page.evaluate(() => Object.values(W3_GATES).every(Boolean) && Object.values(B4_GATES).every(Boolean) && EVENTS.filter(e => /^(w3_|b4_)/.test(e.id)).length === 12));
+    if (seed === SEEDS[0]) check(`W3BB-0 [켠 사본 · ${LOAD}] 관문 6개 켬 · 새 사건 13개(2026-12-11 N5 도시 사건 추가)`, await page.evaluate(() => Object.values(W3_GATES).every(Boolean) && Object.values(B4_GATES).every(Boolean) && EVENTS.filter(e => /^(w3_|b4_)/.test(e.id)).length === 13));
     await page.evaluate(() => { document.getElementById('auto').checked = false; });
     await page.fill('#life-seed', String(seed));
     await page.click('#btn-start');   // [실제 화면 조작] 환생하기
@@ -54,7 +54,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     }
     const r = await page.evaluate(() => ({ ev: __ev.filter(x => /^(w3_|b4_)/.test(x.id)), dun: __ev.filter(x => /^(w3_|b4_)/.test(x.id) && (EVENT_AREA[x.id] || []).includes('dungeon') && !x.adv), log: [...document.querySelectorAll('#log .entry')].map(e => e.textContent), page: document.body.innerText, dead: !!S.cause }));
     r.ev.forEach(x => { shown[x.id] = (shown[x.id] || 0) + 1; });
-    if (r.log.some(t => /동료 .+ 함께 던전|동기 .+ 한잔했다|함께 입단했던|소식을 들었다/.test(t))) cmpText++;
+    if (r.log.some(t => /동료 .+ 함께 던전|동기 .+ 한잔했다|함께 입단했던|같은 해에|소식을 들었다/.test(t))) cmpText++;
     if (r.log.some(t => /일을 한 지 \d+년, 윗사람이 '/.test(t))) promoText++;
     if (r.dead && /직급: |동기: /.test(r.page)) summ++;
     console.log(`INFO seed=${seed} 새 사건 ${r.ev.length} dead=${r.dead} clicks=${clicks}`);

@@ -13,7 +13,7 @@ const MUT = [
   ['WBM8 이름 겹침 허용', 'w3b4_test', 'script.js', 'while (used.has(nm) && g++ < W3B4_DATA.cmpNames.length)', 'while (false)', ['W-3b']],
   ['WBM9 소식 표지를 지우지 않음', 'w3b4_test', 'script.js', "    w3b4DelFlag('b4_cmp_news');   // 지난해 소식 표지는 한 해만 유효", '', ['W-3c']],
   ['WBM10 비모험자 동료도 죽음', 'w3b4_test', 'script.js', '        if (c.adventurer) {', '        if (true) {', ['W-3e']],
-  ['WBM11 소속 바뀌어도 동료 유지', 'w3b4_test', 'script.js', "if (S.b4Companions) S.b4Companions.list.forEach(c => { if (c.status === 'active') c.status = 'apart'; });", '', ['W-3f']],
+  ['WBM11 소속 바뀌어도 동료 유지', 'w3b4_test', 'script.js', "if (S.b4Companions) S.b4Companions.list.forEach(c => { if (c.status === 'active') c.status = 'apart'; });\n    const prev", '\n    const prev', ['W-3f']],   // 2026-12-11 N1 뒤 같은 줄이 2곳이 되어 키가 바뀌는 쪽(const prev 앞)만 지운다
   ['WBM12 레벨 상한 없음', 'w3b4_test', 'script.js', '&& c.level < W3B4_DATA.cmpMaxLevel) { c.level++;', ') { c.level++;', ['W-3d2']],
   ['WBM13 승진 문턱 2년', 'w3b4_test', 'script.js', 'rankYears: Object.freeze([0, 3, 8])', 'rankYears: Object.freeze([0, 2, 8])', ['W-4b']],
   ['WBM14 거절해도 같은 직급 다시 묻기', 'w3b4_test', 'script.js', 'if (R.offer == null && can > R.asked) { R.offer = R.asked + 1;', 'if (R.offer == null && can > R.rank) { R.offer = R.rank + 1;', ['W-4e']],
@@ -21,6 +21,15 @@ const MUT = [
   ['WBM16 모험자도 승진', 'w3b4_test', 'script.js', "guild_staff: ['견습 직원', '창구 직원', '창구 책임자'],", "guild_staff: ['견습 직원', '창구 직원', '창구 책임자'], adventurer: ['신참', '중견', '간부'],", ['W-4j']],
   ['WBM17 해마다 연결 끊김', 'w3b4_test', 'script.js', 'b2mYearly(); w3b4Yearly();', 'b2mYearly();', ['W-0c', 'W-5c']],
   ['WBM18 동료 이름에 원작 인물', 'w3b4_test', 'script.js', "cmpNames: Object.freeze(['로웬',", "cmpNames: Object.freeze(['아이즈', '로웬',", ['W-0e']],
+  // 2026-12-11 루카 카드 "권장안 전부"(N1 · N2 · N3 · N5 · B1) 변이
+  ['WBM19 N1 무소속 동기 없음', 'w3b4_test', 'script.js', 'if (W3B4_DATA.cmpJobs.includes(S.job) && Number.isFinite(S.jobSince)) return', 'if (false) return', ['W-6a', 'W-3g']],
+  ['WBM20 N2 아마조네스 · 제노스 허용', 'w3b4_test', 'script.js', "cmpRaceExclude: Object.freeze(['amazon', 'xenos'])", 'cmpRaceExclude: Object.freeze([])', ['W-6d']],
+  ['WBM21 N2 종족을 난수로', 'w3b4_test', 'script.js', "race: b4CompanionRace(w3b4Hash('cmprace:' + key + ':' + i))", 'race: b4CompanionRace(Math.floor(Math.random() * 1e9))', ['W-0b', 'W-6d']],
+  ['WBM22 N3 부상이 풀리지 않음', 'w3b4_test', 'script.js', '                c.injured = null;\n', '', ['W-6f']],
+  ['WBM23 N3 다친 동료도 던전 동행', 'w3b4_test', 'script.js', ' && !(noInjured && c.injured != null)', '', ['W-6g']],
+  ['WBM24 N3 동료 부상이 플레이어 hp 를 깎음', 'w3b4_test', 'script.js', '{ c.injured = S.age; news', '{ c.injured = S.age; S.hp -= 5; news', ['W-6g']],
+  ['WBM25 N5 도시 사건에 hp 피해', 'w3b4_test', 'script.js', "text: '겁에 질린 아이들의 손을 잡고 길드 쪽으로 이끌었다.', fx: { bond: 2 } }", "text: '겁에 질린 아이들의 손을 잡고 길드 쪽으로 이끌었다.', fx: { bond: 2, hp: -30 } }", ['W-6i']],
+  ['WBM26 B1 승진 가중치 60 그대로', 'w3b4_test', 'script.js', "id: 'b4_promotion', w: 20,", "id: 'b4_promotion', w: 60,", ['W-6j']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
