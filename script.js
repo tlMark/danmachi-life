@@ -1291,6 +1291,7 @@ function renderStats() {
     const invStr = (S.items || []).map(id => GameCore.Items.label(S, id)).join(', ');
     if($('inventory')) $('inventory').textContent = invStr ? `소지품: ${invStr}` : '소지품: 없음';
     if ($('relations')) $('relations').textContent = describeRelations();
+    ptRenderTimebar();   // PT-1: 위 시간 막대 나이(표시 전용)
 }
 
 function describeRelations() {
@@ -1989,6 +1990,7 @@ function showReflection(p, skipped) {
     const input = document.createElement('input');
     input.type = 'text'; input.maxLength = REFLECTION_TEXT_MAX; input.className = 'reflect-input'; input.placeholder = '한 줄 남기기(최대 120자)';
     box.appendChild(input);
+    ptDecorateReflection(box, input, p);   // PT-1: 이 아이에 대해 더 보기 · 예시 답(읽기 전용, 파일 끝)
     $('log').appendChild(box);
     if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
     const button = (label, kind, fn) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; (b.dataset || (b.dataset = {})).reflection = kind; b.onclick = fn; $('choices').appendChild(b); };
@@ -2106,7 +2108,7 @@ function showEvent(e) {
     if (vis.length === 0) { followupDiag('event_no_visible_choice', { where: 'showEvent', eventId: e.id }); return false; }
     S.currentEventId = e.id;   // v1.7.8-2i: 기록 전용, choose() 의 finally 에서 null
     const show = activeEventShow = { seq: ++eventShowSeq, event: e };   // P2 보완 4: 이번 표시(버튼이 캡처)
-    say(e && e.id === 'b2_parent_past' && typeof b2hEventText === 'function' ? b2hEventText(e) : e.text, 'event', S.age);   // B2H 부모의 과거: 사건 데이터는 평범한 문자열 그대로, 화면 본문만 그 아이의 부모 · 옛 직업으로(2026-12-10 활성화 때 engine_p2 PF-14a 접근자 검출로 getter 대신)
+    say(ptEventText(e), 'event', S.age);   // PT-1: 화면 문구(B2H 부모의 과거 · 단야 없는 대장장이 사건, 파일 끝). 사건 데이터는 그대로   // B2H 부모의 과거: 사건 데이터는 평범한 문자열 그대로, 화면 본문만 그 아이의 부모 · 옛 직업으로(2026-12-10 활성화 때 engine_p2 PF-14a 접근자 검출로 getter 대신)
     if (e.once) S.done.push(e.id);
     S.eventCounts[e.id] = (S.eventCounts[e.id] || 0) + 1;
     S.lastEventPhase[e.id] = S.phase;
@@ -2197,6 +2199,7 @@ function renderNextYearButton() {
     b.textContent = '다음 해로'; b.onclick = nextYear;
     $('choices').appendChild(b);
     if ($('auto').checked) scheduleAuto(() => b.isConnected && b.click(), 600);
+    ptAfterNextYearButton(b);   // PT-1: 시간 흐름 · 막대(자동 결정 꺼져 있고 시간 흐름 켜졌을 때만 예약, 파일 끝)
 }
 
 // ── 후속 선택 공통부. 사건 id 를 하드코딩하지 않는다(문맥은 pending.sourceEventId 로 복원). ──
@@ -2487,7 +2490,7 @@ function floorReachOk(v, event) {
 
 $('btn-start').addEventListener('click', () => {
     reflectionUiNext = true;   // F1D4A N4B: 시작 화면에서 연 생애(D-N4B r2 §1)
-    { const i = $('player-name'); setPlayerName(i ? i.value : ''); } b1bPrepareSeed(); b1bPrepareBirth();   // B1a #25: 이름 칸을 읽는다(표시 전용, S 밖) · B1b-2 #26: 이 생애 시드(파일 끝)
+    ptApplyNameInput(); b1bPrepareSeed(); ptSeedName(); b1bPrepareBirth();   // B1a #25 · PT-1: 이름 칸을 읽는다(비면 무작위 이름, 표시 전용, S 밖 · 게임 난수 미사용) · B1b-2 #26: 이 생애 시드(파일 끝)
     switchScreen('screen-loading');
     setTimeout(startLife, 1500);
 });
@@ -3490,5 +3493,151 @@ function b2hYearly() {   // 해마다 1번(b2fYearly 직후, 나이 +1 진행 �
         const P = S.household.parentPast, del = f => { const i = S.flags.indexOf(f); if (i >= 0) S.flags.splice(i, 1); };
         if (S.flags.includes('b2_pp_heard') || S.flags.includes('b2_pp_passed')) { if (P.revealedAt == null) P.revealedAt = S.age - 1; del('b2_pp_heard'); del('b2_pp_passed'); del('b2_pp_ready'); return; }
         if (S.age > B2H_DATA.ppAgeMax || P.revealedAt != null) del('b2_pp_ready');
+    } catch (_) {}
+}
+// ── PT-1(2026-12-11 루카 웹 플레이 피드백, 결과 불변 화면 기능): 무작위 이름 · 시간 흐름 막대 · 성찰 카드 정보 · 대장장이 사건 화면 문구. ──
+//   모두 표시 전용이다: S 를 쓰지 않고(성찰 칸 채우기는 입력창 값만) 게임 난수(Math.random · 시드 생성기)를 부르지 않는다. 문구 · 이름 목록 · 지연 시간은 게임 고유.
+const PT_NAMES = Object.freeze(['알렌', '리나', '카일', '에르나', '노아', '세라', '루크', '미라', '테오', '아냐', '레온', '엘리', '단테', '니나', '오린', '유나', '하이스', '클로에', '바르트', '릴라', '로이', '에마', '펠릭스', '시엘', '도란', '로제', '케이', '마야', '에반', '실비아']);
+function ptRandomIndex(n) {   // 게임 난수와 분리된 이름 전용 난수(crypto). 없으면 시각 기반 — Math.random 은 쓰지 않는다(시드 생애의 난수열 보호)
+    try { if (typeof crypto !== 'undefined' && crypto.getRandomValues) { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } } catch (_) {}
+    return Math.abs(Date.now()) % n;
+}
+function ptRandomName() { return PT_NAMES[ptRandomIndex(PT_NAMES.length)]; }
+// 이름 칸이 비었으면 무작위 이름(이 생애에만, 저장하지 않음 — 다음 시작에도 칸은 비어 있다).
+//   시드가 정해지면(ptSeedName) 시드의 해시로 다시 고른다 → 같은 시드로 다시 태어나면 같은 이름(게임 난수는 소비하지 않음).
+let ptNameRandom = false;   // S 밖
+function ptApplyNameInput() {
+    const i = $('player-name'); setPlayerName(i ? i.value : '');
+    ptNameRandom = !playerName;
+    if (ptNameRandom) playerName = ptRandomName();
+    return playerName;
+}
+function ptSeedName() {
+    try { if (ptNameRandom && b1bSeed != null) playerName = PT_NAMES[(GameCore.Lineage.fnv(2166136261, 'pt-name:' + String(b1bSeed)) >>> 0) % PT_NAMES.length]; } catch (_) {}
+    return playerName;
+}
+// 대장장이 사건: 발전 어빌리티 '단야'(Lv.2 랭크 업 때 습득)가 없으면 화면 문구를 일반 솜씨로 바꾼다(사건 데이터 · 결과 · 기록 대상 id 불변).
+const PT_FORGE_PLAIN = '대장간에서 갈고닦은 솜씨로 직접 무기를 벼려냈다.';
+function ptHasDevAbility(id) { return Array.isArray(S && S.devAbilities) && S.devAbilities.some(r => r && r.id === id); }
+function ptEventText(e) {
+    try {
+        if (e && e.id === 'blacksmith_forge' && !ptHasDevAbility('blacksmith')) return PT_FORGE_PLAIN;
+        return e && e.id === 'b2_parent_past' && typeof b2hEventText === 'function' ? b2hEventText(e) : e.text;
+    } catch (_) { return e && e.text; }
+}
+// 시간 흐름: 켜면 '다음 해로'를 속도에 맞춰 저절로 누른다(선택지 · 성찰 카드에서는 멈춰 기다린다). 누르는 동작은 사람이 누를 때와 같아 생애 결과가 같다.
+const PT_FLOW_KEY = 'danmachi.timeFlow', PT_FLOW_BASE_MS = 1500;
+let ptFlowMemory = null;
+function ptTimeFlow() {
+    if (ptFlowMemory !== null) return ptFlowMemory;
+    try { return typeof localStorage !== 'undefined' && localStorage.getItem(PT_FLOW_KEY) === '1'; } catch (_) { return false; }
+}
+function ptSetTimeFlow(on) {
+    ptFlowMemory = !!on;
+    try { if (typeof localStorage !== 'undefined') { if (on) localStorage.setItem(PT_FLOW_KEY, '1'); else localStorage.removeItem(PT_FLOW_KEY); } } catch (_) {}
+    ptRenderFlowButton();
+    if (on) ptKickFlow();
+    return ptFlowMemory;
+}
+function ptRenderFlowButton() {
+    try { const b = $('time-flow'); if (!b) return; const on = ptTimeFlow(); b.textContent = on ? '⏸ 시간 멈추기' : '▶ 시간 흐르게'; if (b.setAttribute) b.setAttribute('aria-pressed', on ? 'true' : 'false'); } catch (_) {}
+}
+// 막대 채우기(표시 전용). ms 동안 0 → 100%. 일시정지 · 멈춤이면 그대로 둔다.
+function ptProgress(ms) {
+    try {
+        const p = $('timebar-progress'); if (!p || !p.style) return;
+        p.style.transition = 'none'; p.style.width = '0%';
+        if (!(ms > 0)) return;
+        void p.offsetWidth;   // 다시 그리기(transition 재시작)
+        p.style.transition = `width ${Math.max(0, ms)}ms linear`; p.style.width = '100%';
+    } catch (_) {}
+}
+// '다음 해로' 버튼을 만든 뒤 부른다. 자동 결정이 켜져 있으면 기존 예약(600ms)이 이미 있으므로 막대만 채운다.
+function ptAfterNextYearButton(b) {
+    try {
+        if ($('auto').checked) { ptProgress(autoDelay(600)); return; }
+        if (!ptTimeFlow()) { ptProgress(0); return; }
+        ptProgress(autoDelay(PT_FLOW_BASE_MS));
+        scheduleAuto(() => { if (b.isConnected && !$('auto').checked && ptTimeFlow()) b.click(); }, PT_FLOW_BASE_MS);
+    } catch (_) {}
+}
+// 시간 흐름을 켰을 때 이미 '다음 해로'가 떠 있으면 바로 예약한다.
+function ptKickFlow() {
+    try {
+        const c = $('choices'); if (!c || !c.querySelectorAll) return;
+        const bs = [...c.querySelectorAll('button')].filter(x => x.textContent === '다음 해로');
+        if (bs.length === 1) ptAfterNextYearButton(bs[0]);
+    } catch (_) {}
+}
+function ptRenderTimebar() {
+    try {
+        const a = $('timebar-age'); if (!a || !S) return;
+        const body = S.phase + 2 <= S.age ? ` (체감 ${S.phase}세)` : '';
+        a.textContent = `${S.age}세${body}`;
+    } catch (_) {}
+}
+{   // 진행 화면 위 시간 막대의 버튼(없으면 아무것도 하지 않음)
+    const fb = $('time-flow');
+    if (fb && fb.addEventListener) { ptRenderFlowButton(); fb.addEventListener('click', () => ptSetTimeFlow(!ptTimeFlow())); }
+}
+// 성찰 카드 보조 정보: 이 아이에 대해 더 알 수 있게(읽기 전용).
+const PT_ASPIRATION_LABELS = { adventurer: '모험자' };
+function ptTalentKnown() {
+    try {
+        if (!S || !S.talent) return false;
+        if (typeof B2H_GATES === 'undefined' || !B2H_GATES.reveal) return true;
+        return b2hRevealAtBirth() || S.talentSignAt != null;
+    } catch (_) { return false; }
+}
+function ptReflectionDetails() {
+    const out = [];
+    try {
+        out.push(`타고난 재능: ${ptTalentKnown() ? (S.talent.id === 'none' ? '무재능(드러난 재능 없음)' : S.talent.label) : '아직 드러나지 않았다'}`);
+        if (S.aspiration && S.aspiration.kind) out.push(`꿈: ${PT_ASPIRATION_LABELS[S.aspiration.kind] || JOB_LABELS[S.aspiration.kind] || S.aspiration.kind}${S.aspiration.fulfilledAt != null ? '(이루었다)' : ''}`);
+        if (hasFalna()) out.push(`능력치: ${ABIL.map(([k, n]) => `${n} ${S.abil[k]}`).join(' · ')}`);
+        out.push(`인연 ${S.bond} · 가진 돈 ${S.valis}발리스`);
+        const living = (S.relations || []).filter(r => r && r.alive !== false);
+        if (living.length) out.push(`곁에 있는 사람: ${bondListLines({ relations: living }).slice(0, 6).join(' · ')}`);
+        const hist = Array.isArray(S.logHistory) ? S.logHistory : [];
+        const recent = [];
+        for (let i = hist.length - 1; i >= 0 && recent.length < 3; i--) {
+            const h = hist[i]; if (!h || h.type !== 'event' || !(h.age > 0)) continue;   // 0세 출생 줄은 빼기
+            const nx = hist[i + 1], res = nx && nx.type !== 'event' && nx.age === h.age ? ' → ' + nx.text : '';
+            recent.unshift(`${h.age}세: ${h.text}${res}`);
+        }
+        if (recent.length) out.push('최근 있었던 일:', ...recent.map(t => '· ' + t));
+    } catch (_) {}
+    return out;
+}
+// 질문마다 예시 답(누르면 입력 칸에 넣기만 한다 — 저장은 '적어 두기'를 눌러야).
+function ptReflectionExamples(p) {
+    try {
+        const id = p && p.id;
+        if (id === 'r5') return ['친구', '반짝이는 돌멩이', '모험자 이야기책', '따뜻한 저녁밥'];
+        if (id === 'r15') return ['모험자가 되어 던전에 가고 싶다', '가족 곁에서 조용히 살고 싶다', '기술을 배워 내 가게를 열고 싶다', '아직 모르겠다'];
+        if (id === 'r30') {
+            const names = (S.relations || []).filter(r => r && r.alive !== false && r.name).slice(0, 3).map(r => r.name);
+            return [...names, '아직 떠오르는 사람이 없다'];
+        }
+        if (id === 'r50') {
+            const ms = (S.milestones || []).slice(0, 2).map(m => `${m.age}세, ${m.label}`);
+            return [...ms, '평범했던 어느 오후', '처음 오라리오에 닿은 날'];
+        }
+        return ['함께한 사람들의 기억', '손에 익힌 기술', '아이들에게 들려준 이야기'];
+    } catch (_) { return []; }
+}
+function ptDecorateReflection(box, input, p) {
+    try {
+        const det = document.createElement('details'); det.className = 'reflect-more'; det.open = true;
+        const sum = document.createElement('summary'); sum.textContent = '이 아이에 대해 더 보기'; det.appendChild(sum);
+        ptReflectionDetails().forEach(t => { const d = document.createElement('div'); d.className = 'reflect-detail'; d.textContent = t; det.appendChild(d); });
+        box.insertBefore(det, input.previousSibling);   // 질문 줄 앞
+        const ex = ptReflectionExamples(p);
+        if (ex.length) {
+            const row = document.createElement('div'); row.className = 'reflect-examples';
+            const lab = document.createElement('span'); lab.textContent = '예시: '; row.appendChild(lab);
+            ex.forEach(t => { const c = document.createElement('button'); c.type = 'button'; c.className = 'reflect-chip'; c.textContent = t; c.onclick = () => { input.value = t; if (input.focus) input.focus(); }; row.appendChild(c); });
+            box.appendChild(row);
+        }
     } catch (_) {}
 }
