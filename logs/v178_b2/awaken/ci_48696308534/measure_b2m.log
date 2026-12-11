@@ -1,0 +1,394 @@
+﻿2026-12-11T02:30:11.6201332Z Current runner version: '2.338.2'
+2026-12-11T02:30:11.6220914Z ##[group]Runner Image Provisioner
+2026-12-11T02:30:11.6221584Z Hosted Compute Agent
+2026-12-11T02:30:11.6221996Z Version: 20261111.635
+2026-12-11T02:30:11.6222778Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T02:30:11.6223352Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T02:30:11.6223861Z Worker ID: {3ee91a81-ff50-4c7e-ac58-ae8c6e93c0a0}
+2026-12-11T02:30:11.6224470Z Region: us-east-1
+2026-12-11T02:30:11.6224874Z Cloud: AWS
+2026-12-11T02:30:11.6225269Z ##[endgroup]
+2026-12-11T02:30:11.6226278Z ##[group]Operating System
+2026-12-11T02:30:11.6226746Z Ubuntu
+2026-12-11T02:30:11.6227131Z 24.04.5
+2026-12-11T02:30:11.6227477Z LTS
+2026-12-11T02:30:11.6227865Z ##[endgroup]
+2026-12-11T02:30:11.6228266Z ##[group]Runner Image
+2026-12-11T02:30:11.6228677Z Image: ubuntu-24.04
+2026-12-11T02:30:11.6229080Z Version: 20261129.29.1
+2026-12-11T02:30:11.6230301Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-11T02:30:11.6231428Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-11T02:30:11.6232326Z ##[endgroup]
+2026-12-11T02:30:11.6233172Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T02:30:11.6234987Z Contents: read
+2026-12-11T02:30:11.6235404Z Metadata: read
+2026-12-11T02:30:11.6235791Z Packages: read
+2026-12-11T02:30:11.6236229Z ##[endgroup]
+2026-12-11T02:30:11.6237842Z Secret source: Actions
+2026-12-11T02:30:11.6238522Z Cache mode: write
+2026-12-11T02:30:11.6239080Z Prepare workflow directory
+2026-12-11T02:30:11.6467961Z Prepare all required actions
+2026-12-11T02:30:11.6519678Z Getting action download info
+2026-12-11T02:30:11.9624819Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-11T02:30:12.9987986Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-11T02:30:13.1355584Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-11T02:30:13.2649140Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-11T02:30:13.5107006Z Complete job name: measure (b2m)
+2026-12-11T02:30:13.5841455Z ##[group]Run actions/checkout@v4
+2026-12-11T02:30:13.5842814Z with:
+2026-12-11T02:30:13.5843562Z   fetch-depth: 0
+2026-12-11T02:30:13.5844358Z   repository: tlMark/danmachi-life
+2026-12-11T02:30:13.5850503Z   token: ***
+2026-12-11T02:30:13.5851252Z   ssh-strict: true
+2026-12-11T02:30:13.5852229Z   ssh-user: git
+2026-12-11T02:30:13.5853020Z   persist-credentials: true
+2026-12-11T02:30:13.5853867Z   clean: true
+2026-12-11T02:30:13.5854613Z   sparse-checkout-cone-mode: true
+2026-12-11T02:30:13.5855510Z   fetch-tags: false
+2026-12-11T02:30:13.5856271Z   show-progress: true
+2026-12-11T02:30:13.5857015Z   lfs: false
+2026-12-11T02:30:13.5857755Z   submodules: false
+2026-12-11T02:30:13.5858537Z   set-safe-directory: true
+2026-12-11T02:30:13.5859435Z   allow-unsafe-pr-checkout: false
+2026-12-11T02:30:13.5860500Z ##[endgroup]
+2026-12-11T02:30:16.4492578Z Syncing repository: tlMark/danmachi-life
+2026-12-11T02:30:16.4494040Z ##[group]Getting Git version info
+2026-12-11T02:30:16.4494638Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-11T02:30:16.4495255Z [command]/usr/bin/git version
+2026-12-11T02:30:16.7043489Z git version 2.56.1
+2026-12-11T02:30:16.7059719Z ##[endgroup]
+2026-12-11T02:30:16.7071050Z Temporarily overriding HOME='/home/runner/work/_temp/a65a11ae-cefa-4d02-9ac9-aeb06c1320f9' before making global git config changes
+2026-12-11T02:30:16.7071787Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T02:30:16.7075271Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-11T02:30:16.7118973Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-11T02:30:16.7121636Z ##[group]Initializing the repository
+2026-12-11T02:30:16.7126315Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-11T02:30:16.8339490Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T02:30:16.8341066Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T02:30:16.8341932Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T02:30:16.8342852Z hint: call:
+2026-12-11T02:30:16.8343260Z hint:
+2026-12-11T02:30:16.8343786Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T02:30:16.8344355Z hint:
+2026-12-11T02:30:16.8344913Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T02:30:16.8345604Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T02:30:16.8346117Z hint:
+2026-12-11T02:30:16.8346466Z hint: 	git branch -m <name>
+2026-12-11T02:30:16.8346843Z hint:
+2026-12-11T02:30:16.8347429Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T02:30:16.8348516Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-11T02:30:16.8354109Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-11T02:30:16.8399017Z ##[endgroup]
+2026-12-11T02:30:16.8399533Z ##[group]Disabling automatic garbage collection
+2026-12-11T02:30:16.8402582Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-11T02:30:16.8425479Z ##[endgroup]
+2026-12-11T02:30:16.8425953Z ##[group]Setting up auth
+2026-12-11T02:30:16.8430232Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T02:30:16.8459148Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T02:30:17.2519047Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T02:30:17.2545715Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T02:30:17.2701980Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T02:30:17.2727834Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T02:30:17.2880868Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T02:30:17.2910318Z ##[endgroup]
+2026-12-11T02:30:17.2910858Z ##[group]Fetching the repository
+2026-12-11T02:30:17.2920513Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-11T02:30:18.0075815Z From https://github.com/tlMark/danmachi-life
+2026-12-11T02:30:18.0076527Z  * [new branch]      claude/affectionate-allen-za239g -> origin/claude/affectionate-allen-za239g
+2026-12-11T02:30:18.0077292Z  * [new branch]      claude/project-thread-14jhlr -> origin/claude/project-thread-14jhlr
+2026-12-11T02:30:18.0077883Z  * [new branch]      claude/project-thread-e8c4ey -> origin/claude/project-thread-e8c4ey
+2026-12-11T02:30:18.0078521Z  * [new branch]      claude/project-thread-m6w6j8 -> origin/claude/project-thread-m6w6j8
+2026-12-11T02:30:18.0079357Z  * [new branch]      claude/project-thread-tpjne1 -> origin/claude/project-thread-tpjne1
+2026-12-11T02:30:18.0080005Z  * [new branch]      claude/project-thread-yi9cth -> origin/claude/project-thread-yi9cth
+2026-12-11T02:30:18.0080542Z  * [new branch]      main       -> origin/main
+2026-12-11T02:30:18.0087028Z [command]/usr/bin/git branch --list --remote origin/claude/project-thread-e8c4ey
+2026-12-11T02:30:18.0121559Z   origin/claude/project-thread-e8c4ey
+2026-12-11T02:30:18.0127647Z [command]/usr/bin/git rev-parse refs/remotes/origin/claude/project-thread-e8c4ey
+2026-12-11T02:30:18.0151868Z e19039bf82570d86b5fdd2f4ecbe7224faa82cf1
+2026-12-11T02:30:18.0154145Z ##[endgroup]
+2026-12-11T02:30:18.0156296Z ##[group]Determining the checkout info
+2026-12-11T02:30:18.0156965Z ##[endgroup]
+2026-12-11T02:30:18.0159170Z [command]/usr/bin/git sparse-checkout disable
+2026-12-11T02:30:18.0205234Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T02:30:18.0225532Z ##[group]Checking out the ref
+2026-12-11T02:30:18.0228972Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-e8c4ey refs/remotes/origin/claude/project-thread-e8c4ey
+2026-12-11T02:30:18.4469354Z Switched to a new branch 'claude/project-thread-e8c4ey'
+2026-12-11T02:30:18.4473567Z branch 'claude/project-thread-e8c4ey' set up to track 'origin/claude/project-thread-e8c4ey'.
+2026-12-11T02:30:18.4493662Z ##[endgroup]
+2026-12-11T02:30:18.4534468Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T02:30:18.4554857Z e19039bf82570d86b5fdd2f4ecbe7224faa82cf1
+2026-12-11T02:30:18.4768817Z ##[group]Run actions/setup-node@v4
+2026-12-11T02:30:18.4769113Z with:
+2026-12-11T02:30:18.4769333Z   node-version: 22.23.4
+2026-12-11T02:30:18.4769557Z   always-auth: false
+2026-12-11T02:30:18.4769819Z   check-latest: false
+2026-12-11T02:30:18.4771581Z   token: ***
+2026-12-11T02:30:18.4771810Z ##[endgroup]
+2026-12-11T02:30:18.6971327Z Attempting to download 22.23.4...
+2026-12-11T02:30:18.7453045Z (node:2153) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T02:30:18.7453915Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T02:30:19.2166421Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-11T02:30:19.7299886Z Extracting ...
+2026-12-11T02:30:19.7378211Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/608d2b0a-a576-4564-ac1f-e9052cb54324 -f /home/runner/work/_temp/b62dbdf1-ffd6-4439-8383-80807c3020b1
+2026-12-11T02:30:20.7613385Z Adding to the cache ...
+2026-12-11T02:30:21.6988265Z ##[group]Environment details
+2026-12-11T02:30:22.3502246Z node: v22.23.4
+2026-12-11T02:30:22.3502667Z npm: 10.9.9
+2026-12-11T02:30:22.3502875Z yarn: 1.22.22
+2026-12-11T02:30:22.3503370Z ##[endgroup]
+2026-12-11T02:30:22.3653431Z ##[group]Run actions/download-artifact@v4
+2026-12-11T02:30:22.3653810Z with:
+2026-12-11T02:30:22.3654033Z   name: linux-verify-48k-clean
+2026-12-11T02:30:22.3654320Z   path: clean48k
+2026-12-11T02:30:22.3654536Z   merge-multiple: false
+2026-12-11T02:30:22.3654765Z   repository: tlMark/danmachi-life
+2026-12-11T02:30:22.3655031Z   run-id: 48696308534
+2026-12-11T02:30:22.3655243Z ##[endgroup]
+2026-12-11T02:30:22.4804258Z Downloading single artifact
+2026-12-11T02:30:22.4912253Z (node:2189) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T02:30:22.4912976Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T02:30:22.5814592Z Preparing to download the following artifacts:
+2026-12-11T02:30:22.5815925Z - linux-verify-48k-clean (ID: 16480182217, Size: 4384694, Expected Digest: sha256:79f74f895637751a47abf8827bb72adb9b05e2e6f2c0019ddcb2293a0f1a23fc)
+2026-12-11T02:30:22.7168016Z Redirecting to blob download url: https://productionresultssa15.blob.core.windows.net/actions-results/bf2838b3-ee11-89e6-9b0d-29e71c5c88a0/workflow-job-run-986701cd-fd96-548d-b880-9297de0feff3/artifacts/707f6cba64ad22a4411abf351c6e148793bd5385198a25ea1412e4062e870861.zip
+2026-12-11T02:30:22.7170138Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/clean48k
+2026-12-11T02:30:22.7910428Z (node:2189) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-11T02:30:22.9273763Z SHA256 digest of downloaded artifact is 79f74f895637751a47abf8827bb72adb9b05e2e6f2c0019ddcb2293a0f1a23fc
+2026-12-11T02:30:22.9274455Z Artifact download completed successfully.
+2026-12-11T02:30:22.9274776Z Total of 1 artifact(s) downloaded
+2026-12-11T02:30:22.9281139Z Download artifact has finished successfully
+2026-12-11T02:30:22.9399309Z ##[group]Run set +e
+2026-12-11T02:30:22.9399675Z [36;1mset +e[0m
+2026-12-11T02:30:22.9400078Z [36;1mrc=0[0m
+2026-12-11T02:30:22.9400731Z [36;1mif [ -f .github/long-run-extra.sh ]; then bash .github/long-run-extra.sh b2m "$PWD/mout" "$PWD/clean48k"; rc=$?; echo "long-run-extra exit=$rc"; else echo "long-run-extra.sh 없음 — 건너뜀"; mkdir -p mout; fi[0m
+2026-12-11T02:30:22.9401358Z [36;1mrm -f mout/48k/life_*.json[0m
+2026-12-11T02:30:22.9401728Z [36;1mexit $rc   # QA1 수정 2: 하위 명령 실패를 작업 실패로 전파(artifact 는 아래 if: always() 로 보존)[0m
+2026-12-11T02:30:23.4557146Z shell: /usr/bin/bash -e {0}
+2026-12-11T02:30:23.4557465Z ##[endgroup]
+2026-12-11T02:30:23.9592212Z variant=b2m on=[regionFilter localTavern lostChildLocal rakia employEnd] head=e19039bf82570d86b5fdd2f4ecbe7224faa82cf1 node=v22.23.4 start=2026-12-11T02:30:23Z
+2026-12-11T02:30:23.9601988Z patched: 687:const P3N1_GATES = { regionFilter: true, localTavern: true, lostChildLocal: true, rakia: true, employEnd: true };
+2026-12-11T02:30:23.9615216Z c8: 1075:const C8_GATES = { familiaSites: true };   // 2026-12-05 사용자 승인(결정 카드 "ChatGPT 통과 뒤 켜기(G-04 함께)", ChatGPT 1차 통과 2026-12-05)으로 켬. 되돌리려면 false
+2026-12-11T02:30:23.9624883Z w1: 2700:const W1_GATES = { acquire: true, growth: true, effect: true };
+2026-12-11T02:30:23.9635941Z w2: 3120:const W2_GATES = { luck: true };   // 2026-12-07 루카 승인(ChatGPT 재검수 1차 통과 fa5d46d: "행운 게이트 활성화와 기준선 갱신의 승인을 허가합니다")으로 켬. 되돌리려면 false
+2026-12-11T02:30:23.9646539Z b2: 3190:const B2_GATES = { market: true, school: true, treatment: true, focus: true };   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤). 가족 3개(B2F_GATES)는 꺼진 채 유지
+2026-12-11T02:30:23.9656747Z b2f: 3279:const B2F_GATES = { household: true, inheritance: true, orphan: true };   // 2026-12-09 활성화(루카 사전 승인 2026-12-09 "그 다음 활성화도 승인합니다" · ChatGPT B2F QA2 1차 통과). 끈 사본은 tests/lib_b2f_gates.js B2F_OFF
+2026-12-11T02:30:23.9667090Z b2h: 3434:const B2H_GATES = { reveal: true, parentPast: true };   // 2026-12-10 활성화(루카 승인 2026-12-10 "승인합니다" — 권장안: 두 관문 켜고 기준선 갱신, 재능 공개 40/60 · 부모 직업 가중치 · 마법 30% · 인연 +2 확정. ChatGPT B2H QA2 1차 통과 뒤). 끈 사본은 tests/lib_b2h_gates.js B2H_OFF
+2026-12-11T02:30:24.0018791Z script.js sha256 원본 7e0c857189d8d859a59c48b3c56a071df09fd7b95282cf09674e7b58d9e7e842 / 사본 adea8571615fdce4a5402a9afa87bb511eff97df26296aa37f41106f4cfeb48e
+2026-12-11T02:48:06.7416398Z run48k exit=0
+2026-12-11T02:48:07.8275459Z compare48k exit=0
+2026-12-11T02:48:08.9026288Z p3n1_stats exit=0
+2026-12-11T02:48:09.2438512Z b2m_stats exit=0
+2026-12-11T02:48:09.2439212Z ===== b2m_stats (b2m) =====
+2026-12-11T02:48:09.2448246Z 생애 48000 · 덧붙인 기록 없음 0
+2026-12-11T02:48:09.2448851Z 무재능 생애 21980 · 그중 팔나 받은 생애 11730 · 늦게 발현 330 (2.81% / 전체 생애 0.688%)
+2026-12-11T02:48:09.2449564Z 발현 = 팔나 뒤 몇 년째: {"1":59,"2":56,"3":70,"4":77,"5":68}
+2026-12-11T02:48:09.2449984Z 발현 때 레벨: {"1":328,"2":2} · 발현 나이대: {"10":146,"20":154,"30":29,"40":1}
+2026-12-11T02:48:09.2450450Z 생애 말 마력(평균) 발현 581.61 (n=330) / 무재능 · 팔나 · 미발현 353.53 (n=11400)
+2026-12-11T02:48:09.2450862Z 최고 레벨(평균) 발현 1.42 / 무재능 · 팔나 · 미발현 1.48
+2026-12-11T02:48:09.2452814Z 구성별 발현: {"life_calendar_20261104.json":22,"life_calendar_314159.json":23,"life_calendar_777.json":18,"life_calendar_8675309.json":16,"life_newborn_parent_familia_20261104.json":18,"life_newborn_parent_familia_314159.json":18,"life_newborn_parent_familia_777.json":20,"life_newborn_parent_familia_8675309.json":27,"life_off_20261104.json":21,"life_off_314159.json":26,"life_off_777.json":22,"life_off_8675309.json":22,"life_physical_20261104.json":24,"life_physical_314159.json":17,"life_physical_777.json":15,"life_physical_8675309.json":21}
+2026-12-11T02:48:09.5938655Z w1_stats exit=0
+2026-12-11T02:48:09.5939453Z ===== w1_stats (b2m) =====
+2026-12-11T02:48:09.5948352Z 구성 | 생애 | Lv.2 이상 | 보유 | 보유/Lv.2 이상
+2026-12-11T02:48:09.5948802Z calendar_20261104 | 3000 | 487 | 99 | 20.3%
+2026-12-11T02:48:09.5949113Z calendar_314159 | 3000 | 447 | 89 | 19.9%
+2026-12-11T02:48:09.5949401Z calendar_777 | 3000 | 451 | 103 | 22.8%
+2026-12-11T02:48:09.5949963Z calendar_8675309 | 3000 | 488 | 133 | 27.3%
+2026-12-11T02:48:09.5950333Z newborn_parent_familia_20261104 | 3000 | 587 | 94 | 16.0%
+2026-12-11T02:48:09.5950711Z newborn_parent_familia_314159 | 3000 | 606 | 123 | 20.3%
+2026-12-11T02:48:09.5951068Z newborn_parent_familia_777 | 3000 | 604 | 111 | 18.4%
+2026-12-11T02:48:09.5951457Z newborn_parent_familia_8675309 | 3000 | 593 | 125 | 21.1%
+2026-12-11T02:48:09.5951805Z off_20261104 | 3000 | 436 | 91 | 20.9%
+2026-12-11T02:48:09.5952317Z off_314159 | 3000 | 465 | 80 | 17.2%
+2026-12-11T02:48:09.5952698Z off_777 | 3000 | 439 | 71 | 16.2%
+2026-12-11T02:48:09.9596794Z off_8675309 | 3000 | 454 | 87 | 19.2%
+2026-12-11T02:48:09.9597223Z physical_20261104 | 3000 | 471 | 100 | 21.2%
+2026-12-11T02:48:09.9597587Z physical_314159 | 3000 | 482 | 119 | 24.7%
+2026-12-11T02:48:09.9598087Z physical_777 | 3000 | 481 | 120 | 24.9%
+2026-12-11T02:48:09.9598386Z physical_8675309 | 3000 | 461 | 120 | 26.0%
+2026-12-11T02:48:09.9598940Z 전체 | 48000 | 7952 | 1665 | 20.9%
+2026-12-11T02:48:09.9599117Z 
+2026-12-11T02:48:09.9599377Z 1인 보유 수 분포: {"0":46335,"1":1642,"2":23}
+2026-12-11T02:48:09.9599973Z 종류별 보유 생애: {"resistance":1252,"blacksmith":296,"mixing":76,"luck":43,"hunter":5,"mystery":16}
+2026-12-11T02:48:09.9600561Z 랭크 분포 blacksmith: I 153 · H 47 · G 51 · F 28 · E 9 · S 8
+2026-12-11T02:48:09.9600933Z 랭크 분포 hunter: I 2 · H 1 · F 2
+2026-12-11T02:48:09.9601330Z 랭크 분포 luck: I 6 · H 5 · G 4 · F 2 · E 4 · D 7 · C 2 · B 2 · A 2 · S 9
+2026-12-11T02:48:09.9601736Z 랭크 분포 mixing: I 45 · H 11 · G 9 · F 1 · E 2 · D 2 · S 6
+2026-12-11T02:48:09.9602279Z 랭크 분포 mystery: I 3 · G 5 · F 5 · E 1 · A 2
+2026-12-11T02:48:09.9602761Z 랭크 분포 resistance: I 225 · H 220 · G 237 · F 207 · E 152 · D 112 · C 62 · B 18 · A 2 · S 17
+2026-12-11T02:48:09.9603136Z w1_level_stats exit=0
+2026-12-11T02:48:09.9603438Z ===== w1_level_stats (b2m) =====
+2026-12-11T02:48:09.9604104Z 파일 16 · 생애 48000 · Lv.2 이상 생애 7952 · 전체 승급 횟수 13519
+2026-12-11T02:48:09.9604693Z 학자 표지(생애 끝) 생애 24878 · 그중 Lv.2 이상 4071 · 그 생애들의 승급 횟수 6939(신비 판정 기회의 상한)
+2026-12-11T02:48:09.9605481Z 종류별 습득 생애: {"resistance":1252,"blacksmith":296,"mixing":76,"luck":43,"hunter":5,"mystery":16}
+2026-12-11T02:48:09.9606040Z 습득 레벨 분포 blacksmith: {"2":296}
+2026-12-11T02:48:09.9606457Z 습득 레벨 분포 hunter: {"2":5}
+2026-12-11T02:48:09.9606841Z 습득 레벨 분포 luck: {"2":9,"3":12,"4":10,"5":3,"6":5,"7":4}
+2026-12-11T02:48:09.9607181Z 습득 레벨 분포 mixing: {"2":76}
+2026-12-11T02:48:09.9607505Z 습득 레벨 분포 mystery: {"2":9,"3":3,"4":2,"5":1,"7":1}
+2026-12-11T02:48:09.9607949Z 습득 레벨 분포 resistance: {"2":651,"3":386,"4":136,"5":48,"6":24,"7":6,"8":1}
+2026-12-11T02:48:09.9608362Z 신비 보유 16 · 학자 표지 없는 신비 보유 0
+2026-12-11T02:48:09.9608807Z 신비 / 전체 승급 = 0.118% · 신비 / 학자 생애 승급(상한 분모) = 0.231% · 신비 / 학자 Lv.2 이상 생애 = 0.393%
+2026-12-11T02:48:09.9609301Z ===== compare48k (b2m) =====
+2026-12-11T02:48:09.9614547Z # 48,000생애 전후 비교 — A = js1 기준(base_instr), B = F-1 구현(impl). 4시드(20261104, 777, 314159, 8675309) × 4모드(physical, calendar, off, newborn_parent_familia) × 3,000
+2026-12-11T02:48:09.9615141Z 
+2026-12-11T02:48:09.9615629Z ## 구성별 lifeDigest·생애별 대조
+2026-12-11T02:48:09.9616384Z 구성 | A lifeDigest | B lifeDigest | 첫 거절·차단 생애(A) | 첫 불일치 생애 | 그 이전 전부 동일 | 첫 불일치 = 첫 거절·차단 | 순번 동일 생애 수
+2026-12-11T02:48:09.9617115Z physical/20261104 | 4080521218 | 2602559777 | 22 | 166 | true | false | 1045/3000
+2026-12-11T02:48:09.9617715Z physical/777 | 4031452768 | 2090565032 | 5 | 486 | true | false | 486/3000
+2026-12-11T02:48:09.9618478Z physical/314159 | 1385931274 | 697470098 | 22 | 482 | true | false | 482/3000
+2026-12-11T02:48:09.9619283Z physical/8675309 | 1537959284 | 2846159071 | 4 | 595 | true | false | 1490/3000
+2026-12-11T02:48:09.9619750Z calendar/20261104 | 2712846419 | 3820428084 | 15 | 26 | true | false | 1812/3000
+2026-12-11T02:48:09.9620230Z calendar/777 | 2911916528 | 1042067437 | 5 | 252 | true | false | 468/3000
+2026-12-11T02:48:09.9620783Z calendar/314159 | 3931256175 | 2870670052 | 14 | 43 | true | false | 43/3000
+2026-12-11T02:48:09.9621221Z calendar/8675309 | 3756689402 | 63175993 | 4 | 136 | true | false | 2601/3000
+2026-12-11T02:48:09.9621836Z off/20261104 | 3939837497 | 3070961948 | 4 | 5 | true | false | 1157/3000
+2026-12-11T02:48:09.9622606Z off/777 | 3454765939 | 2818733815 | 29 | 295 | true | false | 1857/3000
+2026-12-11T02:48:09.9623208Z off/314159 | 518553874 | 3247365531 | 18 | 371 | true | false | 616/3000
+2026-12-11T02:48:09.9623762Z off/8675309 | 3504261695 | 2377108018 | 9 | 52 | true | false | 763/3000
+2026-12-11T02:48:09.9624431Z newborn_parent_familia/20261104 | 368298879 | 2535483363 | 6 | 173 | true | false | 2089/3000
+2026-12-11T02:48:09.9625163Z newborn_parent_familia/777 | 2214467363 | 3421547886 | 21 | 218 | true | false | 218/3000
+2026-12-11T02:48:09.9625860Z newborn_parent_familia/314159 | 1601319746 | 1010094864 | 34 | 419 | true | false | 918/3000
+2026-12-11T02:48:09.9626425Z newborn_parent_familia/8675309 | 2580088836 | 3079313220 | 15 | 142 | true | false | 511/3000
+2026-12-11T02:48:09.9626694Z 
+2026-12-11T02:48:09.9626929Z ## 통합 지표(§3.6)
+2026-12-11T02:48:09.9627205Z 지표 | A(js1) | B(F-1)
+2026-12-11T02:48:09.9627538Z 생애 수(완료) | 48000 (48000) | 48000 (48000)
+2026-12-11T02:48:09.9627978Z 런타임 예외 / 불변식 통과 구성 | 0 / 16/16 | 0 / 16/16
+2026-12-11T02:48:09.9628373Z 소속 이력 생애 | 26205 (54.59%) | 26288 (54.77%)
+2026-12-11T02:48:09.9629126Z 팔나 이력 생애 | 26125 (54.43%) | 26210 (54.60%)
+2026-12-11T02:48:09.9629700Z 일반 지원 생애 / 거절 경험 생애 | 23771 / 5607 (23.59%) | 23708 / 5545 (23.39%)
+2026-12-11T02:48:09.9630251Z 일반 지원 건수 / scout 직접 입단 | 24188 / 5939 | 24127 / 6000
+2026-12-11T02:48:09.9630720Z 차단 cooldown / lifetime_cap | 346 / 0 | 361 / 0
+2026-12-11T02:48:09.9631192Z join_hard 거절·차단 경험 생애 | 3494 | 3457
+2026-12-11T02:48:09.9631689Z 생애 말 supporter 직업 / supporter 플래그 | 502 / 544 | 499 / 538
+2026-12-11T02:48:09.9632545Z 사건 발생 생애: join_hard | 23011 | 23006
+2026-12-11T02:48:09.9633071Z 사건 발생 생애: join | 21191 | 21213
+2026-12-11T02:48:09.9633490Z 사건 발생 생애: career_choice | 16286 | 16208
+2026-12-11T02:48:09.9633918Z 사건 발생 생애: latejoin | 11815 | 11857
+2026-12-11T02:48:09.9634410Z 사건 발생 생애: supporter_scorn | 14530 | 14562
+2026-12-11T02:48:09.9634911Z 사건 발생 생애: free_supporter_route | 3594 | 3616
+2026-12-11T02:48:09.9635400Z 사건 발생 생애: buy_dual_potion | 3002 | 3017
+2026-12-11T02:48:09.9635959Z 후속 선택 표시(러너는 stay 고정) / 서포터 선택지 노출 | 3494 / 3354 | 3457 / 3314
+2026-12-11T02:48:09.9636393Z F-1 러너 불변식 위반 합계 | 0 | 0
+2026-12-11T02:48:09.9636613Z 
+2026-12-11T02:48:09.9636791Z ## 생애 말 직업 분포
+2026-12-11T02:48:09.9637121Z 직업 | A | B | 차이
+2026-12-11T02:48:09.9637423Z adventurer | 2023 | 2063 | 40
+2026-12-11T02:48:09.9637690Z blacksmith | 86 | 92 | 6
+2026-12-11T02:48:09.9638495Z child | 100 | 97 | -3
+2026-12-11T02:48:09.9638806Z farmer | 68 | 66 | -2
+2026-12-11T02:48:09.9639075Z guild_staff | 6 | 5 | -1
+2026-12-11T02:48:09.9639367Z healer | 52 | 58 | 6
+2026-12-11T02:48:09.9639664Z merchant | 1456 | 1458 | 2
+2026-12-11T02:48:09.9640362Z retired | 43561 | 43521 | -40
+2026-12-11T02:48:09.9640709Z soldier | 139 | 134 | -5
+2026-12-11T02:48:09.9641048Z supporter | 502 | 499 | -3
+2026-12-11T02:48:09.9641387Z waitstaff | 7 | 7 | 0
+2026-12-11T02:48:09.9641675Z ===== p3n1_stats (b2m) =====
+2026-12-11T02:48:09.9642689Z 항목                                             A 깨끗     B 측정     차이
+2026-12-11T02:48:09.9643119Z lives                                         48000    48000        0
+2026-12-11T02:48:09.9643497Z completed                                     48000    48000        0
+2026-12-11T02:48:09.9643892Z exc                                               0        0        0
+2026-12-11T02:48:09.9644230Z invOk                                            16       16        0
+2026-12-11T02:48:09.9644666Z gateViol                                          0        0        0
+2026-12-11T02:48:09.9645058Z falnaLives                                    26125    26210      +85
+2026-12-11T02:48:09.9645430Z famLives                                      26205    26288      +83
+2026-12-11T02:48:09.9645895Z ev 생애수 tavern                                 22185    22194       +9
+2026-12-11T02:48:09.9646361Z ev 생애수 local_tavern                           34449    34417      -32
+2026-12-11T02:48:09.9646797Z ev 생애수 lost_child                             45898    45861      -37
+2026-12-11T02:48:09.9647214Z ev 생애수 conscript                               6361     6312      -49
+2026-12-11T02:48:09.9647670Z ev 생애수 soldier_patrol                          5045     5026      -19
+2026-12-11T02:48:09.9648102Z ev 생애수 ares_mobilization                       1643     1648       +5
+2026-12-11T02:48:09.9648579Z ev 생애수 retire                                 44657    44621      -36
+2026-12-11T02:48:09.9648986Z ev 생애수 career_pivot                           45215    45184      -31
+2026-12-11T02:48:09.9649407Z ev 생애수 join                                   21191    21213      +22
+2026-12-11T02:48:09.9649858Z ev 생애수 join_hard                              23011    23006       -5
+2026-12-11T02:48:09.9650307Z ev 생애수 career_choice                          16286    16208      -78
+2026-12-11T02:48:09.9650743Z ev 생애수 b2_parent_past                         11258    11291      +33
+2026-12-11T02:48:09.9651189Z ev 생애수 b2_hidden_legacy                         246      255       +9
+2026-12-11T02:48:09.9651599Z ev 생애수 b2_borrow                               6423     6423        0
+2026-12-11T02:48:09.9652172Z ev 생애수 b2_market                               2386     2394       +8
+2026-12-11T02:48:09.9652646Z ev 생애수 b2_school                               2270     2284      +14
+2026-12-11T02:48:09.9653083Z ev 생애수 b2_treatment                            6834     6861      +27
+2026-12-11T02:48:09.9653518Z ev 생애수 theology                               23882    23903      +21
+2026-12-11T02:48:09.9653930Z ev 생애수 gods_whim                              24355    24414      +59
+2026-12-11T02:48:09.9654339Z ev 생애수 merchant_trade                         15292    15253      -39
+2026-12-11T02:48:09.9654808Z ev 생애수 farm_season                             3415     3375      -40
+2026-12-11T02:48:09.9655227Z ev 생애수 buy_dual_potion                         3002     3017      +15
+2026-12-11T02:48:09.9655645Z ev 생애수 buy_pyonkichi                           1117     1107      -10
+2026-12-11T02:48:09.9656108Z ev 생애수 craft_drop_weapon                        921      915       -6
+2026-12-11T02:48:09.9656551Z ev 생애수 magic_sword_crozzo                       748      746       -2
+2026-12-11T02:48:09.9656971Z ev 생애수 buy_elemental_cloth                     1301     1292       -9
+2026-12-11T02:48:09.9657437Z ev 생애수 blacksmith_forge                        4102     4099       -3
+2026-12-11T02:48:09.9657828Z ev 생애수 sick                                   47947    47953       +6
+2026-12-11T02:48:09.9658258Z ev 생애수 hieroglyph_unlock                      23252    23305      +53
+2026-12-11T02:48:09.9658720Z ev 생애수 minotaur                                 761      770       +9
+2026-12-11T02:48:09.9659155Z 입단(familiaJoins) ares                          4140     4180      +40
+2026-12-11T02:48:09.9659687Z 입단(familiaJoins) freya                         2477     2456      -21
+2026-12-11T02:48:09.9660153Z 입단(familiaJoins) ganesha                       5031     5072      +41
+2026-12-11T02:48:09.9660739Z 입단(familiaJoins) hephaestus                    3691     3702      +11
+2026-12-11T02:48:09.9661185Z 입단(familiaJoins) hestia                          49       49        0
+2026-12-11T02:48:09.9661650Z 입단(familiaJoins) kali                          1189     1219      +30
+2026-12-11T02:48:09.9662227Z 입단(familiaJoins) loki                          2361     2390      +29
+2026-12-11T02:48:09.9662676Z 최종 직업 adventurer                               2023     2063      +40
+2026-12-11T02:48:09.9663150Z 최종 직업 blacksmith                                 86       92       +6
+2026-12-11T02:48:09.9663546Z 최종 직업 child                                     100       97       -3
+2026-12-11T02:48:09.9663970Z 최종 직업 farmer                                     68       66       -2
+2026-12-11T02:48:09.9664410Z 최종 직업 guild_staff                                 6        5       -1
+2026-12-11T02:48:09.9664838Z 최종 직업 healer                                     52       58       +6
+2026-12-11T02:48:09.9665243Z 최종 직업 merchant                                 1456     1458       +2
+2026-12-11T02:48:09.9665677Z 최종 직업 retired                                 43561    43521      -40
+2026-12-11T02:48:09.9666090Z 최종 직업 soldier                                   139      134       -5
+2026-12-11T02:48:09.9666495Z 최종 직업 supporter                                 502      499       -3
+2026-12-11T02:48:09.9666957Z 최종 직업 waitstaff                                   7        7        0
+2026-12-11T02:48:09.9667358Z 종료 사유 event                                    1138     1150      +12
+2026-12-11T02:48:09.9667748Z 종료 사유 hp                                       2908     2938      +30
+2026-12-11T02:48:09.9668172Z 종료 사유 natural                                 43954    43912      -42
+2026-12-11T02:48:09.9668590Z 조직 합류 guild:guild_staff->guild_staff            763      771       +8
+2026-12-11T02:48:09.9669060Z 조직 합류 hostess:waitstaff->waitstaff              764      759       -5
+2026-12-11T02:48:09.9669517Z 미발생(파일 수) curse_awaken                            2        2        0
+2026-12-11T02:48:09.9669959Z 미발생(파일 수) falna_request                          16       16        0
+2026-12-11T02:48:09.9670288Z end=2026-12-11T02:48:09Z
+2026-12-11T02:48:10.0423160Z long-run-extra 판정 RC=0
+2026-12-11T02:48:10.0424064Z long-run-extra exit=0
+2026-12-11T02:48:10.0513208Z ##[group]Run actions/upload-artifact@v4
+2026-12-11T02:48:10.0513541Z with:
+2026-12-11T02:48:10.0513817Z   name: linux-verify-measure-b2m
+2026-12-11T02:48:10.0514079Z   path: mout/
+2026-12-11T02:48:10.0514302Z   if-no-files-found: warn
+2026-12-11T02:48:10.0514530Z   compression-level: 6
+2026-12-11T02:48:10.0514829Z   overwrite: false
+2026-12-11T02:48:10.0515064Z   include-hidden-files: false
+2026-12-11T02:48:10.0515317Z ##[endgroup]
+2026-12-11T02:48:10.1800148Z (node:2682) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T02:48:10.1801140Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T02:48:10.1904152Z With the provided path, there will be 26 files uploaded
+2026-12-11T02:48:10.1905209Z Artifact name is valid!
+2026-12-11T02:48:10.1905843Z Root directory input is valid!
+2026-12-11T02:48:10.3745356Z Beginning upload of artifact content to blob storage
+2026-12-11T02:48:10.4480186Z (node:2682) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-11T02:48:10.5078531Z Uploaded bytes 104032
+2026-12-11T02:48:10.5241043Z Finished uploading artifact content to blob storage!
+2026-12-11T02:48:10.5241928Z SHA256 digest of uploaded artifact zip is 708cdf5bb4b5a218a1298c874d56cbcf1c40b3089b7c68cf5452f7ad4360ddbb
+2026-12-11T02:48:10.5243697Z Finalizing artifact upload
+2026-12-11T02:48:10.8758258Z Artifact linux-verify-measure-b2m.zip successfully finalized. Artifact ID 16480622503
+2026-12-11T02:48:10.8759252Z Artifact linux-verify-measure-b2m has been successfully uploaded! Final size is 104032 bytes. Artifact ID is 16480622503
+2026-12-11T02:48:10.8764810Z Artifact download URL: https://github.com/tlMark/danmachi-life/actions/runs/48696308534/artifacts/16480622503
+2026-12-11T02:48:10.8915352Z Post job cleanup.
+2026-12-11T02:48:10.9849191Z (node:2694) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T02:48:10.9849894Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T02:48:10.9996857Z Post job cleanup.
+2026-12-11T02:48:11.0717080Z [command]/usr/bin/git version
+2026-12-11T02:48:11.0748210Z git version 2.56.1
+2026-12-11T02:48:11.0772773Z Temporarily overriding HOME='/home/runner/work/_temp/3d645aaa-348d-4159-984b-5dd2b28b002e' before making global git config changes
+2026-12-11T02:48:11.0774089Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T02:48:11.0775850Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-11T02:48:11.0805815Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T02:48:11.0830028Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T02:48:11.1055767Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T02:48:11.1103550Z http.https://github.com/.extraheader
+2026-12-11T02:48:11.1104918Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T02:48:11.1136121Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T02:48:11.1321699Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T02:48:11.1346684Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T02:48:11.1662750Z Cleaning up orphan processes
+2026-12-11T02:48:11.1930488Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
