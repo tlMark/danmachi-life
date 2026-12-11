@@ -1,0 +1,1 @@
+환경: Linux 6.18.44-fc-v1523 · node v22.23.5 · chromium 158.0.8127.88 · 작업 트리(커밋 전) · 2026-12-11T02:12:28Z. units/ 87개(n2_link 기준 사본 인자 없는 2건 기존 외 통과) · browser/ p1_verify 등록 Chromium 42단계 exit=0 + 꺼진 상태 tr 2개 기준선 a29b041 바이트 동일(TR) · smoke/ 켠 사본 SIM_SEED=777 3000생애(참고, 측정 아님)

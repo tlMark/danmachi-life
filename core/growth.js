@@ -46,7 +46,7 @@
         }
 
         const raceId = S.race && typeof S.race === 'object' ? S.race.id : S.race;
-        const talentId = S.talent && typeof S.talent === 'object' ? S.talent.id : S.talent;
+        const talentId = (S.talentAwaken && typeof S.talentAwaken === 'object' && S.talentAwaken.id) || (S.talent && typeof S.talent === 'object' ? S.talent.id : S.talent);   // A2 늦게 발현(B2M, 루카 승인 2026-12-11): 발현한 재능의 성장 편향. 관문 꺼지면 S.talentAwaken 없음 → 이전과 같음
         const raceBias = (mods && mods.races && mods.races[raceId] && mods.races[raceId].bias) || {};
         const talentBias = (mods && mods.talents && mods.talents[talentId] && mods.talents[talentId].bias) || {};
         const originId = S.origin && typeof S.origin === 'object' ? S.origin.id : S.origin, originBias = (mods && mods.origins && mods.origins[originId] && mods.origins[originId].bias) || {};   // F1D4A D-6(D6-1 가 · D6-6 가): 출생지 성장 편향. 게임 고유 수치

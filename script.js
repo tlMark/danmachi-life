@@ -2016,7 +2016,7 @@ function nextYear() {
     while (true) {
       if (!resume) {
         const aging = GameCore.Aging.advanceYear(S, MODS);
-        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly(); b2hYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
+        handleRelationEvents(GameCore.Relations.advanceYear(S, MODS)); b2fYearly(); b2hYearly(); b2mYearly();   // B2 가족(#21 · #22): 관문 꺼지면 아무것도 안 함(난수 0)
         if (S.age <= 2) recordChildhood(S.age);   // 0~2세는 사건이 없어도 성장 기록을 남긴다(난수 소비 없음)
         if (S.age >= 3 && S.age <= 11 && recordTalentSign(S.age)) b2hRevealAfterSign();   // F1D4A N4-4c: 재능의 징후(기록만, 난수 소비 없음) · B2H reveal: 숨긴 재능은 징후 직후 공개(관문 꺼짐 = 아무것도 안 함)
         markFalnaDue();   // F1D4A P-8(P8-B): 이전 checkFalna()(즉시 수여) → 수여 대기 표지
@@ -2407,7 +2407,7 @@ function endLife() {
         `${S.origin.label} 출신 ${GameCore.Lineage.raceLabel(S)}`,
         `소속: ${S.familia ? S.familia.label : '없음'}${S.employer ? ' (고용처: ' + S.employer.label + ')' : ''}`,
         `직업: ${JOB_LABELS[S.job] || S.job}`,
-        `재능: ${S.talent.label}`,
+        `재능: ${S.talent.label}${typeof b2mTalentLine === 'function' ? b2mTalentLine(S) : ''}`,   // A2 늦게 발현(B2M): 발현한 생애만 덧붙임
         ...(S.temperament && TEMPERAMENTS[S.temperament.id] ? [`기질: ${TEMPERAMENTS[S.temperament.id]} 아이였다`] : []),   // F1D4A N4-4c: 표시만
         ''
     ];
@@ -3492,3 +3492,30 @@ function b2hYearly() {   // 해마다 1번(b2fYearly 직후, 나이 +1 진행 �
         if (S.age > B2H_DATA.ppAgeMax || P.revealedAt != null) del('b2_pp_ready');
     } catch (_) {}
 }
+
+// ── B2 늦게 발현하는 재능(A2, 설계 docs/f1d4a/D-B2_HIDDEN_r1.md §2 A2 · §8 · §10, 루카 승인 2026-12-11 "A2 실제 재능 발현 구현") ──
+// 무재능 아이가 팔나를 받은 뒤 어느 해의 스테이터스 갱신에서 처음으로 마법 슬롯이 채워진다(일반 마법). 팔나 전 두각은 A1(연출)만 — 실제 발현은 팔나 뒤 사례 기준(루카 2026-12-09 동의).
+//   대상 · 시기는 lineageSeed 해시(주 난수 0): 무재능 생애 중 pct% 가 '늦게 피는 아이', 발현 해 = 팔나 취득 뒤 yearsMin~yearsMax 년째 갱신. 그 해 팔나를 쓸 수 있어야 하고(봉인 · 없음이면 그해 넘김, 다시 쓸 수 있게 되면 다음 갱신),
+//   이미 마법을 얻었으면(그리므와르 magic_user) 발현하지 않는다. 효과: 성장 편향만 일반 마법 재능과 같게(core/growth.js convertExcelia 가 S.talentAwaken.id 를 먼저 본다) + magic_user 표지 + 기록.
+//   S.talent 는 바꾸지 않는다(lineageSeed · 이명 · 수집 기록 · 입단 판정의 재능은 출생 재능 그대로). 레벨업 공식 · 능력치 5종 · 위업 구조 불변.
+//   원작 인물과 직 · 간접으로 엮인 문구 없음(루카 원칙 2026-12-11). 비율 · 시기 값은 모두 게임 고유 규칙(원작 근거 아님). 원작의 '팔나 뒤 마법 발현' 일반 설정은 권 · 쪽 미기재 → 미확인.
+// 관문은 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 상태 · 문구 · 난수 모두 그대로.
+const B2M_GATES = { awaken: false };
+const B2M_DATA = Object.freeze({ pct: 3, yearsMin: 1, yearsMax: 5, talent: 'basic_magic' });
+function b2mHash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['b2m', tag, S.lineageSeed])) >>> 0; }
+function b2mIsLateBloomer() { return !!(S && S.talent && S.talent.id === 'none' && b2mHash('target') % 100 < B2M_DATA.pct); }
+function b2mAwakenYear() { return B2M_DATA.yearsMin + (b2mHash('year') % (B2M_DATA.yearsMax - B2M_DATA.yearsMin + 1)); }
+function b2mFalnaAge() { const h = (S.levelHistory || []).find(r => r && r.kind === 'falna'); return h && Number.isFinite(h.age) ? h.age : null; }
+function b2mYearly() {   // 해마다 1번(b2hYearly 직후). 난수 0. 발현하면 true
+    try {
+        if (!B2M_GATES.awaken || !S || S.talentAwaken || !b2mIsLateBloomer()) return false;
+        if (!Array.isArray(S.flags) || S.flags.includes('magic_user') || !canUseFalna()) return false;
+        const fa = b2mFalnaAge(); if (fa == null || S.age - fa < b2mAwakenYear()) return false;
+        const T = gachaData.talents.find(t => t.id === B2M_DATA.talent); if (!T) return false;
+        S.talentAwaken = { id: T.id, age: S.age, level: S.level };
+        S.flags.push('magic_user');
+        say(`스테이터스를 갱신하던 날, 비어 있던 마법 슬롯에 처음으로 마법이 새겨졌다. <b>늦게 발현한 재능: ${T.label}</b>`, 'trait', S.age);
+        return true;
+    } catch (_) { return false; }
+}
+function b2mTalentLine(s) { return s && s.talentAwaken ? ` → ${((gachaData.talents.find(t => t.id === s.talentAwaken.id) || {}).label) || s.talentAwaken.id}(${s.talentAwaken.age}세에 늦게 발현)` : ''; }
