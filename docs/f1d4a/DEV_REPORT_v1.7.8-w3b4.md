@@ -302,3 +302,7 @@ ChatGPT W3/B4 r3 1차 통과 · B2M(A2) 1차 통과 뒤 W3 3개 · B4 3개 · B2
 ### 10.5 유지 사항
 - W3 3 · B4 3 · B2M 1 켬 유지, B2 · B2F · B2H 등 기존 상태 유지, N2_GATES 등 다른 관문 변경 없음, 기준선 b148962 덮어쓰지 않음, main 병합 없음.
 - 이번 변경: tests/feat_p5_test.js(FD-6i 추가, 기존 시험 그대로) · 로그 · 보고서. 게임 코드(script.js · data.js · core) · test_runner.js 변경 없음.
+
+### 10.6 CI(재검수 제출 HEAD cba6746, 작성자가 결과 읽음)
+- Linux run 48934141348(checkout cba6746, ubuntu-24.04 · node v22.23.4): run48k 기준선 b148962 와 32/32 같음 · measure 18변형 success(예외 0 · 불변식 16/16) · p1verify: 명령 자체는 역사적 비교 30건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 172, 기록 실패 0). 원문 act/qa1/ci_48934141348/.
+- Windows run 48934140140(cba6746, node v22.23.4 · MINGW64_NT-10.0-26100): crlf false · true 각 71단계 exit 0, tr 2시드 기준선 b148962 바이트 동일. 원문 act/qa1/ci_win_48934140140/.
