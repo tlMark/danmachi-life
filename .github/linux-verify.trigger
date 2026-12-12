@@ -44,8 +44,17 @@ b2h 재능 공개 · 부모의 과거(관문 꺼짐) 측정 2026-12-09T14:02:47Z
 b2h 25% · revealedAt 보완 2026-12-09T16:51:55Z
 2026-12-10T09:43:29Z B2H 활성화 기준선 a29b041 첫 CI(p1verify 예상 실패 28 · 등록 162 · run48k 32/32)
 2026-12-10T12:30:15Z a34_browser 시험 수정 뒤 재실행(B2H 활성화 a29b041 기준선, 예상 실패 28)
+2026-12-11T02:12:28Z A2(B2M) 관문 꺼짐 구현 · b2m 측정 · 등록 166
+w3b4 2026-12-11T05:07:59Z
+w3b4-r2 2026-12-11T08:20:17Z
+w3b4-r3 2026-12-11T11:15:41Z
+w3b4 activation baseline b148962 2026-12-11T15:09:16Z
+w3b4 activation rerun with failure diagnostics 2026-12-11T20:11:06Z
+w3b4 activation: test_runner vm timeout 30min 2026-12-11T23:27:22Z
+qa1 rerun feat_p5 FD-6i 2026-12-12T05:03:45Z
 2026-12-11T12:04:47Z PT-1 웹 플레이 피드백 결과 불변 화면 기능(기준선 a29b041 대조, 등록 +2 = 69·70)
 2026-12-11T13:27:25Z PT-1 수정: rng_sites 줄 이동 · W-2 묶음 낱말 검사(주석) 반영 뒤 재실행
 2026-12-11T13:48:21Z PT-1 수정 2: b1a_life_mutation M9 치환 대상 이동 반영 뒤 재실행
 2026-12-11T13:59:15Z PT-1 + D-FALNA_I0 안 B(관문 꺼짐) + 의견 설문(주소 없음) · 측정 변형 falnai0
 2026-12-12T06:42:32Z PT-1 QA1 수정(9489cf4) 재실행
+merge main 0cd54c8 (PR 14) into w3b4 2026-12-12T09:21:02Z
