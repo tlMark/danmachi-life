@@ -6,6 +6,9 @@ const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
+// 생애 시드: 22세까지 첫 선택지로 진행했을 때 팔나를 받는 생애여야 한다(시트 확인용). main ca006ab(W3 · B4 · B2M 활성화, 기준선 b148962) 병합 뒤
+// 777 은 22세까지 팔나가 없는 생애가 되어 7 로 바꿨다(2026-12-12 확인: 777 · 20261104 · 4 · 5 · 6 · 8 은 팔나 없음, 1 · 2 · 3 · 7 은 팔나 있음). 화면 코드와 무관한 시험 입력 변경.
+const LIFE_SEED = process.env.U_LIFE_SEED || '7';
 function inlineHtml() {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(root, href), 'utf8') + '</style>');
@@ -33,7 +36,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html');
     await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });
-    await page.fill('#player-name', '벨'); await page.fill('#life-seed', '777');
+    await page.fill('#player-name', '벨'); await page.fill('#life-seed', LIFE_SEED);
     await page.click('#btn-start');
     await page.waitForFunction(() => !document.getElementById('screen-play').classList.contains('hidden'), null, { timeout: 10000 });
     const tag = `${w}px`;

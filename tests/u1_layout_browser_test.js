@@ -7,6 +7,9 @@ const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
+// 생애 시드: 22세까지 첫 선택지로 진행했을 때 팔나를 받는 생애여야 한다(시트 확인용). main ca006ab(W3 · B4 · B2M 활성화, 기준선 b148962) 병합 뒤
+// 777 은 22세까지 팔나가 없는 생애가 되어 7 로 바꿨다(2026-12-12 확인: 777 · 20261104 · 4 · 5 · 6 · 8 은 팔나 없음, 1 · 2 · 3 · 7 은 팔나 있음). 화면 코드와 무관한 시험 입력 변경.
+const LIFE_SEED = process.env.U_LIFE_SEED || '7';
 const SHOT_DIR = process.env.U1_SHOT_DIR || '';   // 지정하면 360 · 390px 맨 아래 화면 사진을 남긴다(검수 제출용)
 function inlineHtml() {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -51,7 +54,7 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html');
     const startOv = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });   // 성찰 카드로 멈추지 않게(결과에는 영향 없음)
-    await page.fill('#player-name', '벨'); await page.fill('#life-seed', '777');
+    await page.fill('#player-name', '벨'); await page.fill('#life-seed', LIFE_SEED);
     await page.click('#btn-start');
     await page.waitForFunction(() => !document.getElementById('screen-play').classList.contains('hidden'), null, { timeout: 10000 });
     let age = 0;
@@ -76,6 +79,8 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
       age = parseInt(await page.textContent('#timebar-age'), 10) || 0;
       if (!(await page.evaluate(() => document.getElementById('screen-result').classList.contains('hidden')))) break;
     }
+    // U1-9 의 두 열 위치는 맨 위에서 잰다(맨 아래로 스크롤하면 왼쪽 열이 sticky top 76px 에 붙어 오른쪽 열 위치와 달라진다. 병합 뒤 기록이 길어져 드러남)
+    const top2 = await page.evaluate(() => { const y = window.scrollY; window.scrollTo(0, 0); const g = s => { const b = document.querySelector(s).getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; }; const o = { side: g('.play-side'), main: g('.play-main') }; window.scrollTo(0, y); return o; });
     const m = await page.evaluate(() => {
       const r = id => { const e = typeof id === 'string' ? document.querySelector(id) : id; if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, w: b.width, h: b.height }; };
       const hit = (a, b) => a && b && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
@@ -105,7 +110,7 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
     check(`U1-13 ${tag} 스크롤 위치 5곳 · 선택지 1개(다음 해로)일 때 저작권 문구 겹침 0`, scan.one[0] > 0 && scan.one[1] === 0, scan.one);
     check(`U1-14 ${tag} 스크롤 위치 5곳 · 선택지 2개 이상일 때 저작권 문구 겹침 0`, scan.many[0] > 0 && scan.many[1] === 0, scan.many);
     check(`U1-15 ${tag} 능력치 표(#abil) 5칸 한 줄(보일 때) · U2 패널이 있으면 시트 5줄`, m.falna && (m.abilShown ? m.abilOneRow : m.u2rows === 5), [m.falna, m.abilShown, m.abilOneRow, m.u2rows]);
-    if (w >= 900) check(`U1-9 ${tag} 2단: 상태(왼쪽) · 기록(오른쪽)`, m.side.r <= m.main.l && Math.abs(m.side.t - m.main.t) < 2 && m.side.w >= 280, [m.side, m.main]);
+    if (w >= 900) check(`U1-9 ${tag} 2단: 상태(왼쪽) · 기록(오른쪽)`, top2.side.r <= top2.main.l && Math.abs(top2.side.t - top2.main.t) < 2 && top2.side.w >= 280, [top2.side, top2.main]);
     else check(`U1-9 ${tag} 한 줄: 상태 아래 기록`, m.main.t >= m.side.b - 1, [m.side, m.main]);
     check(`U1-10 ${tag} 시간 막대 sticky 유지 · 올해의 초점 칸은 설정 줄 안`, m.timebarSticky === 'sticky' && m.focusInOpts, [m.timebarSticky, m.focusInOpts]);
     check(`U1-11 ${tag} 페이지 오류 · 콘솔 오류 0`, errors.length === 0, errors);
