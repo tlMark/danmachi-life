@@ -153,3 +153,35 @@ button.auto-pause { width: auto; padding: 4px 10px; margin-left: 8px; font-size:
 #life-seed { display: block; margin: 6px auto; width: 60%; }
 .b1b-note { font-size: 0.85em; opacity: 0.8; }
 .b1b-again { margin: 6px 0 10px; }
+/* PT-1(2026-12-11): 도움말 툴팁 · 시간 막대 · 성찰 카드 보조 정보 */
+.help-row { display: flex; align-items: center; gap: 6px; }
+.help-row input { flex: 1; }
+.help { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; border: 1px solid #888; color: #ccc; font-size: 12px; cursor: help; vertical-align: middle; flex: none; }
+.help:hover, .help:focus { border-color: #e5a822; color: #e5a822; outline: none; }
+.help::after { content: attr(data-tip); display: none; position: absolute; z-index: 20; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); width: 260px; max-width: 70vw; padding: 8px 10px; background: #111; color: #ddd; border: 1px solid #e5a822; border-radius: 6px; font-size: 0.82rem; line-height: 1.45; text-align: left; white-space: normal; font-weight: normal; }
+.help:hover::after, .help:focus::after { display: block; }
+#timebar { position: sticky; top: 0; z-index: 10; background: #1b1b1b; border: 1px solid #444; padding: 6px 8px; margin-bottom: 8px; }
+#timebar .timebar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#timebar-age { color: #e5a822; font-size: 1.05rem; margin-right: auto; }
+#timebar button { margin: 0; padding: 4px 10px; width: auto; font-size: 0.85rem; }
+#timebar .auto { margin: 0; }
+.timebar-track { height: 4px; background: #333; margin-top: 6px; border-radius: 2px; overflow: hidden; }
+#timebar-progress { height: 100%; width: 0%; background: #e5a822; }
+.entry.reflection .reflect-more { margin-top: 6px; color: #bbb; font-size: .9em; }
+.entry.reflection .reflect-more summary { cursor: pointer; color: #7aa7d9; }
+.entry.reflection .reflect-detail { margin-top: 2px; }
+.entry.reflection .reflect-examples { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85em; color: #999; }
+.entry.reflection .reflect-chip { margin: 0; width: auto; padding: 3px 8px; font-size: .85em; background: transparent; color: #ddd; border: 1px solid #666; border-radius: 12px; }
+.entry.reflection .reflect-chip:hover { border-color: #7aa7d9; }
+.opt-row { display: flex; justify-content: center; align-items: center; gap: 2px; flex-wrap: nowrap; }
+#screen-play .opt-row { justify-content: flex-start; }
+.help-row { justify-content: center; }
+.help-row input { flex: 0 1 auto; }
+.help::after { left: auto; right: -8px; transform: none; }
+#timebar .help::after { right: auto; left: -120px; }
+.help::after { pointer-events: none; }
+.help-row #life-seed { margin: 6px 0; width: 220px; padding: 6px 10px; background: #222; color: #eee; border: 1px solid #555; text-align: center; }
+.pt-feedback-link { display: inline-block; margin: 8px 0; padding: 8px 14px; background: #e5a822; color: #111; border-radius: 4px; text-decoration: none; font-weight: bold; }
+.pt-feedback-open { width: auto; margin: 8px 8px 8px 0; }
+.pt-feedback-link { background: transparent; color: #e5a822; border: 1px solid #e5a822; font-weight: normal; padding: 6px 10px; font-size: .9em; }
+.pt-feedback-frame { display: block; width: 100%; height: 640px; border: 1px solid #444; background: #fff; margin-top: 8px; }

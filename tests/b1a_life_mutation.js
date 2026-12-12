@@ -10,7 +10,8 @@ const MUT = [
   ['M5 지도 칸 우선순위 바뀜(사건이 업적보다 먼저)', 'script.js', "const kind = ms.has(a) ? 'milestone' : lv.has(a) ? 'level' : ev.has(a) ? 'event'", "const kind = ev.has(a) ? 'event' : ms.has(a) ? 'milestone' : lv.has(a) ? 'level'"],
   ['M6 지도 마지막 해 빠짐', 'script.js', 'for (let a = 0; a <= last; a++) {', 'for (let a = 0; a < last; a++) {'],
   ['M7 분류가 S 를 바꿈', 'script.js', '        const kids = rel.filter(r => r && r.subType === \'child\').length;', '        const kids = rel.filter(r => r && r.subType === \'child\').length; s.textureSeen = true;'],
-  ['M9 환생하기 버튼이 이름을 안 읽음', 'script.js', "    { const i = $('player-name'); setPlayerName(i ? i.value : ''); }", ''],
+  // PT-1(2026-12-11) 의도적 시험 변경: 이름 칸 읽기가 btn-start 처리기에서 ptApplyNameInput(파일 끝, 비면 무작위 이름)으로 옮겨져 치환 대상 줄을 바꿈(변이 뜻은 같음 — 칸을 읽지 않음)
+  ['M9 환생하기 버튼이 이름을 안 읽음', 'script.js', "    const i = $('player-name'); setPlayerName(i ? i.value : '');", ''],
   ['M10 은퇴 뒤 기간을 근속으로 셈(수정 전 로직)', 'script.js', '            craft: cc.has ? 2 + Math.min(3, Math.floor(cc.years / 10)) : 0,', "            craft: CRAFT_JOBS.includes(s.job) || (s.job === 'retired' && (s.logHistory || []).some(x => x && x.type === 'job')) ? 2 + Math.min(3, Math.floor(Math.max(0, num(s.age) - num(s.jobSince)) / 10)) : 0,"],
   ['M11 은퇴 구간도 손 경력에 더함', 'script.js', "    const add = (job, y) => { if (job && CRAFT_JOBS.includes(job) &&", "    const add = (job, y) => { if (job && (CRAFT_JOBS.includes(job) || job === 'retired') &&"],
   // W-1(2026-12-05) 뒤 devAbilityJobsHeld 에 같은 거름 줄이 생겨 craftCareer 쪽만 고르도록 다음 줄(나이 읽기)까지 붙여 찾는다
