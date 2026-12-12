@@ -13,6 +13,7 @@
 // 사용: node tests/feat_p5_test.js — FAIL 1건 이상이면 종료 코드 1. BLOCKED 는 실패도 통과도 아니며 따로 센다.
 const { makeCtx, makeReporter, setAge, snap } = require('./lib_f1_ctx.js');
 const { P3N1_OFF } = require('./lib_p3n1_approved.js');
+const { W3B4_OFF } = require('./lib_w3b4_gates.js');   // 2026-12-11 W3 · B4 · A2 활성화: 승인 표 대조는 W3/B4 를 끈 사본으로(의도적 시험 변경)
 const R = makeReporter(); const { check, test } = R;
 const blocked = [];
 const block = (id, why) => { blocked.push('BLOCKED ' + id + ' — ' + why); };
@@ -307,7 +308,7 @@ const CHANGED_BEFORE = {
 
 test('FD-6 위업 지급 표 정적 전후 대조', () => {
   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 승인 표(P5 · A1)는 활성화 전 데이터 기준이므로 관문을 끈 사본으로 대조한다. 켠 상태의 추가분은 FD-6h 에서 따로 본다.
-  const T = makeCtx({ patch: P3N1_OFF }); const ev = T.G('EVENTS'); const now = [];
+  const T = makeCtx({ patch: [...P3N1_OFF, ...W3B4_OFF] }); const ev = T.G('EVENTS'); const now = [];
   ev.forEach(e => e.choices.forEach((c, i) => {
     const br = [['fx', c.fx]]; if (c.chance) br.push(['ok', c.chance.ok && c.chance.ok.fx], ['fail', c.chance.fail && c.chance.fail.fx]);
     br.forEach(([b, fx]) => { if (fx && 'feat' in fx) now.push(`${e.id}[${i}].${b}${c.cond && c.cond.flags ? '{' + c.cond.flags.join() + '}' : ''}=${fx.feat}`); });
@@ -335,7 +336,8 @@ test('FD-6 위업 지급 표 정적 전후 대조', () => {
   const T3 = makeCtx(); const on = [];
   T3.G('EVENTS').forEach(e => e.choices.forEach((c, i) => { const br = [['fx', c.fx]]; if (c.chance) br.push(['ok', c.chance.ok && c.chance.ok.fx], ['fail', c.chance.fail && c.chance.fail.fx]);
     br.forEach(([b, fx]) => { if (fx && 'feat' in fx) on.push(`${e.id}[${i}].${b}${c.cond && c.cond.flags ? '{' + c.cond.flags.join() + '}' : ''}=${fx.feat}`); }); }));
-  check('FD-6h 관문 켬: 끈 사본 대비 추가 지급 = ares_mobilization[0].ok{falna}=1 뿐 · 제거 0', J(on.filter(x => !now.includes(x))) === J(['ares_mobilization[0].ok{falna}=1']) && now.every(x => on.includes(x)), on.filter(x => !now.includes(x)));
+  // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신", 보고서 DEV_REPORT_v1.7.8-w3b4 §1 · §5-3 공개) 의도적 시험 변경: W-3 길드 의뢰 토벌 성공 w3_guild_quest[1].ok feat 1 한 갈래가 더해진다(기존 feat 키 · 기존 위업 구조 그대로)
+  check('FD-6h 관문 켬: 끈 사본 대비 추가 지급 = ares_mobilization[0].ok{falna}=1 · w3_guild_quest[1].ok=1 뿐 · 제거 0', J(on.filter(x => !now.includes(x)).sort()) === J(['ares_mobilization[0].ok{falna}=1', 'w3_guild_quest[1].ok=1']) && now.every(x => on.includes(x)), on.filter(x => !now.includes(x)));
 });
 
 // ── 실제 경로 확인: 바뀐 선택지를 실제 choose 로 고르면 feat 가 오르지 않음(합성 상태, 실제 데이터·실제 apply) ──────
@@ -350,6 +352,18 @@ test('DF 적용 경로: 바뀐 선택지 선택 시 feat 증가 0·그 밖의 �
     const ok = s.feat === b.feat && Object.entries(d).every(([k, v]) => s[k] === b[k] + v);
     check(`DF ${id}[${i}] feat ${b.feat}→${s.feat}(불변), 나머지 효과 적용`, ok, { before: b, after: { feat: s.feat, bond: s.bond, valis: s.valis, hp: s.hp } });
     if (id === 'find_grimoire') check('DF find_grimoire[0] magic_user 플래그·grimoire 소비 기록 유지', s.flags.includes('magic_user') && s.itemsConsumed.includes('grimoire') && !s.items.includes('grimoire'));
+  }
+});
+
+// ── 2026-12-11 ChatGPT 활성화 재검수 A2: FD-6h 가 본 새 갈래 w3_guild_quest[1] 을 실제 choose · apply 경로로 확인(합성 상태 · 판정 확률만 합성 고정 0/1, 데이터 · apply 는 실제) ──
+// FD-6h 는 실제 데이터(EVENTS 표) 정적 대조이고, 이 시험은 합성 상태 주입이다. 위업 구조 · 레벨업 공식은 건드리지 않는다(feat 키를 기존 apply 가 처리하는지만 본다).
+test('FD-6i 새 갈래 w3_guild_quest[1] 실제 적용 경로(합성 상태 · 판정 고정)', () => {
+  for (const [p, want] of [[1, { feat: 1, valis: 900, hp: 0 }], [0, { feat: 0, valis: 400, hp: -15 }]]) {
+    const T = makeCtx(); const s = life(T, 'active', { age: 30, job: 'adventurer' }); s.feat = 3; s.valis = 1000; s.hp = 90;
+    const b = { feat: s.feat, valis: s.valis, hp: s.hp };
+    T.G(`(function () { const gp = getChoiceProbability; getChoiceProbability = function () { return ${p}; }; try { S.currentEventId = 'w3_guild_quest'; choose(EVENTS.find(e => e.id === 'w3_guild_quest').choices[1]); } finally { getChoiceProbability = gp; } })()`);
+    const ok = s.feat === b.feat + want.feat && s.valis === b.valis + want.valis && s.hp === b.hp + want.hp;
+    check(`FD-6i w3_guild_quest[1] 판정 ${p ? '성공' : '실패'}(합성 고정): feat ${b.feat}→${s.feat} · valis ${b.valis}→${s.valis} · hp ${b.hp}→${s.hp}`, ok, { before: b, after: { feat: s.feat, valis: s.valis, hp: s.hp } });
   }
 });
 

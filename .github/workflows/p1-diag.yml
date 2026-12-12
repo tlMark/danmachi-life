@@ -1,0 +1,40 @@
+# p1_verify 진단(2026-12-11, W3 · B4 · B2M 활성화 뒤 CI p1verify 신규 실패 10건 원인 확인용). 게임 코드를 바꾸지 않는다.
+# p1_verify 의 앞부분(rng 비교 3개 병렬 → tr 2개 + digest10 병렬)을 같은 순서로 돌리고, 단계별 걸린 시간과 오류 끝줄을 작업 로그에 남긴다.
+# 실행 조건: claude/** 작업 브랜치에서 .github/p1-diag.trigger 가 바뀐 push, 또는 수동 실행.
+name: p1-diag
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/p1-diag.trigger']
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - name: install playwright (tests only, no save)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: p1_verify 앞부분 재현
+        run: |
+          set +e
+          O=$PWD/dout; C=$O/compare; mkdir -p $C
+          echo "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · $(date -u +%FT%TZ)"
+          t(){ local n=$1; shift; local s=$(date +%s); "$@" > $O/$n.log 2>&1; echo "$n exit=$? $(( $(date +%s)-s ))s" >> $O/SUM; }
+          t cmp_physical node tests/rng_sites_compare.js "$C/physical" configs=physical/20261104,physical/777,physical/314159,physical/8675309 &
+          t cmp_off node tests/rng_sites_compare.js "$C/off" configs=off/20261104,off/777,off/314159,off/8675309 &
+          t cmp_cal_newborn node tests/rng_sites_compare.js "$C/cal_newborn" configs=calendar/20261104,newborn_parent_familia/20261104 &
+          wait
+          t tr_20261104 env SIM_SEED=20261104 node test_runner.js &
+          t tr_777 env SIM_SEED=777 node test_runner.js &
+          t digest10 node logs/v178_f1/tools/digest10.js "$PWD" $O/d10.json logs/v178_f1/digest10_vs_s3.json &
+          wait
+          echo "===== 단계별 종료 코드 · 걸린 시간 ====="; cat $O/SUM
+          for f in $O/*.log; do echo "===== $(basename $f) 끝 15줄(긴 줄은 300자) ====="; tail -15 "$f" | cut -c1-300; done
+          for f in $C/*/node_*.stdout.log; do echo "===== $f: 오류 줄 · 끝줄 ====="; grep -E '오류|Error|timed out|exit=' "$f" | cut -c1-300 | tail -6; done
+          for s in 20261104 777; do cmp $O/tr_$s.log <(head -n -1 logs/baseline_main_b148962/tr_$s.log) && echo "tr_$s: 기준선 b148962 와 같음(끝 exit 줄 제외)"; done

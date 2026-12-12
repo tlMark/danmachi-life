@@ -28,7 +28,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     if (seed === SEEDS[0]) {
       const g = await page.evaluate(() => ({ b2: JSON.stringify(B2_GATES), b2f: JSON.stringify(B2F_GATES), n: EVENTS.length, fam: EVENTS.filter(e => e.id === 'b2_borrow' || e.id === 'b2_hidden_legacy').map(e => e.id).sort().join(',') }));
       // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 사건 91 → 92(b2_parent_past)
-      check(`B2FA-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 92 · 가족 사건 2개(b2_borrow · b2_hidden_legacy)`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 92 && g.fam === 'b2_borrow,b2_hidden_legacy', g);
+      // 2026-12-11 W3 · B4 · B2M 활성화(루카 결정 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 사건 92 → 105(W3 6개 · B4 7개). 이전 기대값: 92
+      check(`B2FA-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 105 · 가족 사건 2개(b2_borrow · b2_hidden_legacy)`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 105 && g.fam === 'b2_borrow,b2_hidden_legacy', g);
     }
     await page.fill('#life-seed', seed);
     await page.click('#btn-start');   // [실제 화면 조작] 환생하기

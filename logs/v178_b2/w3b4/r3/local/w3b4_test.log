@@ -1,0 +1,62 @@
+INFO W-6d 동료 종족 분포(400시드) {"human":278,"elf":40,"pallum":88,"beastman":129,"dwarf":70,"half_elf":32,"renard":3}
+INFO W-5 표시 횟수 {"w3_denatus_news":34,"b4_promotion":76,"b4_monster_festival":76,"b4_companion_work":50,"w3_wargame_support":20,"b4_city_upheaval":74,"b4_companion_news":27,"b4_city_rumor":74,"w3_wargame_watch":74,"w3_guild_register":14,"w3_magic_stone":9,"w3_guild_quest":10,"b4_companion_dive":6} · 동료 문구 생애 38 · 승진 문구 생애 40 / 60
+PASS W-0a 디스크 관문 줄 = 모두 꺼짐(각 1회)
+PASS W-0b 블록 안에 Math.random 없음(난수 0)
+PASS W-0c 해마다 연결 1회 · 사건 본문 연결 1회 · 요약 연결 1회
+PASS W-0d 문구에 원작 인물 이름 없음(낱말 단위)
+PASS W-0e 동료 이름 목록이 원작 인물 이름과 겹치지 않음
+PASS W-0f S.relations · S.talent · S.level · S.abil 쓰기 없음
+PASS W-1a EVENTS 에 새 사건 없음
+PASS W-1b 16시드 80단계: 꺼짐 = 연결 없음(난수 호출 수 · S 전체)
+PASS W-1c 꺼짐: b4Companions · b4JobRank 없음 · b4_ 표지 없음
+PASS W-2a 13개 사건 모두 1회씩 있음
+PASS W-2b 던전 사건은 모험자 · 던전 진입 조건만(비모험자 노출 없음)
+PASS W-2c wargame 만 → 2개
+PASS W-2d guild 만 → 3개
+PASS W-2e denatus 만 → 1개
+PASS W-2f companion 만 → 3개
+PASS W-2g promotion 만 → 1개
+PASS W-2h canonEvents 만 → 3개(N5 도시 사건 포함)
+PASS W-3a 동료 수 분포 1:2:3 ≈ 50:35:15({"1":212,"2":136,"3":52})
+PASS W-3b 이름 겹침 없음(3명 사본 300시드 포함) · 생성에 난수 0
+PASS W-3c 해마다 진행: 소식 있는 해만 b4_cmp_news 표지(한 해만)
+PASS W-3d 상태 값 정해진 것만
+PASS W-3d2 [합성 · 레벨업 90% 사본] 동료 레벨 상한 5
+PASS W-3f 소속이 바뀌면 이전 동료는 헤어짐(active 아님) · 새 동료 생성
+PASS W-3e 비모험자 동료는 죽음 · 은퇴 · 레벨 없음(이직만)
+PASS W-3g 소속이 없어지면 파밀리아 동료는 모두 헤어짐 · 직업 동기(familia null)가 새로 생김
+PASS W-3g2 소속도 동기 대상 직업도 없으면 모두 헤어짐 · b4_cmp_active 표지 없음
+PASS W-3h 동료 사건 본문에 동료 이름 · 성격
+PASS W-3i 소식 본문(죽음)
+PASS W-4a 0년: 제안 없음 · 직급 0
+PASS W-4b 2년: 제안 없음
+PASS W-4c 3년: 제안(숙련) 표지
+PASS W-4d 제안 본문에 연수 · 직급 이름
+PASS W-4e 거절: 직급 그대로 · 표지 정리 · 같은 직급 다시 묻지 않음
+PASS W-4f 8년: 다음 직급(공방 장인) 제안
+PASS W-4g 수락: 직급 2 기록
+PASS W-4h 요약 줄: 직급
+PASS W-4i 전직: 새 직업 직급 0부터
+PASS W-4j 모험자는 승진 없음(레벨이 그 역할)
+PASS W-6a N1 무소속 직장인: 같은 해 같은 직업 동기 생성(키 job:merchant@시작 나이, familia null) · 난수 0
+PASS W-6b N1 무소속 모험자 동기 · 죽음 소식은 "같은 해에 모험을 시작한"
+PASS W-6c N1 동기 대상 직업이 아니면(child) 동료 없음
+PASS W-6d N2 종족: 모든 동료에 종족 · 아마조네스 · 제노스 없음 · 5종 이상 · 같은 시드 같은 종족
+PASS W-6e N2 종족 이름이 사건 본문 · 요약 줄에 나옴(표시만)
+PASS W-6f N3 동료 부상 발생 · 다음 해 회복 또는 은퇴(부상 29 · 회복 소식 19 · 부상 뒤 은퇴 8)
+PASS W-6g N3 동료 부상은 플레이어 hp · 사망과 무관 · 다친 동료는 던전 동행에서 빠짐
+PASS W-6h N3 부상 소식 본문 · 요약 줄 "부상"
+PASS W-6k1 활동 동료가 모두 부상: 던전 동행 사건 후보 0 · 선택 0 · 본문이 동행을 말하지 않음
+PASS W-6k2 활동 동료가 모두 비모험자: 후보 0 · 선택 0
+PASS W-6k3 모험자 · 비모험자 섞임: 후보 있음 · 44해 선택이 모두 모험자(N1)
+PASS W-6k4 모험자 동료는 부상 · 비모험자만 활동: 후보 0 · 선택 0
+PASS W-6k5 적격 1명(N4)일 때만 후보 · 선택은 적격 동료로만
+PASS W-6k6 해마다 갱신(실제 해시 진행 · 부상 · 회복 · 은퇴 · 죽음) 뒤에도 후보 = 적격 동료 있음, 선택 ⊂ 적격(40시드 1720해, 후보 600 · 아님 1120)
+PASS W-6i N5 도시 사건: 오라리오 · 지상 · hp 감소 없음(사망 불가)
+PASS W-6j B1 승진 사건 가중치 20
+PASS W-5a 13개 중 10개 이상 실제로 표시됨
+PASS W-5b 비모험자에게 던전 사건 0
+PASS W-5c 동료 · 승진 본문이 실제 화면 기록에 나옴
+PASS W-5d 60생애 모두 끝까지 진행
+RESULT: PASS 58/58 (w3b4_test)
+exit=0

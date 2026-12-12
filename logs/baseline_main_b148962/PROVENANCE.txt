@@ -1,0 +1,21 @@
+W3 · B4 · B2M 활성화 기준선 — b148962 (루카 결정 카드 2026-12-11 "둘 다 켜고 기준선 한 번 갱신". ChatGPT W3/B4 r3 1차 통과 · B2M(A2) 1차 통과 뒤)
+기준 커밋: b148962 (a29b041 구성 + W3_GATES wargame · guild · denatus + B4_GATES companion · promotion · canonEvents + B2M_GATES awaken = true). B2 4개 · B2F 3개 · B2H 2개 켬 유지.
+게임 코드 변경 공개(QA 뒤 변경): b148962 에서 관문 줄 외에 script.js 1곳을 바꿨다. w3_magic_stone(마석 환전, 지상 사건)의 cond 에서 dungeonReach: true 를 빼고 locationIn: ['orario'] 를 넣었다. 활성화 뒤 p4_test FA-T2d · engine_p2_test EN-12c 가 "던전 지역이 아닌 사건에 dungeonReach" 로 검출했다(P4 계약: dungeonReach 는 던전 사건에만). (정정 2026-12-11, 기준선 생성 뒤 대조: 이 변경은 결과 불변이었다. 이 기준선의 48k lifeDigest 16구성이 r3 CI(48771420227) measure (w3b4) B 열과 16/16 같다 — logs/v178_b2/w3b4/act/base/w_r3B_vs_new.txt. 사유: dungeonReach(e) = reachO1()(현재 위치 오라리오) || reachSecret(e)(비밀 경로, 이 사건 id 는 대상 아님)이라 locationIn ['orario'] 와 후보 조건이 같다. 처음 작성 때는 "같지 않다"고 적었으나 대조하지 않은 추정이었다.)
+포함된 의도적 변경(모두 게임 고유 규칙, 원작 근거 아님 · 값은 보고서 DEV_REPORT_v1.7.8-w3b4 · DEV_REPORT_v1.7.8-b2m 대로 확정): W3 사건 6개(전쟁유희 관전 · 응원, 길드 등록 · 마석 환전 · 길드 의뢰, 신회 소식) · B4 사건 7개(동기 동료 던전 동행 · 일 · 소식, 근속 승진(w20), 괴물제 · 도시 소문 · 도시 괴물 소동) · S.b4Companions · S.b4JobRank · B2M 늦게 발현하는 재능(무재능 3%, 첫 팔나 뒤 1~5년, 일반 마법만). 사건 92 → 105.
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 이전 기준선 a29b041 과 다르다(cmp). 두 로그 모두 exit=0, allInvariantsPassed true.
+  digest10: a29b041 과 0/10 같다(digest10_strict FAIL 10건 = 의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/v178_b2/w3b4/act/base/w_d10_vs_a29.txt
+  48k: 16구성 모두 exit=0(logs/v178_b2/w3b4/act/base/48k_run.out). lifeDigest 16구성이 r3 CI(48771420227, 8dce5aa) measure (w3b4) B 열(= a29b041 구성 + 7개 켬, 마석 환전 고치기 전)과 16/16 같다(w_r3B_vs_new.txt). 활성화 뒤 첫 CI(48810273300) measure (w3b4) 변형 = 디스크 구성이 깨끗한 사본과 16/16 같다.
+  끈 사본 대조: b148962 사본의 관문 7개를 false 로 바꾸면 tr_20261104 · tr_777 이 a29b041 기준선과 바이트 동일(logs/v178_b2/w3b4/act/base/w_off_cmp.txt). 마석 환전 조건 변경은 관문이 꺼지면 사건이 없어서 영향이 없다.
+기존 기준선 logs/v178_f1 · baseline_main_f63c851 · 3859123 · 605fdf4 · 2a11d7f · 571ff95 · 8f94cc0 · 40a7c7a · 36813b5 · 3a502b8 · d938034 · 875fb92 · f02ca56 · fc5ae5c · a29b041 은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: 저장소에서 "git archive b148962 | tar -x" 로 꺼낸 깨끗한 사본 두 개(tr · digest10 용, 48k 용)에서 실행(logs/v178_b2/w3b4/act/base/mkbase_b148962.sh = hidden/act/base/mkbase_a29b041.sh 의 REV 만 바꿈).
+  tr_20261104.log : cd <사본> && env SIM_SEED=20261104 node test_runner.js > tr_20261104.log 2>&1; printf 'exit=%s\n' $? >> tr_20261104.log
+  tr_777.log      : 같은 명령, SIM_SEED=777
+  digest10.json   : node <사본>/logs/v178_f1/tools/digest10.js <사본> digest10.json (10구성 각 3000생애, digest10 exit=0 — digest10_run.log)
+  48k_SHA256SUMS.txt: 다른 깨끗한 사본에서 MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js 로 만든 32개 산출물 해시와 16구성 lifeDigest(16구성 모두 exit=0)
+  실행 시각: 2026-12-11T14:47:01Z 시작, tr end=2026-12-11T14:52:04Z, digest10 exit=0 end=2026-12-11T15:03:37Z, run48k exit=0 end=2026-12-11T15:08:27Z
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia(physical + SIM_NEWBORN_MEMBERSHIP=1) × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44-fc-v1523, Ubuntu 24.04, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = a29b041 기준선의 역사적 비교 실패 28개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05k_b2h · 06k_b2h, tr · digest10 이 a29b041 과 달라짐) = 30개. 새 05l · 06l 은 통과 예상. 첫 CI p1_verify 결과로 확인한다(다르면 CI 가 실패로 끝난다).
+사용처: tests/p1_verify.sh 의 05l_w3b4_byte_compare(로그 바이트 비교), 06l_digest10_strict_w3b4(digest 엄격 대조). .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL). 05k · 06k 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).

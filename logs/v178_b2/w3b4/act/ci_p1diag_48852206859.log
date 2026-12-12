@@ -1,0 +1,534 @@
+﻿2026-12-11T18:53:18.4519348Z Current runner version: '2.338.2'
+2026-12-11T18:53:18.4538634Z ##[group]Runner Image Provisioner
+2026-12-11T18:53:18.4539416Z Hosted Compute Agent
+2026-12-11T18:53:18.4539829Z Version: 20261111.635
+2026-12-11T18:53:18.4540289Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-11T18:53:18.4540851Z Build Date: 2026-11-11T01:49:01Z
+2026-12-11T18:53:18.4541345Z Worker ID: {a2b8f449-f62e-4547-9219-98ff0d3ad8f0}
+2026-12-11T18:53:18.4541902Z Region: us-east-1
+2026-12-11T18:53:18.4542298Z Cloud: AWS
+2026-12-11T18:53:18.4542684Z ##[endgroup]
+2026-12-11T18:53:18.4543698Z ##[group]Operating System
+2026-12-11T18:53:18.4544309Z Ubuntu
+2026-12-11T18:53:18.4544781Z 24.04.5
+2026-12-11T18:53:18.4545142Z LTS
+2026-12-11T18:53:18.4545516Z ##[endgroup]
+2026-12-11T18:53:18.4545932Z ##[group]Runner Image
+2026-12-11T18:53:18.4546364Z Image: ubuntu-24.04
+2026-12-11T18:53:18.4546796Z Version: 20261129.29.1
+2026-12-11T18:53:18.4547696Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-11T18:53:18.4548826Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-11T18:53:18.4549511Z ##[endgroup]
+2026-12-11T18:53:18.4550698Z ##[group]GITHUB_TOKEN Permissions
+2026-12-11T18:53:18.4552495Z Contents: read
+2026-12-11T18:53:18.4552929Z Metadata: read
+2026-12-11T18:53:18.4553338Z Packages: read
+2026-12-11T18:53:18.4553742Z ##[endgroup]
+2026-12-11T18:53:18.4555628Z Secret source: Actions
+2026-12-11T18:53:18.4556348Z Cache mode: write
+2026-12-11T18:53:18.4557005Z Prepare workflow directory
+2026-12-11T18:53:18.4791867Z Prepare all required actions
+2026-12-11T18:53:18.4846261Z Getting action download info
+2026-12-11T18:53:18.7571779Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-11T18:53:20.3857145Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-11T18:53:20.6740577Z Complete job name: diag
+2026-12-11T18:53:20.7379082Z ##[group]Run actions/checkout@v4
+2026-12-11T18:53:20.7379902Z with:
+2026-12-11T18:53:20.7380409Z   repository: tlMark/danmachi-life
+2026-12-11T18:53:20.7383732Z   token: ***
+2026-12-11T18:53:20.7384329Z   ssh-strict: true
+2026-12-11T18:53:20.7384813Z   ssh-user: git
+2026-12-11T18:53:20.7385233Z   persist-credentials: true
+2026-12-11T18:53:20.7385707Z   clean: true
+2026-12-11T18:53:20.7386136Z   sparse-checkout-cone-mode: true
+2026-12-11T18:53:20.7386611Z   fetch-depth: 1
+2026-12-11T18:53:20.7387054Z   fetch-tags: false
+2026-12-11T18:53:20.7387544Z   show-progress: true
+2026-12-11T18:53:20.7387977Z   lfs: false
+2026-12-11T18:53:20.7388385Z   submodules: false
+2026-12-11T18:53:20.7388804Z   set-safe-directory: true
+2026-12-11T18:53:20.7389280Z   allow-unsafe-pr-checkout: false
+2026-12-11T18:53:20.7389965Z ##[endgroup]
+2026-12-11T18:53:23.6743167Z Syncing repository: tlMark/danmachi-life
+2026-12-11T18:53:23.6744850Z ##[group]Getting Git version info
+2026-12-11T18:53:23.6745484Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-11T18:53:23.6746144Z [command]/usr/bin/git version
+2026-12-11T18:53:23.9076109Z git version 2.56.1
+2026-12-11T18:53:23.9091265Z ##[endgroup]
+2026-12-11T18:53:23.9102379Z Temporarily overriding HOME='/home/runner/work/_temp/5903670c-e521-4476-82df-62ba0ab42c6b' before making global git config changes
+2026-12-11T18:53:23.9103017Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T18:53:23.9106534Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-11T18:53:23.9474222Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-11T18:53:23.9477250Z ##[group]Initializing the repository
+2026-12-11T18:53:23.9481575Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-11T18:53:24.0067610Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-11T18:53:24.0068453Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-11T18:53:24.0069325Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-11T18:53:24.0069737Z hint: call:
+2026-12-11T18:53:24.0069947Z hint:
+2026-12-11T18:53:24.0070273Z hint: 	git config --global init.defaultBranch <name>
+2026-12-11T18:53:24.0070574Z hint:
+2026-12-11T18:53:24.0070874Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-11T18:53:24.0071298Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-11T18:53:24.0071634Z hint:
+2026-12-11T18:53:24.0071850Z hint: 	git branch -m <name>
+2026-12-11T18:53:24.0072148Z hint:
+2026-12-11T18:53:24.0072439Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-11T18:53:24.0078312Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-11T18:53:24.0087015Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-11T18:53:24.0152023Z ##[endgroup]
+2026-12-11T18:53:24.0152584Z ##[group]Disabling automatic garbage collection
+2026-12-11T18:53:24.0154809Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-11T18:53:24.0178945Z ##[endgroup]
+2026-12-11T18:53:24.0179675Z ##[group]Setting up auth
+2026-12-11T18:53:24.0185171Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T18:53:24.0214009Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T18:53:24.3042000Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T18:53:24.3068562Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T18:53:24.3218034Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T18:53:24.3241228Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T18:53:24.3405796Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-11T18:53:24.3425638Z ##[endgroup]
+2026-12-11T18:53:24.3437109Z ##[group]Fetching the repository
+2026-12-11T18:53:24.3438274Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9eda391e7f67ccb0fed0c64a496cfc7727785eec:refs/remotes/origin/claude/project-thread-e8c4ey
+2026-12-11T18:53:25.3969349Z From https://github.com/tlMark/danmachi-life
+2026-12-11T18:53:25.3970084Z  * [new ref]         9eda391e7f67ccb0fed0c64a496cfc7727785eec -> origin/claude/project-thread-e8c4ey
+2026-12-11T18:53:25.3972784Z ##[endgroup]
+2026-12-11T18:53:25.3973367Z ##[group]Determining the checkout info
+2026-12-11T18:53:25.3975249Z ##[endgroup]
+2026-12-11T18:53:25.3979824Z [command]/usr/bin/git sparse-checkout disable
+2026-12-11T18:53:25.4051066Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-11T18:53:25.4084719Z ##[group]Checking out the ref
+2026-12-11T18:53:25.4087700Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-e8c4ey refs/remotes/origin/claude/project-thread-e8c4ey
+2026-12-11T18:53:25.8215409Z Switched to a new branch 'claude/project-thread-e8c4ey'
+2026-12-11T18:53:25.8224496Z branch 'claude/project-thread-e8c4ey' set up to track 'origin/claude/project-thread-e8c4ey'.
+2026-12-11T18:53:25.8243461Z ##[endgroup]
+2026-12-11T18:53:25.8284759Z [command]/usr/bin/git log -1 --format=%H
+2026-12-11T18:53:25.8304661Z 9eda391e7f67ccb0fed0c64a496cfc7727785eec
+2026-12-11T18:53:25.8517817Z ##[group]Run actions/setup-node@v4
+2026-12-11T18:53:25.8518079Z with:
+2026-12-11T18:53:25.8518284Z   node-version: 22.23.4
+2026-12-11T18:53:25.8518553Z   always-auth: false
+2026-12-11T18:53:25.8518919Z   check-latest: false
+2026-12-11T18:53:25.8520701Z   token: ***
+2026-12-11T18:53:25.8520908Z ##[endgroup]
+2026-12-11T18:53:26.0887620Z Attempting to download 22.23.4...
+2026-12-11T18:53:26.1424304Z (node:2167) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T18:53:26.1425082Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T18:53:26.6643283Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-11T18:53:27.1228974Z Extracting ...
+2026-12-11T18:53:27.1339153Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/424aa5ae-ab75-490f-8747-cc86add4851c -f /home/runner/work/_temp/82f40541-7820-415e-9929-543929f0b6b7
+2026-12-11T18:53:28.1560112Z Adding to the cache ...
+2026-12-11T18:53:29.0986257Z ##[group]Environment details
+2026-12-11T18:53:29.6992871Z node: v22.23.4
+2026-12-11T18:53:29.6993291Z npm: 10.9.9
+2026-12-11T18:53:29.6993743Z yarn: 1.22.22
+2026-12-11T18:53:29.6994894Z ##[endgroup]
+2026-12-11T18:53:29.7126740Z ##[group]Run npm install --no-save --no-package-lock playwright@1.63.0
+2026-12-11T18:53:29.7127242Z [36;1mnpm install --no-save --no-package-lock playwright@1.63.0[0m
+2026-12-11T18:53:29.7127631Z [36;1mnpx playwright install --with-deps chromium[0m
+2026-12-11T18:53:30.4530649Z shell: /usr/bin/bash -e {0}
+2026-12-11T18:53:30.4531164Z ##[endgroup]
+2026-12-11T18:53:31.4113455Z 
+2026-12-11T18:53:31.4120862Z added 2 packages in 916ms
+2026-12-11T18:53:31.9275808Z Installing dependencies...
+2026-12-11T18:53:31.9323121Z Switching to root user to install dependencies...
+2026-12-11T18:53:32.0135516Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-11T18:53:32.0419619Z Hit:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-11T18:53:32.0445482Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-11T18:53:32.0448566Z Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-11T18:53:32.0503832Z Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-11T18:53:32.0547263Z Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-11T18:53:32.2054367Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [864 kB]
+2026-12-11T18:53:32.2259111Z Get:16 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-11T18:53:32.2274935Z Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1549 kB]
+2026-12-11T18:53:32.2296716Z Get:17 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [941 kB]
+2026-12-11T18:53:32.2465036Z Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+2026-12-11T18:53:32.2512704Z Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+2026-12-11T18:53:32.2695806Z Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+2026-12-11T18:53:32.2742632Z Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+2026-12-11T18:53:32.2917005Z Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+2026-12-11T18:53:32.2980699Z Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+2026-12-11T18:53:32.3012703Z Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+2026-12-11T18:53:32.3027572Z Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-11T18:53:32.3063941Z Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1310 kB]
+2026-12-11T18:53:32.3185814Z Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [259 kB]
+2026-12-11T18:53:32.3227970Z Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1289 kB]
+2026-12-11T18:53:32.3337492Z Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [273 kB]
+2026-12-11T18:53:32.3373447Z Get:23 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+2026-12-11T18:53:32.3511697Z Get:24 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+2026-12-11T18:53:32.3574327Z Get:25 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-11T18:53:32.3598904Z Get:26 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-11T18:53:44.5378457Z Fetched 14.5 MB in 1s (11.5 MB/s)
+2026-12-11T18:53:45.6866528Z Reading package lists...
+2026-12-11T18:53:45.7143786Z Reading package lists...
+2026-12-11T18:53:45.9637701Z Building dependency tree...
+2026-12-11T18:53:45.9643948Z Reading state information...
+2026-12-11T18:53:46.1152192Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-11T18:53:46.1152720Z libatk-bridge2.0-0t64 set to manually installed.
+2026-12-11T18:53:46.1153189Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-11T18:53:46.1153546Z libatk1.0-0t64 set to manually installed.
+2026-12-11T18:53:46.1153908Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-11T18:53:46.1154618Z libatspi2.0-0t64 set to manually installed.
+2026-12-11T18:53:46.1154981Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-12-11T18:53:46.1155340Z libcairo2 set to manually installed.
+2026-12-11T18:53:46.1155700Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-12-11T18:53:46.1156037Z libdrm2 set to manually installed.
+2026-12-11T18:53:46.1156601Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-12-11T18:53:46.1156941Z libgbm1 set to manually installed.
+2026-12-11T18:53:46.1157316Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-12-11T18:53:46.1157669Z libglib2.0-0t64 set to manually installed.
+2026-12-11T18:53:46.1158069Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-12-11T18:53:46.1158410Z libnspr4 set to manually installed.
+2026-12-11T18:53:46.1158741Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-12-11T18:53:46.1159745Z libnss3 set to manually installed.
+2026-12-11T18:53:46.1160173Z libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-12-11T18:53:46.1160622Z libpango-1.0-0 set to manually installed.
+2026-12-11T18:53:46.1161037Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-12-11T18:53:46.1161367Z libx11-6 set to manually installed.
+2026-12-11T18:53:46.1161732Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-12-11T18:53:46.1162053Z libxcb1 set to manually installed.
+2026-12-11T18:53:46.1162402Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-12-11T18:53:46.1162812Z libxcomposite1 set to manually installed.
+2026-12-11T18:53:46.1163230Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-12-11T18:53:46.1163578Z libxdamage1 set to manually installed.
+2026-12-11T18:53:46.1163912Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-12-11T18:53:46.1164420Z libxext6 set to manually installed.
+2026-12-11T18:53:46.1164790Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-12-11T18:53:46.1165180Z libxfixes3 set to manually installed.
+2026-12-11T18:53:46.1165648Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-12-11T18:53:46.1165981Z libxkbcommon0 set to manually installed.
+2026-12-11T18:53:46.1166351Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-12-11T18:53:46.1166756Z libxrandr2 set to manually installed.
+2026-12-11T18:53:46.1167506Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-12-11T18:53:46.1167953Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-12-11T18:53:46.1168427Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-12-11T18:53:46.1168768Z libfontconfig1 set to manually installed.
+2026-12-11T18:53:46.1169163Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-12-11T18:53:46.1169547Z libfreetype6 set to manually installed.
+2026-12-11T18:53:46.1169914Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-12-11T18:53:46.1170275Z fonts-liberation set to manually installed.
+2026-12-11T18:53:46.1170608Z The following additional packages will be installed:
+2026-12-11T18:53:46.1171035Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-11T18:53:46.1171519Z   dbus-user-session libasound2-data xfonts-encodings xfonts-utils
+2026-12-11T18:53:46.1171858Z Suggested packages:
+2026-12-11T18:53:46.1172148Z   alsa-utils libasound2-plugins cups-common
+2026-12-11T18:53:46.1172414Z Recommended packages:
+2026-12-11T18:53:46.1172867Z   fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+2026-12-11T18:53:46.2515790Z The following NEW packages will be installed:
+2026-12-11T18:53:46.2516342Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-12-11T18:53:46.2527032Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-12-11T18:53:46.2527374Z   xfonts-utils
+2026-12-11T18:53:46.2531219Z The following packages will be upgraded:
+2026-12-11T18:53:46.2531654Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-11T18:53:46.2538967Z   dbus-user-session libasound2-data libasound2t64 libcups2t64 libdbus-1-3
+2026-12-11T18:53:46.2707752Z 10 upgraded, 9 newly installed, 0 to remove and 106 not upgraded.
+2026-12-11T18:53:46.2708397Z Need to get 22.3 MB of archives.
+2026-12-11T18:53:46.2708962Z After this operation, 79.6 MB of additional disk space will be used.
+2026-12-11T18:53:46.2709557Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-11T18:53:46.2839054Z Get:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-12-11T18:53:46.3129449Z Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-system-bus-common all 1.14.10-4ubuntu4.2 [82.4 kB]
+2026-12-11T18:53:46.3157142Z Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-session-bus-common all 1.14.10-4ubuntu4.2 [81.2 kB]
+2026-12-11T18:53:46.3192059Z Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-user-session amd64 1.14.10-4ubuntu4.2 [9968 B]
+2026-12-11T18:53:46.3220686Z Get:6 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-daemon amd64 1.14.10-4ubuntu4.2 [118 kB]
+2026-12-11T18:53:46.3266701Z Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-bin amd64 1.14.10-4ubuntu4.2 [39.3 kB]
+2026-12-11T18:53:46.3304869Z Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus amd64 1.14.10-4ubuntu4.2 [24.3 kB]
+2026-12-11T18:53:46.3326653Z Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libdbus-1-3 amd64 1.14.10-4ubuntu4.2 [211 kB]
+2026-12-11T18:53:46.3364561Z Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-12-11T18:53:46.3708417Z Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-12-11T18:53:46.3738489Z Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-12-11T18:53:46.3947803Z Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-12-11T18:53:46.4366345Z Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+2026-12-11T18:53:46.4413143Z Get:15 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+2026-12-11T18:53:46.4430055Z Get:16 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 libcups2t64 amd64 2.4.7-1.2ubuntu7.17 [275 kB]
+2026-12-11T18:53:46.4466907Z Get:17 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-12-11T18:53:46.4527188Z Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-12-11T18:53:46.4560368Z Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+2026-12-11T18:53:46.4616941Z Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+2026-12-11T18:53:47.4400721Z Fetched 22.3 MB in 0s (109 MB/s)
+2026-12-11T18:53:47.5374354Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-12-11T18:53:47.9844489Z (Reading database ... 
+2026-12-11T18:53:47.9845269Z (Reading database ... 5%
+2026-12-11T18:53:47.9845551Z (Reading database ... 10%
+2026-12-11T18:53:47.9845796Z (Reading database ... 15%
+2026-12-11T18:53:47.9846103Z (Reading database ... 20%
+2026-12-11T18:53:47.9846349Z (Reading database ... 25%
+2026-12-11T18:53:47.9846595Z (Reading database ... 30%
+2026-12-11T18:53:47.9846839Z (Reading database ... 35%
+2026-12-11T18:53:47.9847074Z (Reading database ... 40%
+2026-12-11T18:53:47.9847352Z (Reading database ... 45%
+2026-12-11T18:53:47.9847616Z (Reading database ... 50%
+2026-12-11T18:53:48.0964558Z (Reading database ... 55%
+2026-12-11T18:53:48.4320729Z (Reading database ... 60%
+2026-12-11T18:53:48.5408169Z (Reading database ... 65%
+2026-12-11T18:53:48.6539668Z (Reading database ... 70%
+2026-12-11T18:53:48.7285230Z (Reading database ... 75%
+2026-12-11T18:53:49.3655383Z (Reading database ... 80%
+2026-12-11T18:53:50.9369208Z (Reading database ... 85%
+2026-12-11T18:53:52.7410415Z (Reading database ... 90%
+2026-12-11T18:53:54.3141322Z (Reading database ... 95%
+2026-12-11T18:53:54.3141821Z (Reading database ... 100%
+2026-12-11T18:53:54.3142230Z (Reading database ... 216822 files and directories currently installed.)
+2026-12-11T18:53:54.3184480Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+2026-12-11T18:53:54.3258481Z Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-11T18:53:54.5337352Z Preparing to unpack .../01-dbus-system-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-11T18:53:54.5349206Z Unpacking dbus-system-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-11T18:53:54.6065775Z Preparing to unpack .../02-dbus-session-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-11T18:53:54.6074990Z Unpacking dbus-session-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-11T18:53:54.6340331Z Preparing to unpack .../03-dbus-user-session_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-11T18:53:54.6349509Z Unpacking dbus-user-session (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-11T18:53:54.6640132Z Preparing to unpack .../04-dbus-daemon_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-11T18:53:54.6650935Z Unpacking dbus-daemon (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-11T18:53:54.7923034Z Preparing to unpack .../05-dbus-bin_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-11T18:53:54.7933592Z Unpacking dbus-bin (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-11T18:53:54.8587064Z Preparing to unpack .../06-dbus_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-11T18:53:54.8650042Z Unpacking dbus (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-11T18:53:54.8962863Z Preparing to unpack .../07-libdbus-1-3_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-11T18:53:54.8988706Z Unpacking libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-11T18:53:54.9148604Z Selecting previously unselected package fonts-freefont-ttf.
+2026-12-11T18:53:54.9254254Z Preparing to unpack .../08-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+2026-12-11T18:53:54.9258136Z Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-11T18:53:54.9949714Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-12-11T18:53:55.0054741Z Preparing to unpack .../09-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+2026-12-11T18:53:55.0058078Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-11T18:53:55.0211712Z Selecting previously unselected package fonts-unifont.
+2026-12-11T18:53:55.0314486Z Preparing to unpack .../10-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+2026-12-11T18:53:55.0319110Z Unpacking fonts-unifont (1:15.1.01-1build1) ...
+2026-12-11T18:53:55.1239675Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-12-11T18:53:55.1343423Z Preparing to unpack .../11-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+2026-12-11T18:53:55.1425931Z Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-11T18:53:55.5568052Z Preparing to unpack .../12-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+2026-12-11T18:53:55.5592989Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-11T18:53:55.6323096Z Preparing to unpack .../13-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+2026-12-11T18:53:55.6334325Z Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-11T18:53:55.6995679Z Preparing to unpack .../14-libcups2t64_2.4.7-1.2ubuntu7.17_amd64.deb ...
+2026-12-11T18:53:55.7011503Z Unpacking libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) over (2.4.7-1.2ubuntu7.14) ...
+2026-12-11T18:53:55.7190907Z Selecting previously unselected package xfonts-encodings.
+2026-12-11T18:53:55.7294398Z Preparing to unpack .../15-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-12-11T18:53:55.7297995Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-11T18:53:55.7481298Z Selecting previously unselected package xfonts-utils.
+2026-12-11T18:53:55.7585470Z Preparing to unpack .../16-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-12-11T18:53:55.7589221Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-12-11T18:53:55.8570605Z Selecting previously unselected package xfonts-cyrillic.
+2026-12-11T18:53:55.8673308Z Preparing to unpack .../17-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+2026-12-11T18:53:55.8678183Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-11T18:53:55.8875087Z Selecting previously unselected package xfonts-scalable.
+2026-12-11T18:53:55.8976219Z Preparing to unpack .../18-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+2026-12-11T18:53:55.8980841Z Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-11T18:53:55.9260246Z Setting up fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-11T18:53:55.9342490Z Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-11T18:53:55.9355553Z Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+2026-12-11T18:53:55.9368698Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+2026-12-11T18:53:55.9379421Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-11T18:53:55.9390343Z Setting up libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) ...
+2026-12-11T18:53:55.9401659Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-11T18:53:55.9413310Z Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-11T18:53:55.9456373Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-12-11T18:53:55.9465680Z Setting up dbus-session-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-11T18:53:55.9476725Z Setting up dbus-system-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-11T18:53:55.9828619Z Setting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) ...
+2026-12-11T18:53:55.9838908Z Setting up dbus-bin (1.14.10-4ubuntu4.2) ...
+2026-12-11T18:53:55.9849793Z Setting up fonts-unifont (1:15.1.01-1build1) ...
+2026-12-11T18:53:55.9861668Z Setting up dbus-daemon (1.14.10-4ubuntu4.2) ...
+2026-12-11T18:53:55.9922870Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-12-11T18:53:55.9950906Z Setting up dbus-user-session (1.14.10-4ubuntu4.2) ...
+2026-12-11T18:53:55.9971451Z Setting up dbus (1.14.10-4ubuntu4.2) ...
+2026-12-11T18:53:56.0061076Z A reboot is required to replace the running dbus-daemon.
+2026-12-11T18:53:56.0061996Z Please reboot the system when convenient.
+2026-12-11T18:53:56.2060878Z Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-11T18:53:56.2327405Z Setting up xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-11T18:53:56.2531420Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-11T18:54:02.3865420Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-11T18:54:02.3890626Z Not building database; man-db/auto-update is not 'true'.
+2026-12-11T18:54:02.3901450Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-12-11T18:54:02.9439675Z 
+2026-12-11T18:54:02.9440479Z Running kernel seems to be up-to-date.
+2026-12-11T18:54:02.9440772Z 
+2026-12-11T18:54:02.9440866Z Restarting services...
+2026-12-11T18:54:02.9567468Z 
+2026-12-11T18:54:02.9567967Z Service restarts being deferred:
+2026-12-11T18:54:02.9573564Z  /etc/needrestart/restart.d/dbus.service
+2026-12-11T18:54:02.9574213Z  systemctl restart networkd-dispatcher.service
+2026-12-11T18:54:02.9574749Z 
+2026-12-11T18:54:02.9574965Z No containers need to be restarted.
+2026-12-11T18:54:02.9575158Z 
+2026-12-11T18:54:02.9575358Z No user sessions are running outdated binaries.
+2026-12-11T18:54:02.9575609Z 
+2026-12-11T18:54:02.9575896Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-11T18:54:04.0457784Z Downloading Chrome for Testing 153.0.8010.12 (playwright chromium v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/linux64/chrome-linux64.zip
+2026-12-11T18:54:04.3249325Z |                                                                                |   0% of 186.8 MiB
+2026-12-11T18:54:04.4062875Z |■■■■■■■■                                                                        |  10% of 186.8 MiB
+2026-12-11T18:54:04.4570818Z |■■■■■■■■■■■■■■■■                                                                |  20% of 186.8 MiB
+2026-12-11T18:54:04.4971595Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 186.8 MiB
+2026-12-11T18:54:04.5535002Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 186.8 MiB
+2026-12-11T18:54:04.6147365Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 186.8 MiB
+2026-12-11T18:54:04.6654546Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 186.8 MiB
+2026-12-11T18:54:04.7183244Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 186.8 MiB
+2026-12-11T18:54:04.7699152Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 186.8 MiB
+2026-12-11T18:54:04.8265633Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 186.8 MiB
+2026-12-11T18:54:04.8812022Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 186.8 MiB
+2026-12-11T18:54:07.0783760Z Chrome for Testing 153.0.8010.12 (playwright chromium v1243) downloaded to /home/runner/.cache/ms-playwright/chromium-1243
+2026-12-11T18:54:07.0785833Z Downloading FFmpeg (playwright ffmpeg v1011) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+2026-12-11T18:54:07.3671090Z |                                                                                |   0% of 2.3 MiB
+2026-12-11T18:54:07.3703789Z |■■■■■■■■                                                                        |  10% of 2.3 MiB
+2026-12-11T18:54:07.3728135Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+2026-12-11T18:54:07.3747739Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+2026-12-11T18:54:07.3768923Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+2026-12-11T18:54:07.3778929Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+2026-12-11T18:54:07.3801706Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+2026-12-11T18:54:07.3824689Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+2026-12-11T18:54:07.3829480Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+2026-12-11T18:54:07.3982601Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+2026-12-11T18:54:07.4037798Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+2026-12-11T18:54:07.4452153Z FFmpeg (playwright ffmpeg v1011) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+2026-12-11T18:54:07.4454371Z Downloading Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/linux64/chrome-headless-shell-linux64.zip
+2026-12-11T18:54:07.7311454Z |                                                                                |   0% of 114.3 MiB
+2026-12-11T18:54:07.8246085Z |■■■■■■■■                                                                        |  10% of 114.3 MiB
+2026-12-11T18:54:07.8822999Z |■■■■■■■■■■■■■■■■                                                                |  20% of 114.3 MiB
+2026-12-11T18:54:07.9298386Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 114.3 MiB
+2026-12-11T18:54:07.9684480Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 114.3 MiB
+2026-12-11T18:54:08.0011410Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 114.3 MiB
+2026-12-11T18:54:08.0392866Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 114.3 MiB
+2026-12-11T18:54:08.0772075Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 114.3 MiB
+2026-12-11T18:54:08.1162830Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 114.3 MiB
+2026-12-11T18:54:08.1549195Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 114.3 MiB
+2026-12-11T18:54:08.1853013Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.3 MiB
+2026-12-11T18:54:09.7418847Z Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1243
+2026-12-11T18:54:09.7582492Z ##[group]Run set +e
+2026-12-11T18:54:09.7582841Z [36;1mset +e[0m
+2026-12-11T18:54:09.7583118Z [36;1mO=$PWD/dout; C=$O/compare; mkdir -p $C[0m
+2026-12-11T18:54:09.7583580Z [36;1mecho "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · $(date -u +%FT%TZ)"[0m
+2026-12-11T18:54:09.7584372Z [36;1mt(){ local n=$1; shift; local s=$(date +%s); "$@" > $O/$n.log 2>&1; echo "$n exit=$? $(( $(date +%s)-s ))s" >> $O/SUM; }[0m
+2026-12-11T18:54:09.7585057Z [36;1mt cmp_physical node tests/rng_sites_compare.js "$C/physical" configs=physical/20261104,physical/777,physical/314159,physical/8675309 &[0m
+2026-12-11T18:54:09.7585748Z [36;1mt cmp_off node tests/rng_sites_compare.js "$C/off" configs=off/20261104,off/777,off/314159,off/8675309 &[0m
+2026-12-11T18:54:09.7586360Z [36;1mt cmp_cal_newborn node tests/rng_sites_compare.js "$C/cal_newborn" configs=calendar/20261104,newborn_parent_familia/20261104 &[0m
+2026-12-11T18:54:09.7586827Z [36;1mwait[0m
+2026-12-11T18:54:09.7587200Z [36;1mt tr_20261104 env SIM_SEED=20261104 node test_runner.js &[0m
+2026-12-11T18:54:09.7587545Z [36;1mt tr_777 env SIM_SEED=777 node test_runner.js &[0m
+2026-12-11T18:54:09.7588004Z [36;1mt digest10 node logs/v178_f1/tools/digest10.js "$PWD" $O/d10.json logs/v178_f1/digest10_vs_s3.json &[0m
+2026-12-11T18:54:09.7588420Z [36;1mwait[0m
+2026-12-11T18:54:09.7588682Z [36;1mecho "===== 단계별 종료 코드 · 걸린 시간 ====="; cat $O/SUM[0m
+2026-12-11T18:54:09.7589127Z [36;1mfor f in $O/*.log; do echo "===== $(basename $f) 끝 15줄(긴 줄은 300자) ====="; tail -15 "$f" | cut -c1-300; done[0m
+2026-12-11T18:54:09.7589696Z [36;1mfor f in $C/*/node_*.stdout.log; do echo "===== $f: 오류 줄 · 끝줄 ====="; grep -E '오류|Error|timed out|exit=' "$f" | cut -c1-300 | tail -6; done[0m
+2026-12-11T18:54:09.7590382Z [36;1mfor s in 20261104 777; do cmp $O/tr_$s.log <(head -n -1 logs/baseline_main_b148962/tr_$s.log) && echo "tr_$s: 기준선 b148962 와 같음(끝 exit 줄 제외)"; done[0m
+2026-12-11T18:54:09.7621071Z shell: /usr/bin/bash -e {0}
+2026-12-11T18:54:09.7621455Z ##[endgroup]
+2026-12-11T18:54:09.7749823Z node v22.23.4 · 4 vCPU · 9eda391e7f67ccb0fed0c64a496cfc7727785eec · 2026-12-11T18:54:09Z
+2026-12-11T20:04:03.2627192Z ===== 단계별 종료 코드 · 걸린 시간 =====
+2026-12-11T20:04:03.2633213Z cmp_cal_newborn exit=0 1816s
+2026-12-11T20:04:03.2634332Z cmp_off exit=0 3002s
+2026-12-11T20:04:03.2634834Z cmp_physical exit=0 3168s
+2026-12-11T20:04:03.2635377Z tr_20261104 exit=0 380s
+2026-12-11T20:04:03.2635692Z tr_777 exit=0 390s
+2026-12-11T20:04:03.2635941Z digest10 exit=0 1026s
+2026-12-11T20:04:03.2642916Z ===== cmp_cal_newborn.log 끝 15줄(긴 줄은 300자) =====
+2026-12-11T20:04:03.2667580Z OK      calendar/20261104: node=lives 3000 digest 2331583944 rng 2745230423 UNKNOWN 0 seq 2972469703 | file=lives 3000 digest 2331583944 rng 2745230423 UNKNOWN 0 seq 2972469703 | inline=lives 3000 digest 2331583944 rng 2745230423 UNKNOWN 0 seq 2972469703 | 일치 {"node=file":true,"node=inline":true
+2026-12-11T20:04:03.2669397Z OK      newborn_parent_familia/20261104: node=lives 3000 digest 2704564301 rng 4284729361 UNKNOWN 0 seq 3800834084 | file=lives 3000 digest 2704564301 rng 4284729361 UNKNOWN 0 seq 3800834084 | inline=lives 3000 digest 2704564301 rng 4284729361 UNKNOWN 0 seq 3800834084 | 일치 {"node=file":true,"nod
+2026-12-11T20:04:03.2670461Z SUMMARY: PASS 2/2 · PARTIAL(부분 실행, 합격 아님) 0 · FAIL 0 (실행 환경: node, file, inline; 미실행 환경: 없음) → 완전 검수 통과
+2026-12-11T20:04:03.2675915Z ===== cmp_off.log 끝 15줄(긴 줄은 300자) =====
+2026-12-11T20:04:03.2684915Z OK      off/20261104: node=lives 3000 digest 2243069991 rng 1610493873 UNKNOWN 0 seq 968028286 | file=lives 3000 digest 2243069991 rng 1610493873 UNKNOWN 0 seq 968028286 | inline=lives 3000 digest 2243069991 rng 1610493873 UNKNOWN 0 seq 968028286 | 일치 {"node=file":true,"node=inline":true,"file=i
+2026-12-11T20:04:03.2686742Z OK      off/777: node=lives 3000 digest 1858685661 rng 1903513185 UNKNOWN 0 seq 3398825269 | file=lives 3000 digest 1858685661 rng 1903513185 UNKNOWN 0 seq 3398825269 | inline=lives 3000 digest 1858685661 rng 1903513185 UNKNOWN 0 seq 3398825269 | 일치 {"node=file":true,"node=inline":true,"file=inl
+2026-12-11T20:04:03.2688380Z OK      off/314159: node=lives 3000 digest 4062669752 rng 3079566894 UNKNOWN 0 seq 2883179520 | file=lives 3000 digest 4062669752 rng 3079566894 UNKNOWN 0 seq 2883179520 | inline=lives 3000 digest 4062669752 rng 3079566894 UNKNOWN 0 seq 2883179520 | 일치 {"node=file":true,"node=inline":true,"file=
+2026-12-11T20:04:03.2689973Z OK      off/8675309: node=lives 3000 digest 4013036534 rng 2398781601 UNKNOWN 0 seq 2988456671 | file=lives 3000 digest 4013036534 rng 2398781601 UNKNOWN 0 seq 2988456671 | inline=lives 3000 digest 4013036534 rng 2398781601 UNKNOWN 0 seq 2988456671 | 일치 {"node=file":true,"node=inline":true,"file
+2026-12-11T20:04:03.2691031Z SUMMARY: PASS 4/4 · PARTIAL(부분 실행, 합격 아님) 0 · FAIL 0 (실행 환경: node, file, inline; 미실행 환경: 없음) → 완전 검수 통과
+2026-12-11T20:04:03.2701172Z ===== cmp_physical.log 끝 15줄(긴 줄은 300자) =====
+2026-12-11T20:04:03.2709468Z OK      physical/20261104: node=lives 3000 digest 1255162013 rng 3628198408 UNKNOWN 0 seq 145170363 | file=lives 3000 digest 1255162013 rng 3628198408 UNKNOWN 0 seq 145170363 | inline=lives 3000 digest 1255162013 rng 3628198408 UNKNOWN 0 seq 145170363 | 일치 {"node=file":true,"node=inline":true,"f
+2026-12-11T20:04:03.2711135Z OK      physical/777: node=lives 3000 digest 1372824342 rng 448849757 UNKNOWN 0 seq 2134631633 | file=lives 3000 digest 1372824342 rng 448849757 UNKNOWN 0 seq 2134631633 | inline=lives 3000 digest 1372824342 rng 448849757 UNKNOWN 0 seq 2134631633 | 일치 {"node=file":true,"node=inline":true,"file=i
+2026-12-11T20:04:03.2712672Z OK      physical/314159: node=lives 3000 digest 4015462987 rng 3612658133 UNKNOWN 0 seq 2188914494 | file=lives 3000 digest 4015462987 rng 3612658133 UNKNOWN 0 seq 2188914494 | inline=lives 3000 digest 4015462987 rng 3612658133 UNKNOWN 0 seq 2188914494 | 일치 {"node=file":true,"node=inline":true,"
+2026-12-11T20:04:03.2714429Z OK      physical/8675309: node=lives 3000 digest 3915409057 rng 2329361247 UNKNOWN 0 seq 4145275653 | file=lives 3000 digest 3915409057 rng 2329361247 UNKNOWN 0 seq 4145275653 | inline=lives 3000 digest 3915409057 rng 2329361247 UNKNOWN 0 seq 4145275653 | 일치 {"node=file":true,"node=inline":true,
+2026-12-11T20:04:03.2715468Z SUMMARY: PASS 4/4 · PARTIAL(부분 실행, 합격 아님) 0 · FAIL 0 (실행 환경: node, file, inline; 미실행 환경: 없음) → 완전 검수 통과
+2026-12-11T20:04:03.2725113Z ===== digest10.log 끝 15줄(긴 줄은 300자) =====
+2026-12-11T20:04:03.2732378Z DIFF physical/777: lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 ref=768019484
+2026-12-11T20:04:03.2733414Z DIFF physical/314159: lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 ref=1010932874
+2026-12-11T20:04:03.2734345Z DIFF physical/8675309: lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 ref=25719806
+2026-12-11T20:04:03.2735170Z DIFF physical/20261104: lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 ref=1715334118
+2026-12-11T20:04:03.2735818Z DIFF calendar/20261104: lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 ref=583302575
+2026-12-11T20:04:03.2736484Z DIFF newborn_parent_familia/20261104: lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 ref=3171639045
+2026-12-11T20:04:03.2737110Z DIFF off/777: lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 ref=4044146834
+2026-12-11T20:04:03.2737845Z DIFF off/314159: lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 ref=1456308072
+2026-12-11T20:04:03.2738417Z DIFF off/8675309: lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 ref=2414645484
+2026-12-11T20:04:03.2739159Z DIFF off/20261104: lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 ref=4007702018
+2026-12-11T20:04:03.2739582Z SUMMARY: 0/10 SAME vs ref
+2026-12-11T20:04:03.2741499Z ===== tr_20261104.log 끝 15줄(긴 줄은 300자) =====
+2026-12-11T20:04:03.2750621Z v177: {"beastmanLives":576,"subtypeDist":{"wolf":97,"tiger":106,"dog":95,"boar":90,"rabbit":97,"cat":91},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":863,"livesWithFalnaRecord":1598,"roleCounts"
+2026-12-11T20:04:03.2752237Z v178: {"has2i":true,"rngCallDigest":3628198408,"rngCallsTotal":1659088,"v4":{"joinShownByState":{"join:none":1341,"join_hard:none":1514,"latejoin:none":694},"rollCalls":{"join:none->none:moved":570,"latejoin:none->none:moved":361,"join_hard:none->none:moved":562,"career_choice:none->none:moved":106}
+2026-12-11T20:04:03.2753712Z residenceRi: {"enabled":true,"lives":3000,"livesMoved":1543,"moves":1759,"movesByReason":{"retirement":1259,"fled":98,"relocation":402},"finalResidence":{"orario":823,"far_east":133,"melen":1603,"rakia":222,"telskyura":110,"elven_forest":108,"unknown":1},"conscripted":198,"deserter":98,"nonRakiaWith
+2026-12-11T20:04:03.2755411Z f1Followup: {"hasF1":true,"followups":215,"byReason":{"rejected":214,"cooldown":1},"byKind":{"recruit_after_fail":215},"supporterOptionShown":206,"badPhase":0,"applicationChanged":0,"stayStateChanged":0,"rngDuringStay":0,"notCleaned":0,"jobChangedByFollowup":0,"nextButtonBad":0,"pendingLeftAtLifeEnd
+2026-12-11T20:04:03.2757264Z p4Relocate: {"shown":794,"byChoice":{"stay":392,"relocate":402},"byPath":{"initial_join":782,"god_return_regrant":12},"byFamilia":{"loki":99,"hephaestus":145,"soma":30,"ganesha":191,"demeter":80,"hermes":67,"miach":45,"freya":100,"takemikazuchi":36,"hestia":1},"moved":{"residence":402,"location":402
+2026-12-11T20:04:03.2758016Z v1aRngRestore: true 
+2026-12-11T20:04:03.2758651Z hpInvariants: {"regenMode":"physical","negativeHpWhileAlive":0,"negativeHpAtDeath":0,"hpDeathsWithRescueLeft":0,"minHpSeenAlive":0.14999999999998082} 
+2026-12-11T20:04:03.2760111Z dungeonEventAudit: {"total":105,"dungeon":19,"byKind":{"surface":79,"dungeon":19,"surface_ref":7},"unclassified":[],"stale":[],"dup":[],"badKind":[],"refNoReason":[],"dungeonMissingGate":[],"accompanyBad":[],"wargameGate":true,"ok":true} 
+2026-12-11T20:04:03.2761947Z preFalnaAdventurerEvents: {"b4_city_rumor":11,"b4_city_upheaval":9,"b4_companion_work":42,"parent_worry":42,"book_discovery":55,"falna_offer":546,"seasonal_fair":45,"b4_companion_news":44,"market":20,"small_injury":45,"w3_wargame_watch":19,"festival":24,"street_performance":47,"b4_monster_festival":
+2026-12-11T20:04:03.2763266Z organizationJoins: {"guild:guild_staff->guild_staff":45,"hostess:waitstaff->waitstaff":53} 
+2026-12-11T20:04:03.2765205Z familiaFalnaTimeline: {"lives":3000,"livesWithMembership":1599,"livesWithMultipleMemberships":45,"livesWithEmployer":0,"memberships":1644,"viaParent":104,"joinedWithFalnaAlreadyHeld":45,"membershipsWithoutFalna":1,"gapSum":2427,"gapN":1598,"gapMax":6,"gapHist":{"0":816,"1":161,"2":158,"3":152,"4":13
+2026-12-11T20:04:03.2767315Z raceStats: {"dwarf":{"lives":328,"lv":{"0":151,"1":121,"2":31,"3":11,"4":8,"5":3,"6":2,"7":1},"lv6":3,"lv7":1,"heroFired":2,"heroWon":0,"calSum":25855,"physSum":22894.600000000006},"pallum":{"lives":323,"lv":{"0":166,"1":99,"2":44,"3":5,"4":3,"5":3,"6":2,"7":1},"lv6":3,"lv7":1,"heroFired":2,"heroWon
+2026-12-11T20:04:03.2768742Z v17UnitTests: {"familiaDefaultJobMapping":true,"familiaNeverOverwritesExistingJob":true,"familiaIndependentOfJob":true,"ageSplitGap":61,"condAgeVsCage":true,"calendarAgeEvents":["join","latejoin","conscript","ritual","join_hard","b2_school","b2_market","career_choice","b2_treatment","community_role"
+2026-12-11T20:04:03.2769751Z uniqueEventTypes: 104 
+2026-12-11T20:04:03.2770022Z neverFiredEvents: falna_request
+2026-12-11T20:04:03.2770431Z ===== tr_777.log 끝 15줄(긴 줄은 300자) =====
+2026-12-11T20:04:03.2771820Z v177: {"beastmanLives":605,"subtypeDist":{"boar":101,"dog":107,"cat":91,"wolf":96,"tiger":96,"rabbit":114},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":804,"livesWithFalnaRecord":1527,"roleCount
+2026-12-11T20:04:03.2775270Z v178: {"has2i":true,"rngCallDigest":448849757,"rngCallsTotal":1631436,"v4":{"joinShownByState":{"join_hard:none":1477,"join:none":1399,"latejoin:none":707},"rollCalls":{"latejoin:none->none:moved":326,"join_hard:none->none:moved":481,"join:none->none:moved":619,"career_choice:none->none:moved":103},
+2026-12-11T20:04:03.2777479Z residenceRi: {"enabled":true,"lives":3000,"livesMoved":1479,"moves":1673,"movesByReason":{"retirement":1238,"relocation":352,"fled":83},"finalResidence":{"melen":1593,"far_east":143,"orario":806,"rakia":200,"elven_forest":122,"telskyura":136},"conscripted":186,"deserter":83,"nonRakiaWithService":0,"
+2026-12-11T20:04:03.2779283Z f1Followup: {"hasF1":true,"followups":237,"byReason":{"rejected":235,"cooldown":2},"byKind":{"recruit_after_fail":237},"supporterOptionShown":227,"badPhase":0,"applicationChanged":0,"stayStateChanged":0,"rngDuringStay":0,"notCleaned":0,"jobChangedByFollowup":0,"nextButtonBad":0,"pendingLeftAtLifeEnd
+2026-12-11T20:04:03.2781163Z p4Relocate: {"shown":742,"byChoice":{"relocate":352,"stay":390},"byPath":{"initial_join":728,"god_return_regrant":14},"byFamilia":{"ganesha":189,"freya":103,"loki":83,"demeter":77,"miach":46,"hephaestus":118,"takemikazuchi":26,"soma":35,"hermes":63,"hestia":2},"moved":{"residence":352,"location":352
+2026-12-11T20:04:03.2781964Z v1aRngRestore: true 
+2026-12-11T20:04:03.2782564Z hpInvariants: {"regenMode":"physical","negativeHpWhileAlive":0,"negativeHpAtDeath":0,"hpDeathsWithRescueLeft":0,"minHpSeenAlive":0.04999999999999005} 
+2026-12-11T20:04:03.2783863Z dungeonEventAudit: {"total":105,"dungeon":19,"byKind":{"surface":79,"dungeon":19,"surface_ref":7},"unclassified":[],"stale":[],"dup":[],"badKind":[],"refNoReason":[],"dungeonMissingGate":[],"accompanyBad":[],"wargameGate":true,"ok":true} 
+2026-12-11T20:04:03.2785838Z preFalnaAdventurerEvents: {"b4_companion_work":39,"sick":31,"parent_worry":51,"falna_offer":564,"book_discovery":56,"street_performance":47,"b4_monster_festival":8,"unexpected_rain":47,"elf_touch":7,"neighborhood_help":68,"sibling_visit":34,"small_injury":57,"tavern":5,"market":17,"sea":4,"city_disa
+2026-12-11T20:04:03.2787175Z organizationJoins: {"guild:guild_staff->guild_staff":45,"hostess:waitstaff->waitstaff":54} 
+2026-12-11T20:04:03.2788877Z familiaFalnaTimeline: {"lives":3000,"livesWithMembership":1529,"livesWithMultipleMemberships":57,"livesWithEmployer":0,"memberships":1586,"viaParent":94,"joinedWithFalnaAlreadyHeld":57,"membershipsWithoutFalna":2,"gapSum":2396,"gapN":1527,"gapMax":6,"gapHist":{"0":761,"1":148,"2":151,"3":157,"4":135
+2026-12-11T20:04:03.2790862Z raceStats: {"human":{"lives":1209,"lv":{"0":648,"1":407,"2":97,"3":26,"4":16,"5":9,"6":3,"7":3},"lv6":6,"lv7":3,"heroFired":4,"heroWon":0,"calSum":91416,"physSum":83278.04999999994},"beastman":{"lives":605,"lv":{"0":275,"1":221,"2":71,"3":20,"4":10,"5":4,"6":4},"lv6":4,"lv7":0,"heroFired":3,"heroWon
+2026-12-11T20:04:03.2792525Z v17UnitTests: {"familiaDefaultJobMapping":true,"familiaNeverOverwritesExistingJob":true,"familiaIndependentOfJob":true,"ageSplitGap":61,"condAgeVsCage":true,"calendarAgeEvents":["join","latejoin","conscript","ritual","join_hard","b2_school","b2_market","career_choice","b2_treatment","community_role"
+2026-12-11T20:04:03.2793779Z uniqueEventTypes: 104 
+2026-12-11T20:04:03.2794426Z neverFiredEvents: falna_request
+2026-12-11T20:04:03.2795258Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/cal_newborn/node_calendar_20261104.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2796686Z v177: {"beastmanLives":571,"subtypeDist":{"wolf":99,"tiger":97,"dog":97,"boar":92,"cat":95,"rabbit":91},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":845,"livesWithFalnaRecord":1528,"roleCounts":
+2026-12-11T20:04:03.2798021Z exit=0
+2026-12-11T20:04:03.2798933Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/cal_newborn/node_newborn_parent_familia_20261104.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2800607Z v177: {"beastmanLives":623,"subtypeDist":{"rabbit":119,"wolf":114,"dog":97,"boar":92,"cat":96,"tiger":105},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":1038,"livesWithFalnaRecord":1756,"roleCoun
+2026-12-11T20:04:03.2801699Z exit=0
+2026-12-11T20:04:03.2802409Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/off/node_off_20261104.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2810985Z v177: {"beastmanLives":613,"subtypeDist":{"dog":102,"tiger":97,"boar":108,"cat":96,"wolf":109,"rabbit":101},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":748,"livesWithFalnaRecord":1523,"roleCoun
+2026-12-11T20:04:03.2811833Z exit=0
+2026-12-11T20:04:03.2815316Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/off/node_off_314159.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2825406Z v177: {"beastmanLives":568,"subtypeDist":{"cat":86,"dog":95,"tiger":98,"rabbit":88,"wolf":109,"boar":92},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":756,"livesWithFalnaRecord":1548,"roleCounts"
+2026-12-11T20:04:03.2826582Z exit=0
+2026-12-11T20:04:03.2827459Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/off/node_off_777.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2837184Z v177: {"beastmanLives":600,"subtypeDist":{"wolf":98,"tiger":89,"boar":117,"dog":92,"rabbit":99,"cat":105},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":751,"livesWithFalnaRecord":1587,"roleCounts
+2026-12-11T20:04:03.2838098Z exit=0
+2026-12-11T20:04:03.2838897Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/off/node_off_8675309.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2848617Z v177: {"beastmanLives":575,"subtypeDist":{"rabbit":92,"dog":95,"boar":101,"tiger":114,"cat":81,"wolf":92},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":726,"livesWithFalnaRecord":1604,"roleCounts
+2026-12-11T20:04:03.2849496Z exit=0
+2026-12-11T20:04:03.2850408Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/physical/node_physical_20261104.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2859992Z v177: {"beastmanLives":576,"subtypeDist":{"wolf":97,"tiger":106,"dog":95,"boar":90,"rabbit":97,"cat":91},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":863,"livesWithFalnaRecord":1598,"roleCounts"
+2026-12-11T20:04:03.2861085Z exit=0
+2026-12-11T20:04:03.2862031Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/physical/node_physical_314159.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2871492Z v177: {"beastmanLives":549,"subtypeDist":{"tiger":87,"dog":83,"wolf":103,"boar":84,"rabbit":93,"cat":99},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":853,"livesWithFalnaRecord":1516,"roleCounts"
+2026-12-11T20:04:03.2872520Z exit=0
+2026-12-11T20:04:03.2873393Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/physical/node_physical_777.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2883062Z v177: {"beastmanLives":605,"subtypeDist":{"boar":101,"dog":107,"cat":91,"wolf":96,"tiger":96,"rabbit":114},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":804,"livesWithFalnaRecord":1527,"roleCount
+2026-12-11T20:04:03.2883944Z exit=0
+2026-12-11T20:04:03.2884934Z ===== /home/runner/work/danmachi-life/danmachi-life/dout/compare/physical/node_physical_8675309.stdout.log: 오류 줄 · 끝줄 =====
+2026-12-11T20:04:03.2894672Z v177: {"beastmanLives":592,"subtypeDist":{"rabbit":97,"boar":111,"tiger":97,"cat":92,"dog":104,"wolf":91},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":830,"livesWithFalnaRecord":1538,"roleCounts
+2026-12-11T20:04:03.2895514Z exit=0
+2026-12-11T20:04:03.2905385Z tr_20261104: 기준선 b148962 와 같음(끝 exit 줄 제외)
+2026-12-11T20:04:03.2913909Z tr_777: 기준선 b148962 와 같음(끝 exit 줄 제외)
+2026-12-11T20:04:03.2997205Z Post job cleanup.
+2026-12-11T20:04:03.3992076Z (node:4228) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-11T20:04:03.3992919Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-11T20:04:03.4117272Z Post job cleanup.
+2026-12-11T20:04:03.4844858Z [command]/usr/bin/git version
+2026-12-11T20:04:03.4876111Z git version 2.56.1
+2026-12-11T20:04:03.4902535Z Temporarily overriding HOME='/home/runner/work/_temp/a868b685-a4f5-4e97-b4aa-a2184026f7b7' before making global git config changes
+2026-12-11T20:04:03.4903812Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T20:04:03.4906716Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-11T20:04:03.4939395Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T20:04:03.4964513Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T20:04:03.5151998Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T20:04:03.5182677Z http.https://github.com/.extraheader
+2026-12-11T20:04:03.5185281Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-11T20:04:03.5208765Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T20:04:03.5394863Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T20:04:03.5422516Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T20:04:03.5738957Z Cleaning up orphan processes
+2026-12-11T20:04:03.5947077Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -39,12 +39,15 @@ const other = s => JSON.stringify([s.origin.id, s.job, s.jobSince, s.familia && 
 test('FA-T2 정적: 던전 17건 dungeonReach === true, 17건에 locationIn 없음, 17건 밖 dungeonReach 없음, locationIn orario 는 승인 사건만', () => {
   const T = makeCtx(); const A = T.G('EVENT_AREA'); const EV = T.G('EVENTS');
   const dun = Object.keys(A).filter(id => A[id][0] === 'dungeon');
-  check('FA-T2a EVENT_AREA dungeon = 설계 17건(순서 무관)', dun.length === 17 && DUN17.every(id => dun.includes(id)), dun);
+  // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 던전 사건 17 → 19(w3_guild_quest · b4_companion_dive, 둘 다 job adventurer · canEnterDungeon · dungeonReach). 오라리오 사건에 W3/B4 7건 추가.
+  const DUN_W3B4 = ['w3_guild_quest', 'b4_companion_dive'];
+  check('FA-T2a EVENT_AREA dungeon = 설계 17건 + W3/B4 2건(순서 무관)', dun.length === 19 && [...DUN17, ...DUN_W3B4].every(id => dun.includes(id)), dun);
+  check('FA-T2a2 W3/B4 던전 2건: dungeonReach · canEnterDungeon · job adventurer · locationIn 없음', DUN_W3B4.every(id => { const c = E(T, id).cond; return c.dungeonReach === true && c.canEnterDungeon === true && JSON.stringify(c.job) === '["adventurer"]' && !('locationIn' in c); }));
   check('FA-T2b 17건 모두 cond.dungeonReach === true(own)', DUN17.every(id => { const c = E(T, id).cond; return Object.prototype.hasOwnProperty.call(c, 'dungeonReach') && c.dungeonReach === true; }));
   check('FA-T2c 17건 중 locationIn 0건', DUN17.every(id => !('locationIn' in E(T, id).cond)));
-  check('FA-T2d 17건 밖 사건 조건·선택지 조건에 dungeonReach 0건', EV.filter(e => !DUN17.includes(e.id)).every(e => !('dungeonReach' in (e.cond || {})) && (e.choices || []).every(ch => !ch.cond || !('dungeonReach' in ch.cond))));
+  check('FA-T2d 19건(17 + W3/B4 2) 밖 사건 조건·선택지 조건에 dungeonReach 0건', EV.filter(e => !DUN17.includes(e.id) && !DUN_W3B4.includes(e.id)).every(e => !('dungeonReach' in (e.cond || {})) && (e.choices || []).every(ch => !ch.cond || !('dungeonReach' in ch.cond))));
   const withO1 = EV.filter(e => e.cond && Array.isArray(e.cond.locationIn) && e.cond.locationIn.includes('orario')).map(e => e.id).sort();
-  check('FA-T2e locationIn:[orario] 사건 = 승인 목록(healer_shift HS-1, hero_sacrifice F-D, clash·festival P3 §3.3, b2_market · b2_school · b2_treatment = B2 4개 활성화 2026-12-08 루카 결정 카드, 의도적 시험 변경)', JSON.stringify(withO1) === JSON.stringify(['b2_market', 'b2_school', 'b2_treatment', 'clash', 'festival', 'healer_shift', 'hero_sacrifice']), withO1);
+  check('FA-T2e locationIn:[orario] 사건 = 승인 목록(healer_shift HS-1, hero_sacrifice F-D, clash·festival P3 §3.3, b2_market · b2_school · b2_treatment = B2 4개 활성화 2026-12-08 루카 결정 카드, W3/B4 7건 = 2026-12-11 활성화, 의도적 시험 변경)', JSON.stringify(withO1) === JSON.stringify(['b2_market', 'b2_school', 'b2_treatment', 'b4_city_rumor', 'b4_city_upheaval', 'b4_monster_festival', 'clash', 'festival', 'healer_shift', 'hero_sacrifice', 'w3_denatus_news', 'w3_guild_register', 'w3_magic_stone', 'w3_wargame_watch']), withO1);
   check('HS-1 healer_shift 조건 = {age,job,locationIn:[orario]}', JSON.stringify(E(T, 'healer_shift').cond) === '{"age":[18,80],"job":["healer"],"locationIn":["orario"]}');
   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: C1 가′ 로 conscript 조건에 notFamiliaIn ['ares'] 가 붙는다(아레스 소속은 징집 제외). 규칙 D(출생 · 거주 rakia)는 그대로.
   check('RD-1 conscript 조건 = 출생 rakia + 거주 rakia(규칙 D) + 아레스 소속 제외(P3/N1 C1 가′)', JSON.stringify(E(T, 'conscript').cond) === '{"cage":[17,28],"origin":["rakia"],"residenceIn":["rakia"],"notFamiliaIn":["ares"]}', E(T, 'conscript').cond);
