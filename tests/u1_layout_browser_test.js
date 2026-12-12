@@ -7,6 +7,7 @@ const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
+const SHOT_DIR = process.env.U1_SHOT_DIR || '';   // 지정하면 360 · 390px 맨 아래 화면 사진을 남긴다(검수 제출용)
 function inlineHtml() {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(root, href), 'utf8') + '</style>');
@@ -42,7 +43,7 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} load=${LOAD}`);
   const logs = {};
-  for (const [w, h] of [[360, 740], [390, 844], [820, 1000], [1280, 900]]) {
+  for (const [w, h] of [[360, 740], [390, 844], [820, 1000], [899, 900], [900, 900], [1280, 900]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } });
     const page = await ctx.newPage(); page.setDefaultTimeout(30000);
     const errors = [];
@@ -54,9 +55,23 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
     await page.click('#btn-start');
     await page.waitForFunction(() => !document.getElementById('screen-play').classList.contains('hidden'), null, { timeout: 10000 });
     let age = 0;
+    const scan = { one: [0, 0], many: [0, 0], shotOne: false, shotMany: false };   // QA1(2026-12-12) 수정 1: [본 횟수, 겹친 횟수]
     for (let i = 0; i < 400 && age < 22; i++) {
       const n = await page.locator('#choices button').count();
       if (!n) { await page.waitForTimeout(50); continue; }
+      // 스크롤 위치 5곳(맨 위 · 1/4 · 1/2 · 3/4 · 맨 아래)에서 저작권 문구와 선택지 버튼 · 설정 줄 좌표 비교
+      const hit = await page.evaluate(() => {
+        const H = document.documentElement.scrollHeight; let any = false;
+        for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+          window.scrollTo(0, H * f);
+          const c = document.querySelector('.copyright-notice').getBoundingClientRect();
+          if ([...document.querySelectorAll('#choices button, .play-opts')].some(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left < c.right && c.left < r.right && r.top < c.bottom && c.top < r.bottom; })) any = true;
+        }
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        return any;
+      });
+      const k = n === 1 ? 'one' : 'many'; scan[k][0]++; if (hit) scan[k][1]++;
+      if (SHOT_DIR && w <= 390 && !scan['shot' + (k === 'one' ? 'One' : 'Many')]) { await page.screenshot({ path: path.join(SHOT_DIR, `u1_bottom_${w}_${k}_${LOAD}.png`) }); scan['shot' + (k === 'one' ? 'One' : 'Many')] = true; }
       await page.locator('#choices button').first().click();   // 실제 클릭(가려져 있으면 Playwright 가 실패시킨다)
       age = parseInt(await page.textContent('#timebar-age'), 10) || 0;
       if (!(await page.evaluate(() => document.getElementById('screen-result').classList.contains('hidden')))) break;
@@ -67,6 +82,9 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
       const copy = r('.copyright-notice');
       const btnHits = [...document.querySelectorAll('#choices button')].filter(b => hit(r(b), copy)).length;
       const cells = [...document.querySelectorAll('#stats > div')].map(d => r(d));
+      const abilShown = getComputedStyle(document.getElementById('abil')).display !== 'none';
+      const ab = [...document.querySelectorAll('#abil > div')].map(d => r(d));
+      const u2rows = document.querySelectorAll('#u2-panel .u2-abil-row').length;
       const focus = document.getElementById('b2-focus');
       return {
         ov: document.documentElement.scrollWidth - window.innerWidth,
@@ -75,7 +93,8 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
         copyPos: getComputedStyle(document.querySelector('.copyright-notice')).position,
         timebarSticky: getComputedStyle(document.getElementById('timebar')).position,
         focusInOpts: !focus || !!focus.closest('.play-opts'),
-        log: document.getElementById('log').innerText,
+        log: document.getElementById('log').innerText, falna: hasFalna(), abilShown, u2rows,
+        abilOneRow: ab.length === 5 && ab.every(c => Math.abs(c.t - ab[0].t) < 1 && c.w > 20),
       };
     });
     const tag = `${w}px`;
@@ -83,6 +102,9 @@ const FIXED = ['<button type="button" id="auto-pause"', '<input type="text" id="
     check(`U1-6 ${tag} 22세까지 실제 클릭 진행(선택지 버튼이 가려지지 않음)`, age >= 22, age);
     check(`U1-7 ${tag} 저작권 문구는 흐름 안(고정 아님) · 선택지 버튼과 겹치지 않음`, m.copyPos === 'static' && m.btnHits === 0, [m.copyPos, m.btnHits]);
     check(`U1-8 ${tag} 상태 표 5칸이 한 줄(빈칸 없음)`, m.cellsN === 5 && m.cellsOneRow, [m.cellsN, m.cellsOneRow]);
+    check(`U1-13 ${tag} 스크롤 위치 5곳 · 선택지 1개(다음 해로)일 때 저작권 문구 겹침 0`, scan.one[0] > 0 && scan.one[1] === 0, scan.one);
+    check(`U1-14 ${tag} 스크롤 위치 5곳 · 선택지 2개 이상일 때 저작권 문구 겹침 0`, scan.many[0] > 0 && scan.many[1] === 0, scan.many);
+    check(`U1-15 ${tag} 능력치 표(#abil) 5칸 한 줄(보일 때) · U2 패널이 있으면 시트 5줄`, m.falna && (m.abilShown ? m.abilOneRow : m.u2rows === 5), [m.falna, m.abilShown, m.abilOneRow, m.u2rows]);
     if (w >= 900) check(`U1-9 ${tag} 2단: 상태(왼쪽) · 기록(오른쪽)`, m.side.r <= m.main.l && Math.abs(m.side.t - m.main.t) < 2 && m.side.w >= 280, [m.side, m.main]);
     else check(`U1-9 ${tag} 한 줄: 상태 아래 기록`, m.main.t >= m.side.b - 1, [m.side, m.main]);
     check(`U1-10 ${tag} 시간 막대 sticky 유지 · 올해의 초점 칸은 설정 줄 안`, m.timebarSticky === 'sticky' && m.focusInOpts, [m.timebarSticky, m.focusInOpts]);
