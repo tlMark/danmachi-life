@@ -185,3 +185,40 @@ button.auto-pause { width: auto; padding: 4px 10px; margin-left: 8px; font-size:
 .pt-feedback-open { width: auto; margin: 8px 8px 8px 0; }
 .pt-feedback-link { background: transparent; color: #e5a822; border: 1px solid #e5a822; font-weight: normal; padding: 6px 10px; font-size: .9em; }
 .pt-feedback-frame { display: block; width: 100%; height: 640px; border: 1px solid #444; background: #fff; margin-top: 8px; }
+
+/* ── U1 화면 뼈대(2026-12-12, 표시 전용 · 화면 개편안 r1 §5) ──────────────────────────────
+   넓은 화면(≥ 900px): 진행 화면을 왼쪽 상태(.play-side) · 오른쪽 기록(.play-main) 2단으로.
+   시작 · 로딩 · 결과 화면은 지금 폭을 유지한다. 저작권 문구는 고정 띠에서 흐름 안 문구로(선택지 버튼과 겹침 수정).
+   id · 문구 · 요소 순서(#choices 버튼 등)는 바꾸지 않는다. */
+body { flex-direction: column; align-items: center; justify-content: flex-start; }
+.game-container { max-width: 1180px; width: calc(100% - 32px); box-sizing: border-box; }
+#screen-start, #screen-loading { max-width: 440px; margin: 0 auto; }
+#screen-result { max-width: 680px; margin: 0 auto; }
+.copyright-notice { position: static; transform: none; width: auto; margin: -44px 0 16px; padding: 0 12px; text-align: center; }
+#timebar { border-radius: 8px; padding: 8px 12px; background: rgba(27, 27, 27, .96); }
+#timebar-age { font-size: 1.35rem; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.play-side, .play-main { min-width: 0; }
+.play-side > div:empty { display: none; }
+#familia, #relations, #inventory { margin: 0; padding: 8px 10px; background: #232323; border: 1px solid #383838; border-top: 0; color: #aaa; font-weight: normal; line-height: 1.6; }
+#familia { margin-top: 8px; border-top: 1px solid #383838; border-radius: 6px 6px 0 0; }
+#inventory { border-radius: 0 0 6px 6px; }
+.play-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 6px; padding-top: 8px; border-top: 1px solid #383838; }
+.play-opts .opt-row, .play-opts > label.auto { margin: 0; }
+.play-opts .b2-focus { margin: 0; }
+#choices button { scroll-margin-top: 90px; scroll-margin-bottom: 16px; }
+@media (min-width: 900px) {
+    .game-container { padding: 24px 28px; }
+    .play-grid { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .play-side { position: sticky; top: 76px; }
+    #log { max-height: calc(100vh - 330px); min-height: 280px; }
+    #stats { font-size: .8rem; }
+    #stats b { font-size: 1rem; }
+}
+@media (max-width: 560px) {
+    #stats, #abil { grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: .72rem; }
+    #stats b { font-size: .92rem; }
+    #stats div, #abil div { padding: 5px 1px; overflow-wrap: anywhere; }
+    #timebar-age { font-size: 1.15rem; }
+    .copyright-notice { margin-top: -36px; }
+}
