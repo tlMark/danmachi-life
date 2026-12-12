@@ -57,3 +57,4 @@ qa1 rerun feat_p5 FD-6i 2026-12-12T05:03:45Z
 2026-12-11T13:48:21Z PT-1 수정 2: b1a_life_mutation M9 치환 대상 이동 반영 뒤 재실행
 2026-12-11T13:59:15Z PT-1 + D-FALNA_I0 안 B(관문 꺼짐) + 의견 설문(주소 없음) · 측정 변형 falnai0
 2026-12-12T06:42:32Z PT-1 QA1 수정(9489cf4) 재실행
+merge main 0cd54c8 (PR 14) into w3b4 2026-12-12T09:21:02Z
