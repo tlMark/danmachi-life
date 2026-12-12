@@ -203,3 +203,25 @@ ChatGPT W3/B4 r3 1차 통과 · B2M(A2) 1차 통과 뒤 W3 3개 · B4 3개 · B2
 - git archive b148962 깨끗한 사본 2개. tr 2개 exit=0 · allInvariantsPassed true. digest10 a29b041 대비 0/10(의도적, 10구성 exit=0 · completed 3000 · inv=true · exc=0). 48k 16구성 exit=0.
 - p1_verify: 05l_w3b4_byte_compare · 06l_digest10_strict_w3b4 추가, 05k · 06k 는 역사적. 예상 실패 30 = 28 + 05k/06k.
 - CI 경로: linux-verify.yml(p1verify 실패 목록 · run48k 해시) · windows-verify.yml BL → b148962.
+
+### 9.5 CI(작성자가 결과 읽음 · 독립 검수 아님)
+**1차 Linux run 48810273300(checkout 514eda3, ubuntu-24.04 · node v22.23.4)**
+- run48k: 기준선 b148962 와 32/32 같음.
+- measure 18변형: 모두 success, 런타임 예외 0 · 불변식 16/16. w3b4 변형(= 디스크 구성)이 깨끗한 사본과 lifeDigest 16/16 같음. b2h 변형(= a29b041 구성, W3 · B4 · B2M 끔)의 B 열이 a29b041 기준선 48k 와 16/16 같음 → long-run-extra 의 "지정 안 한 관문 끔" 이 맞게 동작.
+- 활성화 효과(b2h 변형 = 활성화 전 vs 깨끗한 사본 = 활성화 뒤, 48,000생애): 최종 직업 상인 1,456 → 2,365(+909) · 종료 사유 hp 2,908 → 2,603(−305) · event 1,138 → 1,104(−34) · 자연사 43,954 → 44,293(+339). r3 켠 사본 측정(§8)과 같은 수치.
+- **p1verify 실패**: 명령 자체는 exit 1, 실패 40건 = 예상 30 + **신규 10**(02/03 tr · 05l/06l · 40_cmp_physical · 42_cmp_cal_newborn · bg 4). 결과물(artifact) 은 이 세션 네트워크가 막아 받지 못했다.
+**원인 조사**
+- 같은 단계(rng 비교 3개 병렬 → tr 2개 + digest10 병렬)를 로컬(/tmp, 원문 act/local_p1sim_SUM.txt)과 CI 진단 워크플로 p1-diag run 48852206859(9eda391, 원문 act/ci_p1diag_48852206859.log)에서 돌리면 모두 exit 0 · 기준선과 같음(CI 진단 tr 380 · 390초).
+- linux-verify 에 실패 단계 로그 출력을 넣고 재실행(run 48866112051, 3a9b777, 원문 act/ci_48866112051/p1verify.log): 신규 10건 모두 `테스트 러너 자체 실행 오류: Error: Script execution timed out after 600000ms`(test_runner.js 의 vm 실행 제한 10분). rng 비교의 node 실행도 physical 20261104 · 777, calendar 20261104, newborn 20261104 가 같은 오류(off 4개 · physical 314159 · 8675309 는 exit 0).
+- 활성화로 한 실행이 길어졌다: 로컬 tr seed 777 단독 120초(a29b041) → 143초(활성화, 약 +19%). p1verify 작업 안 병렬 부하에서 10분 경계를 넘었다(결과 차이가 아니라 시간 초과).
+**수정 fb4ddd2(시험 실행기만, 게임 코드 불변)**: test_runner.js 1286행 `runInContext` 제한 10분 → 30분(같은 행, 줄 수 불변). 로컬: tr 2개 기준선 b148962 바이트 동일 · n4b 42/42 · d3_wiring_mutation 6/6 · rng_sites 140/140 · rng_timer 22/22(act/timeout_fix_local.txt).
+**재실행 Linux run 48897978058(checkout fb4ddd2, node v22.23.4)** — 원문 act/ci_48897978058/
+- run48k: 기준선 b148962 와 32/32 같음.
+- measure 18변형: 모두 success, 예외 0 · 불변식 16/16, w3b4 = 깨끗한 사본 16/16.
+- p1verify: 명령 자체는 역사적 비교 30건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 항목 172, 기록 실패 0). 새 05l_w3b4_byte_compare · 06l_digest10_strict_w3b4 통과.
+**Windows run 48897981370(fb4ddd2, node v22.23.4 · MINGW64_NT-10.0-26100)**: crlf false · true 각 71단계 exit 0, tr 2개 기준선 b148962 와 바이트 동일(원문 act/ci_win_48897981370/). 1차 48810277066(514eda3)도 71×2 exit 0.
+
+### 9.6 사전 승인 · 상태
+- 활성화 · 기준선 갱신: 루카 결정 카드 2026-12-11 "둘 다 켜고 기준선 한 번 갱신" 범위. main 병합은 하지 않았다(따로 승인 필요).
+- 공개 사항 3건: (1) 마석 환전 조건 수정(결과 불변) (2) feat_p5 FD-6h 위업 부여 분기 2건 추가(위업 구조 불변) (3) test_runner.js 실행 제한 30분(시험 실행기, 결과 불변).
+- 독립 검수: ChatGPT 최종 미검수(이 보고로 요청) · Codex 미요청.
