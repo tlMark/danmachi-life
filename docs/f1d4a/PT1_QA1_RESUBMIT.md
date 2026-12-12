@@ -40,11 +40,13 @@ PT1-19 · 20 · 21 · 22 · 23 은 [합성 주입](page.evaluate 로 S · 설정
 
 - 3,000생애 시드 20261104 · 777(9489cf4): 출력이 기준선 a29b041 기록과 같음(끝 화면 함수가 하네스에서도 불리므로 확인).
 - w2_luck_test 27/27 · rng_sites_test 140/140 · b1a_life_test 56/56.
-- CI(p1_verify · 48k · Windows) 9489cf4 재실행: 실행 중 — 결과는 끝나는 대로 이 문서 §5 에 덧붙임(그 전까지 '미완료').
+- CI(p1_verify · 48k · Windows) 재실행: §5.
 
-## 5. CI(9489cf4)
+## 5. CI(36e0beb = 9489cf4 코드 + 로그 · 문서)
 
-미완료.
+- linux-verify run 48943008218(ubuntu-24.04 · Node 22.23.4): p1_verify 명령 자체는 역사적 비교 28건으로 exit 1, 실패 목록 기준선 a29b041 과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 164, 69 · 70 PT-1 포함). run48k 기준선 a29b041 와 32/32 같음. 측정 변형 모두 성공.
+- windows-verify run 48943029341(Windows Server 2025): verify(true) 131/131 · verify(false) 131/131(Windows 목록에 PT-1 시험 없음 — 미실행).
+- 원시 로그: logs/pt1/ci/p1verify_job150532210964_36e0beb.log.
 
 ## 첨부
 
