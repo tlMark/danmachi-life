@@ -30,7 +30,7 @@
 | 관문 끔 3,000생애(8821163, 로컬) | 2시드 출력 = 기준선 기록 | /tmp 로그(보고 본문) |
 | 팔나 I0 켠 사본 48k(CI 측정 falnai0) | D-FALNA_I0_r1 §7 | logs/pt1/ci/measure_falnai0_*.log |
 | p1_verify(CI p1verify) | §2.1 | CI 작업 로그 |
-| 새 Chromium 시험 pt1_web_feedback_browser_test | 8821163: file:// 23/23 · inline 23/23(로컬). CI p1_verify 69 · 70 성공 | logs/pt1/browser/ |
+| 새 Chromium 시험 pt1_web_feedback_browser_test | 9489cf4: file:// 23/23 · inline 23/23(로컬, 원시 로그 교체 — QA1 지적: 이전 저장 로그는 4dc5edf 18/18 이었음, prev_4dc5edf/ 에 보존). 8821163 CI p1_verify 69 · 70 성공 | logs/pt1/browser/ |
 | 관련 기존 시험(로컬) | b1a_life 56/56 · b1a_speed 27/27 · b1a_hint 27/27 · b1b_seed 20/20 · b1b_heavy 32/32 · b2_reflect 23/23 · n4b_browser 10/10 · b2_reflect_browser 4/4 · b1a_browser 17/17 · b1b_browser 17/17(모두 file://) | 로컬 |
 | Windows(CI windows-verify 48779057332) | §2.1 | CI |
 | lifeDigest 10/10 | p1_verify 04 · 06 계열에 포함(§2.1) | CI |
@@ -69,3 +69,9 @@
 - 팔나 I0(D-FALNA_I0_r1, 결정 카드) — 게이트.
 - 의견 수집 방식(결정 카드: 구글 설문지 권장 / giscus / 둘 다).
 - 이 브랜치의 main 병합(ChatGPT 1차 통과 뒤 루카 승인). 병합하면 Pages 에 바로 반영됨.
+
+## 6. ChatGPT 1차(2026-12-12) '수정 후 재검수' 반영
+
+- 필수 1: PT-1 로그를 9489cf4 에서 다시 실행해 교체(file · inline 23/23, 종료 코드 0). 이전 18/18 로그 보존.
+- 필수 2: 설문 미리 채움의 브라우저 정보를 종류 이름만으로 축소, 안내 문구를 게임이 넣는 정보 범위로 한정. Google Forms 이메일 설정은 설문지가 없어 미확인, 주소는 빈 채 유지.
+- 상세 docs/f1d4a/PT1_QA1_RESUBMIT.md.
