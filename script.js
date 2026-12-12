@@ -3661,7 +3661,7 @@ function falnaI0CarryToHidden() {
 //   설문지 주소(url)와 칸 번호(entry.숫자)는 루카가 만든 설문지의 '미리 채워진 링크'에서 옮긴다. 비어 있으면 끝 화면에 아무것도 그리지 않는다.
 //   보내는 정보: 시드 · 생애 요약(종족 · 출신 · 소속 · 직업 · 최고 레벨 · 나이 · 사인) · 화면 설정 · 브라우저 종류 이름 하나(Chrome/Edge/Firefox/Safari/기타 — 판 번호 · 운영체제 · 기기는 넣지 않음).
 //   플레이어 이름 · 성찰 글은 넣지 않는다(개인정보 최소화). 이메일 수집 여부는 설문지 자체 설정이므로 화면 안내는 게임이 넣는 정보 범위로만 말한다(ChatGPT 1차 2026-12-12).
-const PT_FEEDBACK = { url: '', entryOpinion: '', entryInfo: '' };
+const PT_FEEDBACK = { url: 'https://docs.google.com/forms/d/e/1FAIpQLSdvxXF0GhW6Lw2UA-72f8HIiHriyEQMHJ5SlMWhyAw0XX4Mlw/viewform', entryOpinion: 'entry.725428960', entryInfo: 'entry.776835921' };   // 2026-12-12 루카 설문지 연결(문항: 게임 정보(자동 입력) · 텍스트로 남기기)
 function ptFeedbackInfo(s) {
     try {
         const lv = Number.isFinite(s.maxLevel) ? s.maxLevel : s.level;

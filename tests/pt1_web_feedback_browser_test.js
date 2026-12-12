@@ -146,6 +146,8 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
   // ⑦ 의견 · 오류 남기기 [합성 주입]: 설문지 주소가 없으면 그리지 않음 · 있으면 사이트 안 iframe(누를 때만) · 이름은 보내지 않음
   const fb = await page.evaluate(() => {
     const out = {};
+    const saved = { url: PT_FEEDBACK.url, entryInfo: PT_FEEDBACK.entryInfo };   // 2026-12-12 실제 설문지 연결 뒤: 빈 주소 경우를 합성으로 만든 뒤 끝에서 되돌린다
+    PT_FEEDBACK.url = ''; PT_FEEDBACK.entryInfo = '';
     renderPtFeedback(S); out.emptyHtml = document.getElementById('pt-feedback').innerHTML;
     playerName = '비밀이름';
     PT_FEEDBACK.url = 'https://docs.google.com/forms/d/e/TEST/viewform'; PT_FEEDBACK.entryInfo = 'entry.222';
@@ -156,7 +158,7 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
     btn.click(); out.framesAfterClose = box.querySelectorAll('iframe').length;
     out.info = decodeURIComponent((out.href.split('entry.222=')[1] || ''));
     PT_FEEDBACK.url = 'http://evil.example/'; renderPtFeedback(S); out.badHtml = box.innerHTML;
-    PT_FEEDBACK.url = ''; PT_FEEDBACK.entryInfo = '';
+    PT_FEEDBACK.url = saved.url; PT_FEEDBACK.entryInfo = saved.entryInfo;
     return out;
   });
   check('PT1-21 [합성 주입] 설문지 주소 없음 → 아무것도 그리지 않음 · 구글 설문지 주소가 아니면 거부', fb.emptyHtml === '' && fb.badHtml === '', fb);
