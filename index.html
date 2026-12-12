@@ -12,12 +12,12 @@
         <div id="screen-start" class="screen active">
             <h1>던만추 환생 시뮬레이터</h1>
             <p>당신의 오라리오에서의 운명은?</p>
-            <input type="text" id="player-name" maxlength="12" placeholder="이름 (비워 두면 이름 없이)" autocomplete="off">
+            <input type="text" id="player-name" maxlength="12" placeholder="이름 (비워 두면 무작위)" autocomplete="off">
             <label class="auto">태어날 곳 <select id="birth-origin"><option value="">운에 맡김</option></select></label>
-            <input type="text" id="life-seed" maxlength="10" inputmode="numeric" placeholder="시드 (비워 두면 무작위)" autocomplete="off">
+            <div class="help-row"><input type="text" id="life-seed" maxlength="10" inputmode="numeric" placeholder="시드 (비워 두면 무작위)" autocomplete="off"><span class="help" tabindex="0" role="note" aria-label="시드는 생애를 만드는 난수의 출발 번호입니다. 같은 시드에서 같은 선택을 하면 같은 생애가 다시 펼쳐집니다. 비워 두면 무작위로 정해지고, 끝 화면에서 이번 생애의 시드를 볼 수 있습니다." data-tip="시드는 생애를 만드는 난수의 출발 번호입니다. 같은 시드에서 같은 선택을 하면 같은 생애가 다시 펼쳐집니다. 비워 두면 무작위로 정해지고, 끝 화면에서 이번 생애의 시드를 볼 수 있습니다.">?</span></div>
             <button id="btn-start">환생하기</button>
-            <label class="auto"><input type="checkbox" id="reflect-show" checked> 성찰 지점 보기</label>
-            <label class="auto"><input type="checkbox" id="heavy-soft"> 무거운 장면 요약해 보기</label>
+            <div class="opt-row"><label class="auto"><input type="checkbox" id="reflect-show" checked> 성찰 지점 보기</label><span class="help" tabindex="0" role="note" aria-label="5·15·30·50·70세(장수 종족은 100세 뒤에도)에 잠시 멈추고, 이 아이에 대해 한 줄을 남기는 카드를 띄웁니다. 남긴 글은 끝 화면의 '남긴 말'에 모입니다. 게임 결과에는 영향이 없고, 자동 결정을 켜면 멈추지 않습니다." data-tip="5·15·30·50·70세(장수 종족은 100세 뒤에도)에 잠시 멈추고, 이 아이에 대해 한 줄을 남기는 카드를 띄웁니다. 남긴 글은 끝 화면의 '남긴 말'에 모입니다. 게임 결과에는 영향이 없고, 자동 결정을 켜면 멈추지 않습니다.">?</span></div>
+            <div class="opt-row"><label class="auto"><input type="checkbox" id="heavy-soft"> 무거운 장면 요약해 보기</label><span class="help" tabindex="0" role="note" aria-label="전투·죽음·전쟁 장면의 문구를 짧은 요약으로 바꿔 보여 줍니다. 일어나는 일과 결과는 같고, 화면에 보이는 글만 달라집니다." data-tip="전투·죽음·전쟁 장면의 문구를 짧은 요약으로 바꿔 보여 줍니다. 일어나는 일과 결과는 같고, 화면에 보이는 글만 달라집니다.">?</span></div>
             <p class="b1b-note">전투 · 죽음 · 전쟁 묘사가 나옵니다. 위 확인란을 켜면 해당 장면을 짧은 요약으로 보여 줍니다(결과는 같음).</p>
             <div id="b1b-start"></div>
         </div>
@@ -30,6 +30,13 @@
 
         <!-- 진행 화면 (나이가 흐르며 이벤트 발생) -->
         <div id="screen-play" class="screen hidden">
+            <div id="timebar">
+                <div class="timebar-row"><b id="timebar-age">0세</b>
+                    <button type="button" id="time-flow" class="time-flow" aria-pressed="false">▶ 시간 흐르게</button><span class="help" tabindex="0" role="note" aria-label="켜면 '다음 해로'를 누르지 않아도 해가 저절로 넘어갑니다. 선택이 필요한 사건과 성찰 카드에서는 멈춰 기다립니다. 빠르기는 옆의 속도에서 고릅니다." data-tip="켜면 '다음 해로'를 누르지 않아도 해가 저절로 넘어갑니다. 선택이 필요한 사건과 성찰 카드에서는 멈춰 기다립니다. 빠르기는 옆의 속도에서 고릅니다.">?</span>
+                    <label class="auto">속도 <select id="auto-speed"><option value="2">느리게</option><option value="1" selected>보통</option><option value="0.5">빠르게</option><option value="0.25">아주 빠르게</option></select></label>
+                    <button type="button" id="auto-pause" class="auto-pause">일시정지</button></div>
+                <div class="timebar-track"><div id="timebar-progress"></div></div>
+            </div>
             <div id="stats"></div>
             <div id="abil"></div>
             <div id="familia"></div>
@@ -37,10 +44,8 @@
             <div id="inventory"></div>
             <div id="log"></div>
             <div id="choices"></div>
-            <label class="auto"><input type="checkbox" id="auto"> 자동 결정</label>
+            <div class="opt-row"><label class="auto"><input type="checkbox" id="auto"> 자동 결정</label><span class="help" tabindex="0" role="note" aria-label="선택지까지 자동으로 고릅니다(기본 선택이 있으면 그것, 없으면 무작위). 성찰 카드는 뜨지 않고, 해도 저절로 넘어갑니다." data-tip="선택지까지 자동으로 고릅니다(기본 선택이 있으면 그것, 없으면 무작위). 성찰 카드는 뜨지 않고, 해도 저절로 넘어갑니다.">?</span></div>
             <label class="auto"><input type="checkbox" id="hint-show" checked> 육성 힌트</label>
-            <label class="auto">속도 <select id="auto-speed"><option value="2">느리게</option><option value="1" selected>보통</option><option value="0.5">빠르게</option><option value="0.25">아주 빠르게</option></select></label>
-            <button type="button" id="auto-pause" class="auto-pause">일시정지</button>
         </div>
 
         <!-- 결과 화면 -->
@@ -52,6 +57,7 @@
             <div id="b1b-seed"></div>
             <div id="b1b-result"></div>
             <div id="b1b-source"></div>
+            <div id="pt-feedback"></div>
             <button id="btn-retry">다시 환생하기</button>
         </div>
     </div>
