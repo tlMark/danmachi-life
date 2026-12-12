@@ -1,5 +1,7 @@
 # 전체 구현률 r5(정식 재판정) — 2026-12-12
 
+> **보류(2026-12-12 루카):** 화면 개편 U3 · U4 를 마친 뒤 다시 판정한다. 이 문서는 main ca006ab 시점의 잠정 판정으로만 남기며, 정식 r5 는 U3 · U4 반영 뒤 이 문서를 갱신해 낸다.
+
 - 성격: 현황 문서. 코드 · 데이터 · 시험 변경 없음. r1~r4 는 그대로 둔다.
 - 판정 기준 코드: **main ca006ab**(= PR #15 병합). r4(main d8e5529) 뒤로 B2F 가족 3개 활성화(PR #12 e81adfa, fc5ae5c) · B2H 재능 공개 · 부모의 과거(PR #13 de37e51, a29b041) · PT-1 웹 플레이 피드백(PR #14 0cd54c8, 결과 불변) · W3 3개 · B4 3개 · B2M 늦은 발현(PR #15 ca006ab, b148962)이 들어왔다.
 - main ca006ab 관문 확인(script.js): B2F_GATES 3개 true · B2H_GATES 2개 true · B2M_GATES.awaken true · W3_GATES{wargame, guild, denatus} true · B4_GATES{companion, promotion, canonEvents} true. **FALNA_I0_GATES.atGrant 는 false** → 점수에 넣지 않는다(r2 §5 ③).
