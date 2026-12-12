@@ -222,3 +222,59 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
     #timebar-age { font-size: 1.15rem; }
     .copyright-notice { margin-top: -36px; }
 }
+
+/* ── U2 상태 패널(2026-12-12, 표시 전용 · 화면 개편안 r1 §4.1 · §4.2) ──────────────────────────────
+   .play-side.u2-on: 새 패널(#u2-panel)이 그려지면 기존 #abil · #familia · #relations · #inventory 는 화면에서만 숨긴다(글은 그대로 채워짐).
+   양피지 스테이터스 시트 · 남색 카드 · 금색 강조는 게임 고유 디자인. 휴대폰(< 900px)은 탭 2개. */
+.play-side.u2-on #abil, .play-side.u2-on #familia, .play-side.u2-on #relations, .play-side.u2-on #inventory { display: none; }
+#u2-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; text-align: left; }
+.u2-card { background: #1d2230; border: 1px solid #333b52; border-radius: 10px; overflow: hidden; }
+.u2-card-h { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; font-size: .78rem; font-weight: bold; color: #9aa3b5; border-bottom: 1px solid #333b52; letter-spacing: .04em; }
+.u2-card-h em { font-style: normal; font-weight: normal; color: #7d869c; letter-spacing: 0; }
+.u2-card-b { padding: 8px 12px 10px; font-size: .86rem; }
+.u2-person { margin-bottom: 6px; }
+.u2-name { font-size: 1.2rem; font-weight: bold; color: #fff; }
+.u2-sub { color: #9aa3b5; font-size: .82rem; }
+.u2-kv { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px; padding: 2px 0; }
+.u2-kv .k { color: #7d869c; }
+.u2-kv .v { overflow-wrap: anywhere; }
+.u2-kv .v.u2-tag { justify-self: start; background: #3a2e12; border: 1px solid #6b5426; color: #f3cf7a; border-radius: 6px; padding: 0 7px; }
+.u2-sheet { background: linear-gradient(180deg, #efe4c9, #e3d3ae); color: #4a3419; border: 1px solid #b99a62; border-radius: 10px; padding: 12px 14px; position: relative; }
+.u2-sheet::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(122, 90, 46, .35); border-radius: 7px; pointer-events: none; }
+.u2-sheet-h { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4px; }
+.u2-sheet-t { font-size: .72rem; letter-spacing: .16em; color: #7a5a2e; font-weight: bold; }
+.u2-lv { font-size: 1.7rem; font-weight: 900; line-height: 1.05; color: #3a260f; }
+.u2-sheet-f { font-size: .78rem; color: #7a5a2e; text-align: right; }
+.u2-abil-row { display: grid; grid-template-columns: 40px 30px 40px minmax(0, 1fr); align-items: center; gap: 4px; padding: 4px 0; border-bottom: 1px dashed rgba(122, 90, 46, .35); font-size: .9rem; }
+.u2-abil-row .n { font-weight: bold; }
+.u2-abil-row .r { font-weight: 900; font-size: 1.1rem; text-align: center; color: #3a260f; }
+.u2-abil-row .v { text-align: right; font-variant-numeric: tabular-nums; }
+.u2-abil-bar { display: block; height: 6px; margin-left: 8px; background: rgba(74, 52, 25, .15); border-radius: 3px; overflow: hidden; }
+.u2-abil-bar i { display: block; height: 100%; background: #8a6a33; }
+.u2-sheet-foot { margin-top: 6px; font-size: .78rem; color: #7a5a2e; }
+.u2-sheet.empty { background: repeating-linear-gradient(135deg, #1f2536 0 8px, #1b2131 8px 16px); color: #9aa3b5; border-color: #333b52; text-align: center; }
+.u2-sheet.empty::before { display: none; }
+.u2-sheet.empty .u2-sheet-t { color: #7d869c; }
+.u2-empty-msg { margin-top: 6px; font-size: .86rem; }
+.u2-meter { margin-bottom: 8px; }
+.u2-meter-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+.u2-bar { height: 7px; background: #2a3046; border-radius: 4px; overflow: hidden; }
+.u2-bar i { display: block; height: 100%; }
+.u2-meter.hp .u2-bar i { background: #5fbf8a; }
+.u2-meter.bond .u2-bar i { background: #d98ab0; }
+.u2-valis { display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid #333b52; }
+.u2-valis b { color: #e5a822; }
+.u2-rel { padding: 2px 0; overflow-wrap: anywhere; }
+.u2-none { color: #7d869c; }
+.u2-chip { display: inline-block; background: #2a3046; border: 1px solid #3a4568; border-radius: 6px; padding: 1px 7px; margin: 2px 4px 2px 0; font-size: .8rem; }
+.u2-tabs { display: none; }
+@media (min-width: 900px) {
+    .play-side { max-height: calc(100vh - 96px); overflow-y: auto; scrollbar-width: thin; }
+}
+@media (max-width: 899px) {
+    .u2-tabs { display: flex; gap: 6px; margin-top: 8px; }
+    .u2-tab { flex: 1; margin: 0; padding: 7px 4px; font-size: .88rem; background: #232323; color: #ccc; border: 1px solid #444; border-radius: 6px; }
+    .u2-tab.on { background: #e5a822; color: #1e1404; border-color: #e5a822; font-weight: bold; }
+    .play-grid[data-tab="log"] #u2-panel { display: none; }
+    .play-grid[data-tab="status"] #log, .play-grid[data-tab="status"] .play-opts { display: none; }
+}

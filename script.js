@@ -1291,7 +1291,7 @@ function renderStats() {
     const invStr = (S.items || []).map(id => GameCore.Items.label(S, id)).join(', ');
     if($('inventory')) $('inventory').textContent = invStr ? `소지품: ${invStr}` : '소지품: 없음';
     if ($('relations')) $('relations').textContent = describeRelations();
-    ptRenderTimebar();   // PT-1: 위 시간 막대 나이(표시 전용)
+    ptRenderTimebar(); if (typeof u2RenderPanel === 'function') u2RenderPanel();   // PT-1: 위 시간 막대 나이(표시 전용) · U2: 상태 패널(표시 전용, 파일 끝)
 }
 
 function describeRelations() {
@@ -3704,5 +3704,113 @@ function renderPtFeedback(s) {
             box.appendChild(f); btn.textContent = '설문 닫기';
         });
         const a = document.createElement('a'); a.className = 'pt-feedback-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '새 창에서 열기'; box.appendChild(a);
+    } catch (_) {}
+}
+
+// ── U2 상태 패널(2026-12-12, 표시 전용 · 화면 개편안 r1 §4.1 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
+// 진행 화면 왼쪽 열에 인물 기록 · 스테이터스 시트 · 상태 막대 · 가족 · 소지품을 그린다. S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다.
+// 기존 #stats · #abil · #familia · #relations · #inventory 는 그대로 채워진다(시험 · 자동 진행이 읽는 글). 패널이 그려지면 CSS 가 #abil · #familia ·
+// #relations · #inventory 를 화면에서만 숨긴다(.u2-on). 소지품 칩은 #inventory 글을 나눠 만든다(아이템 함수를 다시 부르지 않음).
+// 휴대폰(< 900px): 상태 표 아래 탭 2개(기록 / 스테이터스 · 인물). 탭은 화면 표시만 바꾸고, 선택지(#choices)는 어느 탭에서도 보인다.
+// 표기: 능력치 5종 · 랭크 I~S · 0~999 는 원작 확정, SS · SSS(1000 이상)는 게임 규칙(기존 rankOf). 양피지 시트 모양은 게임 고유 디자인.
+let u2Tab = 'log';
+function u2El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function u2Ensure() {
+    const side = document.querySelector('#screen-play .play-side'), grid = document.querySelector('#screen-play .play-grid');
+    if (!side || !grid) return null;
+    let panel = document.getElementById('u2-panel');
+    if (!panel) {
+        const tabs = u2El('div', 'u2-tabs'); tabs.id = 'u2-tabs'; tabs.setAttribute('role', 'tablist');
+        for (const [k, t] of [['log', '기록'], ['status', '스테이터스 · 인물']]) {
+            const b = u2El('button', 'u2-tab', t); b.type = 'button'; b.setAttribute('role', 'tab'); (b.dataset || (b.dataset = {})).tab = k;
+            b.addEventListener('click', () => { u2Tab = k; u2ApplyTab(); });
+            tabs.appendChild(b);
+        }
+        const stats = document.getElementById('stats');
+        if (stats && stats.parentNode === side) stats.insertAdjacentElement('afterend', tabs); else side.insertBefore(tabs, side.firstChild);
+        panel = u2El('div', 'u2-panel'); panel.id = 'u2-panel';
+        tabs.insertAdjacentElement('afterend', panel);
+        side.classList.add('u2-on');
+        u2ApplyTab();
+    }
+    return panel;
+}
+function u2ApplyTab() {
+    const grid = document.querySelector('#screen-play .play-grid'); if (!grid) return;
+    (grid.dataset || (grid.dataset = {})).tab = u2Tab;
+    document.querySelectorAll('#u2-tabs .u2-tab').forEach(b => { const on = b.dataset.tab === u2Tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+}
+function u2Card(title, sub) {
+    const c = u2El('div', 'u2-card'); const h = u2El('div', 'u2-card-h', title);
+    if (sub) h.appendChild(u2El('em', '', sub));
+    c.appendChild(h); const bd = u2El('div', 'u2-card-b'); c.appendChild(bd); return [c, bd];
+}
+function u2Row(box, k, v, cls) { const r = u2El('div', 'u2-kv'); r.appendChild(u2El('span', 'k', k)); const vv = u2El('span', 'v' + (cls ? ' ' + cls : ''), v); r.appendChild(vv); box.appendChild(r); return vv; }
+function u2Meter(box, label, value, max, cls) {
+    const m = u2El('div', 'u2-meter ' + cls); const row = u2El('div', 'u2-meter-row'); row.appendChild(u2El('span', '', label));
+    row.appendChild(u2El('b', '', max ? `${value} / ${max}` : value)); m.appendChild(row);
+    const bar = u2El('div', 'u2-bar'); const fill = u2El('i'); const pct = max ? value / max * 100 : Math.max(0, Math.min(100, Number(value) || 0));
+    fill.style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%'; bar.appendChild(fill); m.appendChild(bar); box.appendChild(m);
+}
+function u2RenderPanel() {
+    try {
+        if (typeof document === 'undefined' || !S) return;
+        const panel = u2Ensure(); if (!panel) return;
+        panel.innerHTML = '';
+        // 1) 인물 기록
+        const physical = S.phase + 2 <= S.age ? `실제 ${S.age}세 · 체감 ${S.phase}세` : `${S.age}세`;
+        const [pc, pb] = u2Card('인물 기록', physical);
+        const head = u2El('div', 'u2-person');
+        head.appendChild(u2El('div', 'u2-name', playerName || '이름 없음'));
+        head.appendChild(u2El('div', 'u2-sub', `${GameCore.Lineage.raceLabel(S)} · ${S.origin && S.origin.label ? S.origin.label : regionName(S.origin && S.origin.id)} 출신`));
+        pb.appendChild(head);
+        u2Row(pb, '직업', `${JOB_LABELS[S.job] || S.job}${(S.aspiration && S.aspiration.kind === 'adventurer' && !hasFalna()) ? '(모험자 지망 · 팔나 전)' : ''}`);
+        u2Row(pb, '소속', S.familia ? S.familia.label : '없음', S.familia ? 'u2-tag' : '');
+        if (S.employer) u2Row(pb, '고용처', S.employer.label);
+        u2Row(pb, '사는 곳', regionName(S.residence && S.residence.regionId));
+        if (S.temperament && TEMPERAMENTS[S.temperament.id]) u2Row(pb, '기질', TEMPERAMENTS[S.temperament.id]);
+        u2Row(pb, '재능', typeof ptTalentKnown === 'function' && ptTalentKnown() ? (S.talent.id === 'none' ? '무재능' : S.talent.label) : '아직 드러나지 않았다');
+        panel.appendChild(pc);
+        // 2) 스테이터스 시트(팔나) — 팔나 전에는 빈 시트
+        const sheet = u2El('div', 'u2-sheet' + (hasFalna() ? '' : ' empty'));
+        if (hasFalna()) {
+            const hd = u2El('div', 'u2-sheet-h');
+            const l = u2El('div'); l.appendChild(u2El('div', 'u2-sheet-t', '스테이터스')); l.appendChild(u2El('div', 'u2-lv', levelLabel())); hd.appendChild(l);
+            hd.appendChild(u2El('div', 'u2-sheet-f', S.familia ? S.familia.label : '')); sheet.appendChild(hd);
+            const tb = u2El('div', 'u2-abil');
+            for (const [k, n] of ABIL) {
+                const v = Number(S.abil && S.abil[k]) || 0, row = u2El('div', 'u2-abil-row');
+                row.appendChild(u2El('span', 'n', n)); row.appendChild(u2El('span', 'r', rankOf(v))); row.appendChild(u2El('span', 'v', v));
+                const bar = u2El('span', 'u2-abil-bar'); const fill = u2El('i'); fill.style.width = Math.max(0, Math.min(100, v / 10)).toFixed(1) + '%'; bar.appendChild(fill); row.appendChild(bar);   // 0~999 를 막대로(1000 이상은 가득)
+                tb.appendChild(row);
+            }
+            sheet.appendChild(tb);
+            const da = (Array.isArray(S.devAbilities) ? S.devAbilities : []).filter(r => r && r.id).map(r => `${devAbilityName(r.id)} ${r.rank || ''}`.trim());
+            sheet.appendChild(u2El('div', 'u2-sheet-foot', `발전 어빌리티: ${da.length ? da.join(' · ') : '없음'}`));
+        } else {
+            sheet.appendChild(u2El('div', 'u2-sheet-t', '스테이터스'));
+            sheet.appendChild(u2El('div', 'u2-empty-msg', (S.levelHistory || []).length ? `${levelLabel()} — 지금은 은혜가 봉인되어 있다.` : '아직 등에 은혜가 새겨지지 않았다.'));
+        }
+        panel.appendChild(sheet);
+        // 3) 상태 막대
+        const [mc, mb] = u2Card('상태');
+        const cap = GameCore.Items && typeof GameCore.Items.hpCap === 'function' ? GameCore.Items.hpCap(S) : 100;
+        u2Meter(mb, '체력', Math.round(S.hp), cap, 'hp');
+        u2Meter(mb, '인연', S.bond, 0, 'bond');
+        const vr = u2El('div', 'u2-valis'); vr.appendChild(u2El('span', '', '가진 돈')); vr.appendChild(u2El('b', '', `${S.valis} 발리스`)); mb.appendChild(vr);
+        panel.appendChild(mc);
+        // 4) 가족 · 관계
+        const living = (S.relations || []).filter(r => r && r.alive !== false), gone = (S.relations || []).filter(r => r && r.alive === false).length;
+        const [fc, fb] = u2Card('가족 · 관계', gone ? `떠난 이 ${gone}` : '');
+        const lines = bondListLines({ relations: living }).slice(0, 8);
+        if (lines.length) lines.forEach(t => fb.appendChild(u2El('div', 'u2-rel', t))); else fb.appendChild(u2El('div', 'u2-none', '곁에 있는 사람이 없다.'));
+        if (living.length > 8) fb.appendChild(u2El('div', 'u2-none', `외 ${living.length - 8}명`));
+        panel.appendChild(fc);
+        // 5) 소지품(#inventory 글을 나눔)
+        const [ic, ib] = u2Card('소지품');
+        const inv = (document.getElementById('inventory') || {}).textContent || '';
+        const items = inv.replace(/^소지품:\s*/, '').split(', ').filter(x => x && x !== '없음');
+        if (items.length) items.forEach(t => ib.appendChild(u2El('span', 'u2-chip', t))); else ib.appendChild(u2El('span', 'u2-none', '없음'));
+        panel.appendChild(ic);
     } catch (_) {}
 }
