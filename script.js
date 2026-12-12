@@ -3659,7 +3659,8 @@ function falnaI0CarryToHidden() {
 }
 // ── PT-1 의견 · 오류 보내기(루카 결정 카드 2026-12-11 "구글 설문지(비공개 응답)"). 표시 전용 — S 쓰기 0 · 난수 0. ──
 //   설문지 주소(url)와 칸 번호(entry.숫자)는 루카가 만든 설문지의 '미리 채워진 링크'에서 옮긴다. 비어 있으면 끝 화면에 아무것도 그리지 않는다.
-//   보내는 정보: 시드 · 생애 요약(종족 · 출신 · 소속 · 직업 · 최고 레벨 · 나이 · 사인) · 화면 설정 · 브라우저 종류. 플레이어 이름 · 성찰 글은 넣지 않는다(개인정보 최소화).
+//   보내는 정보: 시드 · 생애 요약(종족 · 출신 · 소속 · 직업 · 최고 레벨 · 나이 · 사인) · 화면 설정 · 브라우저 종류 이름 하나(Chrome/Edge/Firefox/Safari/기타 — 판 번호 · 운영체제 · 기기는 넣지 않음).
+//   플레이어 이름 · 성찰 글은 넣지 않는다(개인정보 최소화). 이메일 수집 여부는 설문지 자체 설정이므로 화면 안내는 게임이 넣는 정보 범위로만 말한다(ChatGPT 1차 2026-12-12).
 const PT_FEEDBACK = { url: '', entryOpinion: '', entryInfo: '' };
 function ptFeedbackInfo(s) {
     try {
@@ -3668,8 +3669,18 @@ function ptFeedbackInfo(s) {
             `생애: ${s.origin ? s.origin.label : ''} 출신 ${GameCore.Lineage.raceLabel(s)} · 소속 ${s.familia ? s.familia.label : '없음'} · 직업 ${JOB_LABELS[s.job] || s.job} · 최고 Lv.${lv} · 향년 ${s.age}세`,
             `사인: ${s.cause || ''}`,
             `설정: 자동 결정 ${$('auto') && $('auto').checked ? '켬' : '끔'} · 시간 흐름 ${ptTimeFlow() ? '켬' : '끔'} · 속도 ${autoSpeed()}`,
-            `브라우저: ${typeof navigator !== 'undefined' ? String(navigator.userAgent).slice(0, 160) : ''}`].join('\n');
+            `브라우저: ${ptBrowserFamily()}`].join('\n');
     } catch (_) { return ''; }
+}
+function ptBrowserFamily() {   // 브라우저 종류 이름만(판 번호 · 운영체제 · 기기 정보 제외)
+    try {
+        const ua = typeof navigator !== 'undefined' ? String(navigator.userAgent || '') : '';
+        if (/Edg\//.test(ua)) return 'Edge';
+        if (/Firefox\//.test(ua)) return 'Firefox';
+        if (/Chrome\/|Chromium\//.test(ua)) return 'Chrome';
+        if (/Safari\//.test(ua)) return 'Safari';
+        return '기타';
+    } catch (_) { return '기타'; }
 }
 function ptFeedbackUrl(info) {
     if (!PT_FEEDBACK.url || !/^https:\/\/docs\.google\.com\/forms\//.test(PT_FEEDBACK.url)) return null;
@@ -3683,7 +3694,7 @@ function renderPtFeedback(s) {
         const info = ptFeedbackInfo(s), url = ptFeedbackUrl(info);
         if (!url) return;
         const head = document.createElement('div'); head.className = 'b1b-head'; head.textContent = '의견 · 오류 보내기'; box.appendChild(head);
-        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지). 이번 생애의 시드와 요약이 미리 채워지며, 이름 · 이메일은 받지 않습니다.'; box.appendChild(note);
+        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지). 게임은 이번 생애의 시드 · 요약 · 화면 설정 · 브라우저 종류만 미리 채우며, 플레이어 이름과 성찰 글은 넣지 않습니다.'; box.appendChild(note);
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pt-feedback-open'; btn.textContent = '의견 · 오류 남기기'; box.appendChild(btn);
         const frameUrl = url + (url.includes('?') ? '&' : '?') + 'embedded=true';
         btn.addEventListener('click', () => {   // 사이트 안 설문(iframe). 누를 때만 불러온다(끝 화면마다 구글에 접속하지 않음)

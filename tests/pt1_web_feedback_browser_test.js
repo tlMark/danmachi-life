@@ -151,7 +151,7 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
     PT_FEEDBACK.url = 'https://docs.google.com/forms/d/e/TEST/viewform'; PT_FEEDBACK.entryInfo = 'entry.222';
     renderPtFeedback(S);
     const box = document.getElementById('pt-feedback'), btn = box.querySelector('button.pt-feedback-open'), a = box.querySelector('a.pt-feedback-link');
-    out.btn = !!btn; out.frameBefore = box.querySelectorAll('iframe').length; out.href = a && a.href; out.target = a && a.target;
+    out.note = (box.querySelector('.b1b-note') || {}).textContent || ''; out.btn = !!btn; out.frameBefore = box.querySelectorAll('iframe').length; out.href = a && a.href; out.target = a && a.target;
     btn.click(); const f = box.querySelector('iframe.pt-feedback-frame'); out.frameSrc = f && f.getAttribute('src'); out.frames = box.querySelectorAll('iframe').length;
     btn.click(); out.framesAfterClose = box.querySelectorAll('iframe').length;
     out.info = decodeURIComponent((out.href.split('entry.222=')[1] || ''));
@@ -160,8 +160,8 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
     return out;
   });
   check('PT1-21 [합성 주입] 설문지 주소 없음 → 아무것도 그리지 않음 · 구글 설문지 주소가 아니면 거부', fb.emptyHtml === '' && fb.badHtml === '', fb);
-  check('PT1-22 [합성 주입] 단추를 누를 때만 사이트 안 설문(iframe, embedded=true) · 다시 누르면 닫힘 · 새 창 링크', fb.btn && fb.frameBefore === 0 && fb.frames === 1 && /embedded=true/.test(fb.frameSrc) && /usp=pp_url&entry\.222=/.test(fb.frameSrc) && fb.framesAfterClose === 0 && fb.target === '_blank', fb);
-  check('PT1-23 [합성 주입] 미리 채운 정보: 시드 · 생애 요약 포함, 플레이어 이름 미포함', fb.info.startsWith('시드: ') && fb.info.includes('생애: ') && !fb.info.includes('비밀이름'), fb.info);
+  check('PT1-22 [합성 주입] 단추를 누를 때만 사이트 안 설문(iframe, embedded=true) · 다시 누르면 닫힘 · 새 창 링크 · 안내는 게임이 넣는 정보 범위만(이메일 언급 없음)', !fb.note.includes('이메일') && fb.note.includes('넣지 않습니다') && fb.btn && fb.frameBefore === 0 && fb.frames === 1 && /embedded=true/.test(fb.frameSrc) && /usp=pp_url&entry\.222=/.test(fb.frameSrc) && fb.framesAfterClose === 0 && fb.target === '_blank', fb);
+  check('PT1-23 [합성 주입] 미리 채운 정보: 시드 · 생애 요약 포함, 플레이어 이름 미포함 · 브라우저는 종류 이름만(판 번호 · 운영체제 · 기기 문자열 없음)', fb.info.startsWith('시드: ') && fb.info.includes('생애: ') && !fb.info.includes('비밀이름') && /\n브라우저: (Chrome|Edge|Firefox|Safari|기타)$/.test(fb.info) && !/Mozilla|Windows|Macintosh|Mac OS|Linux|X11|Android|iPhone|HeadlessChrome\/\d/.test(fb.info), fb.info);
   await page.context().close();
   check('PT1-18 페이지 오류 · console.error 0', errors.length === 0, errors);
   await browser.close();
