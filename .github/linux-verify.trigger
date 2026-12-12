@@ -51,3 +51,4 @@ w3b4-r3 2026-12-11T11:15:41Z
 w3b4 activation baseline b148962 2026-12-11T15:09:16Z
 w3b4 activation rerun with failure diagnostics 2026-12-11T20:11:06Z
 w3b4 activation: test_runner vm timeout 30min 2026-12-11T23:27:22Z
+qa1 rerun feat_p5 FD-6i 2026-12-12T05:03:45Z
