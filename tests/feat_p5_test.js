@@ -355,6 +355,18 @@ test('DF 적용 경로: 바뀐 선택지 선택 시 feat 증가 0·그 밖의 �
   }
 });
 
+// ── 2026-12-11 ChatGPT 활성화 재검수 A2: FD-6h 가 본 새 갈래 w3_guild_quest[1] 을 실제 choose · apply 경로로 확인(합성 상태 · 판정 확률만 합성 고정 0/1, 데이터 · apply 는 실제) ──
+// FD-6h 는 실제 데이터(EVENTS 표) 정적 대조이고, 이 시험은 합성 상태 주입이다. 위업 구조 · 레벨업 공식은 건드리지 않는다(feat 키를 기존 apply 가 처리하는지만 본다).
+test('FD-6i 새 갈래 w3_guild_quest[1] 실제 적용 경로(합성 상태 · 판정 고정)', () => {
+  for (const [p, want] of [[1, { feat: 1, valis: 900, hp: 0 }], [0, { feat: 0, valis: 400, hp: -15 }]]) {
+    const T = makeCtx(); const s = life(T, 'active', { age: 30, job: 'adventurer' }); s.feat = 3; s.valis = 1000; s.hp = 90;
+    const b = { feat: s.feat, valis: s.valis, hp: s.hp };
+    T.G(`(function () { const gp = getChoiceProbability; getChoiceProbability = function () { return ${p}; }; try { S.currentEventId = 'w3_guild_quest'; choose(EVENTS.find(e => e.id === 'w3_guild_quest').choices[1]); } finally { getChoiceProbability = gp; } })()`);
+    const ok = s.feat === b.feat + want.feat && s.valis === b.valis + want.valis && s.hp === b.hp + want.hp;
+    check(`FD-6i w3_guild_quest[1] 판정 ${p ? '성공' : '실패'}(합성 고정): feat ${b.feat}→${s.feat} · valis ${b.valis}→${s.valis} · hp ${b.hp}→${s.hp}`, ok, { before: b, after: { feat: s.feat, valis: s.valis, hp: s.hp } });
+  }
+});
+
 R.finish('feat_p5_test');
 console.log(blocked.join('\n'));
 console.log(`BLOCKED: ${blocked.length} (통과로 세지 않음)`);

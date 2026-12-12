@@ -225,3 +225,80 @@ ChatGPT W3/B4 r3 1차 통과 · B2M(A2) 1차 통과 뒤 W3 3개 · B4 3개 · B2
 - 활성화 · 기준선 갱신: 루카 결정 카드 2026-12-11 "둘 다 켜고 기준선 한 번 갱신" 범위. main 병합은 하지 않았다(따로 승인 필요).
 - 공개 사항 3건: (1) 마석 환전 조건 수정(결과 불변) (2) feat_p5 FD-6h 위업 부여 분기 2건 추가(위업 구조 불변) (3) test_runner.js 실행 제한 30분(시험 실행기, 결과 불변).
 - 독립 검수: ChatGPT 최종 미검수(이 보고로 요청) · Codex 미요청.
+
+## 10. ChatGPT 활성화 재검수 1차(2026-12-12, 수정 후 재검수) 반영
+
+### 10.1 A1 Chromium 44단계 로그
+- 원인: act/browser/SUMMARY 는 1차 실행 기록이라 55~58(b2_act · b2f_act, file · inline) 이 exit=1 로 남았다. 기대값 92→105 수정 뒤 그 4단계만 다시 돌린 결과는 *.r2.log 에만 있었다.
+- 대조: 55~58 의 .r2.log 끝 줄 = RESULT: PASS 6/6 · 6/6 · 10/10 · 10/10. 원래 SUMMARY 는 지우지 않고 옆에 act/browser/SUMMARY_FINAL.txt(최종 결과 반영, 재실행 명령 포함)를 만들었다.
+- **전체 재실행(2026-12-12, HEAD 855f4b6, 로컬 node v22.23.5 · Chromium 158.0.8127.88)**: p1_verify run 20~68 의 명령 그대로(act/qa1/browser/COMMANDS.txt) 44단계 → **44개 exit 0**(file 22 · inline 22). SUMMARY 에 단계마다 종료 코드 · 걸린 시간 · RESULT 줄을 적었다(act/qa1/browser/SUMMARY). 20/21 browser_test 는 RESULT 대신 'SUMMARY: 19/19 passed' 를 쓴다.
+
+### 10.2 A2 feat_p5_test
+- 막힌 항목은 없다. 'BLOCKED: 0 (통과로 세지 않음)' 은 막힌(BLOCKED) 항목 수가 0 이라는 마지막 줄이고, 결과 줄은 그 위 'RESULT: PASS 235/235' 다. 이전 요약표가 로그 끝줄만 옮겨 오해가 생겼다 → 요약 도구가 RESULT 줄과 BLOCKED 줄을 함께 적도록 바꿨다(act/qa1/units/SUMMARY).
+- FD-6h = **실제 데이터 정적 대조**(합성 아님): 디스크 기본(관문 켬) EVENTS 의 위업 지급 갈래 전체와 끈 사본(P3N1_OFF + W3B4_OFF) 을 비교. 추가 = ares_mobilization[0].ok{falna}=1 · w3_guild_quest[1].ok=1 둘뿐, 제거 0 → PASS. FD-6a~6g(승인 표 17갈래 · 제거 7갈래 · 보류 항목)도 그대로 PASS.
+- **새 시험 FD-6i = 합성 상태 주입**: 팔나 활동 모험자 30세(합성), 판정 확률만 1 · 0 으로 고정(합성), 데이터 · choose · apply 는 실제. 성공: feat 3→4 · valis +900 · hp 그대로. 실패: feat 3→3 · valis +400 · hp −15 → 2/2 PASS. 위업 구조 · 레벨업 공식 · 게임 코드는 바꾸지 않았다(시험 파일만).
+- 결과: feat_p5_test **RESULT: PASS 237/237 · BLOCKED 0**(act/qa1/feat_p5_test_single.log, 전체 재실행에도 같음).
+- 미측정: 실제 생애에서 w3_guild_quest[1] 성공 갈래가 몇 번 나왔는지는 48k 기록(사건 id 만 기록)에 없어 세지 않았다. 사건 자체가 나온 생애는 2,539(CI measure w3b4).
+
+### 10.3 단위 · 변이 전체 재실행(2026-12-12, 로컬, act/qa1/units/)
+- 89개 중 88개 exit 0, n2_link_test 65/67(기존 실패, 활성화 전과 같음 — 전체 통과 아님).
+
+### 10.4 A3 48k · 결과 비교표(48k 구성: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia × 3000생애 = 16구성 48,000생애)
+
+**표 1. a29b041 기준선 대비 새 활성화 구성의 의도적 차이**
+| 비교 | 기준 | 대상 | 결과 | 종료 코드 |
+|---|---|---|---|---|
+| tr 2시드(3000생애씩) | logs/baseline_main_a29b041/tr_*.log (sha b8b6bf05… · c6e63bfd…) | baseline_main_b148962/tr_*.log (f51d5f3f… · 00c1acb1…) | 둘 다 다름(의도적) | 모두 exit=0 · allInvariantsPassed true |
+| digest10(10구성 × 3000) | a29b041 digest10.json | b148962 digest10.json | 0/10 같음(의도적) | 10구성 exit 0 · inv true · exc 0 (act/base/w_d10_vs_a29.txt) |
+| 48k 16구성 lifeDigest | a29b041 48k_SHA256SUMS | b148962 48k_SHA256SUMS | 16/16 다름(의도적, 아래) | 16구성 exit 0 (act/base/48k_run.out) |
+| 48k 지표(CI 48897978058 measure b2h: A = 깨끗한 사본 fb4ddd2, B = a29b041 구성) | B | A | 상인 1,456→2,365 · hp 사망 2,908→2,603 · event 1,138→1,104 · 자연사 43,954→44,293 | 예외 0 · 불변식 16/16 양쪽 |
+
+| 구성 | a29b041 | b148962 | 판정 |
+|---|---|---|---|
+| | calendar/20261104 | 2712846419 | 2331583944 | 다름 |
+| | calendar/314159 | 3931256175 | 4240428285 | 다름 |
+| | calendar/777 | 2911916528 | 725982956 | 다름 |
+| | calendar/8675309 | 3756689402 | 2193081593 | 다름 |
+| | newborn_parent_familia/20261104 | 368298879 | 2704564301 | 다름 |
+| | newborn_parent_familia/314159 | 1601319746 | 831172244 | 다름 |
+| | newborn_parent_familia/777 | 2214467363 | 1392876096 | 다름 |
+| | newborn_parent_familia/8675309 | 2580088836 | 2006943915 | 다름 |
+| | off/20261104 | 3939837497 | 2243069991 | 다름 |
+| | off/314159 | 518553874 | 4062669752 | 다름 |
+| | off/777 | 3454765939 | 1858685661 | 다름 |
+| | off/8675309 | 3504261695 | 4013036534 | 다름 |
+| | physical/20261104 | 4080521218 | 1255162013 | 다름 |
+| | physical/314159 | 1385931274 | 4015462987 | 다름 |
+| | physical/777 | 4031452768 | 1372824342 | 다름 |
+| | physical/8675309 | 1537959284 | 3915409057 | 다름 |
+
+**표 2. b148962 기준선 = 활성화 디스크 구성**
+| 비교 | 기준 | 대상(checkout) | 결과 | 종료 코드 |
+|---|---|---|---|---|
+| CI run48k(48897978058) | b148962 48k_SHA256SUMS(32파일) | git archive fb4ddd2 깨끗한 사본 48k | 32/32 해시 같음 | 16구성 exit 0 |
+| CI measure w3b4(같은 run) | 깨끗한 사본 48k(A) | long-run-extra w3b4 변형(B = 디스크 구성 그대로) | lifeDigest 16/16 같음 · 순번 동일 3000/3000 | 예외 0 · 불변식 16/16 |
+| CI p1verify(같은 run) 05l · 06l | b148962 tr · digest10 | p1_verify 실행 | 통과(바이트 동일 · digest10 10/10) | 작업 success |
+| Windows 48897981370 | b148962 tr | fb4ddd2 crlf false · true | tr 2시드 바이트 동일 | 71단계 × 2 exit 0 |
+
+**표 3. 관문 7개 OFF 사본 = a29b041**
+| 비교 | 기준 | 대상 | 결과 | 종료 코드 |
+|---|---|---|---|---|
+| tr 2시드(로컬) | a29b041 tr(b8b6bf05… · c6e63bfd…) | b148962 사본에서 W3 3 · B4 3 · B2M 1 = false | 바이트 동일(해시 같음, act/qa1/off_copy/tr_sha.txt) | exit=0 |
+| 48k 16구성(CI 48897978058 measure b2h B 열) | a29b041 48k lifeDigest | long-run-extra b2h 변형(fc5ae5c 구성 + B2H 켬 · W3/B4/B2M 끔 = a29b041 구성) | 16/16 같음 | 예외 0 · 불변식 16/16 |
+
+**표 4. r3 CI w3b4 변형 B 열 = 새 기준선**
+| 비교 | 기준 | 대상 | 결과 |
+|---|---|---|---|
+| 48k 16구성 lifeDigest | r3 CI 48771420227(checkout 8dce5aa) measure (w3b4) B 열 = a29b041 구성 + 7개 켬(마석 환전 고치기 전) | b148962 48k lifeDigest | 16/16 같음(act/base/w_r3B_vs_new.txt · r3B_digests.txt). r3 측 종료 코드: measure 작업 success, 불변식 16/16 · 예외 0 |
+
+**표 5. w3_magic_stone 조건 수정 전후 결과 불변**
+| 비교 | 기준 | 대상 | 결과 | 종료 코드 |
+|---|---|---|---|---|
+| 48k 16구성 | 수정 전 = 표 4 r3 B 열 | 수정 후 = b148962 | 16/16 같음 | 위와 같음 |
+| tr 2시드(로컬, 2026-12-12) | b148962 tr(f51d5f3f… · 00c1acb1…) | HEAD 사본에서 마석 환전만 수정 전 조건으로 되돌림(act/qa1/magic_stone/revert.diff, 1줄) | 바이트 동일(tr_cmp.txt) | exit=0 |
+| digest10(로컬) | b148962 digest10 | 같은 되돌린 사본 | STRICT PASS 10/10 같음(d10_vs_b148962.txt) | 10구성 exit 0 · inv true · exc 0 |
+| 이유 | dungeonReach(e) = reachO1()(현재 위치 오라리오) \|\| reachSecret(e)(비밀 경로 대상 사건 id). 마석 환전은 비밀 경로 대상이 아니므로 locationIn ['orario'] 와 후보 조건이 같다 | | | |
+
+### 10.5 유지 사항
+- W3 3 · B4 3 · B2M 1 켬 유지, B2 · B2F · B2H 등 기존 상태 유지, N2_GATES 등 다른 관문 변경 없음, 기준선 b148962 덮어쓰지 않음, main 병합 없음.
+- 이번 변경: tests/feat_p5_test.js(FD-6i 추가, 기존 시험 그대로) · 로그 · 보고서. 게임 코드(script.js · data.js · core) · test_runner.js 변경 없음.
