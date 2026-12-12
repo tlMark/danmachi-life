@@ -1,0 +1,1191 @@
+﻿2026-12-12T16:50:10.1225992Z Current runner version: '2.338.2'
+2026-12-12T16:50:10.1251314Z ##[group]Runner Image Provisioner
+2026-12-12T16:50:10.1252247Z Hosted Compute Agent
+2026-12-12T16:50:10.1252862Z Version: 20261111.635
+2026-12-12T16:50:10.1253689Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-12T16:50:10.1254454Z Build Date: 2026-11-11T01:49:01Z
+2026-12-12T16:50:10.1255245Z Worker ID: {a11a3a70-b821-40a4-bb27-f349e3ae7c0b}
+2026-12-12T16:50:10.1256197Z Region: westus2
+2026-12-12T16:50:10.1256776Z Cloud: Azure
+2026-12-12T16:50:10.1257418Z ##[endgroup]
+2026-12-12T16:50:10.1258900Z ##[group]Operating System
+2026-12-12T16:50:10.1259647Z Ubuntu
+2026-12-12T16:50:10.1260261Z 24.04.5
+2026-12-12T16:50:10.1260805Z LTS
+2026-12-12T16:50:10.1261394Z ##[endgroup]
+2026-12-12T16:50:10.1262051Z ##[group]Runner Image
+2026-12-12T16:50:10.1262706Z Image: ubuntu-24.04
+2026-12-12T16:50:10.1263356Z Version: 20261129.29.1
+2026-12-12T16:50:10.1264662Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-12T16:50:10.1266397Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-12T16:50:10.1267427Z ##[endgroup]
+2026-12-12T16:50:10.1268689Z ##[group]GITHUB_TOKEN Permissions
+2026-12-12T16:50:10.1270677Z Contents: read
+2026-12-12T16:50:10.1271351Z Metadata: read
+2026-12-12T16:50:10.1271947Z Packages: read
+2026-12-12T16:50:10.1272619Z ##[endgroup]
+2026-12-12T16:50:10.1274668Z Secret source: Actions
+2026-12-12T16:50:10.1275763Z Cache mode: write
+2026-12-12T16:50:10.1276856Z Prepare workflow directory
+2026-12-12T16:50:10.1613760Z Prepare all required actions
+2026-12-12T16:50:10.1685170Z Getting action download info
+2026-12-12T16:50:10.6330495Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-12T16:50:10.7632430Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-12T16:50:10.8537530Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-12T16:50:11.0795329Z Complete job name: p1verify
+2026-12-12T16:50:11.1715490Z ##[group]Run actions/checkout@v4
+2026-12-12T16:50:11.1716677Z with:
+2026-12-12T16:50:11.1717161Z   fetch-depth: 0
+2026-12-12T16:50:11.1717687Z   repository: tlMark/danmachi-life
+2026-12-12T16:50:11.1721999Z   token: ***
+2026-12-12T16:50:11.1722491Z   ssh-strict: true
+2026-12-12T16:50:11.1722985Z   ssh-user: git
+2026-12-12T16:50:11.1723494Z   persist-credentials: true
+2026-12-12T16:50:11.1724049Z   clean: true
+2026-12-12T16:50:11.1724548Z   sparse-checkout-cone-mode: true
+2026-12-12T16:50:11.1725149Z   fetch-tags: false
+2026-12-12T16:50:11.1725663Z   show-progress: true
+2026-12-12T16:50:11.1726306Z   lfs: false
+2026-12-12T16:50:11.1726776Z   submodules: false
+2026-12-12T16:50:11.1727276Z   set-safe-directory: true
+2026-12-12T16:50:11.1727846Z   allow-unsafe-pr-checkout: false
+2026-12-12T16:50:11.1728697Z ##[endgroup]
+2026-12-12T16:50:11.4361860Z Syncing repository: tlMark/danmachi-life
+2026-12-12T16:50:11.4365523Z ##[group]Getting Git version info
+2026-12-12T16:50:11.4367909Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-12T16:50:11.4370899Z [command]/usr/bin/git version
+2026-12-12T16:50:11.4450349Z git version 2.56.1
+2026-12-12T16:50:11.4474362Z ##[endgroup]
+2026-12-12T16:50:11.4490483Z Temporarily overriding HOME='/home/runner/work/_temp/e3e9b9a1-5990-433c-9234-c839f6b8aaf0' before making global git config changes
+2026-12-12T16:50:11.4495308Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T16:50:11.4499849Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-12T16:50:11.4554449Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-12T16:50:11.4560690Z ##[group]Initializing the repository
+2026-12-12T16:50:11.4565143Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-12T16:50:11.4693095Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-12T16:50:11.4697336Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-12T16:50:11.4701063Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-12T16:50:11.4703864Z hint: call:
+2026-12-12T16:50:11.4715321Z hint:
+2026-12-12T16:50:11.4717402Z hint: 	git config --global init.defaultBranch <name>
+2026-12-12T16:50:11.4719608Z hint:
+2026-12-12T16:50:11.4721325Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-12T16:50:11.4724158Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-12T16:50:11.4727130Z hint:
+2026-12-12T16:50:11.4728523Z hint: 	git branch -m <name>
+2026-12-12T16:50:11.4730121Z hint:
+2026-12-12T16:50:11.4732348Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-12T16:50:11.4736878Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-12T16:50:11.4743373Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-12T16:50:11.4778306Z ##[endgroup]
+2026-12-12T16:50:11.4781268Z ##[group]Disabling automatic garbage collection
+2026-12-12T16:50:11.4784253Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-12T16:50:11.4831747Z ##[endgroup]
+2026-12-12T16:50:11.4834958Z ##[group]Setting up auth
+2026-12-12T16:50:11.4845500Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T16:50:11.4881609Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T16:50:11.5285083Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T16:50:11.5338644Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T16:50:11.5597352Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T16:50:11.5646396Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T16:50:11.5894639Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-12T16:50:11.5946997Z ##[endgroup]
+2026-12-12T16:50:11.5948907Z ##[group]Fetching the repository
+2026-12-12T16:50:11.5963109Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-12T16:50:12.9616634Z From https://github.com/tlMark/danmachi-life
+2026-12-12T16:50:12.9620530Z  * [new branch]      claude/affectionate-allen-za239g -> origin/claude/affectionate-allen-za239g
+2026-12-12T16:50:12.9625174Z  * [new branch]      claude/project-thread-14jhlr -> origin/claude/project-thread-14jhlr
+2026-12-12T16:50:12.9629713Z  * [new branch]      claude/project-thread-2z4gxa -> origin/claude/project-thread-2z4gxa
+2026-12-12T16:50:12.9633877Z  * [new branch]      claude/project-thread-e8c4ey -> origin/claude/project-thread-e8c4ey
+2026-12-12T16:50:12.9657671Z  * [new branch]      claude/project-thread-fdccka -> origin/claude/project-thread-fdccka
+2026-12-12T16:50:12.9662014Z  * [new branch]      claude/project-thread-m6w6j8 -> origin/claude/project-thread-m6w6j8
+2026-12-12T16:50:12.9666481Z  * [new branch]      claude/project-thread-tpjne1 -> origin/claude/project-thread-tpjne1
+2026-12-12T16:50:12.9671051Z  * [new branch]      claude/project-thread-yi9cth -> origin/claude/project-thread-yi9cth
+2026-12-12T16:50:12.9674410Z  * [new branch]      main       -> origin/main
+2026-12-12T16:50:12.9680384Z [command]/usr/bin/git branch --list --remote origin/claude/project-thread-fdccka
+2026-12-12T16:50:12.9703617Z   origin/claude/project-thread-fdccka
+2026-12-12T16:50:12.9713016Z [command]/usr/bin/git rev-parse refs/remotes/origin/claude/project-thread-fdccka
+2026-12-12T16:50:12.9744933Z 92249418eeef891151b7fdfd35fc7181bb930620
+2026-12-12T16:50:12.9751288Z ##[endgroup]
+2026-12-12T16:50:12.9753087Z ##[group]Determining the checkout info
+2026-12-12T16:50:12.9755381Z ##[endgroup]
+2026-12-12T16:50:12.9757023Z [command]/usr/bin/git sparse-checkout disable
+2026-12-12T16:50:12.9815996Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-12T16:50:12.9857657Z ##[group]Checking out the ref
+2026-12-12T16:50:12.9861162Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-fdccka refs/remotes/origin/claude/project-thread-fdccka
+2026-12-12T16:50:13.7019387Z Switched to a new branch 'claude/project-thread-fdccka'
+2026-12-12T16:50:13.7024567Z branch 'claude/project-thread-fdccka' set up to track 'origin/claude/project-thread-fdccka'.
+2026-12-12T16:50:13.7078996Z ##[endgroup]
+2026-12-12T16:50:13.7134391Z [command]/usr/bin/git log -1 --format=%H
+2026-12-12T16:50:13.7173112Z 92249418eeef891151b7fdfd35fc7181bb930620
+2026-12-12T16:50:13.7550351Z ##[group]Run actions/setup-node@v4
+2026-12-12T16:50:13.7550678Z with:
+2026-12-12T16:50:13.7550904Z   node-version: 22.23.4
+2026-12-12T16:50:13.7551137Z   always-auth: false
+2026-12-12T16:50:13.7551358Z   check-latest: false
+2026-12-12T16:50:13.7553783Z   token: ***
+2026-12-12T16:50:13.7553997Z ##[endgroup]
+2026-12-12T16:50:13.9005341Z Attempting to download 22.23.4...
+2026-12-12T16:50:13.9159419Z (node:2804) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T16:50:13.9160719Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T16:50:14.9971240Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-12T16:50:15.3782120Z Extracting ...
+2026-12-12T16:50:15.3922529Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/d74496bd-f28f-4cc8-9793-860a838b5943 -f /home/runner/work/_temp/e8fdef1a-ca13-4e6f-b057-7fa2820a437c
+2026-12-12T16:50:16.5943587Z Adding to the cache ...
+2026-12-12T16:50:18.3455985Z ##[group]Environment details
+2026-12-12T16:50:18.5815491Z node: v22.23.4
+2026-12-12T16:50:18.5816083Z npm: 10.9.9
+2026-12-12T16:50:18.5816399Z yarn: 1.22.22
+2026-12-12T16:50:18.5817012Z ##[endgroup]
+2026-12-12T16:50:18.6028294Z ##[group]Run npm install --no-save --no-package-lock playwright@1.63.0
+2026-12-12T16:50:18.6028907Z [36;1mnpm install --no-save --no-package-lock playwright@1.63.0[0m
+2026-12-12T16:50:18.6029346Z [36;1mnpx playwright install --with-deps chromium[0m
+2026-12-12T16:50:18.6079396Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:50:18.6079677Z ##[endgroup]
+2026-12-12T16:50:19.8639153Z 
+2026-12-12T16:50:19.8646329Z added 2 packages in 1s
+2026-12-12T16:50:20.6629065Z Installing dependencies...
+2026-12-12T16:50:20.6699467Z Switching to root user to install dependencies...
+2026-12-12T16:50:20.7867149Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-12T16:50:20.8009986Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-12T16:50:20.8191757Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-12T16:50:20.8210072Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-12T16:50:20.8252626Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-12T16:50:20.8288430Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-12T16:50:20.8799444Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-12T16:50:20.8959520Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [942 kB]
+2026-12-12T16:50:20.9067434Z Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [865 kB]
+2026-12-12T16:50:20.9962204Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1550 kB]
+2026-12-12T16:50:21.0066860Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [329 kB]
+2026-12-12T16:50:21.0087277Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1757 kB]
+2026-12-12T16:50:21.0161384Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [363 kB]
+2026-12-12T16:50:21.0202550Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2082 kB]
+2026-12-12T16:50:21.0337410Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [471 kB]
+2026-12-12T16:50:21.0346011Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+2026-12-12T16:50:21.0363536Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.9 kB]
+2026-12-12T16:50:21.0600910Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]
+2026-12-12T16:50:21.1141310Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1312 kB]
+2026-12-12T16:50:21.1650155Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [259 kB]
+2026-12-12T16:50:21.1677423Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1297 kB]
+2026-12-12T16:50:21.1758483Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [273 kB]
+2026-12-12T16:50:21.1786643Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+2026-12-12T16:50:21.1899029Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+2026-12-12T16:50:21.1946987Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-12T16:50:21.1981742Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-12T16:50:26.1997015Z Fetched 14.5 MB in 1s (10.3 MB/s)
+2026-12-12T16:50:27.8182310Z Reading package lists...
+2026-12-12T16:50:27.8511015Z Reading package lists...
+2026-12-12T16:50:28.1600999Z Building dependency tree...
+2026-12-12T16:50:28.1608222Z Reading state information...
+2026-12-12T16:50:28.3135609Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-12T16:50:28.3137089Z libatk-bridge2.0-0t64 set to manually installed.
+2026-12-12T16:50:28.3137661Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-12T16:50:28.3138132Z libatk1.0-0t64 set to manually installed.
+2026-12-12T16:50:28.3138634Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-12T16:50:28.3139118Z libatspi2.0-0t64 set to manually installed.
+2026-12-12T16:50:28.3139597Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-12-12T16:50:28.3140038Z libcairo2 set to manually installed.
+2026-12-12T16:50:28.3140526Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-12-12T16:50:28.3141045Z libdrm2 set to manually installed.
+2026-12-12T16:50:28.3141512Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-12-12T16:50:28.3141969Z libgbm1 set to manually installed.
+2026-12-12T16:50:28.3142764Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-12-12T16:50:28.3143533Z libglib2.0-0t64 set to manually installed.
+2026-12-12T16:50:28.3144279Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-12-12T16:50:28.3144959Z libnspr4 set to manually installed.
+2026-12-12T16:50:28.3145643Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-12-12T16:50:28.3146480Z libnss3 set to manually installed.
+2026-12-12T16:50:28.3146971Z libpango-1.0-0 is already the newest version (1.52.1+ds-1build1).
+2026-12-12T16:50:28.3147445Z libpango-1.0-0 set to manually installed.
+2026-12-12T16:50:28.3147910Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-12-12T16:50:28.3148676Z libx11-6 set to manually installed.
+2026-12-12T16:50:28.3149326Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-12-12T16:50:28.3149879Z libxcb1 set to manually installed.
+2026-12-12T16:50:28.3150478Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-12-12T16:50:28.3150954Z libxcomposite1 set to manually installed.
+2026-12-12T16:50:28.3151487Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-12-12T16:50:28.3151950Z libxdamage1 set to manually installed.
+2026-12-12T16:50:28.3152384Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-12-12T16:50:28.3152948Z libxext6 set to manually installed.
+2026-12-12T16:50:28.3153339Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-12-12T16:50:28.3153721Z libxfixes3 set to manually installed.
+2026-12-12T16:50:28.3154128Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-12-12T16:50:28.3154523Z libxkbcommon0 set to manually installed.
+2026-12-12T16:50:28.3154921Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-12-12T16:50:28.3155311Z libxrandr2 set to manually installed.
+2026-12-12T16:50:28.3155990Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-12-12T16:50:28.3156562Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-12-12T16:50:28.3157132Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-12-12T16:50:28.3157553Z libfontconfig1 set to manually installed.
+2026-12-12T16:50:28.3158087Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-12-12T16:50:28.3158514Z libfreetype6 set to manually installed.
+2026-12-12T16:50:28.3158927Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-12-12T16:50:28.3159342Z fonts-liberation set to manually installed.
+2026-12-12T16:50:28.3159744Z The following additional packages will be installed:
+2026-12-12T16:50:28.3160250Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-12T16:50:28.3160799Z   dbus-user-session libasound2-data xfonts-encodings xfonts-utils
+2026-12-12T16:50:28.3161183Z Suggested packages:
+2026-12-12T16:50:28.3161464Z   alsa-utils libasound2-plugins cups-common
+2026-12-12T16:50:28.3161781Z Recommended packages:
+2026-12-12T16:50:28.3162172Z   fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+2026-12-12T16:50:28.3428481Z The following NEW packages will be installed:
+2026-12-12T16:50:28.3429552Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-12-12T16:50:28.3437632Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-12-12T16:50:28.3438332Z   xfonts-utils
+2026-12-12T16:50:28.3441693Z The following packages will be upgraded:
+2026-12-12T16:50:28.3442447Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-12T16:50:28.3449421Z   dbus-user-session libasound2-data libasound2t64 libcups2t64 libdbus-1-3
+2026-12-12T16:50:28.3649752Z 10 upgraded, 9 newly installed, 0 to remove and 152 not upgraded.
+2026-12-12T16:50:28.3650268Z Need to get 22.3 MB of archives.
+2026-12-12T16:50:28.3650724Z After this operation, 79.6 MB of additional disk space will be used.
+2026-12-12T16:50:28.3651239Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-12T16:50:28.3851249Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-12-12T16:50:28.5074566Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-system-bus-common all 1.14.10-4ubuntu4.2 [82.4 kB]
+2026-12-12T16:50:28.5099805Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-session-bus-common all 1.14.10-4ubuntu4.2 [81.2 kB]
+2026-12-12T16:50:28.5146116Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-user-session amd64 1.14.10-4ubuntu4.2 [9968 B]
+2026-12-12T16:50:28.5166848Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-daemon amd64 1.14.10-4ubuntu4.2 [118 kB]
+2026-12-12T16:50:28.5228791Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-bin amd64 1.14.10-4ubuntu4.2 [39.3 kB]
+2026-12-12T16:50:28.5259191Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus amd64 1.14.10-4ubuntu4.2 [24.3 kB]
+2026-12-12T16:50:28.5283734Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libdbus-1-3 amd64 1.14.10-4ubuntu4.2 [211 kB]
+2026-12-12T16:50:28.5384691Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-12-12T16:50:28.6684465Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-12-12T16:50:28.6736479Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-12-12T16:50:28.7158192Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-12-12T16:50:28.8350389Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+2026-12-12T16:50:28.8450161Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+2026-12-12T16:50:28.8469457Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 libcups2t64 amd64 2.4.7-1.2ubuntu7.17 [275 kB]
+2026-12-12T16:50:28.8550219Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-12-12T16:50:28.8724725Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-12-12T16:50:28.8769763Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+2026-12-12T16:50:28.9292897Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+2026-12-12T16:50:29.2174676Z Fetched 22.3 MB in 1s (38.0 MB/s)
+2026-12-12T16:50:29.2414735Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-12-12T16:50:29.2684605Z (Reading database ... 
+2026-12-12T16:50:29.2684965Z (Reading database ... 5%
+2026-12-12T16:50:29.2685244Z (Reading database ... 10%
+2026-12-12T16:50:29.2685521Z (Reading database ... 15%
+2026-12-12T16:50:29.2686024Z (Reading database ... 20%
+2026-12-12T16:50:29.2686477Z (Reading database ... 25%
+2026-12-12T16:50:29.2686960Z (Reading database ... 30%
+2026-12-12T16:50:29.2687716Z (Reading database ... 35%
+2026-12-12T16:50:29.2688027Z (Reading database ... 40%
+2026-12-12T16:50:29.2688275Z (Reading database ... 45%
+2026-12-12T16:50:29.2688523Z (Reading database ... 50%
+2026-12-12T16:50:29.2729455Z (Reading database ... 55%
+2026-12-12T16:50:29.4089175Z (Reading database ... 60%
+2026-12-12T16:50:29.5635656Z (Reading database ... 65%
+2026-12-12T16:50:29.7210909Z (Reading database ... 70%
+2026-12-12T16:50:29.9124188Z (Reading database ... 75%
+2026-12-12T16:50:30.0736999Z (Reading database ... 80%
+2026-12-12T16:50:30.2591028Z (Reading database ... 85%
+2026-12-12T16:50:30.4264139Z (Reading database ... 90%
+2026-12-12T16:50:30.6274716Z (Reading database ... 95%
+2026-12-12T16:50:30.6275356Z (Reading database ... 100%
+2026-12-12T16:50:30.6276389Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-12T16:50:30.6319194Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+2026-12-12T16:50:30.6426961Z Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-12T16:50:30.8916393Z Preparing to unpack .../01-dbus-system-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-12T16:50:30.8936783Z Unpacking dbus-system-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-12T16:50:30.9376382Z Preparing to unpack .../02-dbus-session-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-12T16:50:30.9460205Z Unpacking dbus-session-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-12T16:50:30.9862710Z Preparing to unpack .../03-dbus-user-session_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-12T16:50:30.9882853Z Unpacking dbus-user-session (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-12T16:50:31.0295115Z Preparing to unpack .../04-dbus-daemon_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-12T16:50:31.0322515Z Unpacking dbus-daemon (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-12T16:50:31.0782511Z Preparing to unpack .../05-dbus-bin_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-12T16:50:31.0804233Z Unpacking dbus-bin (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-12T16:50:31.1253604Z Preparing to unpack .../06-dbus_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-12T16:50:31.1338202Z Unpacking dbus (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-12T16:50:31.1832480Z Preparing to unpack .../07-libdbus-1-3_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-12T16:50:31.1868121Z Unpacking libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-12T16:50:31.2118852Z Selecting previously unselected package fonts-freefont-ttf.
+2026-12-12T16:50:31.2261259Z Preparing to unpack .../08-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+2026-12-12T16:50:31.2269082Z Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-12T16:50:31.3109265Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-12-12T16:50:31.3246795Z Preparing to unpack .../09-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+2026-12-12T16:50:31.3255156Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-12T16:50:31.3485490Z Selecting previously unselected package fonts-unifont.
+2026-12-12T16:50:31.3623364Z Preparing to unpack .../10-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+2026-12-12T16:50:31.3631603Z Unpacking fonts-unifont (1:15.1.01-1build1) ...
+2026-12-12T16:50:31.4757076Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-12-12T16:50:31.4894835Z Preparing to unpack .../11-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+2026-12-12T16:50:31.5006298Z Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-12T16:50:31.9972409Z Preparing to unpack .../12-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+2026-12-12T16:50:32.0003109Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-12T16:50:32.0448392Z Preparing to unpack .../13-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+2026-12-12T16:50:32.0472502Z Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-12T16:50:32.1064019Z Preparing to unpack .../14-libcups2t64_2.4.7-1.2ubuntu7.17_amd64.deb ...
+2026-12-12T16:50:32.1088371Z Unpacking libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) over (2.4.7-1.2ubuntu7.14) ...
+2026-12-12T16:50:32.1390922Z Selecting previously unselected package xfonts-encodings.
+2026-12-12T16:50:32.1528813Z Preparing to unpack .../15-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-12-12T16:50:32.1537758Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-12T16:50:32.1864654Z Selecting previously unselected package xfonts-utils.
+2026-12-12T16:50:32.2003303Z Preparing to unpack .../16-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-12-12T16:50:32.2011992Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-12-12T16:50:32.2363227Z Selecting previously unselected package xfonts-cyrillic.
+2026-12-12T16:50:32.2502876Z Preparing to unpack .../17-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+2026-12-12T16:50:32.2512267Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-12T16:50:32.2875584Z Selecting previously unselected package xfonts-scalable.
+2026-12-12T16:50:32.3012129Z Preparing to unpack .../18-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+2026-12-12T16:50:32.3020107Z Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-12T16:50:32.3522048Z Setting up fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-12T16:50:32.3644672Z Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-12T16:50:32.3663527Z Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+2026-12-12T16:50:32.3683407Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+2026-12-12T16:50:32.3703959Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-12T16:50:32.3724115Z Setting up libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) ...
+2026-12-12T16:50:32.3759039Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-12T16:50:32.3779806Z Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-12T16:50:32.3848011Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-12-12T16:50:32.3864748Z Setting up dbus-session-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-12T16:50:32.3884944Z Setting up dbus-system-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-12T16:50:32.4336731Z Setting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) ...
+2026-12-12T16:50:32.4357803Z Setting up dbus-bin (1.14.10-4ubuntu4.2) ...
+2026-12-12T16:50:32.4380323Z Setting up fonts-unifont (1:15.1.01-1build1) ...
+2026-12-12T16:50:32.4400145Z Setting up dbus-daemon (1.14.10-4ubuntu4.2) ...
+2026-12-12T16:50:32.4490887Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-12-12T16:50:32.4533765Z Setting up dbus-user-session (1.14.10-4ubuntu4.2) ...
+2026-12-12T16:50:32.4563772Z Setting up dbus (1.14.10-4ubuntu4.2) ...
+2026-12-12T16:50:32.4684870Z A reboot is required to replace the running dbus-daemon.
+2026-12-12T16:50:32.4685487Z Please reboot the system when convenient.
+2026-12-12T16:50:32.7436337Z Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-12T16:50:32.7746391Z Setting up xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-12T16:50:32.8033606Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-12T16:50:32.8341759Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-12T16:50:32.8365621Z Not building database; man-db/auto-update is not 'true'.
+2026-12-12T16:50:32.8380241Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-12-12T16:50:33.5078252Z 
+2026-12-12T16:50:33.5078944Z Running kernel seems to be up-to-date.
+2026-12-12T16:50:33.5079237Z 
+2026-12-12T16:50:33.5079377Z Restarting services...
+2026-12-12T16:50:33.5239530Z 
+2026-12-12T16:50:33.5240086Z Service restarts being deferred:
+2026-12-12T16:50:33.5242968Z  /etc/needrestart/restart.d/dbus.service
+2026-12-12T16:50:33.5243476Z  systemctl restart networkd-dispatcher.service
+2026-12-12T16:50:33.5243883Z 
+2026-12-12T16:50:33.5244056Z No containers need to be restarted.
+2026-12-12T16:50:33.5244249Z 
+2026-12-12T16:50:33.5256885Z No user sessions are running outdated binaries.
+2026-12-12T16:50:33.5257276Z 
+2026-12-12T16:50:33.5257710Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-12T16:50:34.6573423Z Downloading Chrome for Testing 153.0.8010.12 (playwright chromium v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/linux64/chrome-linux64.zip
+2026-12-12T16:50:35.0771870Z |                                                                                |   0% of 186.8 MiB
+2026-12-12T16:50:35.2439506Z |■■■■■■■■                                                                        |  10% of 186.8 MiB
+2026-12-12T16:50:35.3440777Z |■■■■■■■■■■■■■■■■                                                                |  20% of 186.8 MiB
+2026-12-12T16:50:35.4109841Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 186.8 MiB
+2026-12-12T16:50:35.4761619Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 186.8 MiB
+2026-12-12T16:50:35.5466616Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 186.8 MiB
+2026-12-12T16:50:35.6186804Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 186.8 MiB
+2026-12-12T16:50:35.6814339Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 186.8 MiB
+2026-12-12T16:50:35.7404955Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 186.8 MiB
+2026-12-12T16:50:35.8229752Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 186.8 MiB
+2026-12-12T16:50:35.8728842Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 186.8 MiB
+2026-12-12T16:50:38.5550585Z Chrome for Testing 153.0.8010.12 (playwright chromium v1243) downloaded to /home/runner/.cache/ms-playwright/chromium-1243
+2026-12-12T16:50:38.5554078Z Downloading FFmpeg (playwright ffmpeg v1011) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+2026-12-12T16:50:38.9680930Z |                                                                                |   0% of 2.3 MiB
+2026-12-12T16:50:38.9807127Z |■■■■■■■■                                                                        |  10% of 2.3 MiB
+2026-12-12T16:50:38.9878134Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+2026-12-12T16:50:38.9933784Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+2026-12-12T16:50:38.9951581Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+2026-12-12T16:50:38.9988605Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+2026-12-12T16:50:39.0013787Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+2026-12-12T16:50:39.0034377Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+2026-12-12T16:50:39.0051910Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+2026-12-12T16:50:39.0097137Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+2026-12-12T16:50:39.0116882Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+2026-12-12T16:50:39.0864658Z FFmpeg (playwright ffmpeg v1011) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+2026-12-12T16:50:39.0869905Z Downloading Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/linux64/chrome-headless-shell-linux64.zip
+2026-12-12T16:50:39.5267202Z |                                                                                |   0% of 114.3 MiB
+2026-12-12T16:50:39.6553489Z |■■■■■■■■                                                                        |  10% of 114.3 MiB
+2026-12-12T16:50:39.7583571Z |■■■■■■■■■■■■■■■■                                                                |  20% of 114.3 MiB
+2026-12-12T16:50:39.8524524Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 114.3 MiB
+2026-12-12T16:50:39.9205427Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 114.3 MiB
+2026-12-12T16:50:39.9776035Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 114.3 MiB
+2026-12-12T16:50:40.0587059Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 114.3 MiB
+2026-12-12T16:50:40.1745575Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 114.3 MiB
+2026-12-12T16:50:40.3118665Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 114.3 MiB
+2026-12-12T16:50:40.3889658Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 114.3 MiB
+2026-12-12T16:50:40.4664927Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.3 MiB
+2026-12-12T16:50:42.3080800Z Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1243
+2026-12-12T16:50:42.3363788Z ##[group]Run set +e
+2026-12-12T16:50:42.3364119Z [36;1mset +e[0m
+2026-12-12T16:50:42.3364357Z [36;1mmkdir -p wout[0m
+2026-12-12T16:50:42.3364867Z [36;1mecho "node $(node --version) · $(uname -a) · $(git rev-parse HEAD) · $(date -u +%FT%TZ)" | tee wout/env.txt[0m
+2026-12-12T16:50:42.3366159Z [36;1mbash tests/p1_verify.sh "$PWD/wout/p1" < /dev/null > wout/p1.out 2>&1; echo "p1_verify exit=$?" | tee -a wout/env.txt   # stdin 을 /dev/null 로 연다(러너의 닫힌 stdin 은 vr__platform_check 의 /dev/fd/0 확인에 걸린다)[0m
+2026-12-12T16:50:42.3367031Z [36;1mecho "===== p1.out 끝 80줄 ====="; tail -80 wout/p1.out[0m
+2026-12-12T16:50:42.3367572Z [36;1m# 2026-12-11 진단 추가(결과물은 이 세션에서 내려받을 수 없어 작업 로그에 남긴다): 실패 단계마다 로그 끝 12줄 · 오류 줄, rng 비교 node 로그의 오류 줄 · 종료 코드, 단계 로그 수정 시각[0m
+2026-12-12T16:50:42.3368963Z [36;1mif [ -f wout/p1/failed_steps.txt ]; then for st in $(cut -d' ' -f1 wout/p1/failed_steps.txt | grep -v '^bg:'); do f=wout/p1/logs/$st.log; [ -f "$f" ] || continue; echo "===== 실패 단계 $st ($(stat -c %y "$f")) 오류 줄 ====="; grep -E '오류|Error|timed out|FAIL|exit=' "$f" | cut -c1-300 | tail -8; echo "----- 끝 12줄 -----"; tail -12 "$f" | cut -c1-300; done; fi[0m
+2026-12-12T16:50:42.3370486Z [36;1mfor f in wout/p1/compare/*/node_*.stdout.log; do [ -f "$f" ] || continue; echo "===== $f ($(stat -c %y "$f")) ====="; grep -E '오류|Error|timed out|exit=' "$f" | cut -c1-300 | tail -4; done[0m
+2026-12-12T16:50:42.3371233Z [36;1mls -l --time-style=+%FT%T wout/p1/logs | head -80[0m
+2026-12-12T16:50:42.3371628Z [36;1mecho "end $(date -u +%FT%TZ)" | tee -a wout/env.txt[0m
+2026-12-12T16:50:42.3373459Z [36;1mBL=logs/baseline_main_b148962/verify_after_creation/failed_steps.txt   # 2026-12-11 W3 · B4 · B2M 활성화 기준선(루카 결정 카드 "둘 다 켜고 기준선 한 번 갱신"). 이전: logs/baseline_main_a29b041 · 2026-12-10 B2H 활성화 기준선(루카 승인). 이전: logs/baseline_main_fc5ae5c · 2026-12-09 B2F 가족 3개 활성화 기준선(루카 사전 승인). 이전: logs/baseline_main_f02ca56 · B2 4개 활성화 기준선(루카 결정 카드 2026-12-08). 이전: logs/baseline_main_875fb92 · W-2 행운 활성화 기준선(루카 승인 2026-12-07). 이전: logs/baseline_main_d938034 · W-1 활성화 기준선(루카 승인 2026-12-06). 그 전: logs/baseline_main_3a502b8 · C8 활성화 · G-04 기준선(사용자 결정 2026-12-05). 그 전: logs/baseline_main_36813b5 · 40a7c7a[0m
+2026-12-12T16:50:42.3375278Z [36;1mecho "===== failed_steps (이번) ====="; cat wout/p1/failed_steps.txt[0m
+2026-12-12T16:50:42.3375703Z [36;1mecho "===== 기준선 생성 때 실패 목록과의 차이(없으면 역사적 비교만 실패) ====="[0m
+2026-12-12T16:50:42.3376790Z [36;1mdiff <(sort "$BL") <(sort wout/p1/failed_steps.txt) | tee wout/failed_vs_baseline.diff; true[0m
+2026-12-12T16:50:42.3377434Z [36;1m# QA1 수정 2(2026-12-04): 실패 목록이 기준선 생성 때의 역사적 비교 목록과 다르거나 기록이 없으면 이 작업을 실패로 끝낸다(artifact 는 아래 if: always() 로 보존)[0m
+2026-12-12T16:50:42.3378031Z [36;1mif [ ! -f wout/p1/failed_steps.txt ]; then echo "판정: 실패 목록 없음(p1_verify 미완료)"; exit 1; fi[0m
+2026-12-12T16:50:42.3378605Z [36;1mif [ -s wout/failed_vs_baseline.diff ]; then echo "판정: 기준선 실패 목록과 다름"; exit 1; fi[0m
+2026-12-12T16:50:42.3379043Z [36;1mecho "판정: 기준선 실패 목록과 같음(역사적 비교만 실패)"[0m
+2026-12-12T16:50:42.3421032Z shell: /usr/bin/bash -e {0}
+2026-12-12T16:50:42.3421318Z ##[endgroup]
+2026-12-12T16:50:42.3595027Z node v22.23.4 · Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux · 92249418eeef891151b7fdfd35fc7181bb930620 · 2026-12-12T16:50:42Z
+2026-12-12T20:28:35.9679012Z p1_verify exit=1
+2026-12-12T20:28:35.9680840Z ===== p1.out 끝 80줄 =====
+2026-12-12T20:28:35.9689795Z FAILED_STEPS: 30 (등록 항목 178 개, 기록 실패 0 건)
+2026-12-12T20:28:35.9690337Z 05_f1_byte_compare exit=1
+2026-12-12T20:28:35.9690675Z 05a_a1_byte_compare exit=1
+2026-12-12T20:28:35.9690958Z 05b_p8n4c_byte_compare exit=1
+2026-12-12T20:28:35.9691237Z 05c_d6_byte_compare exit=1
+2026-12-12T20:28:35.9691505Z 05d_p3n1_byte_compare exit=1
+2026-12-12T20:28:35.9691768Z 05e_c8_byte_compare exit=1
+2026-12-12T20:28:35.9692021Z 05f_w1_byte_compare exit=1
+2026-12-12T20:28:35.9692288Z 05g_g1_byte_compare exit=1
+2026-12-12T20:28:35.9692537Z 05h_w2_byte_compare exit=1
+2026-12-12T20:28:35.9694456Z 05i_b2_byte_compare exit=1
+2026-12-12T20:28:35.9694971Z 05j_b2f_byte_compare exit=1
+2026-12-12T20:28:35.9695388Z 05k_b2h_byte_compare exit=1
+2026-12-12T20:28:35.9695976Z 05m_main_byte_compare exit=1
+2026-12-12T20:28:35.9696418Z 05n_n3b_byte_compare exit=1
+2026-12-12T20:28:35.9696849Z 05p_p5_byte_compare exit=1
+2026-12-12T20:28:35.9697251Z 06_digest10_strict exit=1
+2026-12-12T20:28:35.9697668Z 06a_digest10_strict_a1 exit=1
+2026-12-12T20:28:35.9698114Z 06b_digest10_strict_p8n4c exit=1
+2026-12-12T20:28:35.9698605Z 06c_digest10_strict_d6 exit=1
+2026-12-12T20:28:35.9699140Z 06d_digest10_strict_p3n1 exit=1
+2026-12-12T20:28:35.9699633Z 06e_digest10_strict_c8 exit=1
+2026-12-12T20:28:35.9700115Z 06f_digest10_strict_w1 exit=1
+2026-12-12T20:28:35.9700598Z 06g_digest10_strict_g1 exit=1
+2026-12-12T20:28:35.9701089Z 06h_digest10_strict_w2 exit=1
+2026-12-12T20:28:35.9701652Z 06i_digest10_strict_b2 exit=1
+2026-12-12T20:28:35.9702169Z 06j_digest10_strict_b2f exit=1
+2026-12-12T20:28:35.9702701Z 06k_digest10_strict_b2h exit=1
+2026-12-12T20:28:35.9703232Z 06m_digest10_strict_main exit=1
+2026-12-12T20:28:35.9703749Z 06n_digest10_strict_n3b exit=1
+2026-12-12T20:28:35.9704214Z 06p_digest10_strict_p5 exit=1
+2026-12-12T20:28:35.9728524Z ===== 실패 단계 05_f1_byte_compare (2026-12-12 19:07:27.868277766 +0000) 오류 줄 =====
+2026-12-12T20:28:35.9742152Z exit=1
+2026-12-12T20:28:35.9744389Z ----- 끝 12줄 -----
+2026-12-12T20:28:35.9756236Z seed 20261104
+2026-12-12T20:28:35.9757232Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:35.9758179Z   F1 기록    417a845e24bacd0e1e0fcbffdb5c497f2980a949820ac0d184892af2e4bccf3c  (저장소) logs/v178_f1/tr_20261104.log
+2026-12-12T20:28:35.9759177Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/v178_f1/tr_20261104.log differ: byte 181, line 8
+2026-12-12T20:28:35.9759789Z   cmp: 다름
+2026-12-12T20:28:35.9759986Z seed 777
+2026-12-12T20:28:35.9760543Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:35.9761401Z   F1 기록    79f97b44c7294cc80409ba5fa35a51bcd70d89ee58bdc939873c1ffc5ef3ef03  (저장소) logs/v178_f1/tr_777.log
+2026-12-12T20:28:35.9762321Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/v178_f1/tr_777.log differ: byte 173, line 8
+2026-12-12T20:28:35.9762891Z   cmp: 다름
+2026-12-12T20:28:35.9763076Z exit=1
+2026-12-12T20:28:35.9772927Z ===== 실패 단계 05a_a1_byte_compare (2026-12-12 19:07:28.170275452 +0000) 오류 줄 =====
+2026-12-12T20:28:35.9786983Z exit=1
+2026-12-12T20:28:35.9789137Z ----- 끝 12줄 -----
+2026-12-12T20:28:35.9800450Z seed 20261104
+2026-12-12T20:28:35.9801711Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:35.9802891Z   A1 기준   aeab533702c33f0b44aadf1e3693a68422e3e8c0f1324aacaea28bc15d188173  (저장소) logs/baseline_main_571ff95/tr_20261104.log
+2026-12-12T20:28:35.9804105Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_571ff95/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:35.9804781Z   cmp: 다름
+2026-12-12T20:28:35.9804998Z seed 777
+2026-12-12T20:28:35.9805578Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:35.9806857Z   A1 기준   275f85373c54d8a888d1a8ac6a37b69e5a195b40b2304472c92f9b5669f9b385  (저장소) logs/baseline_main_571ff95/tr_777.log
+2026-12-12T20:28:35.9807887Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_571ff95/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:35.9808512Z   cmp: 다름
+2026-12-12T20:28:35.9808702Z exit=1
+2026-12-12T20:28:35.9817111Z ===== 실패 단계 05b_p8n4c_byte_compare (2026-12-12 19:07:28.229275000 +0000) 오류 줄 =====
+2026-12-12T20:28:35.9834151Z exit=1
+2026-12-12T20:28:35.9839389Z ----- 끝 12줄 -----
+2026-12-12T20:28:35.9850386Z seed 20261104
+2026-12-12T20:28:35.9851694Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:35.9854111Z   P8N4C 기준 f9ef626b723a7d4ecea86dbe353eb2f7a18e7e7dfa25ed31ec22126379c2dcde  (저장소) logs/baseline_main_8f94cc0/tr_20261104.log
+2026-12-12T20:28:35.9855492Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_8f94cc0/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:35.9856564Z   cmp: 다름
+2026-12-12T20:28:35.9856803Z seed 777
+2026-12-12T20:28:35.9857356Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:35.9858313Z   P8N4C 기준 b3ff1652c01e632e9bd7b29b4c93ceff9b454c0ee60a6dccb857be99d7ddf9dd  (저장소) logs/baseline_main_8f94cc0/tr_777.log
+2026-12-12T20:28:35.9872994Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_8f94cc0/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:35.9874272Z   cmp: 다름
+2026-12-12T20:28:35.9874602Z exit=1
+2026-12-12T20:28:35.9886898Z ===== 실패 단계 05c_d6_byte_compare (2026-12-12 19:07:28.289274540 +0000) 오류 줄 =====
+2026-12-12T20:28:35.9888088Z exit=1
+2026-12-12T20:28:35.9888828Z ----- 끝 12줄 -----
+2026-12-12T20:28:35.9898147Z seed 20261104
+2026-12-12T20:28:35.9899184Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:35.9900208Z   D6 기준    f5ff2e244e51449ed2376cf6ce9743e5ae4bb95249c013f3fcc46f0d26b1fad7  (저장소) logs/baseline_main_40a7c7a/tr_20261104.log
+2026-12-12T20:28:35.9901722Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_40a7c7a/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:35.9902403Z   cmp: 다름
+2026-12-12T20:28:35.9902603Z seed 777
+2026-12-12T20:28:35.9903136Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:35.9904046Z   D6 기준    9b070b9dacd8066554f49bec63203ea12c597d9a0155fa5ad16daa30c7ca7f80  (저장소) logs/baseline_main_40a7c7a/tr_777.log
+2026-12-12T20:28:35.9905082Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_40a7c7a/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:35.9905704Z   cmp: 다름
+2026-12-12T20:28:35.9906372Z exit=1
+2026-12-12T20:28:35.9914576Z ===== 실패 단계 05d_p3n1_byte_compare (2026-12-12 19:07:28.348274088 +0000) 오류 줄 =====
+2026-12-12T20:28:35.9932510Z exit=1
+2026-12-12T20:28:35.9933857Z ----- 끝 12줄 -----
+2026-12-12T20:28:35.9945632Z seed 20261104
+2026-12-12T20:28:35.9946641Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:35.9948435Z   P3N1 기준  c38fd2b36afeab095bb50b4e5afaf4f37899c5ff3fc78d08deac8788a3c14af9  (저장소) logs/baseline_main_36813b5/tr_20261104.log
+2026-12-12T20:28:35.9950173Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_36813b5/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:35.9950881Z   cmp: 다름
+2026-12-12T20:28:35.9951092Z seed 777
+2026-12-12T20:28:35.9951641Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:35.9952553Z   P3N1 기준  5a12d1daa3cfcbd2e47f358d68f5711df79492e0ef18f233734d0ae6fd0b8944  (저장소) logs/baseline_main_36813b5/tr_777.log
+2026-12-12T20:28:35.9953581Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_36813b5/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:35.9954195Z   cmp: 다름
+2026-12-12T20:28:35.9954393Z exit=1
+2026-12-12T20:28:35.9962991Z ===== 실패 단계 05e_c8_byte_compare (2026-12-12 19:07:28.408273629 +0000) 오류 줄 =====
+2026-12-12T20:28:35.9979062Z exit=1
+2026-12-12T20:28:35.9981073Z ----- 끝 12줄 -----
+2026-12-12T20:28:35.9993955Z seed 20261104
+2026-12-12T20:28:35.9994803Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:35.9996853Z   C8 기준    e0e5b29830da2c2bf6165434a58d5ce92c544b6dbae19b95b18a16ee9f8eb2ef  (저장소) logs/baseline_main_3a502b8/tr_20261104.log
+2026-12-12T20:28:35.9998406Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_3a502b8/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:35.9999144Z   cmp: 다름
+2026-12-12T20:28:35.9999342Z seed 777
+2026-12-12T20:28:35.9999922Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0000824Z   C8 기준    b058c38567db179522b4274ea8ecf213106f405c16a9383548779daaaee19787  (저장소) logs/baseline_main_3a502b8/tr_777.log
+2026-12-12T20:28:36.0001844Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_3a502b8/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0002463Z   cmp: 다름
+2026-12-12T20:28:36.0002649Z exit=1
+2026-12-12T20:28:36.0011369Z ===== 실패 단계 05f_w1_byte_compare (2026-12-12 19:07:28.467273177 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0027372Z exit=1
+2026-12-12T20:28:36.0029213Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0041327Z seed 20261104
+2026-12-12T20:28:36.0042596Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0044751Z   W1 기준    e0e5b29830da2c2bf6165434a58d5ce92c544b6dbae19b95b18a16ee9f8eb2ef  (저장소) logs/baseline_main_d938034/tr_20261104.log
+2026-12-12T20:28:36.0046683Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_d938034/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0047412Z   cmp: 다름
+2026-12-12T20:28:36.0047840Z seed 777
+2026-12-12T20:28:36.0048390Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0049302Z   W1 기준    b058c38567db179522b4274ea8ecf213106f405c16a9383548779daaaee19787  (저장소) logs/baseline_main_d938034/tr_777.log
+2026-12-12T20:28:36.0050310Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_d938034/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0050932Z   cmp: 다름
+2026-12-12T20:28:36.0051127Z exit=1
+2026-12-12T20:28:36.0059566Z ===== 실패 단계 05g_g1_byte_compare (2026-12-12 19:07:28.051276364 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0076365Z exit=1
+2026-12-12T20:28:36.0079001Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0090918Z seed 20261104
+2026-12-12T20:28:36.0091963Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0092952Z   G1 기준    80b3853a2e7603e62bf7d017cd01764860a6a11753f0bdee39700226e1919e76  (저장소) logs/baseline_main_605fdf4/tr_20261104.log
+2026-12-12T20:28:36.0094223Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_605fdf4/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0094881Z   cmp: 다름
+2026-12-12T20:28:36.0095084Z seed 777
+2026-12-12T20:28:36.0095617Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0096787Z   G1 기준    de2307081badbcd8257688a69862b7ceb35b8ce453a04ba61b532c28b159a1a1  (저장소) logs/baseline_main_605fdf4/tr_777.log
+2026-12-12T20:28:36.0098006Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_605fdf4/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0098642Z   cmp: 다름
+2026-12-12T20:28:36.0098831Z exit=1
+2026-12-12T20:28:36.0108580Z ===== 실패 단계 05h_w2_byte_compare (2026-12-12 19:07:28.526272725 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0126292Z exit=1
+2026-12-12T20:28:36.0127799Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0139699Z seed 20261104
+2026-12-12T20:28:36.0140387Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0142247Z   W2 기준    e0e5b29830da2c2bf6165434a58d5ce92c544b6dbae19b95b18a16ee9f8eb2ef  (저장소) logs/baseline_main_875fb92/tr_20261104.log
+2026-12-12T20:28:36.0143834Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_875fb92/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0144517Z   cmp: 다름
+2026-12-12T20:28:36.0144711Z seed 777
+2026-12-12T20:28:36.0145259Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0146542Z   W2 기준    b058c38567db179522b4274ea8ecf213106f405c16a9383548779daaaee19787  (저장소) logs/baseline_main_875fb92/tr_777.log
+2026-12-12T20:28:36.0147557Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_875fb92/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0148202Z   cmp: 다름
+2026-12-12T20:28:36.0148406Z exit=1
+2026-12-12T20:28:36.0156954Z ===== 실패 단계 05i_b2_byte_compare (2026-12-12 19:07:28.585272273 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0172769Z exit=1
+2026-12-12T20:28:36.0174786Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0187690Z seed 20261104
+2026-12-12T20:28:36.0188371Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0190260Z   B2 기준    943adcbc50a3c0a0a22a6a68b82c8d3e216e6dcf6716f90f659eeb3e3d7b369c  (저장소) logs/baseline_main_f02ca56/tr_20261104.log
+2026-12-12T20:28:36.0191954Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_f02ca56/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0192670Z   cmp: 다름
+2026-12-12T20:28:36.0192875Z seed 777
+2026-12-12T20:28:36.0193406Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0194315Z   B2 기준    8333734d5ed5d3d3894fa199f5f48a7ebf29bef10d9ab09514a3f5aa9561930d  (저장소) logs/baseline_main_f02ca56/tr_777.log
+2026-12-12T20:28:36.0195563Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_f02ca56/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0196475Z   cmp: 다름
+2026-12-12T20:28:36.0196671Z exit=1
+2026-12-12T20:28:36.0204824Z ===== 실패 단계 05j_b2f_byte_compare (2026-12-12 19:07:28.644271820 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0220921Z exit=1
+2026-12-12T20:28:36.0222876Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0235243Z seed 20261104
+2026-12-12T20:28:36.0236556Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0237583Z   B2F 기준   c3784ef553f7f37b6a3ac3889e239c7d307a64b1b1b80856744164e02ed6e1fd  (저장소) logs/baseline_main_fc5ae5c/tr_20261104.log
+2026-12-12T20:28:36.0238811Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_fc5ae5c/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0239498Z   cmp: 다름
+2026-12-12T20:28:36.0239691Z seed 777
+2026-12-12T20:28:36.0240224Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0241127Z   B2F 기준   c6d1773e9396ccb2739244c3a9be2cb2b979df126627d14be77de3971245e9e1  (저장소) logs/baseline_main_fc5ae5c/tr_777.log
+2026-12-12T20:28:36.0242152Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_fc5ae5c/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0242783Z   cmp: 다름
+2026-12-12T20:28:36.0242968Z exit=1
+2026-12-12T20:28:36.0252661Z ===== 실패 단계 05k_b2h_byte_compare (2026-12-12 19:07:28.702271376 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0268375Z exit=1
+2026-12-12T20:28:36.0270127Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0282591Z seed 20261104
+2026-12-12T20:28:36.0283590Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0284603Z   B2H 기준   b8b6bf05ceb59bae5f2bc88a1760d4ada9bb9665f1b8b57f4b3260cf3c40ad25  (저장소) logs/baseline_main_a29b041/tr_20261104.log
+2026-12-12T20:28:36.0286856Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_a29b041/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0288092Z   cmp: 다름
+2026-12-12T20:28:36.0288427Z seed 777
+2026-12-12T20:28:36.0289372Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0291251Z   B2H 기준   c6e63bfd4718ccf93bc31a796ca0e5289e883fda8c9db0e47d19b55de34da7d5  (저장소) logs/baseline_main_a29b041/tr_777.log
+2026-12-12T20:28:36.0293286Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_a29b041/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0294462Z   cmp: 다름
+2026-12-12T20:28:36.0294799Z exit=1
+2026-12-12T20:28:36.0302835Z ===== 실패 단계 05m_main_byte_compare (2026-12-12 19:07:27.933277268 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0319238Z exit=1
+2026-12-12T20:28:36.0321197Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0333451Z seed 20261104
+2026-12-12T20:28:36.0334479Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0335492Z   main 기준  549f54760d93a144f5f1ab5a278bc7a4bfdb778925d2ca7a19dba7f70aa9bee2  (저장소) logs/baseline_main_f63c851/tr_20261104.log
+2026-12-12T20:28:36.0337226Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_f63c851/tr_20261104.log differ: byte 182, line 8
+2026-12-12T20:28:36.0337910Z   cmp: 다름
+2026-12-12T20:28:36.0338111Z seed 777
+2026-12-12T20:28:36.0339022Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0339971Z   main 기준  6c2696e784df3ffcd74448f51f0ea3e3d8b1f0b55b38da723b1f6fe4a26a99ed  (저장소) logs/baseline_main_f63c851/tr_777.log
+2026-12-12T20:28:36.0341005Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_f63c851/tr_777.log differ: byte 173, line 8
+2026-12-12T20:28:36.0341883Z   cmp: 다름
+2026-12-12T20:28:36.0342080Z exit=1
+2026-12-12T20:28:36.0353140Z ===== 실패 단계 05n_n3b_byte_compare (2026-12-12 19:07:28.110275912 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0368945Z exit=1
+2026-12-12T20:28:36.0371163Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0383007Z seed 20261104
+2026-12-12T20:28:36.0383693Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0385571Z   N3-b 기준  82cb5188454261532e20d09e55dba7448a0c5a2bda1faca47b69ffd194ec8245  (저장소) logs/baseline_main_2a11d7f/tr_20261104.log
+2026-12-12T20:28:36.0387377Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_2a11d7f/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0388083Z   cmp: 다름
+2026-12-12T20:28:36.0388284Z seed 777
+2026-12-12T20:28:36.0388819Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0389738Z   N3-b 기준  3af57f8e07ae690d719ad46140048516b3f574efb7907bcb4cdba9cdcb61ccd5  (저장소) logs/baseline_main_2a11d7f/tr_777.log
+2026-12-12T20:28:36.0390768Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_2a11d7f/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0391393Z   cmp: 다름
+2026-12-12T20:28:36.0391579Z exit=1
+2026-12-12T20:28:36.0400648Z ===== 실패 단계 05p_p5_byte_compare (2026-12-12 19:07:27.991276824 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0416147Z exit=1
+2026-12-12T20:28:36.0418446Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0430238Z seed 20261104
+2026-12-12T20:28:36.0431218Z   이번 실행  f51d5f3f6d8379bc5d0aadc0714336c32eb48918f5f520a19189956e48d29a6c  logs/02_tr_20261104.log
+2026-12-12T20:28:36.0433243Z   P5 기준    37dd1ff6bd6baa9b0f183bd1c21cc79e84924de79febfca8ac576fd1f9479433  (저장소) logs/baseline_main_3859123/tr_20261104.log
+2026-12-12T20:28:36.0434603Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/02_tr_20261104.log logs/baseline_main_3859123/tr_20261104.log differ: byte 178, line 8
+2026-12-12T20:28:36.0435313Z   cmp: 다름
+2026-12-12T20:28:36.0435513Z seed 777
+2026-12-12T20:28:36.0436312Z   이번 실행  00c1acb12a1fec8be69c010cb303cd16b49fd007e601ddae6671799a04394975  logs/03_tr_777.log
+2026-12-12T20:28:36.0437248Z   P5 기준    ab1ef5eb2d2e2ef67195d276fbc74adddbf2930e8084f4dfb9bad4bbb08fbe8a  (저장소) logs/baseline_main_3859123/tr_777.log
+2026-12-12T20:28:36.0438292Z /home/runner/work/danmachi-life/danmachi-life/wout/p1/logs/03_tr_777.log logs/baseline_main_3859123/tr_777.log differ: byte 174, line 8
+2026-12-12T20:28:36.0438917Z   cmp: 다름
+2026-12-12T20:28:36.0439105Z exit=1
+2026-12-12T20:28:36.0447310Z ===== 실패 단계 06_digest10_strict (2026-12-12 20:28:31.768750568 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0465458Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | F1 583302575/814263139 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0468985Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | F1 3171639045/2652821998 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0471631Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | F1 4044146834/1431306582 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0472872Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | F1 1456308072/3858074481 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0474113Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | F1 2414645484/871879737 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0475325Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | F1 4007702018/21868657 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0476357Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0476613Z exit=1
+2026-12-12T20:28:36.0476864Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0482415Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | F1 768019484/2683922449 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0484790Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | F1 1010932874/1183472965 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0486807Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | F1 25719806/1514549396 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0488098Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | F1 1715334118/3460114558 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0489377Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | F1 583302575/814263139 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0490720Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | F1 3171639045/2652821998 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0492005Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | F1 4044146834/1431306582 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0493183Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | F1 1456308072/3858074481 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0494380Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | F1 2414645484/871879737 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0495934Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | F1 4007702018/21868657 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0496876Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0497132Z exit=1
+2026-12-12T20:28:36.0499405Z ===== 실패 단계 06a_digest10_strict_a1 (2026-12-12 20:28:32.130748086 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0517240Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 3238550848/3091199903 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0518940Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 1596544891/3126616908 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0525134Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2869909875/3644246315 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0528127Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2682830623/964927262 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0530923Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 1827417658/1648034286 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0533654Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2217989389/3626921692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0535550Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0536346Z exit=1
+2026-12-12T20:28:36.0536989Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0538542Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 306731466/1050021866 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0541014Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 950763998/3716571435 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0542760Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2697456345/3021562190 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0544141Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2226282554/853513667 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0545520Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 3238550848/3091199903 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0547297Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 1596544891/3126616908 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0548648Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2869909875/3644246315 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0550065Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2682830623/964927262 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0551952Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 1827417658/1648034286 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0554913Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | A1 571ff95 기준 2217989389/3626921692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0557052Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0557569Z exit=1
+2026-12-12T20:28:36.0558779Z ===== 실패 단계 06b_digest10_strict_p8n4c (2026-12-12 20:28:32.201747599 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0571771Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 389292854/1434127481 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0574019Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 2477665793/1447964223 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0576928Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 2425910301/3277243118 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0579787Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 1691639397/4098074259 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0582769Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 3721925419/2885782830 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0585608Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 3507679455/464827310 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0587449Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0588057Z exit=1
+2026-12-12T20:28:36.0588587Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0589809Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 2139124196/1680072102 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0591466Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 125365359/579311552 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0593232Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 1813200915/2544108087 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0594760Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 2628207063/2548953656 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0596982Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 389292854/1434127481 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0599329Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 2477665793/1447964223 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0601444Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 2425910301/3277243118 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0603482Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 1691639397/4098074259 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0606149Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 3721925419/2885782830 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0609528Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | P-8 + N4-4c 8f94cc0 기준 3507679455/464827310 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0611471Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0612261Z exit=1
+2026-12-12T20:28:36.0613404Z ===== 실패 단계 06c_digest10_strict_d6 (2026-12-12 20:28:32.274747099 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0622411Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2819804634/37280475 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0624274Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 1922135296/923002467 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0626669Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 1894427982/1685913699 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0629399Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2913526973/1956832002 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0632238Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2321158909/1874059591 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0634991Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2280305402/2756428424 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0636752Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0637053Z exit=1
+2026-12-12T20:28:36.0637325Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0638766Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2094710612/3588800056 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0641425Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 500106304/2871227198 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0642998Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 3833677726/3601824070 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0644380Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 3696899557/336772907 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0646025Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2819804634/37280475 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0647865Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 1922135296/923002467 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0649237Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 1894427982/1685913699 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0650553Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2913526973/1956832002 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0651872Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2321158909/1874059591 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0653506Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | D-6 40a7c7a 기준 2280305402/2756428424 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0654980Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0655567Z exit=1
+2026-12-12T20:28:36.0656777Z ===== 실패 단계 06d_digest10_strict_p3n1 (2026-12-12 20:28:32.343746626 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0672864Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2764166978/2007270899 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0674914Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 3693562661/363117626 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0681555Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2997319356/2115000390 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0684614Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 1350924171/3184319406 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0687685Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2343924478/281990718 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0690553Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2418265092/2953378189 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0692202Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0692741Z exit=1
+2026-12-12T20:28:36.0693290Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0695077Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 3728901397/2339172881 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0696915Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2098489112/4208502302 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0698364Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2525361585/1284009968 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0699981Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 792171143/1040448359 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0701357Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2764166978/2007270899 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0702813Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 3693562661/363117626 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0704181Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2997319356/2115000390 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0705699Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 1350924171/3184319406 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0707905Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2343924478/281990718 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0709803Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | P3/N1 활성화 36813b5 기준 2418265092/2953378189 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0711189Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0711619Z exit=1
+2026-12-12T20:28:36.0712779Z ===== 실패 단계 06e_digest10_strict_c8 (2026-12-12 20:28:32.415746132 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0726838Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2490763440/1597444337 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0729201Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 850681226/1000206296 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0731940Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2728908258/4248241692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0734500Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 1590050044/3549602490 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0737657Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2631868303/3262663947 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0740287Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2652365792/1801200595 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0741737Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0742183Z exit=1
+2026-12-12T20:28:36.0742600Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0743723Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 4149952792/4040612419 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0745470Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2657172173/4212017179 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0747911Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2430675230/2086350633 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0750434Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 135624439/2897258532 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0753019Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2490763440/1597444337 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0756415Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 850681226/1000206296 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0759368Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2728908258/4248241692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0762667Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 1590050044/3549602490 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0765547Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2631868303/3262663947 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0768400Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | C8 활성화 · G-04 3a502b8 기준 2652365792/1801200595 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0769857Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0770256Z exit=1
+2026-12-12T20:28:36.0771088Z ===== 실패 단계 06f_digest10_strict_w1 (2026-12-12 20:28:32.486745645 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0790255Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2490763440/1597444337 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0792061Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 850681226/1000206296 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0793503Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2728908258/4248241692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0794828Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 1590050044/3549602490 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0796893Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2631868303/3262663947 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0799910Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2652365792/1801200595 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0801527Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0801947Z exit=1
+2026-12-12T20:28:36.0802391Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0812603Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 4149952792/4040612419 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0815296Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2657172173/4212017179 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0817897Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2430675230/2086350633 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0819352Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 135624439/2897258532 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0820748Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2490763440/1597444337 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0822197Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 850681226/1000206296 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0823558Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2728908258/4248241692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0825055Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 1590050044/3549602490 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0826903Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2631868303/3262663947 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0829463Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | W-1 활성화 d938034 기준 2652365792/1801200595 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0831092Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0831713Z exit=1
+2026-12-12T20:28:36.0832676Z ===== 실패 단계 06g_digest10_strict_g1 (2026-12-12 20:28:31.987749066 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0847791Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 988406346/1239289394 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0849311Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 1029559938/3484114229 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0850670Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 2767838513/2766822083 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0851948Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 4181606804/3551207515 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0853425Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 2387677858/2054853508 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0854744Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 3460328982/495146276 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0855470Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0855727Z exit=1
+2026-12-12T20:28:36.0857313Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0870786Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 3640313501/2619091017 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0872325Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 2354554544/2100819340 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0873787Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 210939761/545107101 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0875126Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 780928835/2187010721 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0876733Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 988406346/1239289394 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0878382Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 1029559938/3484114229 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0879743Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 2767838513/2766822083 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0880995Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 4181606804/3551207515 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0882270Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 2387677858/2054853508 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0883543Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | G1 605fdf4 기준 3460328982/495146276 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0884304Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0884548Z exit=1
+2026-12-12T20:28:36.0886970Z ===== 실패 단계 06h_digest10_strict_w2 (2026-12-12 20:28:32.556745166 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0905043Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2490763440/1597444337 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0907727Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 850681226/1000206296 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0911325Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2728908258/4248241692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0913796Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 1590050044/3549602490 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0916123Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2631868303/3262663947 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0918253Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2652365792/1801200595 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0919365Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0919920Z exit=1
+2026-12-12T20:28:36.0920354Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0923223Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 4149952792/4040612419 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0924844Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2657172173/4212017179 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0926523Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2430675230/2086350633 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0927971Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 135624439/2897258532 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0929386Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2490763440/1597444337 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0930862Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 850681226/1000206296 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0932257Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2728908258/4248241692 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0933576Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 1590050044/3549602490 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0935074Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2631868303/3262663947 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0936959Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | W-2 행운 활성화 875fb92 기준 2652365792/1801200595 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0937724Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0937973Z exit=1
+2026-12-12T20:28:36.0940279Z ===== 실패 단계 06i_digest10_strict_b2 (2026-12-12 20:28:32.628744672 +0000) 오류 줄 =====
+2026-12-12T20:28:36.0958669Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 173896796/949267245 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0960992Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 1950494374/510414294 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0967461Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 718402831/2261836449 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0970464Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 647414593/539626499 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0973545Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 2905846499/1907166105 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0976697Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 3437721362/1103080346 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0978347Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0978878Z exit=1
+2026-12-12T20:28:36.0979450Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.0981183Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 867125400/226572851 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0982624Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 3723812935/2731885228 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0984016Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 568530460/566507502 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0985422Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 2140265220/3815930697 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0987043Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 173896796/949267245 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0988513Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 1950494374/510414294 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0989888Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 718402831/2261836449 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0991260Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 647414593/539626499 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0993008Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 2905846499/1907166105 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0996178Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | B2 4개 활성화 f02ca56 기준 3437721362/1103080346 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.0998323Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.0998987Z exit=1
+2026-12-12T20:28:36.0999946Z ===== 실패 단계 06j_digest10_strict_b2f (2026-12-12 20:28:32.699744185 +0000) 오류 줄 =====
+2026-12-12T20:28:36.1011967Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2771062467/361060594 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1014846Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 3652874618/2516887587 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1018347Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2376975230/1835333480 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1021403Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 368283540/2574598355 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1024382Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 4090355474/1832859679 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1027159Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2649681525/3898712842 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1028237Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1029100Z exit=1
+2026-12-12T20:28:36.1029472Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.1030691Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 3635689368/3827572021 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1032166Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2133795196/1564674774 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1033637Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2474205790/3395978593 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1035101Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 1665647466/1003297556 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1036789Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2771062467/361060594 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1038323Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 3652874618/2516887587 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1039771Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2376975230/1835333480 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1041542Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 368283540/2574598355 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1044247Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 4090355474/1832859679 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1047219Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | B2F 가족 3개 활성화 fc5ae5c 기준 2649681525/3898712842 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1048988Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1049432Z exit=1
+2026-12-12T20:28:36.1050306Z ===== 실패 단계 06k_digest10_strict_b2h (2026-12-12 20:28:32.773743678 +0000) 오류 줄 =====
+2026-12-12T20:28:36.1061235Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 2712846419/3633448391 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1063190Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 368298879/336519178 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1065616Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 3454765939/2220361465 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1068834Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 518553874/1468494834 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1071709Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 3504261695/1059030730 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1074483Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 3939837497/964919464 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1076309Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1076951Z exit=1
+2026-12-12T20:28:36.1077622Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.1078848Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 4031452768/4264253733 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1080575Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 1385931274/2184183375 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1082273Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 1537959284/2241198194 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1083827Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 4080521218/738983498 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1085325Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 2712846419/3633448391 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1087857Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 368298879/336519178 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1089268Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 3454765939/2220361465 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1090591Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 518553874/1468494834 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1091895Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 3504261695/1059030730 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1093658Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | B2H 활성화 a29b041 기준 3939837497/964919464 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1095698Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1096628Z exit=1
+2026-12-12T20:28:36.1097588Z ===== 실패 단계 06m_digest10_strict_main (2026-12-12 20:28:31.841750067 +0000) 오류 줄 =====
+2026-12-12T20:28:36.1112925Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 3906167677/2842706456 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1114464Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 3921028397/2761592960 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1116300Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 1497348129/3513368291 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1118470Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 1853931143/235074911 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1121296Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 2240004538/2348498049 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1123922Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 1968197688/3719801903 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1125356Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1125984Z exit=1
+2026-12-12T20:28:36.1126450Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.1131125Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 700755793/2536622879 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1132700Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 580793479/1681899046 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1134348Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 4174289339/537174645 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1135733Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 2011600754/3442994669 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1137592Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 3906167677/2842706456 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1139130Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 3921028397/2761592960 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1140501Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 1497348129/3513368291 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1141769Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 1853931143/235074911 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1143061Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 2240004538/2348498049 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1144360Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | main f63c851 기준 1968197688/3719801903 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1145093Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1145339Z exit=1
+2026-12-12T20:28:36.1148228Z ===== 실패 단계 06n_digest10_strict_n3b (2026-12-12 20:28:32.058748580 +0000) 오류 줄 =====
+2026-12-12T20:28:36.1168349Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 4146010485/913919256 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1170824Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 1819238816/1719493471 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1174323Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 4146332929/2042029134 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1177564Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 1912430303/1294908916 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1180386Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 4268006019/174327153 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1183158Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 833960956/3188888612 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1184241Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1184790Z exit=1
+2026-12-12T20:28:36.1185634Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.1187518Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 844253991/310260113 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1189843Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 3639171404/2931857654 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1191285Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 3554300962/2499106037 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1192886Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 2850711203/3282197573 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1194284Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 4146010485/913919256 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1195709Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 1819238816/1719493471 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1197662Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 4146332929/2042029134 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1200159Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 1912430303/1294908916 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1203100Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 4268006019/174327153 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1206121Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | N3-b 2a11d7f 기준 833960956/3188888612 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1207510Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1207938Z exit=1
+2026-12-12T20:28:36.1209173Z ===== 실패 단계 06p_digest10_strict_p5 (2026-12-12 20:28:31.915749560 +0000) 오류 줄 =====
+2026-12-12T20:28:36.1217161Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 30574113/1333600010 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1219059Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 101863108/2302586475 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1221482Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 367906829/320772031 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1224065Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 4222887760/31413377 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1226974Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 539625444/672621954 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1229721Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 1760645408/1362911839 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1231342Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1231988Z exit=1
+2026-12-12T20:28:36.1232621Z ----- 끝 12줄 -----
+2026-12-12T20:28:36.1233984Z DIFF physical/777 lifeDigest=1372824342 rng=448849757 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 430191659/3314134927 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1235571Z DIFF physical/314159 lifeDigest=4015462987 rng=3612658133 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 1484344622/1334679209 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1238325Z DIFF physical/8675309 lifeDigest=3915409057 rng=2329361247 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 2880848976/3996896140 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1239703Z DIFF physical/20261104 lifeDigest=1255162013 rng=3628198408 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 1964566925/2704280371 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1241044Z DIFF calendar/20261104 lifeDigest=2331583944 rng=2745230423 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 30574113/1333600010 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1242439Z DIFF newborn_parent_familia/20261104 lifeDigest=2704564301 rng=4284729361 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 101863108/2302586475 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1243946Z DIFF off/777 lifeDigest=1858685661 rng=1903513185 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 367906829/320772031 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1245215Z DIFF off/314159 lifeDigest=4062669752 rng=3079566894 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 4222887760/31413377 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1247070Z DIFF off/8675309 lifeDigest=4013036534 rng=2398781601 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 539625444/672621954 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1248396Z DIFF off/20261104 lifeDigest=2243069991 rng=1610493873 exit=0 completed=3000 inv=true exc=0 | P5 3859123 기준 1760645408/1362911839 | lifeDigest 다름, rngCallDigest 다름
+2026-12-12T20:28:36.1249131Z STRICT: FAIL — 동일 0/10, 문제 10건
+2026-12-12T20:28:36.1249378Z exit=1
+2026-12-12T20:28:36.1250299Z ===== wout/p1/compare/cal_newborn/node_calendar_20261104.stdout.log (2026-12-12 17:08:10.490222638 +0000) =====
+2026-12-12T20:28:36.1269929Z v177: {"beastmanLives":571,"subtypeDist":{"wolf":99,"tiger":97,"dog":97,"boar":92,"cat":95,"rabbit":91},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":845,"livesWithFalnaRecord":1528,"roleCounts":
+2026-12-12T20:28:36.1271899Z exit=0
+2026-12-12T20:28:36.1284921Z ===== wout/p1/compare/cal_newborn/node_newborn_parent_familia_20261104.stdout.log (2026-12-12 17:36:33.972900119 +0000) =====
+2026-12-12T20:28:36.1303345Z v177: {"beastmanLives":623,"subtypeDist":{"rabbit":119,"wolf":114,"dog":97,"boar":92,"cat":96,"tiger":105},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":1038,"livesWithFalnaRecord":1756,"roleCoun
+2026-12-12T20:28:36.1304707Z exit=0
+2026-12-12T20:28:36.1321007Z ===== wout/p1/compare/off/node_off_20261104.stdout.log (2026-12-12 17:07:48.136382807 +0000) =====
+2026-12-12T20:28:36.1338407Z v177: {"beastmanLives":613,"subtypeDist":{"dog":102,"tiger":97,"boar":108,"cat":96,"wolf":109,"rabbit":101},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":748,"livesWithFalnaRecord":1523,"roleCoun
+2026-12-12T20:28:36.1341961Z exit=0
+2026-12-12T20:28:36.1355298Z ===== wout/p1/compare/off/node_off_314159.stdout.log (2026-12-12 18:00:36.296568765 +0000) =====
+2026-12-12T20:28:36.1372019Z v177: {"beastmanLives":568,"subtypeDist":{"cat":86,"dog":95,"tiger":98,"rabbit":88,"wolf":109,"boar":92},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":756,"livesWithFalnaRecord":1548,"roleCounts"
+2026-12-12T20:28:36.1373270Z exit=0
+2026-12-12T20:28:36.1389424Z ===== wout/p1/compare/off/node_off_777.stdout.log (2026-12-12 17:34:35.467791447 +0000) =====
+2026-12-12T20:28:36.1406180Z v177: {"beastmanLives":600,"subtypeDist":{"wolf":98,"tiger":89,"boar":117,"dog":92,"rabbit":99,"cat":105},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":751,"livesWithFalnaRecord":1587,"roleCounts
+2026-12-12T20:28:36.1407538Z exit=0
+2026-12-12T20:28:36.1423902Z ===== wout/p1/compare/off/node_off_8675309.stdout.log (2026-12-12 18:20:31.917116715 +0000) =====
+2026-12-12T20:28:36.1441163Z v177: {"beastmanLives":575,"subtypeDist":{"rabbit":92,"dog":95,"boar":101,"tiger":114,"cat":81,"wolf":92},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":726,"livesWithFalnaRecord":1604,"roleCounts
+2026-12-12T20:28:36.1442620Z exit=0
+2026-12-12T20:28:36.1459320Z ===== wout/p1/compare/physical/node_physical_20261104.stdout.log (2026-12-12 17:08:27.380100367 +0000) =====
+2026-12-12T20:28:36.1476243Z v177: {"beastmanLives":576,"subtypeDist":{"wolf":97,"tiger":106,"dog":95,"boar":90,"rabbit":97,"cat":91},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":863,"livesWithFalnaRecord":1598,"roleCounts"
+2026-12-12T20:28:36.1477684Z exit=0
+2026-12-12T20:28:36.1493900Z ===== wout/p1/compare/physical/node_physical_314159.stdout.log (2026-12-12 18:03:04.735560806 +0000) =====
+2026-12-12T20:28:36.1511086Z v177: {"beastmanLives":549,"subtypeDist":{"tiger":87,"dog":83,"wolf":103,"boar":84,"rabbit":93,"cat":99},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":853,"livesWithFalnaRecord":1516,"roleCounts"
+2026-12-12T20:28:36.1512238Z exit=0
+2026-12-12T20:28:36.1528831Z ===== wout/p1/compare/physical/node_physical_777.stdout.log (2026-12-12 17:37:27.428574822 +0000) =====
+2026-12-12T20:28:36.1545944Z v177: {"beastmanLives":605,"subtypeDist":{"boar":101,"dog":107,"cat":91,"wolf":96,"tiger":96,"rabbit":114},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":804,"livesWithFalnaRecord":1527,"roleCount
+2026-12-12T20:28:36.1549681Z exit=0
+2026-12-12T20:28:36.1563336Z ===== wout/p1/compare/physical/node_physical_8675309.stdout.log (2026-12-12 18:23:53.062702188 +0000) =====
+2026-12-12T20:28:36.1582103Z v177: {"beastmanLives":592,"subtypeDist":{"rabbit":97,"boar":111,"tiger":97,"cat":92,"dog":104,"wolf":91},"subtypeErrors":0,"nonBeastWithSubtype":0,"childhoodMissing":0,"childhoodDup":0,"livesPast2":3000,"levelHistoryErrors":0,"maxLevelErrors":0,"levelUps":830,"livesWithFalnaRecord":1538,"roleCounts
+2026-12-12T20:28:36.1583686Z exit=0
+2026-12-12T20:28:36.1610058Z total 1036
+2026-12-12T20:28:36.1610831Z -rw-r--r-- 1 runner runner     7 2026-12-12T16:50:46 01_syntax.log
+2026-12-12T20:28:36.1611657Z ls: write error: Broken pipe
+2026-12-12T20:28:36.1612393Z -rw-r--r-- 1 runner runner 14766 2026-12-12T18:48:00 02_tr_20261104.log
+2026-12-12T20:28:36.1613363Z -rw-r--r-- 1 runner runner 14767 2026-12-12T18:48:01 03_tr_777.log
+2026-12-12T20:28:36.1614327Z -rw-r--r-- 1 runner runner  1859 2026-12-12T19:07:27 04_digest10.json
+2026-12-12T20:28:36.1615567Z -rw-r--r-- 1 runner runner  1136 2026-12-12T19:07:27 04_digest10_vs_F1.log
+2026-12-12T20:28:36.1617049Z -rw-r--r-- 1 runner runner   760 2026-12-12T19:07:27 05_f1_byte_compare.log
+2026-12-12T20:28:36.1618026Z -rw-r--r-- 1 runner runner   814 2026-12-12T19:07:28 05a_a1_byte_compare.log
+2026-12-12T20:28:36.1618650Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05b_p8n4c_byte_compare.log
+2026-12-12T20:28:36.1619235Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05c_d6_byte_compare.log
+2026-12-12T20:28:36.1619830Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05d_p3n1_byte_compare.log
+2026-12-12T20:28:36.1620528Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05e_c8_byte_compare.log
+2026-12-12T20:28:36.1621537Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05f_w1_byte_compare.log
+2026-12-12T20:28:36.1622559Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05g_g1_byte_compare.log
+2026-12-12T20:28:36.1623656Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05h_w2_byte_compare.log
+2026-12-12T20:28:36.1624668Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05i_b2_byte_compare.log
+2026-12-12T20:28:36.1625719Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05j_b2f_byte_compare.log
+2026-12-12T20:28:36.1626975Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05k_b2h_byte_compare.log
+2026-12-12T20:28:36.1628053Z -rw-r--r-- 1 runner runner   568 2026-12-12T19:07:28 05l_w3b4_byte_compare.log
+2026-12-12T20:28:36.1629100Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:27 05m_main_byte_compare.log
+2026-12-12T20:28:36.1630130Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:28 05n_n3b_byte_compare.log
+2026-12-12T20:28:36.1631135Z -rw-r--r-- 1 runner runner   816 2026-12-12T19:07:27 05p_p5_byte_compare.log
+2026-12-12T20:28:36.1631845Z -rw-r--r-- 1 runner runner  1679 2026-12-12T20:28:31 06_digest10_strict.log
+2026-12-12T20:28:36.1632900Z -rw-r--r-- 1 runner runner  1833 2026-12-12T20:28:32 06a_digest10_strict_a1.log
+2026-12-12T20:28:36.1633528Z -rw-r--r-- 1 runner runner  1923 2026-12-12T20:28:32 06b_digest10_strict_p8n4c.log
+2026-12-12T20:28:36.1634296Z -rw-r--r-- 1 runner runner  1842 2026-12-12T20:28:32 06c_digest10_strict_d6.log
+2026-12-12T20:28:36.1634915Z -rw-r--r-- 1 runner runner  1964 2026-12-12T20:28:32 06d_digest10_strict_p3n1.log
+2026-12-12T20:28:36.1636254Z -rw-r--r-- 1 runner runner  2015 2026-12-12T20:28:32 06e_digest10_strict_c8.log
+2026-12-12T20:28:36.1637354Z -rw-r--r-- 1 runner runner  1945 2026-12-12T20:28:32 06f_digest10_strict_w1.log
+2026-12-12T20:28:36.1638668Z -rw-r--r-- 1 runner runner  1832 2026-12-12T20:28:31 06g_digest10_strict_g1.log
+2026-12-12T20:28:36.1639506Z -rw-r--r-- 1 runner runner  2015 2026-12-12T20:28:32 06h_digest10_strict_w2.log
+2026-12-12T20:28:36.1640116Z -rw-r--r-- 1 runner runner  1977 2026-12-12T20:28:32 06i_digest10_strict_b2.log
+2026-12-12T20:28:36.1640692Z -rw-r--r-- 1 runner runner  2065 2026-12-12T20:28:32 06j_digest10_strict_b2f.log
+2026-12-12T20:28:36.1641274Z -rw-r--r-- 1 runner runner  1942 2026-12-12T20:28:32 06k_digest10_strict_b2h.log
+2026-12-12T20:28:36.1641851Z -rw-r--r-- 1 runner runner  1646 2026-12-12T20:28:32 06l_digest10_strict_w3b4.log
+2026-12-12T20:28:36.1642432Z -rw-r--r-- 1 runner runner  1853 2026-12-12T20:28:31 06m_digest10_strict_main.log
+2026-12-12T20:28:36.1643195Z -rw-r--r-- 1 runner runner  1852 2026-12-12T20:28:32 06n_digest10_strict_n3b.log
+2026-12-12T20:28:36.1643763Z -rw-r--r-- 1 runner runner  1827 2026-12-12T20:28:31 06p_digest10_strict_p5.log
+2026-12-12T20:28:36.1644340Z -rw-r--r-- 1 runner runner 75190 2026-12-12T16:57:22 07_verify_run_selftest.log
+2026-12-12T20:28:36.1644893Z -rw-r--r-- 1 runner runner  3317 2026-12-12T19:08:09 10_a1_city_test.log
+2026-12-12T20:28:36.1645420Z -rw-r--r-- 1 runner runner  1930 2026-12-12T19:08:08 10_a34_text_test.log
+2026-12-12T20:28:36.1646307Z -rw-r--r-- 1 runner runner  2923 2026-12-12T19:12:05 10_b1_text_test.log
+2026-12-12T20:28:36.1647234Z -rw-r--r-- 1 runner runner  1561 2026-12-12T19:27:27 10_b1a_hint_test.log
+2026-12-12T20:28:36.1647860Z -rw-r--r-- 1 runner runner  4259 2026-12-12T19:27:39 10_b1a_life_test.log
+2026-12-12T20:28:36.1648526Z -rw-r--r-- 1 runner runner  1804 2026-12-12T19:27:28 10_b1a_speed_test.log
+2026-12-12T20:28:36.1649326Z -rw-r--r-- 1 runner runner   951 2026-12-12T19:28:07 10_b1b_birth_test.log
+2026-12-12T20:28:36.1650545Z -rw-r--r-- 1 runner runner  2116 2026-12-12T19:28:10 10_b1b_heavy_test.log
+2026-12-12T20:28:36.1651873Z -rw-r--r-- 1 runner runner  2300 2026-12-12T19:28:05 10_b1b_screens_test.log
+2026-12-12T20:28:36.1652864Z -rw-r--r-- 1 runner runner  1464 2026-12-12T19:28:07 10_b1b_seed_test.log
+2026-12-12T20:28:36.1653861Z -rw-r--r-- 1 runner runner  1422 2026-12-12T19:28:10 10_b1b_source_test.log
+2026-12-12T20:28:36.1654858Z -rw-r--r-- 1 runner runner  1549 2026-12-12T19:28:10 10_b1b_storage_test.log
+2026-12-12T20:28:36.1656000Z -rw-r--r-- 1 runner runner  2499 2026-12-12T19:28:14 10_b2_family_test.log
+2026-12-12T20:28:36.1657022Z -rw-r--r-- 1 runner runner  6065 2026-12-12T19:28:14 10_b2_focus_draw_test.log
+2026-12-12T20:28:36.1658017Z -rw-r--r-- 1 runner runner  3740 2026-12-12T19:28:13 10_b2_gates_test.log
+2026-12-12T20:28:36.1659128Z -rw-r--r-- 1 runner runner  1875 2026-12-12T19:28:13 10_b2_reflect_test.log
+2026-12-12T20:28:36.1660243Z -rw-r--r-- 1 runner runner  1781 2026-12-12T19:28:30 10_b2f_legacy_flow_test.log
+2026-12-12T20:28:36.1661263Z -rw-r--r-- 1 runner runner  4662 2026-12-12T19:28:28 10_b2f_qa1_test.log
+2026-12-12T20:28:36.1662177Z -rw-r--r-- 1 runner runner  3466 2026-12-12T19:28:43 10_b2h_test.log
+2026-12-12T20:28:36.1663088Z -rw-r--r-- 1 runner runner  1577 2026-12-12T19:29:01 10_b2m_test.log
+2026-12-12T20:28:36.1664082Z -rw-r--r-- 1 runner runner  1144 2026-12-12T19:27:26 10_c8_revert_lib_test.log
+2026-12-12T20:28:36.1665105Z -rw-r--r-- 1 runner runner  1775 2026-12-12T19:27:26 10_c8_sites_test.log
+2026-12-12T20:28:36.1666469Z -rw-r--r-- 1 runner runner  1511 2026-12-12T19:27:26 10_c8_step2_test.log
+2026-12-12T20:28:36.1667141Z -rw-r--r-- 1 runner runner   795 2026-12-12T19:27:26 10_c8_text_test.log
+2026-12-12T20:28:36.1667682Z -rw-r--r-- 1 runner runner   321 2026-12-12T19:08:58 10_canon_d1_test.log
+2026-12-12T20:28:36.1668229Z -rw-r--r-- 1 runner runner  1173 2026-12-12T19:08:58 10_canon_d2_test.log
+2026-12-12T20:28:36.1668789Z -rw-r--r-- 1 runner runner  1361 2026-12-12T19:27:26 10_canon_r8_text_test.log
+2026-12-12T20:28:36.1669375Z -rw-r--r-- 1 runner runner  7167 2026-12-12T19:11:29 10_d9_conversion_1y_test.log
+2026-12-12T20:28:36.1670074Z -rw-r--r-- 1 runner runner  4469 2026-12-12T19:11:29 10_d9_qa1_test.log
+2026-12-12T20:28:36.1670601Z -rw-r--r-- 1 runner runner  9988 2026-12-12T19:27:40 10_devabil_test.log
+2026-12-12T20:28:36.1671128Z -rw-r--r-- 1 runner runner 44912 2026-12-12T19:28:19 10_engine_p2_test.log
+2026-12-12T20:28:36.1671663Z -rw-r--r-- 1 runner runner  3356 2026-12-12T19:28:20 10_eventcond_test.log
+2026-12-12T20:28:36.1672205Z -rw-r--r-- 1 runner runner  4161 2026-12-12T19:07:31 10_f1_joinhard_test.log
+2026-12-12T20:28:36.1672763Z -rw-r--r-- 1 runner runner  8536 2026-12-12T19:07:34 10_f1_transition_test.log
+2026-12-12T20:28:36.1673294Z -rw-r--r-- 1 runner runner 18684 2026-12-12T19:08:01 10_feat_p5_test.log
+2026-12-12T20:28:36.1673841Z -rw-r--r-- 1 runner runner  9398 2026-12-12T19:07:30 10_followup_halt_test.log
+2026-12-12T20:28:36.1674554Z -rw-r--r-- 1 runner runner  1917 2026-12-12T19:07:29 10_followup_pf_test.log
+2026-12-12T20:28:36.1675077Z -rw-r--r-- 1 runner runner   768 2026-12-12T19:08:04 10_fsr_g1_test.log
+2026-12-12T20:28:36.1675606Z -rw-r--r-- 1 runner runner  7771 2026-12-12T19:07:43 10_god_gone_2ba_test.log
+2026-12-12T20:28:36.1676427Z -rw-r--r-- 1 runner runner  3375 2026-12-12T19:07:46 10_jobsince_test.log
+2026-12-12T20:28:36.1677111Z -rw-r--r-- 1 runner runner   689 2026-12-12T19:27:26 10_ko_terms_test.log
+2026-12-12T20:28:36.1677832Z end 2026-12-12T20:28:36Z
+2026-12-12T20:28:36.1678426Z ===== failed_steps (이번) =====
+2026-12-12T20:28:36.1678914Z 05_f1_byte_compare exit=1
+2026-12-12T20:28:36.1679338Z 05a_a1_byte_compare exit=1
+2026-12-12T20:28:36.1679764Z 05b_p8n4c_byte_compare exit=1
+2026-12-12T20:28:36.1692121Z 05c_d6_byte_compare exit=1
+2026-12-12T20:28:36.1692611Z 05d_p3n1_byte_compare exit=1
+2026-12-12T20:28:36.1692925Z 05e_c8_byte_compare exit=1
+2026-12-12T20:28:36.1693335Z 05f_w1_byte_compare exit=1
+2026-12-12T20:28:36.1693644Z 05g_g1_byte_compare exit=1
+2026-12-12T20:28:36.1693914Z 05h_w2_byte_compare exit=1
+2026-12-12T20:28:36.1694177Z 05i_b2_byte_compare exit=1
+2026-12-12T20:28:36.1694440Z 05j_b2f_byte_compare exit=1
+2026-12-12T20:28:36.1694697Z 05k_b2h_byte_compare exit=1
+2026-12-12T20:28:36.1694972Z 05m_main_byte_compare exit=1
+2026-12-12T20:28:36.1695231Z 05n_n3b_byte_compare exit=1
+2026-12-12T20:28:36.1695482Z 05p_p5_byte_compare exit=1
+2026-12-12T20:28:36.1695728Z 06_digest10_strict exit=1
+2026-12-12T20:28:36.1696264Z 06a_digest10_strict_a1 exit=1
+2026-12-12T20:28:36.1696566Z 06b_digest10_strict_p8n4c exit=1
+2026-12-12T20:28:36.1696850Z 06c_digest10_strict_d6 exit=1
+2026-12-12T20:28:36.1697141Z 06d_digest10_strict_p3n1 exit=1
+2026-12-12T20:28:36.1697420Z 06e_digest10_strict_c8 exit=1
+2026-12-12T20:28:36.1697702Z 06f_digest10_strict_w1 exit=1
+2026-12-12T20:28:36.1697984Z 06g_digest10_strict_g1 exit=1
+2026-12-12T20:28:36.1698246Z 06h_digest10_strict_w2 exit=1
+2026-12-12T20:28:36.1698505Z 06i_digest10_strict_b2 exit=1
+2026-12-12T20:28:36.1698792Z 06j_digest10_strict_b2f exit=1
+2026-12-12T20:28:36.1699077Z 06k_digest10_strict_b2h exit=1
+2026-12-12T20:28:36.1699358Z 06m_digest10_strict_main exit=1
+2026-12-12T20:28:36.1699637Z 06n_digest10_strict_n3b exit=1
+2026-12-12T20:28:36.1699899Z 06p_digest10_strict_p5 exit=1
+2026-12-12T20:28:36.1700358Z ===== 기준선 생성 때 실패 목록과의 차이(없으면 역사적 비교만 실패) =====
+2026-12-12T20:28:36.1700881Z 판정: 기준선 실패 목록과 같음(역사적 비교만 실패)
+2026-12-12T20:28:36.1768626Z ##[group]Run actions/upload-artifact@v4
+2026-12-12T20:28:36.1768939Z with:
+2026-12-12T20:28:36.1769148Z   name: linux-verify-p1
+2026-12-12T20:28:36.1769379Z   path: wout/
+2026-12-12T20:28:36.1769596Z   if-no-files-found: warn
+2026-12-12T20:28:36.1769834Z   compression-level: 6
+2026-12-12T20:28:36.1770053Z   overwrite: false
+2026-12-12T20:28:36.1770266Z   include-hidden-files: false
+2026-12-12T20:28:36.1770502Z ##[endgroup]
+2026-12-12T20:28:36.3569091Z (node:265559) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T20:28:36.3570816Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T20:28:36.5723652Z With the provided path, there will be 418 files uploaded
+2026-12-12T20:28:36.5729448Z Artifact name is valid!
+2026-12-12T20:28:36.5730300Z Root directory input is valid!
+2026-12-12T20:28:36.9510565Z Beginning upload of artifact content to blob storage
+2026-12-12T20:28:37.2582993Z (node:265559) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-12T20:28:37.8142351Z Uploaded bytes 373439
+2026-12-12T20:28:37.8919821Z Finished uploading artifact content to blob storage!
+2026-12-12T20:28:37.8921216Z SHA256 digest of uploaded artifact zip is 33c3479ca8105124c00256d06db70f93ce4c5a354ad90c144a079b6d37c567f5
+2026-12-12T20:28:37.8922908Z Finalizing artifact upload
+2026-12-12T20:28:38.2717302Z Artifact linux-verify-p1.zip successfully finalized. Artifact ID 16637371671
+2026-12-12T20:28:38.2718897Z Artifact linux-verify-p1 has been successfully uploaded! Final size is 373439 bytes. Artifact ID is 16637371671
+2026-12-12T20:28:38.2725023Z Artifact download URL: https://github.com/tlMark/danmachi-life/actions/runs/48999965571/artifacts/16637371671
+2026-12-12T20:28:38.2966388Z Post job cleanup.
+2026-12-12T20:28:38.4204259Z (node:265571) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-12T20:28:38.4205202Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-12T20:28:38.4412128Z Post job cleanup.
+2026-12-12T20:28:38.5451712Z [command]/usr/bin/git version
+2026-12-12T20:28:38.5492737Z git version 2.56.1
+2026-12-12T20:28:38.5524579Z Temporarily overriding HOME='/home/runner/work/_temp/a2d65853-8911-498e-bd1d-4fa1219f13ab' before making global git config changes
+2026-12-12T20:28:38.5526684Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-12T20:28:38.5531127Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-12T20:28:38.5582588Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-12T20:28:38.5628416Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-12T20:28:38.6001169Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-12T20:28:38.6033099Z http.https://github.com/.extraheader
+2026-12-12T20:28:38.6053861Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-12T20:28:38.6089371Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-12T20:28:38.6377730Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-12T20:28:38.6440330Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-12T20:28:38.6888697Z Cleaning up orphan processes
+2026-12-12T20:28:38.7380688Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
