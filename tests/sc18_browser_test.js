@@ -1,0 +1,86 @@
+// #18 특별 진로 — 실제 Chromium 시험(Mock DOM 아님). 디스크 관문 SC_GATES 는 꺼짐이므로 두 관문을 켠 임시 사본을 연다(디스크 파일은 바꾸지 않음).
+// 표기: [실제 화면 조작] 환생하기 · 첫 선택지 클릭으로 실제 생애 진행(시드 #life-seed 고정, 합성 상태 주입 없음). [켠 사본] 임시 폴더.
+// 시드 11 · 17(간부 · 단장) · 25 · 45(직업 갈래)는 켠 사본에서 첫 선택지만 누를 때 해당 진로가 나오는 시드를 미리 찾아 둔 것(Chromium 158, 2026-12-13).
+// 확인: 제안 · 역할 · 갈래 사건이 실제 화면 기록에 나옴 · 조사(으로서/로서) · 비모험자에게 던전 사건 없음 · 끝 화면 요약 줄 · 꺼진 디스크 사본엔 사건 없음 · 페이지 오류 0.
+// 사용: node tests/sc18_browser_test.js — BROWSER_LOAD=file(기본) | inline. 실패 1건 이상이면 종료 코드 1.
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs'), os = require('os');
+const { pathToFileURL } = require('url');
+const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
+function onCopy() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sc18-'));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
+  const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
+  for (const [re, to] of [[/const SC_GATES = \{[^}]*\};/g, 'const SC_GATES = { officer: true, branch: true };']]) {
+    const m = s.match(re) || []; if (m.length !== 1) throw new Error('관문 줄 일치 1회 아님'); s = s.replace(m[0], to); }
+  fs.writeFileSync(p, s);
+  return dir;
+}
+function inlineHtml(dir) {
+  let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(dir, href), 'utf8') + '</style>');
+  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>' + fs.readFileSync(path.join(dir, src), 'utf8') + '\n</script>');
+  return html;
+}
+let fail = 0, total = 0;
+const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${note !== undefined && !ok ? '  | ' + JSON.stringify(note) : ''}`); };
+async function open(browser, dir) {
+  const page = await (await browser.newContext({ viewport: { width: 1100, height: 800 } })).newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
+  if (LOAD === 'inline') await page.setContent(inlineHtml(dir), { waitUntil: 'load' }); else await page.goto(pathToFileURL(path.join(dir, 'index.html')).href);
+  return { page, errors };
+}
+(async () => {
+  const dir = onCopy();
+  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} copy=${dir}`);
+  {   // 디스크(꺼짐) 그대로: 사건 · 출처 표 · 역할 확장 없음
+    const { page, errors } = await open(browser, root);
+    const r = await page.evaluate(() => ({ g: Object.values(SC_GATES).some(Boolean), ev: EVENTS.filter(e => /^b4_sc_/.test(e.id)).length, tbl: Object.keys(TEXT_SOURCE_GRADES.events).filter(k => /^b4_sc_/.test(k)).length, wr: JSON.stringify(EVENTS.find(e => e.id === 'wargame').cond.familiaRole) }));
+    check(`SCB-0 [디스크 · ${LOAD}] 관문 꺼짐 · 새 사건 0 · 출처 표 6(게임 고유) · 전쟁유희 역할 ["member"]`, !r.g && r.ev === 0 && r.tbl === 6 && r.wr === '["member"]' && errors.length === 0, { r, errors });
+    await page.context().close();
+  }
+  const SEEDS = (process.env.SC18_SEEDS || '11,17,25,45').split(',');
+  const shown = {}; let roleText = 0, branchText = 0, summ = 0, josaBad = [];
+  for (const seed of SEEDS) {
+    const { page, errors } = await open(browser, dir);
+    if (seed === SEEDS[0]) check(`SCB-1 [켠 사본 · ${LOAD}] 관문 2개 켬 · 새 사건 6개 · 출처 표 6개`, await page.evaluate(() => Object.values(SC_GATES).every(Boolean) && EVENTS.filter(e => /^b4_sc_/.test(e.id)).length === 6 && Object.keys(TEXT_SOURCE_GRADES.events).filter(k => /^b4_sc_/.test(k)).length === 6));
+    await page.evaluate(() => { document.getElementById('auto').checked = false; });
+    await page.fill('#life-seed', String(seed));
+    await page.click('#btn-start');   // [실제 화면 조작] 환생하기
+    await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0, null, { timeout: 60000 });
+    await page.evaluate(() => { globalThis.__ev = []; const s0 = showEvent; showEvent = function (e) { __ev.push({ id: e && e.id, adv: S.job === 'adventurer' }); return s0.apply(this, arguments); }; });
+    let clicks = 0;
+    while (clicks < 900) {
+      if (await page.evaluate(() => !!S.cause)) break;
+      const btn = page.locator('#choices button').first();
+      if (!(await btn.count())) break;
+      if (/다시 환생|환생하기/.test((await btn.textContent()) || '')) break;
+      await page.evaluate(() => { document.querySelectorAll('#choices button').forEach(b => b.dataset.old = '1'); });
+      await btn.click(); clicks++;
+      await page.waitForFunction(() => { const bs = document.querySelectorAll('#choices button'); return bs.length === 0 || [...bs].some(b => !b.dataset.old); }, null, { timeout: 30000 }).catch(() => {});
+    }
+    const r = await page.evaluate(() => ({ ev: __ev.filter(x => /^b4_sc_/.test(x.id)), dun: __ev.filter(x => (EVENT_AREA[x.id] || []).includes('dungeon') && !x.adv).map(x => x.id),
+      log: [...document.querySelectorAll('#log .entry')].map(e => e.textContent), dead: !!S.cause, page: document.body.innerText,
+      roles: (S.familiaHistory || []).map(m => m.role), br: S.scCareer ? S.scCareer.history.filter(h => h.kind === 'branch').map(h => h.id) : [] }));
+    r.ev.forEach(x => { shown[x.id] = (shown[x.id] || 0) + 1; });
+    if (r.log.some(t => /주신이 (간부|.+의 단장)를 맡아 달라고 했다|(간부|단장)(로|으로)서 (신참|파밀리아 원정)/.test(t))) roleText++;
+    if (r.log.some(t => /'(바벨 매장 출품 장인|치료원 원장|모험자 어드바이저|상회 주인|주점 주인)'의 길|(장인|원장|어드바이저|주인)(으로|로)서 /.test(t))) branchText++;
+    for (const t of r.log) if (/(장인|원장|주인|단장)로서|(간부|어드바이저)으로서/.test(t)) josaBad.push(t.slice(0, 60));
+    if (r.dead && /파밀리아 역할: |특별 진로: /.test(r.page)) summ++;
+    console.log(`INFO seed=${seed} 사건 ${JSON.stringify(r.ev.map(x => x.id))} roles=${JSON.stringify(r.roles)} br=${JSON.stringify(r.br)} dead=${r.dead} clicks=${clicks}`);
+    check(`SCB-2 [실제 화면 조작 · ${LOAD}] 시드 ${seed} 비모험자에게 던전 사건 0`, r.dun.length === 0, r.dun);
+    check(`SCB-3 [실제 화면 조작 · ${LOAD}] 시드 ${seed} 진행 중 페이지 오류 · 콘솔 오류 0`, errors.length === 0, errors.slice(0, 3));
+    await page.context().close();
+  }
+  console.log(`INFO 표시 ${JSON.stringify(shown)} · 역할 본문 생애 ${roleText} · 갈래 본문 생애 ${branchText} · 요약 줄 생애 ${summ}`);
+  check(`SCB-4 [실제 화면 조작 · ${LOAD}] 간부 · 단장 제안 · 역할 사건이 실제 화면 기록에 나옴`, roleText >= 1 && (shown.b4_sc_officer_offer || 0) >= 1, { roleText, shown });
+  check(`SCB-5 [실제 화면 조작 · ${LOAD}] 직업 갈래 제안 · 갈래 사건이 실제 화면 기록에 나옴`, branchText >= 1 && (shown.b4_sc_branch_offer || 0) >= 1, { branchText, shown });
+  check(`SCB-6 [실제 화면 조작 · ${LOAD}] 끝 화면에 '파밀리아 역할' 또는 '특별 진로' 요약 줄 · 조사 어긋남 0`, summ >= 2 && josaBad.length === 0, { summ, josaBad });
+  await browser.close();
+  console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (sc18_browser_test ${LOAD})`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); console.log('RESULT: FAIL (예외)'); process.exit(1); });

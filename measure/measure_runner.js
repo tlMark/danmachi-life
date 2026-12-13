@@ -1134,7 +1134,7 @@ const integrationScript = `
                 if (lh.filter(h => h.kind !== 'levelup').length !== (S.falnaHistory || []).length) V.levelHistoryErrors += 1;
                 for (const m of (S.familiaHistory || [])) {
                     V.roleCounts[m.role] = (V.roleCounts[m.role] || 0) + 1;
-                    if (m.role !== 'member' && m.role !== 'protected') V.roleErrors += 1;
+                    if (m.role !== 'member' && m.role !== 'protected' && !((typeof SC_DATA !== 'undefined') && SC_DATA.memberRoles.includes(m.role) && (m.falnaAt != null || m.falnaAlreadyHeld))) V.roleErrors += 1;   // #18: 간부 · 단장은 팔나 받은 소속만
                     if (m.role === 'protected' && (m.falnaAt != null || m.falnaAlreadyHeld)) V.protectedNeverFalnaViolations += 1;
                     if (m.role === 'member' && m.falnaAt == null && !m.falnaAlreadyHeld) V.memberNeverReceivedFalna += 1;
                 }

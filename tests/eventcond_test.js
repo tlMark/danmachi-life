@@ -150,7 +150,9 @@ test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
   check('LK-S8a6 applyB2HGates 정의 · 즉시 실행 1곳 · b2hApplied 가드 · 관문 꺼지면 돌아감', HGS > LGE && HGE > HGS && SRC.split('applyB2HGates').length - 1 === 1 && /if \(b2hApplied\) return; b2hApplied = true;/.test(SRC.slice(HGS, HGE)) && /if \(!B2H_GATES\.parentPast\) return;/.test(SRC.slice(HGS, HGE)));
   const WBS = SRC.indexOf('(function applyW3B4Gates('), WBE = SRC.indexOf('})();', WBS);   // 2026-12-11 W-3 · B4(루카 결정 카드 "권장안 전부(W-3도 함께)"): 관문이 켜질 때만 w3_ · b4_ 사건을 넣는 적재 시 1회 반영 함수(w3b4Applied 가드)도 뺀다(의도적 시험 변경, B2H 보다 뒤라 먼저 자른다)
   check('LK-S8a7 applyW3B4Gates 정의 · 즉시 실행 1곳 · w3b4Applied 가드', WBS > HGE && WBE > WBS && SRC.split('applyW3B4Gates').length - 1 === 1 && /if \(w3b4Applied\) return; w3b4Applied = true;/.test(SRC.slice(WBS, WBE)));
-  const code = cut(cut(cut(cut(cut(cut(SRC, WBS, WBE), HGS, HGE), LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  const SCS = SRC.indexOf('(function applySCGates('), SCE = SRC.indexOf('})();', SCS);   // 2026-12-13 #18 특별 진로(루카 결정 카드 "권장안 전부(A+B)"): 관문이 켜질 때만 b4_sc_ 사건을 넣고 member 조건에 간부 · 단장을 더하는 적재 시 1회 반영 함수(scApplied 가드)도 뺀다(의도적 시험 변경)
+  check('LK-S8a8 applySCGates 정의 · 즉시 실행 1곳 · scApplied 가드', SCS > WBE && SCE > SCS && SRC.split('applySCGates').length - 1 === 1 && /if \(scApplied\) return; scApplied = true;/.test(SRC.slice(SCS, SCE)));
+  const code = cut(cut(cut(cut(cut(cut(cut(SRC, SCS, SCE), WBS, WBE), HGS, HGE), LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/\bEVENTS\s*=[^=]|\bEVENTS\.(push|splice|pop|shift|unshift)\(|\bEVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);
