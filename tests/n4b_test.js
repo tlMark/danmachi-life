@@ -10,7 +10,9 @@ const DRIVER = fs.readFileSync(path.join(__dirname, 'lib', 'driver_core.js'), 'u
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'script.js'), 'utf8');
 
 // 게임 컨텍스트 안에 공용 드라이버를 올린다(같은 Math → 같은 난수열). 시뮬레이터와 같은 선택 규칙.
-function ctx(opts = {}) { const T = makeCtx({ timers: 'sync', ...opts }); vm.runInContext(DRIVER, T.ctx); return T; }
+// 2026-12-13 고침: 시작 화면 버튼은 시드 칸이 비면 b1bNewSeed 로 새 시드를 뽑는데, 하네스 vm 에는 crypto 가 없어 시각(Date.now)으로 정해졌다 →
+//   N4B-T5 등 '시작 버튼' 생애가 실행할 때마다 달라져 CI 에서 가끔 실패했다(run 49075259101 N4B-T5b). 시드 칸에 하네스 시드를 넣어 생애를 고정한다(시험 입력만, 게임 코드 무변경).
+function ctx(opts = {}) { const T = makeCtx({ timers: 'sync', ...opts }); vm.runInContext(DRIVER, T.ctx); T.el('life-seed').value = String(opts.seed === undefined ? 20261104 : opts.seed); return T; }
 const cardButtons = T => T.buttons().filter(b => b.dataset && b.dataset.reflection);
 // 한 걸음: 성찰 카드면 지정 동작(난수 0), 아니면 공용 드라이버 선택. 반환: 'card' | 'step' | null
 function step(T, onCard) {

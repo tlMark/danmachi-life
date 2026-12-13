@@ -185,3 +185,177 @@ button.auto-pause { width: auto; padding: 4px 10px; margin-left: 8px; font-size:
 .pt-feedback-open { width: auto; margin: 8px 8px 8px 0; }
 .pt-feedback-link { background: transparent; color: #e5a822; border: 1px solid #e5a822; font-weight: normal; padding: 6px 10px; font-size: .9em; }
 .pt-feedback-frame { display: block; width: 100%; height: 640px; border: 1px solid #444; background: #fff; margin-top: 8px; }
+
+/* ── U1 화면 뼈대(2026-12-12, 표시 전용 · 화면 개편안 r1 §5) ──────────────────────────────
+   넓은 화면(≥ 900px): 진행 화면을 왼쪽 상태(.play-side) · 오른쪽 기록(.play-main) 2단으로.
+   시작 · 로딩 · 결과 화면은 지금 폭을 유지한다. 저작권 문구는 고정 띠에서 흐름 안 문구로(선택지 버튼과 겹침 수정).
+   id · 문구 · 요소 순서(#choices 버튼 등)는 바꾸지 않는다. */
+body { flex-direction: column; align-items: center; justify-content: flex-start; }
+.game-container { max-width: 1180px; width: calc(100% - 32px); box-sizing: border-box; }
+#screen-start, #screen-loading { max-width: 440px; margin: 0 auto; }
+#screen-result { max-width: 680px; margin: 0 auto; }
+.copyright-notice { position: static; transform: none; width: auto; margin: -44px 0 16px; padding: 0 12px; text-align: center; }
+#timebar { border-radius: 8px; padding: 8px 12px; background: rgba(27, 27, 27, .96); }
+#timebar-age { font-size: 1.35rem; }
+.play-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.play-side, .play-main { min-width: 0; }
+.play-side > div:empty { display: none; }
+#familia, #relations, #inventory { margin: 0; padding: 8px 10px; background: #232323; border: 1px solid #383838; border-top: 0; color: #aaa; font-weight: normal; line-height: 1.6; }
+#familia { margin-top: 8px; border-top: 1px solid #383838; border-radius: 6px 6px 0 0; }
+#inventory { border-radius: 0 0 6px 6px; }
+.play-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 6px; padding-top: 8px; border-top: 1px solid #383838; }
+.play-opts .opt-row, .play-opts > label.auto { margin: 0; }
+.play-opts .b2-focus { margin: 0; }
+#choices button { scroll-margin-top: 90px; scroll-margin-bottom: 16px; }
+@media (min-width: 900px) {
+    .game-container { padding: 24px 28px; }
+    .play-grid { grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
+    .play-side { position: sticky; top: 76px; }
+    #log { max-height: calc(100vh - 330px); min-height: 280px; }
+    #stats { font-size: .8rem; }
+    #stats b { font-size: 1rem; }
+}
+@media (max-width: 560px) {
+    #stats, #abil { grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: .72rem; }
+    #stats b { font-size: .92rem; }
+    #stats div, #abil div { padding: 5px 1px; overflow-wrap: anywhere; }
+    #timebar-age { font-size: 1.15rem; }
+    .copyright-notice { margin-top: -36px; }
+}
+
+/* ── U2 상태 패널(2026-12-12, 표시 전용 · 화면 개편안 r1 §4.1 · §4.2) ──────────────────────────────
+   .play-side.u2-on: 새 패널(#u2-panel)이 그려지면 기존 #abil · #familia · #relations · #inventory 는 화면에서만 숨긴다(글은 그대로 채워짐).
+   양피지 스테이터스 시트 · 남색 카드 · 금색 강조는 게임 고유 디자인. 휴대폰(< 900px)은 탭 2개. */
+.play-side.u2-on #abil, .play-side.u2-on #familia, .play-side.u2-on #relations, .play-side.u2-on #inventory { display: none; }
+#u2-panel { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; text-align: left; }
+.u2-card { background: #1d2230; border: 1px solid #333b52; border-radius: 10px; overflow: hidden; }
+.u2-card-h { display: flex; justify-content: space-between; align-items: center; padding: 7px 12px; font-size: .78rem; font-weight: bold; color: #9aa3b5; border-bottom: 1px solid #333b52; letter-spacing: .04em; }
+.u2-card-h em { font-style: normal; font-weight: normal; color: #7d869c; letter-spacing: 0; }
+.u2-card-b { padding: 8px 12px 10px; font-size: .86rem; }
+.u2-person { margin-bottom: 6px; }
+.u2-name { font-size: 1.2rem; font-weight: bold; color: #fff; }
+.u2-sub { color: #9aa3b5; font-size: .82rem; }
+.u2-kv { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px; padding: 2px 0; }
+.u2-kv .k { color: #7d869c; }
+.u2-kv .v { overflow-wrap: anywhere; }
+.u2-kv .v.u2-tag { justify-self: start; background: #3a2e12; border: 1px solid #6b5426; color: #f3cf7a; border-radius: 6px; padding: 0 7px; }
+.u2-sheet { background: linear-gradient(180deg, #efe4c9, #e3d3ae); color: #4a3419; border: 1px solid #b99a62; border-radius: 10px; padding: 12px 14px; position: relative; }
+.u2-sheet::before { content: ""; position: absolute; inset: 5px; border: 1px solid rgba(122, 90, 46, .35); border-radius: 7px; pointer-events: none; }
+.u2-sheet-h { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4px; }
+.u2-sheet-t { font-size: .72rem; letter-spacing: .16em; color: #7a5a2e; font-weight: bold; }
+.u2-lv { font-size: 1.7rem; font-weight: 900; line-height: 1.05; color: #3a260f; }
+.u2-sheet-f { font-size: .78rem; color: #7a5a2e; text-align: right; }
+.u2-abil-row { display: grid; grid-template-columns: 40px 30px 40px minmax(0, 1fr); align-items: center; gap: 4px; padding: 4px 0; border-bottom: 1px dashed rgba(122, 90, 46, .35); font-size: .9rem; }
+.u2-abil-row .n { font-weight: bold; }
+.u2-abil-row .r { font-weight: 900; font-size: 1.1rem; text-align: center; color: #3a260f; }
+.u2-abil-row .v { text-align: right; font-variant-numeric: tabular-nums; }
+.u2-abil-bar { display: block; height: 6px; margin-left: 8px; background: rgba(74, 52, 25, .15); border-radius: 3px; overflow: hidden; }
+.u2-abil-bar i { display: block; height: 100%; background: #8a6a33; }
+.u2-sheet-foot { margin-top: 6px; font-size: .78rem; color: #7a5a2e; }
+.u2-sheet.empty { background: repeating-linear-gradient(135deg, #1f2536 0 8px, #1b2131 8px 16px); color: #9aa3b5; border-color: #333b52; text-align: center; }
+.u2-sheet.empty::before { display: none; }
+.u2-sheet.empty .u2-sheet-t { color: #7d869c; }
+.u2-empty-msg { margin-top: 6px; font-size: .86rem; }
+.u2-meter { margin-bottom: 8px; }
+.u2-meter-row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+.u2-bar { height: 7px; background: #2a3046; border-radius: 4px; overflow: hidden; }
+.u2-bar i { display: block; height: 100%; }
+.u2-meter.hp .u2-bar i { background: #5fbf8a; }
+.u2-meter.bond .u2-bar i { background: #d98ab0; }
+.u2-valis { display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid #333b52; }
+.u2-valis b { color: #e5a822; }
+.u2-rel { padding: 2px 0; overflow-wrap: anywhere; }
+.u2-none { color: #7d869c; }
+.u2-chip { display: inline-block; background: #2a3046; border: 1px solid #3a4568; border-radius: 6px; padding: 1px 7px; margin: 2px 4px 2px 0; font-size: .8rem; }
+.u2-tabs { display: none; }
+@media (min-width: 900px) {
+    .play-side { max-height: calc(100vh - 96px); overflow-y: auto; scrollbar-width: thin; }
+}
+@media (max-width: 899px) {
+    .u2-tabs { display: flex; gap: 6px; margin-top: 8px; }
+    .u2-tab { flex: 1; margin: 0; padding: 7px 4px; font-size: .88rem; background: #232323; color: #ccc; border: 1px solid #444; border-radius: 6px; }
+    .u2-tab.on { background: #e5a822; color: #1e1404; border-color: #e5a822; font-weight: bold; }
+    .play-grid[data-tab="log"] #u2-panel { display: none; }
+    .play-grid[data-tab="status"] #log, .play-grid[data-tab="status"] .play-opts { display: none; }
+}
+
+/* ── U3 기록 · 결정(2026-12-13, 표시 전용) ──────────────────────────────
+   #log 의 자식(.entry) · 글 · 순서, #choices 의 버튼 요소 · 순서 · 글은 그대로다. 겉모습만 바꾼다.
+   해 묶음: 나이 표시(.age)가 있는 기록 = 그해 첫 줄 → 왼쪽 칸에 큰 나이 · 위에 구분선. 나머지 줄은 같은 칸에 맞춰 들여 쓴다.
+   결과 줄(.result)은 '→' 로 한 단계 더 들여 쓴다(::before 라 글 · innerText 에 들어가지 않음). 레벨업은 띠. */
+#log .entry { position: relative; margin: 4px 0 4px 58px; }
+#log .entry > .age { position: absolute; left: -58px; top: 2px; width: 50px; text-align: right; font-weight: 800; color: #e5a822; font-variant-numeric: tabular-nums; font-size: 1.02em; }
+#log .entry:has(> .age) { margin-top: 14px; }
+#log .entry:has(> .age)::after { content: ""; position: absolute; left: -58px; right: 0; top: -8px; border-top: 1px solid #2c3347; }
+#log .entry:first-child:has(> .age)::after { display: none; }
+#log .entry.result { margin-left: 72px; }
+#log .entry.result::before { content: "→"; position: absolute; left: -18px; color: #8a7340; }
+#log .entry.levelup { background: linear-gradient(90deg, rgba(229, 168, 34, .22), rgba(229, 168, 34, .04)); border-left: 4px solid #e5a822; border-radius: 0 6px 6px 0; padding: 6px 10px; }
+#log .entry.levelup .lv { color: #f3cf7a; }
+/* 기록 위 칩 줄(초점 · 지금 있는 곳) */
+.u3-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: #1c2130; border: 1px solid #2f3750; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: .86rem; }
+.u3-lab { color: #8d96ab; margin-right: 6px; }
+.u3-focus { display: flex; align-items: center; flex-wrap: wrap; }
+.u3-seg { display: inline-flex; border: 1px solid #3a4568; border-radius: 8px; overflow: hidden; }
+.u3-chip { margin: 0; width: auto; padding: 4px 10px; font-size: .82rem; background: transparent; color: #ddd; border: 0; border-right: 1px solid #3a4568; border-radius: 0; cursor: pointer; }
+.u3-chip:last-child { border-right: 0; }
+.u3-chip.on { background: #e5a822; color: #1e1404; font-weight: bold; }
+.u3-chip:disabled { opacity: .45; cursor: default; }
+.u3-where b { color: #f3cf7a; font-weight: normal; }
+/* 결정 영역: 선택지가 있을 때만 판처럼 */
+#choices:has(button) { background: #1d1a12; border: 1px solid #5a4a22; border-radius: 12px; padding: 8px 12px 4px; margin-top: 8px; box-shadow: 0 -6px 18px rgba(0, 0, 0, .3); }
+/* 효과 꼬리표: 기존 data-hint(::after) 를 꼬리표 모양으로. 글은 그대로, 색만 방향에 따라(판정 · 위험 · 손실 · 이득) */
+#choices:not(.hints-off) button.choice[data-hint]::after { display: block; width: fit-content; max-width: 100%; margin-top: 4px; padding: 1px 8px; border-radius: 6px; font-size: .76em; background: #24304a; border: 1px solid #3a4a6e; color: #c9d4ea; }
+#choices:not(.hints-off) button.choice[data-hint*="↑"]::after { background: #1f3a2c; border-color: #2f5d45; color: #a9e0bf; }
+#choices:not(.hints-off) button.choice[data-hint*="↓"]::after { background: #3a2a1a; border-color: #6b4a26; color: #f0c48f; }
+#choices:not(.hints-off) button.choice[data-hint^="판정"]::after { background: #2e2540; border-color: #54457a; color: #d4c4f2; }
+#choices:not(.hints-off) button.choice[data-hint*="죽음"]::after { background: #431d1d; border-color: #7a3030; color: #f2a5a5; }
+@media (max-width: 899px) {
+    #choices:has(button) { position: sticky; bottom: 6px; z-index: 3; }
+    .play-grid[data-tab="status"] .u3-bar { display: none; }
+    #log .entry { margin-left: 44px; }
+    #log .entry > .age { left: -44px; width: 38px; font-size: .95em; }
+    #log .entry:has(> .age)::after { left: -44px; }
+    #log .entry.result { margin-left: 56px; }
+}
+
+/* U3 보강: 같은 나이가 이어지는 기록은 한 해 묶음으로 — 나이 글자 · 구분선을 숨긴다(.u3-same 은 script.js u3MarkSameAge 가 붙임, 글 무변경) */
+#log .entry.u3-same > .age { visibility: hidden; }
+#log .entry.u3-same { margin-top: 4px; }
+#log .entry.u3-same::after { display: none; }
+
+/* ── U4 시작 · 탄생 · 끝 화면(2026-12-13, 표시 전용) ──────────────────────
+   시작 화면: 넓은 화면에서 입력 칸(왼쪽) · 추모관 요약 #b1b-start(오른쪽) 2단. 요소 순서 · id 무변경.
+   탄생 기록 카드: 0세에만 기록 위에. 끝 화면: 묘비 카드 · 핵심 4칸 · 탭(기본 '전체' = 지금처럼 모두 보임). */
+@media (min-width: 900px) {
+    #screen-start:has(> #b1b-start:not(:empty)) { max-width: 920px; }
+    #screen-start.active:has(> #b1b-start:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 28px; align-items: start; }
+    #screen-start > * { grid-column: 1; }
+    #screen-start > #b1b-start { grid-column: 2; grid-row: 1 / span 12; background: #1c2130; border: 1px solid #2f3750; border-radius: 12px; padding: 4px 14px 12px; max-height: 70vh; overflow-y: auto; }
+    #screen-start > #b1b-start:empty { display: none; }
+    #screen-result { max-width: 780px; }
+}
+.u4-birth { background: linear-gradient(180deg, #232a3c, #1c2130); border: 1px solid #5a4a22; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; }
+.u4-birth-h { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #3a3320; padding-bottom: 6px; margin-bottom: 6px; }
+.u4-birth-t { font-size: .74rem; letter-spacing: .18em; color: #c9a75a; font-weight: bold; }
+.u4-birth-n { font-size: 1.25rem; font-weight: 800; color: #f3cf7a; }
+.u4-kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: .9rem; }
+.u4-kv .k { color: #8d96ab; }
+.u4-kv .v { overflow-wrap: anywhere; }
+.u4-tomb { text-align: center; background: linear-gradient(180deg, #2a2f3d, #1c2029); border: 1px solid #4a4f5e; border-radius: 16px 16px 10px 10px; padding: 18px 16px 14px; margin: 6px 0 12px; }
+.u4-tomb-name { font-size: 1.6rem; font-weight: 900; color: #f0ead8; }
+.u4-tomb-alias { color: #e5a822; margin-top: 2px; }
+.u4-tomb-sub { color: #aab1c2; margin-top: 6px; font-size: .92rem; }
+.u4-tomb-cause { color: #d6d0bf; margin-top: 6px; font-style: italic; }
+.u4-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.u4-key { background: #151922; border: 1px solid #333b52; border-radius: 8px; padding: 6px 4px; }
+.u4-key .k { display: block; font-size: .74rem; color: #8d96ab; }
+.u4-key b { color: #e5a822; overflow-wrap: anywhere; }
+.u4-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.u4-tab { margin: 0; width: auto; padding: 5px 12px; font-size: .85rem; background: transparent; color: #ddd; border: 1px solid #3a4568; border-radius: 8px; }
+.u4-tab.on { background: #e5a822; color: #1e1404; border-color: #e5a822; font-weight: bold; }
+.u4-off { display: none !important; }
+@media (max-width: 560px) {
+    .u4-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .u4-kv { grid-template-columns: 84px minmax(0, 1fr); }
+}

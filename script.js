@@ -1291,7 +1291,7 @@ function renderStats() {
     const invStr = (S.items || []).map(id => GameCore.Items.label(S, id)).join(', ');
     if($('inventory')) $('inventory').textContent = invStr ? `소지품: ${invStr}` : '소지품: 없음';
     if ($('relations')) $('relations').textContent = describeRelations();
-    ptRenderTimebar();   // PT-1: 위 시간 막대 나이(표시 전용)
+    ptRenderTimebar(); if (typeof u2RenderPanel === 'function') u2RenderPanel();   // PT-1: 위 시간 막대 나이(표시 전용) · U2: 상태 패널(표시 전용, 파일 끝)
 }
 
 function describeRelations() {
@@ -2426,7 +2426,7 @@ function endLife() {
     { const lt = lifeTexture(S); if (lt) lines.push('', `삶의 결: ${lt.label}`, lt.reason); }   // B1a #13: 표시 전용(계산은 S 읽기만)
     if (Array.isArray(S.reflections) && S.reflections.length) lines.push('', '남긴 말', ...S.reflections.map(r => `- ${r.age}세: ${r.text == null ? '(마음에 담아 두었다)' : r.text}`));   // F1D4A N4B: 결과 화면 표시(innerText)
     $('result-content').innerText = lines.join('\n');
-    renderLifeMap(S); renderB1bResult(S); renderB1bSeed(); renderHeavyNotice(); renderB1bSources(S); renderPtFeedback(S);   // PT-1 의견 보내기(파일 끝, 설문지 주소 없으면 아무것도 안 그림) · B1a #31: 인생 지도(연도 칸). 표시 전용 · B1b-1 #12 · #23 · #24(파일 끝)
+    renderLifeMap(S); renderB1bResult(S); renderB1bSeed(); renderHeavyNotice(); renderB1bSources(S); renderPtFeedback(S); if (typeof u4RenderResult === 'function') u4RenderResult(S);   // PT-1 의견 보내기(파일 끝, 설문지 주소 없으면 아무것도 안 그림) · B1a #31: 인생 지도(연도 칸). 표시 전용 · B1b-1 #12 · #23 · #24(파일 끝)
     switchScreen('screen-result');
     window.scrollTo(0, 0);
 }
@@ -3661,7 +3661,7 @@ function falnaI0CarryToHidden() {
 //   설문지 주소(url)와 칸 번호(entry.숫자)는 루카가 만든 설문지의 '미리 채워진 링크'에서 옮긴다. 비어 있으면 끝 화면에 아무것도 그리지 않는다.
 //   보내는 정보: 시드 · 생애 요약(종족 · 출신 · 소속 · 직업 · 최고 레벨 · 나이 · 사인) · 화면 설정 · 브라우저 종류 이름 하나(Chrome/Edge/Firefox/Safari/기타 — 판 번호 · 운영체제 · 기기는 넣지 않음).
 //   플레이어 이름 · 성찰 글은 넣지 않는다(개인정보 최소화). 이메일 수집 여부는 설문지 자체 설정이므로 화면 안내는 게임이 넣는 정보 범위로만 말한다(ChatGPT 1차 2026-12-12).
-const PT_FEEDBACK = { url: '', entryOpinion: '', entryInfo: '' };
+const PT_FEEDBACK = { url: 'https://docs.google.com/forms/d/e/1FAIpQLSdvxXF0GhW6Lw2UA-72f8HIiHriyEQMHJ5SlMWhyAw0XX4Mlw/viewform', entryOpinion: 'entry.725428960', entryInfo: 'entry.776835921' };   // 2026-12-12 루카 설문지 연결(문항: 게임 정보(자동 입력) · 텍스트로 남기기)
 function ptFeedbackInfo(s) {
     try {
         const lv = Number.isFinite(s.maxLevel) ? s.maxLevel : s.level;
@@ -3905,4 +3905,249 @@ function b4SummaryLines(s) {   // 생애 요약에 덧붙임(관문 켜짐에서
         if (s.b4Companions && s.b4Companions.list.length) out.push('동기: ' + s.b4Companions.list.map(c => `${c.name}(${c.race ? b4RaceLabel(c.race) + ', ' : ''}${{ active: '함께', apart: '헤어짐', dead: '죽음', retired: '은퇴', moved: '이직' }[c.status] || c.status}${c.status === 'active' && c.injured != null ? ', 부상' : ''}${c.adventurer ? ', Lv.' + c.level : ''})`).join(' · '));
     } catch (_) {}
     return out;
+}
+
+// ── U2 상태 패널(2026-12-12, 표시 전용 · 화면 개편안 r1 §4.1 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
+// 진행 화면 왼쪽 열에 인물 기록 · 스테이터스 시트 · 상태 막대 · 가족 · 소지품을 그린다. S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다.
+// 기존 #stats · #abil · #familia · #relations · #inventory 는 그대로 채워진다(시험 · 자동 진행이 읽는 글). 패널이 그려지면 CSS 가 #abil · #familia ·
+// #relations · #inventory 를 화면에서만 숨긴다(.u2-on). 소지품 칩은 #inventory 글을 나눠 만든다(아이템 함수를 다시 부르지 않음).
+// 휴대폰(< 900px): 상태 표 아래 탭 2개(기록 / 스테이터스 · 인물). 탭은 화면 표시만 바꾸고, 선택지(#choices)는 어느 탭에서도 보인다.
+// 표기: 능력치 5종 · 랭크 I~S · 0~999 는 원작 확정, SS · SSS(1000 이상)는 게임 규칙(기존 rankOf). 양피지 시트 모양은 게임 고유 디자인.
+let u2Tab = 'log';
+function u2El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function u2Ensure() {
+    const side = document.querySelector('#screen-play .play-side'), grid = document.querySelector('#screen-play .play-grid');
+    if (!side || !grid) return null;
+    let panel = document.getElementById('u2-panel');
+    if (!panel) {
+        const tabs = u2El('div', 'u2-tabs'); tabs.id = 'u2-tabs'; tabs.setAttribute('role', 'tablist');
+        for (const [k, t] of [['log', '기록'], ['status', '스테이터스 · 인물']]) {
+            const b = u2El('button', 'u2-tab', t); b.type = 'button'; b.setAttribute('role', 'tab'); (b.dataset || (b.dataset = {})).tab = k;
+            b.addEventListener('click', () => { u2Tab = k; u2ApplyTab(); });
+            tabs.appendChild(b);
+        }
+        const stats = document.getElementById('stats');
+        if (stats && stats.parentNode === side) stats.insertAdjacentElement('afterend', tabs); else side.insertBefore(tabs, side.firstChild);
+        panel = u2El('div', 'u2-panel'); panel.id = 'u2-panel';
+        tabs.insertAdjacentElement('afterend', panel);
+        side.classList.add('u2-on');
+        u2ApplyTab();
+    }
+    return panel;
+}
+function u2ApplyTab() {
+    const grid = document.querySelector('#screen-play .play-grid'); if (!grid) return;
+    (grid.dataset || (grid.dataset = {})).tab = u2Tab;
+    document.querySelectorAll('#u2-tabs .u2-tab').forEach(b => { const on = b.dataset.tab === u2Tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+}
+function u2Card(title, sub) {
+    const c = u2El('div', 'u2-card'); const h = u2El('div', 'u2-card-h', title);
+    if (sub) h.appendChild(u2El('em', '', sub));
+    c.appendChild(h); const bd = u2El('div', 'u2-card-b'); c.appendChild(bd); return [c, bd];
+}
+function u2Row(box, k, v, cls) { const r = u2El('div', 'u2-kv'); r.appendChild(u2El('span', 'k', k)); const vv = u2El('span', 'v' + (cls ? ' ' + cls : ''), v); r.appendChild(vv); box.appendChild(r); return vv; }
+function u2Meter(box, label, value, max, cls) {
+    const m = u2El('div', 'u2-meter ' + cls); const row = u2El('div', 'u2-meter-row'); row.appendChild(u2El('span', '', label));
+    row.appendChild(u2El('b', '', max ? `${value} / ${max}` : value)); m.appendChild(row);
+    const bar = u2El('div', 'u2-bar'); const fill = u2El('i'); const pct = max ? value / max * 100 : Math.max(0, Math.min(100, Number(value) || 0));
+    fill.style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%'; bar.appendChild(fill); m.appendChild(bar); box.appendChild(m);
+}
+function u2RenderPanel() {
+    try {
+        if (typeof document === 'undefined' || !S) return;
+        const panel = u2Ensure(); if (!panel) return;
+        panel.innerHTML = '';
+        // 1) 인물 기록
+        const physical = S.phase + 2 <= S.age ? `실제 ${S.age}세 · 체감 ${S.phase}세` : `${S.age}세`;
+        const [pc, pb] = u2Card('인물 기록', physical);
+        const head = u2El('div', 'u2-person');
+        head.appendChild(u2El('div', 'u2-name', playerName || '이름 없음'));
+        head.appendChild(u2El('div', 'u2-sub', `${GameCore.Lineage.raceLabel(S)} · ${S.origin && S.origin.label ? S.origin.label : regionName(S.origin && S.origin.id)} 출신`));
+        pb.appendChild(head);
+        u2Row(pb, '직업', `${JOB_LABELS[S.job] || S.job}${(S.aspiration && S.aspiration.kind === 'adventurer' && !hasFalna()) ? '(모험자 지망 · 팔나 전)' : ''}`);
+        u2Row(pb, '소속', S.familia ? S.familia.label : '없음', S.familia ? 'u2-tag' : '');
+        if (S.employer) u2Row(pb, '고용처', S.employer.label);
+        u2Row(pb, '사는 곳', regionName(S.residence && S.residence.regionId));
+        if (S.temperament && TEMPERAMENTS[S.temperament.id]) u2Row(pb, '기질', TEMPERAMENTS[S.temperament.id]);
+        u2Row(pb, '재능', typeof ptTalentKnown === 'function' && ptTalentKnown() ? (S.talent.id === 'none' ? '무재능' : S.talent.label) : '아직 드러나지 않았다');
+        panel.appendChild(pc);
+        // 2) 스테이터스 시트(팔나) — 팔나 전에는 빈 시트
+        const sheet = u2El('div', 'u2-sheet' + (hasFalna() ? '' : ' empty'));
+        if (hasFalna()) {
+            const hd = u2El('div', 'u2-sheet-h');
+            const l = u2El('div'); l.appendChild(u2El('div', 'u2-sheet-t', '스테이터스')); l.appendChild(u2El('div', 'u2-lv', levelLabel())); hd.appendChild(l);
+            hd.appendChild(u2El('div', 'u2-sheet-f', S.familia ? S.familia.label : '')); sheet.appendChild(hd);
+            const tb = u2El('div', 'u2-abil');
+            for (const [k, n] of ABIL) {
+                const v = Number(S.abil && S.abil[k]) || 0, row = u2El('div', 'u2-abil-row');
+                row.appendChild(u2El('span', 'n', n)); row.appendChild(u2El('span', 'r', rankOf(v))); row.appendChild(u2El('span', 'v', v));
+                const bar = u2El('span', 'u2-abil-bar'); const fill = u2El('i'); fill.style.width = Math.max(0, Math.min(100, v / 10)).toFixed(1) + '%'; bar.appendChild(fill); row.appendChild(bar);   // 0~999 를 막대로(1000 이상은 가득)
+                tb.appendChild(row);
+            }
+            sheet.appendChild(tb);
+            const da = (Array.isArray(S.devAbilities) ? S.devAbilities : []).filter(r => r && r.id).map(r => `${devAbilityName(r.id)} ${r.rank || ''}`.trim());
+            sheet.appendChild(u2El('div', 'u2-sheet-foot', `발전 어빌리티: ${da.length ? da.join(' · ') : '없음'}`));
+        } else {
+            sheet.appendChild(u2El('div', 'u2-sheet-t', '스테이터스'));
+            sheet.appendChild(u2El('div', 'u2-empty-msg', (S.levelHistory || []).length ? `${levelLabel()} — 지금은 은혜가 봉인되어 있다.` : '아직 등에 은혜가 새겨지지 않았다.'));
+        }
+        panel.appendChild(sheet);
+        // 3) 상태 막대
+        const [mc, mb] = u2Card('상태');
+        const cap = GameCore.Items && typeof GameCore.Items.hpCap === 'function' ? GameCore.Items.hpCap(S) : 100;
+        u2Meter(mb, '체력', Math.round(S.hp), cap, 'hp');
+        u2Meter(mb, '인연', S.bond, 0, 'bond');
+        const vr = u2El('div', 'u2-valis'); vr.appendChild(u2El('span', '', '가진 돈')); vr.appendChild(u2El('b', '', `${S.valis} 발리스`)); mb.appendChild(vr);
+        panel.appendChild(mc);
+        // 4) 가족 · 관계
+        const living = (S.relations || []).filter(r => r && r.alive !== false), gone = (S.relations || []).filter(r => r && r.alive === false).length;
+        const [fc, fb] = u2Card('가족 · 관계', gone ? `떠난 이 ${gone}` : '');
+        const lines = bondListLines({ relations: living }).slice(0, 8);
+        if (lines.length) lines.forEach(t => fb.appendChild(u2El('div', 'u2-rel', t))); else fb.appendChild(u2El('div', 'u2-none', '곁에 있는 사람이 없다.'));
+        if (living.length > 8) fb.appendChild(u2El('div', 'u2-none', `외 ${living.length - 8}명`));
+        panel.appendChild(fc);
+        // 5) 소지품(#inventory 글을 나눔)
+        const [ic, ib] = u2Card('소지품');
+        const inv = (document.getElementById('inventory') || {}).textContent || '';
+        const items = inv.replace(/^소지품:\s*/, '').split(', ').filter(x => x && x !== '없음');
+        if (items.length) items.forEach(t => ib.appendChild(u2El('span', 'u2-chip', t))); else ib.appendChild(u2El('span', 'u2-none', '없음'));
+        panel.appendChild(ic);
+    } catch (_) {}
+    if (typeof u3RenderBar === 'function') u3RenderBar();   // U3: 기록 위 초점 칩 · 지금 있는 곳(표시 전용)
+    if (typeof u4RenderBirth === 'function') u4RenderBirth();   // U4: 0세 탄생 기록 카드(표시 전용)
+}
+
+// ── U3 기록 · 결정(2026-12-13, 표시 전용 · 화면 개편안 r1 §4.1 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
+// 해 묶음 · 결과 줄 들여쓰기 · 레벨업 띠 · 결정 영역 · 효과 꼬리표는 style.css(U3 묶음)만으로 그린다 — #log 의 자식(.entry)과 글, #choices 의 버튼 요소 · 순서 · 글은 그대로다.
+// 여기서는 기록 위 '올해의 초점' 칩 줄과 '지금 있는 곳'만 만든다. 칩을 누르면 기존 #b2-focus 선택 상자의 값을 바꾸고 change 이벤트를 보낸다(사람이 상자에서 고른 것과 같은 경로).
+// S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다. 선택 상자가 없으면(B2 초점 관문 꺼짐) 칩을 만들지 않는다.
+function u3El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function u3RenderBar() {
+    try {
+        if (typeof document === 'undefined' || !S) return;
+        const main = document.querySelector('#screen-play .play-main'), log = document.getElementById('log');
+        if (!main || !log) return;
+        let bar = document.getElementById('u3-bar');
+        if (!bar) { bar = u3El('div', 'u3-bar'); bar.id = 'u3-bar'; main.insertBefore(bar, log); }
+        bar.innerHTML = '';
+        const sel = document.getElementById('b2-focus');
+        if (sel && sel.options && sel.options.length) {
+            const box = u3El('div', 'u3-focus'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '올해의 초점');
+            box.appendChild(u3El('span', 'u3-lab', '올해의 초점'));
+            const seg = u3El('span', 'u3-seg');
+            for (const o of [...sel.options]) {
+                const c = u3El('button', 'u3-chip' + (o.value === sel.value ? ' on' : ''), o.textContent);
+                c.type = 'button'; c.dataset.focus = o.value; c.disabled = !!sel.disabled; c.setAttribute('aria-pressed', o.value === sel.value ? 'true' : 'false');
+                c.addEventListener('click', () => {
+                    if (sel.disabled || sel.value === o.value) return;
+                    sel.value = o.value; sel.dispatchEvent(new Event('change'));   // 기존 선택 상자 처리 그대로(b2FocusUi · b2FocusAge · b2FocusRefresh)
+                    u3RenderBar();
+                });
+                seg.appendChild(c);
+            }
+            box.appendChild(seg); bar.appendChild(box);
+        }
+        const here = S.location && S.location.regionId;
+        if (here) { const w = u3El('div', 'u3-where'); w.appendChild(u3El('span', 'u3-lab', '지금 있는 곳')); w.appendChild(u3El('b', '', regionName(here))); bar.appendChild(w); }
+        bar.style.display = bar.childNodes.length ? '' : 'none';
+    } catch (_) {}
+}
+if (typeof document !== 'undefined') {   // 선택 상자에서 직접 바꿔도 칩이 따라가게(표시만)
+    try { const sel0 = document.getElementById('b2-focus'); if (sel0) sel0.addEventListener('change', () => { if (typeof u3RenderBar === 'function') u3RenderBar(); }); } catch (_) {}
+}
+
+// U3 보강: 같은 나이가 이어지는 기록(.age 글이 바로 앞 나이 기록과 같음)에 u3-same 표시 → CSS 가 나이 글자 · 구분선을 숨겨 한 해 묶음으로 보이게 한다.
+//   기록 요소 · 글 · 순서는 그대로(클래스만 더함). 기록이 바뀔 때(MutationObserver)만 새 줄을 본다. 브라우저 밖(시험 하네스)에서는 아무것도 하지 않는다.
+let u3LastAge = null;
+function u3MarkSameAge(nodes) {
+    try {
+        for (const e of nodes) {
+            if (!e || e.nodeType !== 1 || !e.classList || !e.classList.contains('entry')) continue;
+            const a = e.querySelector(':scope > .age');
+            if (!a) continue;
+            const t = a.textContent;
+            if (t === u3LastAge) e.classList.add('u3-same');
+            u3LastAge = t;
+        }
+    } catch (_) {}
+}
+if (typeof document !== 'undefined' && typeof MutationObserver === 'function') {
+    try {
+        const logBox = document.getElementById('log');
+        if (logBox) new MutationObserver(list => { for (const m of list) { if (m.removedNodes && m.removedNodes.length) u3LastAge = null; u3MarkSameAge(m.addedNodes); } }).observe(logBox, { childList: true });
+    } catch (_) {}
+}
+// ── U4 시작 · 탄생 · 끝 화면(2026-12-13, 표시 전용 · 화면 개편안 r1 §4.3~§4.5 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
+// 탄생 기록 카드: 이번 생애 첫 선택 전까지 기록 위에 0세 기록에 이미 나오는 사실(이름 · 종족 · 태어난 곳 · 집안 형편 · 가족 · 자란 땅의 영향 · 재능 공개 상태)을 모아 보여 준다.
+//   누르는 단계를 더하지 않는다(설계 r1 §5 의 "누르면 진행"은 자동 진행 · 같은 시드 재현을 건드리지 않으려 표시만으로 바꿈). 다시 뽑기 없음. 재능은 ptTalentKnown(B2H 공개 규칙) 그대로.
+// 끝 화면: 위에 묘비 카드(이름 · 이명 · 출신 · 향년(체감) · 마지막 사유) · 핵심 4칸(최고 레벨 · 인연 · 발리스 · 삶의 결),
+//   그 아래 탭(전체 · 요약 · 인생 지도 · 인연 · 기록 · 시드 · 출처 · 의견). 기본은 '전체'(지금처럼 모두 보임). 탭은 기존 칸(#result-content 등)을 숨기고 보이기만 한다 — 내용 · 순서 무변경.
+// 시작 화면 2단은 style.css 만(넓은 화면에서 추모관 요약 #b1b-start 를 오른쪽 열로).
+// S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다.
+// U4 탄생 카드: 이번 생애에서 선택지를 한 번 누르기 전까지만 보인다(0~2세 기록은 선택지 없이 지나가므로 나이 대신 '첫 선택 전'으로 판단)
+let u4BirthLife = null, u4BirthDone = false;
+if (typeof document !== 'undefined') {
+    try { const ch = document.getElementById('choices'); if (ch) ch.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('button')) { u4BirthDone = true; const c = document.getElementById('u4-birth'); if (c) { c.style.display = 'none'; c.innerHTML = ''; } } }, true); } catch (_) {}
+}
+function u4El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function u4Row(box, k, v) { const r = u4El('div', 'u4-kv'); r.appendChild(u4El('span', 'k', k)); r.appendChild(u4El('span', 'v', v)); box.appendChild(r); }
+function u4RenderBirth() {
+    try {
+        if (typeof document === 'undefined' || !S) return;
+        const main = document.querySelector('#screen-play .play-main'), log = document.getElementById('log');
+        if (!main || !log) return;
+        let card = document.getElementById('u4-birth');
+        if (!card) { card = u4El('section', 'u4-birth'); card.id = 'u4-birth'; card.setAttribute('aria-label', '탄생 기록'); main.insertBefore(card, log); }
+        if (u4BirthLife !== lifeGen) { u4BirthLife = lifeGen; u4BirthDone = false; }   // 새 생애(startLife 가 lifeGen 을 올림)면 다시 보임. 화면 복제 렌더(renderStatsFromClone)는 lifeGen 을 바꾸지 않음
+        if (u4BirthDone) { card.style.display = 'none'; card.innerHTML = ''; return; }
+        card.style.display = ''; card.innerHTML = '';
+        const h = u4El('div', 'u4-birth-h'); h.appendChild(u4El('span', 'u4-birth-t', '탄생 기록')); h.appendChild(u4El('span', 'u4-birth-n', playerName || '이름 없음')); card.appendChild(h);
+        const b = u4El('div', 'u4-birth-b');
+        u4Row(b, '종족', GameCore.Lineage.raceLabel(S));
+        u4Row(b, '태어난 곳', S.origin && S.origin.label ? S.origin.label : regionName(S.origin && S.origin.id));
+        if (typeof B2F_GATES !== 'undefined' && B2F_GATES.household && S.household && B2F_DATA.tierLabel[S.household.tier]) u4Row(b, '집안 형편', B2F_DATA.tierLabel[S.household.tier]);
+        const fam = (S.relations || []).filter(r => r && r.alive !== false);
+        u4Row(b, '가족', fam.length ? bondListLines({ relations: fam }).slice(0, 6).join(' · ') : '곁에 아무도 없다');
+        const bias = typeof originBiasHint === 'function' ? String(originBiasHint(S.origin && S.origin.id) || '').replace(/<[^>]*>/g, '').replace(/^자란 땅의 영향:\s*/, '') : '';
+        if (bias) u4Row(b, '자란 땅의 영향', bias);
+        u4Row(b, '재능', typeof ptTalentKnown === 'function' && ptTalentKnown() ? (S.talent.id === 'none' ? '무재능' : S.talent.label) : '아직 드러나지 않았다');
+        card.appendChild(b);
+    } catch (_) {}
+}
+const U4_TABS = [['all', '전체', null], ['summary', '요약', ['result-content', 'b1b-heavy']], ['map', '인생 지도', ['life-map']], ['records', '인연 · 기록', ['b1b-result']], ['seed', '시드', ['b1b-seed']], ['source', '출처', ['b1b-source']], ['feedback', '의견', ['pt-feedback']]];
+function u4SetTab(k) {
+    try {
+        const scr = document.getElementById('screen-result'); if (!scr) return;
+        const t = U4_TABS.find(x => x[0] === k) || U4_TABS[0];
+        scr.dataset.u4tab = t[0];
+        for (const [key, , ids] of U4_TABS) if (ids) for (const id of ids) { const el = document.getElementById(id); if (el) el.classList.toggle('u4-off', t[0] !== 'all' && t[0] !== key); }
+        document.querySelectorAll('#u4-tabs .u4-tab').forEach(x => { const on = x.dataset.tab === t[0]; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    } catch (_) {}
+}
+function u4RenderResult(s) {
+    try {
+        if (typeof document === 'undefined' || !s) return;
+        const scr = document.getElementById('screen-result'), rc = document.getElementById('result-content');
+        if (!scr || !rc) return;
+        let top = document.getElementById('u4-tomb');
+        if (!top) { top = u4El('section', 'u4-tomb'); top.id = 'u4-tomb'; scr.insertBefore(top, rc); }
+        top.innerHTML = '';
+        top.appendChild(u4El('div', 'u4-tomb-name', playerName || '이름 없음'));
+        if (typeof hasAliasValue === 'function' && hasAliasValue(s.alias)) top.appendChild(u4El('div', 'u4-tomb-alias', `『${aliasText(s.alias)}』`));
+        top.appendChild(u4El('div', 'u4-tomb-sub', `${s.origin && s.origin.label ? s.origin.label : ''} 출신 ${GameCore.Lineage.raceLabel(s)} · 향년 ${s.age}세${s.phase + 2 <= s.age ? ` (체감 ${s.phase}세)` : ''}`));
+        top.appendChild(u4El('div', 'u4-tomb-cause', heavyCause(s.cause)));
+        const keys = u4El('div', 'u4-keys');
+        const lt = typeof lifeTexture === 'function' ? lifeTexture(s) : null;
+        for (const [k, v] of [['최고 레벨', (s.maxLevel || 0) >= 1 ? 'Lv.' + s.maxLevel : '팔나 없음'], ['인연', s.bond], ['발리스', s.valis], ['삶의 결', lt ? lt.label : '—']]) { const c = u4El('div', 'u4-key'); c.appendChild(u4El('span', 'k', k)); c.appendChild(u4El('b', '', v)); keys.appendChild(c); }
+        top.appendChild(keys);
+        let tabs = document.getElementById('u4-tabs');
+        if (!tabs) { tabs = u4El('div', 'u4-tabs'); tabs.id = 'u4-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', '일생의 끝 보기'); scr.insertBefore(tabs, rc); }
+        tabs.innerHTML = '';
+        for (const [key, label, ids] of U4_TABS) {
+            if (ids && !ids.some(id => { const el = document.getElementById(id); return el && (el.textContent || '').trim(); })) continue;   // 내용 없는 칸은 탭을 만들지 않음
+            const b = u4El('button', 'u4-tab', label); b.type = 'button'; b.dataset.tab = key; b.setAttribute('role', 'tab');
+            b.addEventListener('click', () => u4SetTab(key)); tabs.appendChild(b);
+        }
+        u4SetTab('all');   // 새 끝 화면은 언제나 '전체'
+    } catch (_) {}
 }
