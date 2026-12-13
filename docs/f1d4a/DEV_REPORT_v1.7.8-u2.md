@@ -106,4 +106,5 @@
 ### 7.3 로컬 실행(Ubuntu 24.04.5 · Node v22.23.5 · Chromium 158.0.8127.88)
 - 게임 파일(script.js · index.html · style.css · core · data · events) 변경 없음 → tr · lifeDigest 는 §4.2 결과를 그대로 쓴다(다시 돌리지 않음).
 - 새 시험 file / inline 27/27 · 변이 2종 실패 확인 · verify_run_selftest 638/638 · node --check 통과.
-- CI: QA1_CI
+- CI(run 49053065734, 3d2c2f6): p1verify — 명령 자체는 역사적 비교 30건으로 exit 1, 실패 목록 기준선(b148962)과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 180, 75 · 76 포함). run48k 기준선 b148962 와 32/32 같음. measure 19변형 성공.
+- ChatGPT 1차 재검수(2026-12-13): 1차 통과(차단 0 · 수정 0 · 참고 2 — toString 개선 후보, Windows 미실행). Codex 미요청.
