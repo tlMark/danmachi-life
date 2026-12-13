@@ -323,3 +323,39 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 #log .entry.u3-same > .age { visibility: hidden; }
 #log .entry.u3-same { margin-top: 4px; }
 #log .entry.u3-same::after { display: none; }
+
+/* ── U4 시작 · 탄생 · 끝 화면(2026-12-13, 표시 전용) ──────────────────────
+   시작 화면: 넓은 화면에서 입력 칸(왼쪽) · 추모관 요약 #b1b-start(오른쪽) 2단. 요소 순서 · id 무변경.
+   탄생 기록 카드: 0세에만 기록 위에. 끝 화면: 묘비 카드 · 핵심 4칸 · 탭(기본 '전체' = 지금처럼 모두 보임). */
+@media (min-width: 900px) {
+    #screen-start:has(> #b1b-start:not(:empty)) { max-width: 920px; }
+    #screen-start.active:has(> #b1b-start:not(:empty)) { display: grid; grid-template-columns: minmax(0, 1fr) 360px; column-gap: 28px; align-items: start; }
+    #screen-start > * { grid-column: 1; }
+    #screen-start > #b1b-start { grid-column: 2; grid-row: 1 / span 12; background: #1c2130; border: 1px solid #2f3750; border-radius: 12px; padding: 4px 14px 12px; max-height: 70vh; overflow-y: auto; }
+    #screen-start > #b1b-start:empty { display: none; }
+    #screen-result { max-width: 780px; }
+}
+.u4-birth { background: linear-gradient(180deg, #232a3c, #1c2130); border: 1px solid #5a4a22; border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; }
+.u4-birth-h { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #3a3320; padding-bottom: 6px; margin-bottom: 6px; }
+.u4-birth-t { font-size: .74rem; letter-spacing: .18em; color: #c9a75a; font-weight: bold; }
+.u4-birth-n { font-size: 1.25rem; font-weight: 800; color: #f3cf7a; }
+.u4-kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: .9rem; }
+.u4-kv .k { color: #8d96ab; }
+.u4-kv .v { overflow-wrap: anywhere; }
+.u4-tomb { text-align: center; background: linear-gradient(180deg, #2a2f3d, #1c2029); border: 1px solid #4a4f5e; border-radius: 16px 16px 10px 10px; padding: 18px 16px 14px; margin: 6px 0 12px; }
+.u4-tomb-name { font-size: 1.6rem; font-weight: 900; color: #f0ead8; }
+.u4-tomb-alias { color: #e5a822; margin-top: 2px; }
+.u4-tomb-sub { color: #aab1c2; margin-top: 6px; font-size: .92rem; }
+.u4-tomb-cause { color: #d6d0bf; margin-top: 6px; font-style: italic; }
+.u4-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.u4-key { background: #151922; border: 1px solid #333b52; border-radius: 8px; padding: 6px 4px; }
+.u4-key .k { display: block; font-size: .74rem; color: #8d96ab; }
+.u4-key b { color: #e5a822; overflow-wrap: anywhere; }
+.u4-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.u4-tab { margin: 0; width: auto; padding: 5px 12px; font-size: .85rem; background: transparent; color: #ddd; border: 1px solid #3a4568; border-radius: 8px; }
+.u4-tab.on { background: #e5a822; color: #1e1404; border-color: #e5a822; font-weight: bold; }
+.u4-off { display: none !important; }
+@media (max-width: 560px) {
+    .u4-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .u4-kv { grid-template-columns: 84px minmax(0, 1fr); }
+}

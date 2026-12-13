@@ -2426,7 +2426,7 @@ function endLife() {
     { const lt = lifeTexture(S); if (lt) lines.push('', `삶의 결: ${lt.label}`, lt.reason); }   // B1a #13: 표시 전용(계산은 S 읽기만)
     if (Array.isArray(S.reflections) && S.reflections.length) lines.push('', '남긴 말', ...S.reflections.map(r => `- ${r.age}세: ${r.text == null ? '(마음에 담아 두었다)' : r.text}`));   // F1D4A N4B: 결과 화면 표시(innerText)
     $('result-content').innerText = lines.join('\n');
-    renderLifeMap(S); renderB1bResult(S); renderB1bSeed(); renderHeavyNotice(); renderB1bSources(S); renderPtFeedback(S);   // PT-1 의견 보내기(파일 끝, 설문지 주소 없으면 아무것도 안 그림) · B1a #31: 인생 지도(연도 칸). 표시 전용 · B1b-1 #12 · #23 · #24(파일 끝)
+    renderLifeMap(S); renderB1bResult(S); renderB1bSeed(); renderHeavyNotice(); renderB1bSources(S); renderPtFeedback(S); if (typeof u4RenderResult === 'function') u4RenderResult(S);   // PT-1 의견 보내기(파일 끝, 설문지 주소 없으면 아무것도 안 그림) · B1a #31: 인생 지도(연도 칸). 표시 전용 · B1b-1 #12 · #23 · #24(파일 끝)
     switchScreen('screen-result');
     window.scrollTo(0, 0);
 }
@@ -4014,6 +4014,7 @@ function u2RenderPanel() {
         panel.appendChild(ic);
     } catch (_) {}
     if (typeof u3RenderBar === 'function') u3RenderBar();   // U3: 기록 위 초점 칩 · 지금 있는 곳(표시 전용)
+    if (typeof u4RenderBirth === 'function') u4RenderBirth();   // U4: 0세 탄생 기록 카드(표시 전용)
 }
 
 // ── U3 기록 · 결정(2026-12-13, 표시 전용 · 화면 개편안 r1 §4.1 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
@@ -4074,5 +4075,79 @@ if (typeof document !== 'undefined' && typeof MutationObserver === 'function') {
     try {
         const logBox = document.getElementById('log');
         if (logBox) new MutationObserver(list => { for (const m of list) { if (m.removedNodes && m.removedNodes.length) u3LastAge = null; u3MarkSameAge(m.addedNodes); } }).observe(logBox, { childList: true });
+    } catch (_) {}
+}
+// ── U4 시작 · 탄생 · 끝 화면(2026-12-13, 표시 전용 · 화면 개편안 r1 §4.3~§4.5 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
+// 탄생 기록 카드: 이번 생애 첫 선택 전까지 기록 위에 0세 기록에 이미 나오는 사실(이름 · 종족 · 태어난 곳 · 집안 형편 · 가족 · 자란 땅의 영향 · 재능 공개 상태)을 모아 보여 준다.
+//   누르는 단계를 더하지 않는다(설계 r1 §5 의 "누르면 진행"은 자동 진행 · 같은 시드 재현을 건드리지 않으려 표시만으로 바꿈). 다시 뽑기 없음. 재능은 ptTalentKnown(B2H 공개 규칙) 그대로.
+// 끝 화면: 위에 묘비 카드(이름 · 이명 · 출신 · 향년(체감) · 마지막 사유) · 핵심 4칸(최고 레벨 · 인연 · 발리스 · 삶의 결),
+//   그 아래 탭(전체 · 요약 · 인생 지도 · 인연 · 기록 · 시드 · 출처 · 의견). 기본은 '전체'(지금처럼 모두 보임). 탭은 기존 칸(#result-content 등)을 숨기고 보이기만 한다 — 내용 · 순서 무변경.
+// 시작 화면 2단은 style.css 만(넓은 화면에서 추모관 요약 #b1b-start 를 오른쪽 열로).
+// S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다.
+// U4 탄생 카드: 이번 생애에서 선택지를 한 번 누르기 전까지만 보인다(0~2세 기록은 선택지 없이 지나가므로 나이 대신 '첫 선택 전'으로 판단)
+let u4BirthLife = null, u4BirthDone = false;
+if (typeof document !== 'undefined') {
+    try { const ch = document.getElementById('choices'); if (ch) ch.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('button')) { u4BirthDone = true; const c = document.getElementById('u4-birth'); if (c) { c.style.display = 'none'; c.innerHTML = ''; } } }, true); } catch (_) {}
+}
+function u4El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function u4Row(box, k, v) { const r = u4El('div', 'u4-kv'); r.appendChild(u4El('span', 'k', k)); r.appendChild(u4El('span', 'v', v)); box.appendChild(r); }
+function u4RenderBirth() {
+    try {
+        if (typeof document === 'undefined' || !S) return;
+        const main = document.querySelector('#screen-play .play-main'), log = document.getElementById('log');
+        if (!main || !log) return;
+        let card = document.getElementById('u4-birth');
+        if (!card) { card = u4El('section', 'u4-birth'); card.id = 'u4-birth'; card.setAttribute('aria-label', '탄생 기록'); main.insertBefore(card, log); }
+        if (u4BirthLife !== lifeGen) { u4BirthLife = lifeGen; u4BirthDone = false; }   // 새 생애(startLife 가 lifeGen 을 올림)면 다시 보임. 화면 복제 렌더(renderStatsFromClone)는 lifeGen 을 바꾸지 않음
+        if (u4BirthDone) { card.style.display = 'none'; card.innerHTML = ''; return; }
+        card.style.display = ''; card.innerHTML = '';
+        const h = u4El('div', 'u4-birth-h'); h.appendChild(u4El('span', 'u4-birth-t', '탄생 기록')); h.appendChild(u4El('span', 'u4-birth-n', playerName || '이름 없음')); card.appendChild(h);
+        const b = u4El('div', 'u4-birth-b');
+        u4Row(b, '종족', GameCore.Lineage.raceLabel(S));
+        u4Row(b, '태어난 곳', S.origin && S.origin.label ? S.origin.label : regionName(S.origin && S.origin.id));
+        if (typeof B2F_GATES !== 'undefined' && B2F_GATES.household && S.household && B2F_DATA.tierLabel[S.household.tier]) u4Row(b, '집안 형편', B2F_DATA.tierLabel[S.household.tier]);
+        const fam = (S.relations || []).filter(r => r && r.alive !== false);
+        u4Row(b, '가족', fam.length ? bondListLines({ relations: fam }).slice(0, 6).join(' · ') : '곁에 아무도 없다');
+        const bias = typeof originBiasHint === 'function' ? String(originBiasHint(S.origin && S.origin.id) || '').replace(/<[^>]*>/g, '').replace(/^자란 땅의 영향:\s*/, '') : '';
+        if (bias) u4Row(b, '자란 땅의 영향', bias);
+        u4Row(b, '재능', typeof ptTalentKnown === 'function' && ptTalentKnown() ? (S.talent.id === 'none' ? '무재능' : S.talent.label) : '아직 드러나지 않았다');
+        card.appendChild(b);
+    } catch (_) {}
+}
+const U4_TABS = [['all', '전체', null], ['summary', '요약', ['result-content', 'b1b-heavy']], ['map', '인생 지도', ['life-map']], ['records', '인연 · 기록', ['b1b-result']], ['seed', '시드', ['b1b-seed']], ['source', '출처', ['b1b-source']], ['feedback', '의견', ['pt-feedback']]];
+function u4SetTab(k) {
+    try {
+        const scr = document.getElementById('screen-result'); if (!scr) return;
+        const t = U4_TABS.find(x => x[0] === k) || U4_TABS[0];
+        scr.dataset.u4tab = t[0];
+        for (const [key, , ids] of U4_TABS) if (ids) for (const id of ids) { const el = document.getElementById(id); if (el) el.classList.toggle('u4-off', t[0] !== 'all' && t[0] !== key); }
+        document.querySelectorAll('#u4-tabs .u4-tab').forEach(x => { const on = x.dataset.tab === t[0]; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    } catch (_) {}
+}
+function u4RenderResult(s) {
+    try {
+        if (typeof document === 'undefined' || !s) return;
+        const scr = document.getElementById('screen-result'), rc = document.getElementById('result-content');
+        if (!scr || !rc) return;
+        let top = document.getElementById('u4-tomb');
+        if (!top) { top = u4El('section', 'u4-tomb'); top.id = 'u4-tomb'; scr.insertBefore(top, rc); }
+        top.innerHTML = '';
+        top.appendChild(u4El('div', 'u4-tomb-name', playerName || '이름 없음'));
+        if (typeof hasAliasValue === 'function' && hasAliasValue(s.alias)) top.appendChild(u4El('div', 'u4-tomb-alias', `『${aliasText(s.alias)}』`));
+        top.appendChild(u4El('div', 'u4-tomb-sub', `${s.origin && s.origin.label ? s.origin.label : ''} 출신 ${GameCore.Lineage.raceLabel(s)} · 향년 ${s.age}세${s.phase + 2 <= s.age ? ` (체감 ${s.phase}세)` : ''}`));
+        top.appendChild(u4El('div', 'u4-tomb-cause', heavyCause(s.cause)));
+        const keys = u4El('div', 'u4-keys');
+        const lt = typeof lifeTexture === 'function' ? lifeTexture(s) : null;
+        for (const [k, v] of [['최고 레벨', (s.maxLevel || 0) >= 1 ? 'Lv.' + s.maxLevel : '팔나 없음'], ['인연', s.bond], ['발리스', s.valis], ['삶의 결', lt ? lt.label : '—']]) { const c = u4El('div', 'u4-key'); c.appendChild(u4El('span', 'k', k)); c.appendChild(u4El('b', '', v)); keys.appendChild(c); }
+        top.appendChild(keys);
+        let tabs = document.getElementById('u4-tabs');
+        if (!tabs) { tabs = u4El('div', 'u4-tabs'); tabs.id = 'u4-tabs'; tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', '일생의 끝 보기'); scr.insertBefore(tabs, rc); }
+        tabs.innerHTML = '';
+        for (const [key, label, ids] of U4_TABS) {
+            if (ids && !ids.some(id => { const el = document.getElementById(id); return el && (el.textContent || '').trim(); })) continue;   // 내용 없는 칸은 탭을 만들지 않음
+            const b = u4El('button', 'u4-tab', label); b.type = 'button'; b.dataset.tab = key; b.setAttribute('role', 'tab');
+            b.addEventListener('click', () => u4SetTab(key)); tabs.appendChild(b);
+        }
+        u4SetTab('all');   // 새 끝 화면은 언제나 '전체'
     } catch (_) {}
 }
