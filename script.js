@@ -4167,15 +4167,15 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         supporter_scorn: ['unverified', '서포터 멸시(원작 일반 설정, 권 · 쪽 미기재)'], wargame: ['unverified', '전쟁유희(원작 일반 설정, 권 · 쪽 미기재)'], clash: ['original', '파밀리아 항쟁(게임 구성)'],
         festival: ['unverified', '몬스터 필리아 = 괴물 축제(2차 자료 N-F1 · 사용자 판단 S-1)'], sea: ['unverified', '바다의 몬스터 · 멜렌(출신지 등급 2차 자료)'],
         elf_touch: ['unverified', '종족 성향(종족 등급 미조사)'], pallum_scorn: ['unverified', '종족 성향(종족 등급 미조사)'], amazon_duel: ['unverified', '종족 성향(종족 등급 미조사)'],
-        neglect: ['original', '주신 방임(게임 구성)'], god_gone: ['canon', '사용자 제시 원작 U-2(강제 송환 → 팔나 봉인)'], purple_moth: ['unverified', '퍼플 모스(등록부 미조사)'],
+        neglect: ['original', '주신 방임(게임 구성)'], god_gone: ['unverified', '송환 → 팔나 봉인은 사용자 제시 원작 U-2, \'규칙을 어겨\'(송환 사유)는 근거 미기록'], purple_moth: ['unverified', '퍼플 모스(등록부 미조사)'],
         theology: ['original', '합격률 문구 G-25 게임 고유, 학구는 미조사'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
         high_excelia: ['unverified', '위업 · 상위 엑세리아(C5-15 미확인, 3권 2차 인용)'], curse_awaken: ['original', '저주 설명 요약 G-28 게임 고유'], blacksmith_forge: ['unverified', '단야 어빌리티(발전 어빌리티 등급 검증 대기)'],
         have_child: ['original', '가족 장면'], hero_sacrifice: ['unverified', '흑룡(2차 자료 V-1 · V-2), 습격 사건은 게임 구성'], guild_advisor: ['unverified', '길드 어드바이저(2차 자료 N-G10 지지)'],
-        buy_pyonkichi: ['canon', '바벨 헤파이스토스 매장 염가 상자(원작 2권, 사용자 제시 · C8)'], magic_sword_crozzo: ['unverified', '마검(사용자 제시 4권: 만들 수 있으나 팔지 않음), 가격 G-24 게임 고유'],
+        buy_pyonkichi: ['unverified', '바벨 헤파이스토스 매장 · 말단 작품 · 염가 상자 구매는 원작 2권(사용자 제시 스크린샷, C8 시설 표), \'메탈 래빗의 모피로 만든 경갑\'은 근거 미기록'], magic_sword_crozzo: ['unverified', '마검(사용자 제시 4권: 만들 수 있으나 팔지 않음), 가격 G-24 게임 고유'],
         encounter_goliath: ['canon', '통곡의 대벽 · 골라이아스 7m(5권 154 · 158쪽, G-07 · G-08), 리빌라 위치는 미확인(G-09)'],
-        buy_elemental_cloth: ['canon', '운디네 클로스 · 물의 미로도시(G-01 · G-02 · G-05), 가격 G-06 게임 고유'], craft_drop_weapon: ['original', '보상 · 문구(S-2 사용자 판단)'],
-        buy_dual_potion: ['canon', '푸른 약포 · 듀얼 포션(원작 1 · 4 · 8권, 사용자 제시), 가격 G-24 게임 고유'], find_grimoire: ['unverified', '그리므와르(마도 · 신비 보유자만 작성 — 사용자 제시), 가격 G-23 게임 고유'],
-        daedalus_orb: ['canon', '다이달로스의 눈(G-10 · G-11), 붉은 눈알은 추론(G-12), 줍는 상황은 게임 고유(G-13)'],
+        buy_elemental_cloth: ['inferred', '정령의 방호포(G-01) · 13계층 살라만더 울 · 25 ~ 27계층 물의 미로도시(G-02 · G-05) · 바벨 전문점 구매(144쪽)는 일치, \'가혹한 환경을 버티기 위해\'는 용도 해석, 가격 G-06 게임 고유'], craft_drop_weapon: ['original', '보상 · 문구(S-2 사용자 판단)'],
+        buy_dual_potion: ['unverified', '미아흐 파밀리아 · 푸른 약포 · 듀얼 포션 판매 · 신상품은 원작 1 · 4 · 8권(사용자 제시), \'체력과 마인드를 동시에 회복\'은 근거 미기록, 가격 G-24 게임 고유'], find_grimoire: ['unverified', '그리므와르(마도 · 신비 보유자만 작성 — 사용자 제시), 가격 G-23 게임 고유'],
+        daedalus_orb: ['unverified', '다이달로스의 눈 · D 기호는 일치(G-10 · G-11), 붉은 눈알은 추론(G-12), 이블스 잔당 토벌 중 주움은 게임 고유(G-13) — 섞여 있어 보수적으로 미확인'],
         career_choice: ['original', '진로 결정(게임 구성)'], guild_counter: ['unverified', '길드 창구(G-21 · G-22, 2차 자료 지지)'], merchant_trade: ['original', '직업 장면'], farm_season: ['original', '직업 장면'], healer_shift: ['original', '직업 장면'],
         retired_days: ['original', '일상 장면'], career_pivot: ['original', '진로 장면'], family_gathering: ['original', '가족 장면'], city_disaster: ['original', '도시 화재(게임 구성)'], old_friend: ['original', '관계 장면'], mentor: ['original', '관계 장면'],
         supporter_route: ['unverified', '팔나를 받은 서포터(원작 일반 설정, 권 · 쪽 미기재)'], free_supporter_route: ['original', '직업 장면'], blacksmith_order: ['original', '직업 장면'], waitstaff_shift: ['unverified', '풍요의 여주인(G-20, 2차 자료 강한 지지)'],
@@ -4193,13 +4193,13 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)']
     }),
     endings: Object.freeze({
-        minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['canon', '골라이아스(5권 158쪽, G-08)'],
+        minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['original', '골라이아스 · 17계층은 원작(G-07 · G-08), 도전 · 반파 · 도주 결말 줄거리는 게임 구성'],
         melen_fisher: ['original', '결말 줄거리 G-29'], deep_floor: ['unverified', '심층 이레귤러(등록부 §11.6 미확인)'], telskyura_ritual: ['original', '결말 줄거리 G-29'], xenos_friend: ['original', '결말 줄거리 G-29'],
         hero: ['unverified', '대종루 = 그랜드 벨의 음향(5권 376쪽, G-14 수정 뒤), \'최후의 영웅\'은 미확인(G-15)']
     }),
     items: Object.freeze({
-        pyonkichi: ['canon', '원작 2권(사용자 제시), 라벨 Mk-2 표기는 확인 대기'], magic_sword: ['unverified', '마검(사용자 제시 4권)'], salamander_wool: ['unverified', '바벨 구매(사용자 제시), 헬 하운드 화염은 미확인(§11.6)'],
-        undine_cloth: ['canon', '정령의 방호포 · 수속성 내성(G-01 · G-02, 문구 G-03 수정 뒤)'], dual_potion: ['canon', '미아흐 파밀리아의 듀얼 포션(원작 4 · 8권, 사용자 제시)'], custom_weapon: ['original', '드롭 아이템 무장(게임 구성)'],
+        pyonkichi: ['unverified', '깡총이 Mk.II 는 원작 2권(사용자 제시), 메탈 래빗 모피 · 생존력 설명은 근거 미기록, 라벨 Mk-2 표기는 확인 대기'], magic_sword: ['unverified', '마검(사용자 제시 4권)'], salamander_wool: ['unverified', '바벨 구매(사용자 제시), 헬 하운드 화염은 미확인(§11.6)'],
+        undine_cloth: ['canon', '정령의 방호포 · 수속성 내성(G-01 · G-02, 문구 G-03 수정 뒤)'], dual_potion: ['unverified', '미아흐 파밀리아의 신상품 듀얼 포션은 원작 4 · 8권(사용자 제시), 체력 · 마인드 동시 회복은 근거 미기록'], custom_weapon: ['original', '드롭 아이템 무장(게임 구성)'],
         grimoire: ['unverified', '그리므와르(마도 · 신비 보유자만 작성 — 사용자 제시)']
     }),
     organizations: Object.freeze({ hostess: ['unverified', 'G-20(2차 자료 강한 지지)'], guild: ['unverified', 'G-21 · G-22(2차 자료 강한 지지)'] })
@@ -4226,10 +4226,12 @@ if (typeof say === 'function' && !say.__s14) {
         const r = s14BaseSay(text, cls, age);
         try {
             const c = String(cls || '');
-            if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));
+            // 팔나 수여 줄(noteFamiliaJoined)은 입단 사건 안에서 나와 currentEventId 가 있으므로 일반 사건 분기보다 먼저 본다(S14 QA1 수정 1).
+            if (/\bevent\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '팔나 수여(팔나 규칙 C-5, 항목별 등급은 고증 등록부)' });
+            else if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));
             else if (/\bevent\b/.test(c) && S && S.origin && typeof text === 'string' && text.indexOf('<b>' + S.origin.label + '</b>에서') === 0) {   // 출생 줄: 출신지 등급(B1b SOURCE_GRADES) + 종족은 미조사
                 const g = sourceGradeOf('origins', S.origin.id); s14Tag(s14LastEntry(), { grade: g.grade, label: g.label, basis: `출신지 ${g.basis} · 종족은 등급 미조사` });
-            } else if (/\bevent\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '팔나 수여(팔나 규칙 C-5, 항목별 등급은 고증 등록부)' });
+            }
             else if (/\bresult\b/.test(c) && typeof text === 'string' && text.indexOf('일생의 업적을 달성했다: ') === 0) {
                 const label = text.slice('일생의 업적을 달성했다: '.length), e = (gachaData.endings || []).find(x => x.label === label);
                 if (e) s14Tag(s14LastEntry(), textSourceOf('endings', e.id));

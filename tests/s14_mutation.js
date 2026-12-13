@@ -10,6 +10,9 @@ const M = [
   ['SM4 등급 낱말을 기록 글에 직접 씀', "el.setAttribute('data-src', src.grade);", "el.setAttribute('data-src', src.grade); el.appendChild(document.createTextNode(src.label));"],
   ['SM5 끝 화면 문구별 묶음 빠짐', "if (box && lines.length) {", "if (box && lines.length && false) {"],
   ['SM6 등급별 수 세기 틀림(추론을 미확인으로)', "(by[src.grade] || by.unverified).push([id, src]);", "(src.grade === 'inferred' || src.grade === 'unverified' ? by.inferred : (by[src.grade] || by.unverified)).push([id, src]);"],
+  ['SM7 팔나 수여 분기를 일반 사건 분기 뒤로(수정 1 이전 순서)', "if (/\\bevent\\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag(", "if (/\\bevent\\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId)); else if (/\\bevent\\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag("],
+  ['SM8 섞인 근거를 원작 확정으로(듀얼 포션 사건)', "buy_dual_potion: ['unverified',", "buy_dual_potion: ['canon',"],
+  ['SM9 추론을 원작 확정으로(방호포 사건)', "buy_elemental_cloth: ['inferred',", "buy_elemental_cloth: ['canon',"],
 ];
 let fail = 0;
 for (const [name, from, to] of M) {
@@ -20,7 +23,7 @@ for (const [name, from, to] of M) {
   const n = src.split(from).length - 1;
   if (n !== 1) { console.log(`FAIL ${name}: 치환 대상 ${n}회`); fail++; continue; }
   fs.writeFileSync(path.join(dir, 'script.js'), src.replace(from, to));
-  const r = spawnSync(process.execPath, [path.join(__dirname, 's14_source_browser_test.js')], { env: { ...process.env, F1_GAME_ROOT: dir, U_LIFE_SEED: '777' }, encoding: 'utf8', timeout: 600000 });
+  const r = spawnSync(process.execPath, [path.join(__dirname, 's14_source_browser_test.js')], { env: { ...process.env, F1_GAME_ROOT: dir, U_LIFE_SEED: '7' }, encoding: 'utf8', timeout: 600000 });
   const first = (r.stdout.match(/^FAIL\s+(\S+)/m) || [])[1];
   const caught = r.status !== 0 && !!first;
   if (!caught) fail++;
