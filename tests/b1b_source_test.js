@@ -42,13 +42,13 @@ test('B1B4-3 [합성] 결과 화면 출처 칸', () => {
   T.G('renderB1bSources(S)');
   check('B1B4-3a 그리기만으로 S · 난수 불변', T.G('JSON.stringify(S)') === before && T.rng().calls === c0);
   const box = T.el('b1b-source').kids, text = (box[1] || {}).textContent || '';
-  check('B1B4-3b 머리 1 · 목록 1', box.length === 2 && box[0].textContent === '출처 표기 — 원작 확정 / 추론 / 미확인 / 게임 고유');
+  check('B1B4-3b 머리 1 · 목록 1', (box.length === 2 || (box.length === 4 && box[2].textContent === '문구별 출처 — 업적 · 소지품 · 겪은 사건')) && box[0].textContent === '출처 표기 — 원작 확정 / 추론 / 미확인 / 게임 고유');   // 2026-12-13 #14 ●: 파일 끝 문구별 묶음(머리 + 목록)이 뒤에 붙을 수 있음 — 앞 두 칸은 그대로
   check('B1B4-3c 줄: 출신지 라키아 원작 확정 · 종족 미확인 · 지난 파밀리아 2곳 · 재능 · 발전 어빌리티 · 수치 게임 고유 안내', /^출신지 · 군사국가 라키아 — 원작 확정\(/m.test(text) && /^종족 · .* — 미확인\(등급 미조사/m.test(text) && /^파밀리아 · 아레스 파밀리아 — 원작 확정/m.test(text) && /^파밀리아 · 미아흐 파밀리아 — 미확인/m.test(text) && /^재능 · .* — 원작 확정/m.test(text) && /^발전 어빌리티 · 수렵자 — 원작 확정\(원작 2권 26~27쪽\)/m.test(text) && /수치는 모두 게임 고유 규칙/.test(text), text);
   T.G("S.familiaHistory = []; S.familia = null; S.devAbilities = Object.freeze([])"); T.G('renderB1bSources(S)');
   check('B1B4-3d 소속 이력 없음 → 무소속 게임 고유 1줄 · 발전 어빌리티 줄 없음', /^파밀리아 · 무소속 \(일반 시민\) — 게임 고유/m.test(T.el('b1b-source').kids[1].textContent) && !/발전 어빌리티/.test(T.el('b1b-source').kids[1].textContent));
   check('B1B4-3e 표에 없는 id → 미확인(등급 미조사)', T.G("sourceGradeOf('origins', 'atlantis').basis") === '등급 미조사' && T.G("sourceGradeOf('origins', '__proto__').label") === '미확인');
   T.el('b1b-source').innerHTML = ''; T.G("S.cause = 'x'"); T.G('endLife()');
-  check('B1B4-3f endLife 가 출처 칸을 그림', T.el('b1b-source').kids.length === 2);
+  check('B1B4-3f endLife 가 출처 칸을 그림', [2, 4].includes(T.el('b1b-source').kids.length) && T.el('b1b-source').kids[0].textContent === '출처 표기 — 원작 확정 / 추론 / 미확인 / 게임 고유');   // 2026-12-13 #14 ●: 문구별 묶음 2칸이 더해질 수 있음
   T.G('renderB1bSources(null)');
   check('B1B4-3g S 없음 → 빈 칸, 오류 없음', T.el('b1b-source').kids.length === 0);
 });
