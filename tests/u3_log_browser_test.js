@@ -84,26 +84,50 @@ async function playTo(page, target, onTurn) {
         alignLeft: (() => { const ls = kids.filter(e => !e.classList.contains('result') && !e.classList.contains('reflection')).map(e => Math.round(r(e).left)); return new Set(ls).size === 1; })(),
         resIndent: res.length > 0 && res.every(e => r(e).left > r(withAge[0]).left + 8 && getComputedStyle(e, '::before').content === '"→"'),
         resText: res.every(e => !e.textContent.includes('→') || false),
-        sep: withAge.slice(1).every(e => getComputedStyle(e).marginTop === '14px'),
+        sep: withAge.slice(1).filter(e => !e.classList.contains('u3-same')).every(e => getComputedStyle(e).marginTop === '14px'),
+        same: (() => { let prev = null, bad = 0, n = 0; for (const e of withAge) { const t = e.querySelector(':scope > .age').textContent, s = e.classList.contains('u3-same'); if (s) n++; if (s !== (t === prev)) bad++; if (s && getComputedStyle(e.querySelector(':scope > .age')).visibility !== 'hidden') bad++; prev = t; } return { n, bad }; })(),
         lv: lv.length, lvBand: lv.every(e => /gradient/.test(getComputedStyle(e).backgroundImage)),
         text: log.innerText.includes('세'),
       };
     });
     check(`U3-7 ${tag} #log 자식은 모두 기존 .entry(줄 · 구분용 요소를 끼우지 않음, ${v.n}개)`, v.allEntry && v.n > 20, v);
     check(`U3-8 ${tag} 해 묶음: 나이(.age)는 본문 왼쪽 칸에, 둘째 해부터 위 간격 14px · 본문 왼쪽 끝 정렬`, v.ageGutter && v.sep && v.alignLeft, v);
+    check(`U3-8b ${tag} 같은 나이가 이어지는 기록은 한 묶음(u3-same: 바로 앞 나이 기록과 같을 때만 · 나이 글자 숨김, ${v.same.n}개)`, v.same.n > 0 && v.same.bad === 0, v.same);
     check(`U3-9 ${tag} 결과 줄은 한 단계 더 들여 쓰고 '→' 는 ::before(글에 안 들어감)`, v.resIndent && v.resText, v);
     check(`U3-10 ${tag} 레벨업 줄은 금색 띠(팔나 생애, ${v.lv}개)`, v.lv > 0 && v.lvBand, v);
     check(`U3-11 ${tag} 효과 꼬리표: 글 = data-hint 그대로, 색 = 방향(이득 · 손실 · 판정 · 죽음 · 기타) ${JSON.stringify(tagSeen)}`, tagBad.length === 0 && tagSeen.up > 0, tagBad.slice(0, 3));
     // 결정 영역
     const d = await page.evaluate(() => { const c = document.getElementById('choices'), cs = getComputedStyle(c), bs = [...c.children]; return { has: bs.length, allBtn: bs.every(b => b.tagName === 'BUTTON'), pos: cs.position, border: cs.borderTopStyle, bg: cs.backgroundColor, noHintText: bs.every(b => !b.dataset.hint || !b.textContent.includes(b.dataset.hint)) }; });
     check(`U3-12 ${tag} 결정 영역: 선택지 있을 때 판(테두리 · 배경), 버튼만 자식 · 버튼 글에 꼬리표 글 없음 · 휴대폰은 화면 아래 고정(sticky)`, d.has > 0 && d.allBtn && d.border === 'solid' && d.bg !== 'rgba(0, 0, 0, 0)' && d.noHintText && (w < 900 ? d.pos === 'sticky' : d.pos === 'static'), d);
+    // QA1 참고 1: 죽음 꼬리표는 실제 진행에서 안 나왔으므로 [합성 주입]으로 확인 — 기존 applyChoiceHint 로 임시 버튼을 만들어 #choices 끝에 붙였다가 지운다(실제 생애 아님)
+    const syn = await page.evaluate(() => {
+      const mk = ch => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = '합성'; applyChoiceHint(b, ch); document.getElementById('choices').appendChild(b); const st = getComputedStyle(b, '::after'); const o = { h: b.dataset.hint, bg: st.backgroundColor, c: st.content }; b.remove(); return o; };
+      return { die: mk({ fx: { die: true } }), judgeDie: mk({ chance: { stat: 'power', ok: { fx: { valis: 10 } }, fail: { fx: { die: true } } } }), mixed: mk({ fx: { valis: 10, hp: -5 } }) };
+    });
+    check(`U3-11b ${tag} [합성 주입] 죽음 꼬리표 빨강 · 죽음이 걸린 판정은 빨강 · 이득+손실 섞이면 주황(규칙 순서 확인)`, syn.die.h === '죽음' && syn.die.bg === 'rgb(67, 29, 29)' && syn.judgeDie.h.startsWith('판정') && syn.judgeDie.bg === 'rgb(67, 29, 29)' && syn.mixed.bg === 'rgb(58, 42, 26)', syn);
+    if (w < 900) {   // QA1 참고 2: 휴대폰 sticky 결정 영역 — 스크롤 위치 5곳에서 가림 확인(실제 진행 화면)
+      const sc = await page.evaluate(() => {
+        const H = document.documentElement.scrollHeight, out = [];
+        const r = e => e.getBoundingClientRect(), hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        for (const f of [0, 0.25, 0.5, 0.75, 1]) {
+          window.scrollTo(0, H * f);
+          const ch = document.getElementById('choices'), cr = r(ch), btns = [...ch.querySelectorAll('button')].map(r);
+          const opts = r(document.querySelector('.play-opts')), copy = r(document.querySelector('.copyright-notice')), tb = r(document.getElementById('timebar'));
+          const entries = [...document.querySelectorAll('#log .entry')], last = r(entries[entries.length - 1]);
+          out.push({ f, opts: hit(cr, opts), copy: hit(cr, copy), timebar: hit(cr, tb), inView: btns.every(b => b.top >= 0 && b.bottom <= window.innerHeight) || cr.top >= window.innerHeight || cr.bottom <= 0, lastHidden: f === 1 && hit(cr, last) });
+        }
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        return out;
+      });
+      check(`U3-21 ${tag} 휴대폰 결정 영역: 스크롤 5곳에서 설정 줄 · 저작권 문구 · 시간 막대와 겹치지 않음 · 맨 아래에서 마지막 기록을 가리지 않음`, sc.every(x => !x.opts && !x.copy && !x.timebar && !x.lastHidden), sc);
+    }
     // 힌트 끄기 → 꼬리표 사라짐
     await page.evaluate(() => setHintsOff(true));
     const off = await page.evaluate(() => [...document.querySelectorAll('#choices button.choice')].map(b => getComputedStyle(b, '::after').content));
     await page.evaluate(() => setHintsOff(false));
     check(`U3-13 ${tag} 육성 힌트 끄면 꼬리표 없음`, off.length > 0 && off.every(c => c === 'none'), off);
     // 초점 칩 · 지금 있는 곳
-    const f = await page.evaluate(() => { const sel = document.getElementById('b2-focus'), bar = document.getElementById('u3-bar'); const chips = [...document.querySelectorAll('#u3-bar .u3-chip')]; return { opts: sel ? [...sel.options].map(o => o.value + ':' + o.textContent) : null, chips: chips.map(c => c.dataset.focus + ':' + c.textContent), on: chips.filter(c => c.classList.contains('on')).map(c => c.dataset.focus), val: sel && sel.value, dis: chips.map(c => c.disabled), selDis: sel && sel.disabled, where: (document.querySelector('#u3-bar .u3-where b') || {}).textContent, wantWhere: S.location && S.location.regionId ? regionName(S.location.regionId) : null, barBeforeLog: bar && bar.nextElementSibling === document.getElementById('log') }; });
+    const f = await page.evaluate(() => { const sel = document.getElementById('b2-focus'), bar = document.getElementById('u3-bar'); const chips = [...document.querySelectorAll('#u3-bar .u3-chip')]; return { opts: sel ? [...sel.options].map(o => o.value + ':' + o.textContent) : null, chips: chips.map(c => c.dataset.focus + ':' + c.textContent), on: chips.filter(c => c.classList.contains('on')).map(c => c.dataset.focus), val: sel && sel.value, dis: chips.map(c => c.disabled), selDis: sel && sel.disabled, where: (document.querySelector('#u3-bar .u3-where b') || {}).textContent, wantWhere: S.location && S.location.regionId ? regionName(S.location.regionId) : null, barBeforeLog: !!bar && bar.parentNode === document.getElementById('log').parentNode && !!(bar.compareDocumentPosition(document.getElementById('log')) & 4) }; });
     check(`U3-14 ${tag} 초점 칩 = 선택 상자 선택지(값 · 글 · 순서) · 켜진 칩 = 상자 값 · 잠김 같음`, !!f.opts && JSON.stringify(f.opts) === JSON.stringify(f.chips) && f.on.length === 1 && f.on[0] === f.val && f.dis.every(x => x === f.selDis) && f.barBeforeLog, f);
     check(`U3-15 ${tag} 지금 있는 곳 = regionName(S.location.regionId)`, !!f.where && f.where === f.wantWhere, f);
     const pick = f.chips.map(x => x.split(':')[0]).find(x => x !== 'auto' && x !== f.val);
@@ -123,22 +147,37 @@ async function playTo(page, target, onTurn) {
     await ctx.close();
   }
   // [동치] 같은 시드 두 화면: A 는 칩으로, B 는 선택 상자로 12 · 15 · 18세에 같은 초점을 고른 뒤 30세까지 → 기록 · S 같음
-  const plan = { 12: 'training', 15: 'work', 18: 'rest' };
+  // QA1(ChatGPT 1차 2026-12-13 수정 1): 처음 계획(12 수련 · 15 일 · 18 휴식)에서 15세가 빠진 원인 — 시드 7 은 15세에 사건이 없어 선택 화면 없이 해가 넘어간다
+  //   (실측 선택 화면 나이: 2 · 3 · 5 · 7~14 · 16~21, 사건 없는 4 · 6 · 15세는 자동 진행). 초점은 선택 화면에서만 바꿀 수 있으므로 15세에는 고를 기회 자체가 없었다.
+  //   그래서 목표 나이 12 · 15 · 18 의 '그 나이 또는 그 뒤 첫 선택 화면'에서 고르고(이 시드는 12 · 16 · 18세), 값은 그해 상자에 실제로 있는 선택지 중
+  //   자동이 아니고 지금 값과 다르며 앞에서 아직 고르지 않은 첫째 칸(PREF 순서)으로 한다. 세 번 모두 실제로 골라져야 통과한다(U3-20).
+  const PLAN_AGES = [12, 15, 18], PREF = ['training', 'work', 'rest', 'family', 'dungeon'];
   const run = async (how) => {
     const { ctx, page, errors } = await openLife(browser, 1280, 900);
-    const done = {};
+    const done = {}, offered = {};
     await playTo(page, 30, async (age) => {
-      if (plan[age] && !done[age]) {
-        done[age] = false;
-        const ok = await page.evaluate((v) => { const s = document.getElementById('b2-focus'); return !!s && !s.disabled && [...s.options].some(o => o.value === v); }, plan[age]);
-        if (ok) { done[age] = plan[age]; if (how === 'chip') await page.click(`#u3-bar .u3-chip[data-focus="${plan[age]}"]`); else await page.selectOption('#b2-focus', plan[age]); }
+      const k = Object.keys(done).length;
+      if (k < PLAN_AGES.length && age >= PLAN_AGES[k] && !(age in done)) {
+        const st = await page.evaluate(() => { const s = document.getElementById('b2-focus'); return s ? { dis: s.disabled, val: s.value, opts: [...s.options].map(o => o.value) } : null; });
+        offered[age] = st;
+        const used = Object.values(done), cand = PREF.filter(v => v !== st.val && st && st.opts.includes(v));   // 해마다 초점은 자동으로 돌아오므로, 앞에서 고르지 않은 값을 먼저
+        const pick = st && !st.dis ? (cand.find(v => !used.includes(v)) || cand[0] || null) : null;
+        done[age] = pick;
+        if (pick && how !== 'none') { if (how === 'chip') await page.click(`#u3-bar .u3-chip[data-focus="${pick}"]`); else await page.selectOption('#b2-focus', pick); }
+        const now = await page.evaluate(() => b2FocusUi);
+        if (pick && how !== 'none' && now !== pick) done[age] = 'NOT_APPLIED:' + pick;
       }
     });
     const r = await page.evaluate(() => ({ s: JSON.stringify(S), log: document.getElementById('log').innerText, ui: b2FocusUi }));
-    await ctx.close(); return { ...r, errors, done };
+    await ctx.close(); return { ...r, errors, done, offered };
   };
   const A = await run('chip'), B = await run('select');
-  check(`U3-20 [동치] 칩으로 고른 생애 = 선택 상자로 고른 생애(S · 기록 글 같음, 고른 해 ${JSON.stringify(A.done)})`, A.s === B.s && A.log === B.log && Object.values(A.done).filter(Boolean).length >= 2 && JSON.stringify(A.done) === JSON.stringify(B.done) && A.errors.length === 0 && B.errors.length === 0, { sameS: A.s === B.s, sameLog: A.log === B.log, done: A.done });
+  console.log(`INFO U3-20 실제로 고른 초점: 칩 ${JSON.stringify(A.done)} · 상자 ${JSON.stringify(B.done)} · 그해 상자 선택지 ${JSON.stringify(A.offered)}`);
+  const allThree = d => Object.keys(d).length === PLAN_AGES.length && Object.keys(d).every((a, i) => Number(a) >= PLAN_AGES[i] && typeof d[a] === 'string' && PREF.includes(d[a]));
+  check(`U3-20 [동치] 12 · 15 · 18세(또는 그 뒤 첫 선택 화면) 세 번 모두 실제로 초점을 고름(칩 ${JSON.stringify(A.done)}) · 칩 생애 = 선택 상자 생애(S JSON · 기록 글 같음)`, allThree(A.done) && allThree(B.done) && JSON.stringify(A.done) === JSON.stringify(B.done) && A.s === B.s && A.log === B.log && A.errors.length === 0 && B.errors.length === 0, { sameS: A.s === B.s, sameLog: A.log === B.log, chip: A.done, select: B.done, offered: A.offered });
+  const C = await run('none');
+  check('U3-20c [대조] 초점을 고르지 않은 같은 시드 생애와는 S 가 다름(세 선택이 실제로 생애를 바꿈 → U3-20 의 동치 비교가 빈 비교가 아님)', C.s !== A.s && C.errors.length === 0, { sameAsChip: C.s === A.s });
+  check('U3-20b [동치] 세 선택이 서로 다른 값을 포함(같은 값만 반복한 시험이 아님)', new Set(Object.values(A.done)).size >= 2, A.done);
   await browser.close();
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (u3_log_browser_test ${LOAD})`);
   process.exit(fail ? 1 : 0);

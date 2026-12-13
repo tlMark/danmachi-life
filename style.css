@@ -318,3 +318,8 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
     #log .entry:has(> .age)::after { left: -44px; }
     #log .entry.result { margin-left: 56px; }
 }
+
+/* U3 보강: 같은 나이가 이어지는 기록은 한 해 묶음으로 — 나이 글자 · 구분선을 숨긴다(.u3-same 은 script.js u3MarkSameAge 가 붙임, 글 무변경) */
+#log .entry.u3-same > .age { visibility: hidden; }
+#log .entry.u3-same { margin-top: 4px; }
+#log .entry.u3-same::after { display: none; }

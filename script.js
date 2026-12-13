@@ -4054,3 +4054,25 @@ function u3RenderBar() {
 if (typeof document !== 'undefined') {   // 선택 상자에서 직접 바꿔도 칩이 따라가게(표시만)
     try { const sel0 = document.getElementById('b2-focus'); if (sel0) sel0.addEventListener('change', () => { if (typeof u3RenderBar === 'function') u3RenderBar(); }); } catch (_) {}
 }
+
+// U3 보강: 같은 나이가 이어지는 기록(.age 글이 바로 앞 나이 기록과 같음)에 u3-same 표시 → CSS 가 나이 글자 · 구분선을 숨겨 한 해 묶음으로 보이게 한다.
+//   기록 요소 · 글 · 순서는 그대로(클래스만 더함). 기록이 바뀔 때(MutationObserver)만 새 줄을 본다. 브라우저 밖(시험 하네스)에서는 아무것도 하지 않는다.
+let u3LastAge = null;
+function u3MarkSameAge(nodes) {
+    try {
+        for (const e of nodes) {
+            if (!e || e.nodeType !== 1 || !e.classList || !e.classList.contains('entry')) continue;
+            const a = e.querySelector(':scope > .age');
+            if (!a) continue;
+            const t = a.textContent;
+            if (t === u3LastAge) e.classList.add('u3-same');
+            u3LastAge = t;
+        }
+    } catch (_) {}
+}
+if (typeof document !== 'undefined' && typeof MutationObserver === 'function') {
+    try {
+        const logBox = document.getElementById('log');
+        if (logBox) new MutationObserver(list => { for (const m of list) { if (m.removedNodes && m.removedNodes.length) u3LastAge = null; u3MarkSameAge(m.addedNodes); } }).observe(logBox, { childList: true });
+    } catch (_) {}
+}
