@@ -4013,4 +4013,44 @@ function u2RenderPanel() {
         if (items.length) items.forEach(t => ib.appendChild(u2El('span', 'u2-chip', t))); else ib.appendChild(u2El('span', 'u2-none', '없음'));
         panel.appendChild(ic);
     } catch (_) {}
+    if (typeof u3RenderBar === 'function') u3RenderBar();   // U3: 기록 위 초점 칩 · 지금 있는 곳(표시 전용)
+}
+
+// ── U3 기록 · 결정(2026-12-13, 표시 전용 · 화면 개편안 r1 §4.1 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
+// 해 묶음 · 결과 줄 들여쓰기 · 레벨업 띠 · 결정 영역 · 효과 꼬리표는 style.css(U3 묶음)만으로 그린다 — #log 의 자식(.entry)과 글, #choices 의 버튼 요소 · 순서 · 글은 그대로다.
+// 여기서는 기록 위 '올해의 초점' 칩 줄과 '지금 있는 곳'만 만든다. 칩을 누르면 기존 #b2-focus 선택 상자의 값을 바꾸고 change 이벤트를 보낸다(사람이 상자에서 고른 것과 같은 경로).
+// S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다. 선택 상자가 없으면(B2 초점 관문 꺼짐) 칩을 만들지 않는다.
+function u3El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+function u3RenderBar() {
+    try {
+        if (typeof document === 'undefined' || !S) return;
+        const main = document.querySelector('#screen-play .play-main'), log = document.getElementById('log');
+        if (!main || !log) return;
+        let bar = document.getElementById('u3-bar');
+        if (!bar) { bar = u3El('div', 'u3-bar'); bar.id = 'u3-bar'; main.insertBefore(bar, log); }
+        bar.innerHTML = '';
+        const sel = document.getElementById('b2-focus');
+        if (sel && sel.options && sel.options.length) {
+            const box = u3El('div', 'u3-focus'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '올해의 초점');
+            box.appendChild(u3El('span', 'u3-lab', '올해의 초점'));
+            const seg = u3El('span', 'u3-seg');
+            for (const o of [...sel.options]) {
+                const c = u3El('button', 'u3-chip' + (o.value === sel.value ? ' on' : ''), o.textContent);
+                c.type = 'button'; c.dataset.focus = o.value; c.disabled = !!sel.disabled; c.setAttribute('aria-pressed', o.value === sel.value ? 'true' : 'false');
+                c.addEventListener('click', () => {
+                    if (sel.disabled || sel.value === o.value) return;
+                    sel.value = o.value; sel.dispatchEvent(new Event('change'));   // 기존 선택 상자 처리 그대로(b2FocusUi · b2FocusAge · b2FocusRefresh)
+                    u3RenderBar();
+                });
+                seg.appendChild(c);
+            }
+            box.appendChild(seg); bar.appendChild(box);
+        }
+        const here = S.location && S.location.regionId;
+        if (here) { const w = u3El('div', 'u3-where'); w.appendChild(u3El('span', 'u3-lab', '지금 있는 곳')); w.appendChild(u3El('b', '', regionName(here))); bar.appendChild(w); }
+        bar.style.display = bar.childNodes.length ? '' : 'none';
+    } catch (_) {}
+}
+if (typeof document !== 'undefined') {   // 선택 상자에서 직접 바꿔도 칩이 따라가게(표시만)
+    try { const sel0 = document.getElementById('b2-focus'); if (sel0) sel0.addEventListener('change', () => { if (typeof u3RenderBar === 'function') u3RenderBar(); }); } catch (_) {}
 }
