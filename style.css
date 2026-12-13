@@ -359,3 +359,12 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
     .u4-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .u4-kv { grid-template-columns: 84px minmax(0, 1fr); }
 }
+
+/* ── #14 ● 문구별 출처 꼬리표(2026-12-13): 사건 줄 오른쪽 위 작은 등급 표시. 글자는 ::before 로만 그려 기록 글(textContent)은 그대로.
+   ::after 는 U3 해 구분선이 쓰므로 건드리지 않는다. 업적 줄(.result)은 ::before 가 화살표라 꼬리표 대신 title(마우스를 올리면 근거)만 단다 ── */
+#log .entry.event[data-src-label] { padding-right: 5.2em; }
+#log .entry.event[data-src-label]::before { content: attr(data-src-label); position: absolute; right: 0; top: 4px; padding: 0 .4em; border-radius: 3px; font-size: .72em; line-height: 1.5; border: 1px solid currentColor; opacity: .85; white-space: nowrap; }
+#log .entry.event[data-src="canon"]::before { color: #e5a822; }
+#log .entry.event[data-src="inferred"]::before { color: #c9a0dc; }
+#log .entry.event[data-src="unverified"]::before { color: #9fb3c8; }
+#log .entry.event[data-src="original"]::before { color: #8a8f98; opacity: .6; }

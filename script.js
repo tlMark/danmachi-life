@@ -4151,3 +4151,130 @@ function u4RenderResult(s) {
         u4SetTab('all');   // 새 끝 화면은 언제나 '전체'
     } catch (_) {}
 }
+
+// ── #14 ● 문구별 출처 표기(2026-12-13, 루카 카드 "둘 다(#14 먼저)", 구현률 r5 QA1 §7 가) ──
+// 표시 전용: S · 난수 · 판정 · 연표 기록 불변. 사건 · 업적(결말) · 아이템 · 조직 문구마다 등급(원작 확정 / 추론 / 미확인 / 게임 고유)과 근거를 붙인다.
+// 등급 규칙(새 원작 확정 없음): '원작 확정'은 고증 등록부 r8 §11 일치 항목 · C8 시설 표 · 사용자 제시 원작(U-1 · U-2 · 한국어판 스크린샷)만 옮긴다.
+//   원작 일반 설정이지만 권 · 쪽이 기록되지 않은 것은 '미확인', 게임이 만든 상황 · 수치 · 일상 장면은 '게임 고유'(작성자 분류, 원작 주장 아님). 표에 없는 id 는 '미확인(등급 미조사)'.
+// 화면: 기록(#log)의 사건 줄 · 업적 줄 옆에 작은 꼬리표(data-src-label 을 CSS ::after 로 그림 — 글자 내용(textContent) 불변), 끝 화면 출처 표기에 '문구별 출처' 묶음을 덧붙인다.
+const TEXT_SOURCE_GRADES = Object.freeze({
+    events: Object.freeze({
+        market: ['original', '일상 장면'], sick: ['original', '일상 장면'], routine: ['original', '일상 장면'], love: ['original', '관계 장면'], relationship_crisis: ['original', '관계 장면'], retire: ['original', '은퇴 결정(게임 구성)'],
+        join: ['unverified', '파밀리아 입단 · 신이 재능을 눈여겨봄(원작 일반 설정, 권 · 쪽 미기재)'], latejoin: ['original', '서포터 뒤 늦은 입단 경로(게임 구성)'], join_hard: ['original', '입단 문턱(확률은 게임 고유)'],
+        dive1: ['unverified', '던전 상층 탐색(층 구간은 등록부 §11.6 미확인)'], expedition: ['unverified', '원정(원작 일반 설정, 권 · 쪽 미기재)'], tavern: ['unverified', '풍요의 여주인(G-20, 2차 자료 강한 지지)'], local_tavern: ['original', '오라리오 밖 동네 술집(P3/N1 C3, 게임 구성)'],
+        conscript: ['unverified', '라키아 · 아레스는 사용자 제시 원작 U-1, 징집 사건은 게임 구성'], ares_mobilization: ['unverified', '아레스는 사용자 제시 원작 U-1, 동원 사건은 게임 구성'],
+        minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], ritual: ['unverified', '텔스큐라(출신지 등급 2차 자료)'], xenos: ['unverified', '제노스(원작 일반 설정, 권 · 쪽 미기재)'],
+        supporter_scorn: ['unverified', '서포터 멸시(원작 일반 설정, 권 · 쪽 미기재)'], wargame: ['unverified', '전쟁유희(원작 일반 설정, 권 · 쪽 미기재)'], clash: ['original', '파밀리아 항쟁(게임 구성)'],
+        festival: ['unverified', '몬스터 필리아 = 괴물 축제(2차 자료 N-F1 · 사용자 판단 S-1)'], sea: ['unverified', '바다의 몬스터 · 멜렌(출신지 등급 2차 자료)'],
+        elf_touch: ['unverified', '종족 성향(종족 등급 미조사)'], pallum_scorn: ['unverified', '종족 성향(종족 등급 미조사)'], amazon_duel: ['unverified', '종족 성향(종족 등급 미조사)'],
+        neglect: ['original', '주신 방임(게임 구성)'], god_gone: ['canon', '사용자 제시 원작 U-2(강제 송환 → 팔나 봉인)'], purple_moth: ['unverified', '퍼플 모스(등록부 미조사)'],
+        theology: ['original', '합격률 문구 G-25 게임 고유, 학구는 미조사'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
+        high_excelia: ['unverified', '위업 · 상위 엑세리아(C5-15 미확인, 3권 2차 인용)'], curse_awaken: ['original', '저주 설명 요약 G-28 게임 고유'], blacksmith_forge: ['unverified', '단야 어빌리티(발전 어빌리티 등급 검증 대기)'],
+        have_child: ['original', '가족 장면'], hero_sacrifice: ['unverified', '흑룡(2차 자료 V-1 · V-2), 습격 사건은 게임 구성'], guild_advisor: ['unverified', '길드 어드바이저(2차 자료 N-G10 지지)'],
+        buy_pyonkichi: ['canon', '바벨 헤파이스토스 매장 염가 상자(원작 2권, 사용자 제시 · C8)'], magic_sword_crozzo: ['unverified', '마검(사용자 제시 4권: 만들 수 있으나 팔지 않음), 가격 G-24 게임 고유'],
+        encounter_goliath: ['canon', '통곡의 대벽 · 골라이아스 7m(5권 154 · 158쪽, G-07 · G-08), 리빌라 위치는 미확인(G-09)'],
+        buy_elemental_cloth: ['canon', '운디네 클로스 · 물의 미로도시(G-01 · G-02 · G-05), 가격 G-06 게임 고유'], craft_drop_weapon: ['original', '보상 · 문구(S-2 사용자 판단)'],
+        buy_dual_potion: ['canon', '푸른 약포 · 듀얼 포션(원작 1 · 4 · 8권, 사용자 제시), 가격 G-24 게임 고유'], find_grimoire: ['unverified', '그리므와르(마도 · 신비 보유자만 작성 — 사용자 제시), 가격 G-23 게임 고유'],
+        daedalus_orb: ['canon', '다이달로스의 눈(G-10 · G-11), 붉은 눈알은 추론(G-12), 줍는 상황은 게임 고유(G-13)'],
+        career_choice: ['original', '진로 결정(게임 구성)'], guild_counter: ['unverified', '길드 창구(G-21 · G-22, 2차 자료 지지)'], merchant_trade: ['original', '직업 장면'], farm_season: ['original', '직업 장면'], healer_shift: ['original', '직업 장면'],
+        retired_days: ['original', '일상 장면'], career_pivot: ['original', '진로 장면'], family_gathering: ['original', '가족 장면'], city_disaster: ['original', '도시 화재(게임 구성)'], old_friend: ['original', '관계 장면'], mentor: ['original', '관계 장면'],
+        supporter_route: ['unverified', '팔나를 받은 서포터(원작 일반 설정, 권 · 쪽 미기재)'], free_supporter_route: ['original', '직업 장면'], blacksmith_order: ['original', '직업 장면'], waitstaff_shift: ['unverified', '풍요의 여주인(G-20, 2차 자료 강한 지지)'],
+        soldier_patrol: ['original', '직업 장면'], neighborhood_help: ['original', '일상 장면'], street_performance: ['original', '일상 장면'], seasonal_fair: ['original', '일상 장면'], unexpected_rain: ['original', '일상 장면'], lost_child: ['original', '일상 장면'],
+        small_injury: ['original', '일상 장면'], book_discovery: ['original', '일상 장면'], charity_work: ['original', '일상 장면'], travel_offer: ['original', '일상 장면'], community_role: ['original', '일상 장면'],
+        parent_wellbeing: ['original', '가족 장면'], parent_worry: ['original', '가족 장면'], sibling_visit: ['original', '가족 장면'], sibling_rivalry: ['original', '가족 장면'], child_growing: ['original', '가족 장면'], family_empty_home: ['original', '가족 장면'],
+        floor_boss_upper: ['original', '의뢰 설정 G-30'], mid_floor_expedition: ['original', '의뢰 설정(G-30 과 같은 묶음)'], deep_floor_survey: ['original', '의뢰 설정 G-30'], floor_lord_hunt: ['original', '연합 토벌대 설정 G-30'], legend_clash: ['original', '규격 외 몬스터(게임 구성)'],
+        temperament: ['original', '유년기 기질(게임 구성)'], falna_request: ['original', '팔나 다시 생각하기(게임 구성)'],
+        b2_market: ['original', '시장 들르기(게임 구성), 판매처는 시설 표(원작 2 · 4권)'], b2_school: ['unverified', '학구(등록부 미조사)'], b2_treatment: ['original', '치료 결정(게임 구성)'], b2_borrow: ['original', '빌린 돈(게임 고유 수치)'],
+        b2_hidden_legacy: ['original', '숨겨진 유산(게임 구성)'], b2_parent_past: ['original', '부모의 과거(게임 구성)'],
+        w3_wargame_watch: ['unverified', '전쟁유희 중계(원작 일반 설정, 권 · 쪽 미기재)'], w3_wargame_support: ['unverified', '전쟁유희(원작 일반 설정, 권 · 쪽 미기재)'],
+        w3_guild_register: ['unverified', '길드 등록(2차 자료 N-G6 지지)'], w3_magic_stone: ['unverified', '마석 환전(2차 자료 N-G5 지지)'], w3_guild_quest: ['unverified', '길드 게시판 의뢰(2차 자료 N-G11 지지)'],
+        w3_denatus_news: ['unverified', '신회 · 이명(C5-16 미확인, 4권 2차 인용)'],
+        b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
+        b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)']
+    }),
+    endings: Object.freeze({
+        minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['canon', '골라이아스(5권 158쪽, G-08)'],
+        melen_fisher: ['original', '결말 줄거리 G-29'], deep_floor: ['unverified', '심층 이레귤러(등록부 §11.6 미확인)'], telskyura_ritual: ['original', '결말 줄거리 G-29'], xenos_friend: ['original', '결말 줄거리 G-29'],
+        hero: ['unverified', '대종루 = 그랜드 벨의 음향(5권 376쪽, G-14 수정 뒤), \'최후의 영웅\'은 미확인(G-15)']
+    }),
+    items: Object.freeze({
+        pyonkichi: ['canon', '원작 2권(사용자 제시), 라벨 Mk-2 표기는 확인 대기'], magic_sword: ['unverified', '마검(사용자 제시 4권)'], salamander_wool: ['unverified', '바벨 구매(사용자 제시), 헬 하운드 화염은 미확인(§11.6)'],
+        undine_cloth: ['canon', '정령의 방호포 · 수속성 내성(G-01 · G-02, 문구 G-03 수정 뒤)'], dual_potion: ['canon', '미아흐 파밀리아의 듀얼 포션(원작 4 · 8권, 사용자 제시)'], custom_weapon: ['original', '드롭 아이템 무장(게임 구성)'],
+        grimoire: ['unverified', '그리므와르(마도 · 신비 보유자만 작성 — 사용자 제시)']
+    }),
+    organizations: Object.freeze({ hostess: ['unverified', 'G-20(2차 자료 강한 지지)'], guild: ['unverified', 'G-21 · G-22(2차 자료 강한 지지)'] })
+});
+function textSourceOf(kind, id) {
+    const t = TEXT_SOURCE_GRADES[kind], g = t && id != null && Object.prototype.hasOwnProperty.call(t, id) ? t[id] : null;
+    if (!g) return { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '등급 미조사(문구 표에 없음)' };
+    return { grade: g[0], label: SOURCE_GRADE_LABELS[g[0]], basis: g[1] };
+}
+function s14Tag(el, src) {
+    try {
+        if (!el || !src || typeof el.setAttribute !== 'function') return;
+        el.setAttribute('data-src', src.grade); el.setAttribute('data-src-label', src.label); el.setAttribute('title', `출처: ${src.label} — ${src.basis}`);
+        if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });   // 꼬리표 자리(오른쪽 여백)로 줄이 늘 수 있어 say 와 같은 방식으로 다시 보이게 한다
+    } catch (_) {}
+}
+function s14LastEntry() {
+    try { const log = document.getElementById('log'); const kids = log && log.children; return kids && kids.length ? kids[kids.length - 1] : null; } catch (_) { return null; }
+}
+// say 를 감싼다(파일 끝에서 전역 이름만 바꿈 — 원래 say 가 먼저 그대로 실행되고, 그 뒤 방금 붙은 기록 줄에 속성만 단다).
+if (typeof say === 'function' && !say.__s14) {
+    const s14BaseSay = say;
+    say = function (text, cls = '', age) {
+        const r = s14BaseSay(text, cls, age);
+        try {
+            const c = String(cls || '');
+            if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));
+            else if (/\bevent\b/.test(c) && S && S.origin && typeof text === 'string' && text.indexOf('<b>' + S.origin.label + '</b>에서') === 0) {   // 출생 줄: 출신지 등급(B1b SOURCE_GRADES) + 종족은 미조사
+                const g = sourceGradeOf('origins', S.origin.id); s14Tag(s14LastEntry(), { grade: g.grade, label: g.label, basis: `출신지 ${g.basis} · 종족은 등급 미조사` });
+            } else if (/\bevent\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '팔나 수여(팔나 규칙 C-5, 항목별 등급은 고증 등록부)' });
+            else if (/\bresult\b/.test(c) && typeof text === 'string' && text.indexOf('일생의 업적을 달성했다: ') === 0) {
+                const label = text.slice('일생의 업적을 달성했다: '.length), e = (gachaData.endings || []).find(x => x.label === label);
+                if (e) s14Tag(s14LastEntry(), textSourceOf('endings', e.id));
+            }
+        } catch (_) {}
+        return r;
+    };
+    say.__s14 = true;
+}
+// 후속 화면(sayDomOnly, 연표에 남지 않는 화면 줄)도 원래 사건의 등급을 단다.
+if (typeof sayDomOnly === 'function' && !sayDomOnly.__s14) {
+    const s14BaseDom = sayDomOnly;
+    sayDomOnly = function (text, cls = '') {
+        const r = s14BaseDom(text, cls);
+        try { const p = S && S.pendingFollowup; if (/\bevent\b/.test(String(cls || '')) && p && p.sourceEventId) s14Tag(s14LastEntry(), textSourceOf('events', p.sourceEventId)); } catch (_) {}
+        return r;
+    };
+    sayDomOnly.__s14 = true;
+}
+function s14ResultLines(s) {
+    try {
+        if (!s) return [];
+        const out = [], line = (what, name, src) => out.push(`${what} · ${b1bText(name, 40)} — ${src.label}(${b1bText(src.basis, 70)})`);
+        for (const m of (Array.isArray(s.milestones) ? s.milestones : [])) { if (!m || !m.id) continue; line('업적', m.label || m.id, textSourceOf('endings', m.id)); }
+        for (const id of (Array.isArray(s.items) ? s.items : [])) { const def = (gachaData.items || []).find(x => x.id === id); line('소지품', def ? def.label : id, textSourceOf('items', id)); }
+        const ids = Object.keys(s.eventCounts || {}).filter(id => s.eventCounts[id] > 0);
+        const by = { canon: [], inferred: [], unverified: [], original: [] };
+        for (const id of ids) { const src = textSourceOf('events', id); (by[src.grade] || by.unverified).push([id, src]); }
+        if (ids.length) out.push(`겪은 사건 ${ids.length}종 — 원작 확정 ${by.canon.length} · 추론 ${by.inferred.length} · 미확인 ${by.unverified.length} · 게임 고유 ${by.original.length}`);
+        for (const g of ['canon', 'inferred', 'unverified']) for (const [id, src] of by[g]) {
+            const ev = (typeof EVENTS !== 'undefined' && Array.isArray(EVENTS)) ? EVENTS.find(x => x && x.id === id) : null;
+            line('사건', ev && typeof ev.text === 'string' ? ev.text.split(/[.!?。]/)[0] : id, src);
+        }
+        return out;
+    } catch (_) { return []; }
+}
+if (typeof renderB1bSources === 'function' && !renderB1bSources.__s14) {
+    const s14BaseSources = renderB1bSources;
+    renderB1bSources = function (s) {
+        const r = s14BaseSources(s);
+        try {
+            const box = document.getElementById('b1b-source'), lines = s14ResultLines(s);
+            if (box && lines.length) { box.appendChild(b1bEl('div', 'b1b-head', '문구별 출처 — 업적 · 소지품 · 겪은 사건')); box.appendChild(b1bEl('pre', 'b1b-list s14-list', lines.join('\n'))); }
+        } catch (_) {}
+        return r;
+    };
+    renderB1bSources.__s14 = true;
+}
