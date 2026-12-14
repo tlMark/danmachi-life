@@ -36,7 +36,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     const errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
     if (LOAD === 'inline') await page.setContent(inlineHtml(dir), { waitUntil: 'load' }); else await page.goto(pathToFileURL(path.join(dir, 'index.html')).href);
-    if (seed === SEEDS[0]) check(`W3BB-0 [켠 사본 · ${LOAD}] 관문 6개 켬 · 새 사건 13개(2026-12-11 N5 도시 사건 추가)`, await page.evaluate(() => Object.values(W3_GATES).every(Boolean) && Object.values(B4_GATES).every(Boolean) && EVENTS.filter(e => /^(w3_|b4_)/.test(e.id)).length === 13));
+    // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: #18 사건(b4_sc_ 6개)도 b4_ 로 시작하므로 W3/B4 13개 셈에서 뺀다
+    if (seed === SEEDS[0]) check(`W3BB-0 [켠 사본 · ${LOAD}] 관문 6개 켬 · 새 사건 13개(2026-12-11 N5 도시 사건 추가)`, await page.evaluate(() => Object.values(W3_GATES).every(Boolean) && Object.values(B4_GATES).every(Boolean) && EVENTS.filter(e => /^(w3_|b4_)/.test(e.id) && !/^b4_sc_/.test(e.id)).length === 13));
     await page.evaluate(() => { document.getElementById('auto').checked = false; });
     await page.fill('#life-seed', String(seed));
     await page.click('#btn-start');   // [실제 화면 조작] 환생하기

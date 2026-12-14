@@ -40,7 +40,8 @@ async function open(browser, dir) {
   {   // 디스크(꺼짐) 그대로: 사건 · 출처 표 · 역할 확장 없음
     const { page, errors } = await open(browser, root);
     const r = await page.evaluate(() => ({ g: Object.values(SC_GATES).some(Boolean), ev: EVENTS.filter(e => /^b4_sc_/.test(e.id)).length, tbl: Object.keys(TEXT_SOURCE_GRADES.events).filter(k => /^b4_sc_/.test(k)).length, wr: JSON.stringify(EVENTS.find(e => e.id === 'wargame').cond.familiaRole) }));
-    check(`SCB-0 [디스크 · ${LOAD}] 관문 꺼짐 · 새 사건 0 · 출처 표 6(게임 고유) · 전쟁유희 역할 ["member"]`, !r.g && r.ev === 0 && r.tbl === 6 && r.wr === '["member"]' && errors.length === 0, { r, errors });
+    // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 디스크 = 켬 → 사건 6 · 전쟁유희 역할 member · officer · captain. 이전 기대: 꺼짐 · 사건 0 · ["member"]
+    check(`SCB-0 [디스크 · ${LOAD}] 관문 켬 · 새 사건 6 · 출처 표 6(게임 고유) · 전쟁유희 역할 ["member","officer","captain"]`, r.g && r.ev === 6 && r.tbl === 6 && r.wr === '["member","officer","captain"]' && errors.length === 0, { r, errors });
     await page.context().close();
   }
   const SEEDS = (process.env.SC18_SEEDS || '11,17,25,45').split(',');

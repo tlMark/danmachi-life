@@ -156,7 +156,11 @@ async function chromiumPage(browser, timerCapMs) {
                  "            S.age = 35; S.physicalAge = 35; S.phase = 35;\n            if (S.location) S.location = { regionId: 'orario', since: S.location.since };   // F1D4A P3 F-E(의도적 시험 변경): F-D 로 hero_sacrifice 에 locationIn:['orario'] 이 붙어 고정 상태에 위치를 명시(레벨 관문 판정 의도 유지)\n            const hero = EVENTS.find(e => e.id === 'hero_sacrifice');"],
                 ["if (i > 0) { RI.moves += 1; tally(RI.movesByReason, h.reason); if (h.reason !== 'fled') riFail('unapproved_move_reason'); }",
                  // F1D4A P4(의도적 시험 변경): 현재 러너의 이 줄은 P4 이주(이유 relocation, 목적지 orario)도 허용한다. 원래 치환 결과: P3 줄(retire 만 추가 허용)
-                 "if (i > 0) { RI.moves += 1; tally(RI.movesByReason, h.reason); if (h.reason !== 'fled' && !(h.reason === 'retirement' && h.eventId === 'retire') && !(h.reason === 'relocation' && h.regionId === 'orario')) riFail('unapproved_move_reason'); }   // F1D4A P3 F-B(의도적 시험 변경): retire[1] 메렌 이주(이유 retirement, 사건 retire)만 추가 승인"]];
+                 "if (i > 0) { RI.moves += 1; tally(RI.movesByReason, h.reason); if (h.reason !== 'fled' && !(h.reason === 'retirement' && h.eventId === 'retire') && !(h.reason === 'relocation' && h.regionId === 'orario')) riFail('unapproved_move_reason'); }   // F1D4A P3 F-B(의도적 시험 변경): retire[1] 메렌 이주(이유 retirement, 사건 retire)만 추가 승인"],
+                // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 켠 게임에는 정상 승급한 officer · captain 소속 기록이 생긴다. F1 러너의 roleErrors(member · protected 만 허용)를 현재 러너의 판정(scRoleProblems 빈 목록만 추가 허용)으로 맞춘다(사본에만).
+                ["if (m.role !== 'member' && m.role !== 'protected') V.roleErrors += 1;",
+                 "if (m.role !== 'member' && m.role !== 'protected' && !(typeof scRoleProblems === 'function' && scRoleProblems(S, m).length === 0)) V.roleErrors += 1;   // #18 QA1: 간부 · 단장은 정상 승급 기록(scRoleProblems 빈 목록)만 허용, 그 밖의 값은 모두 오류"]
+            ];
             const p3compat = src => P3_COMPAT.reduce((acc, [from, to], i) => { if (acc.split(from).length !== 2) throw new Error('TM-2b P3 어댑터 #' + i + ': 치환 대상이 1곳이 아님'); return acc.replace(from, () => to); }, src);
             check('TM-2b P3 어댑터: 두 치환문이 현재 러너에 그대로 들어 있음(현재 러너와 같은 입력 상태) · F1 원본에는 각 1곳', P3_COMPAT.every(([from, to]) => cur.split(to).length === 2 && g.stdout.split(from).length === 2));
             const f1 = mk(p3compat(g.stdout)), now = mk(cur);
