@@ -3937,10 +3937,10 @@ const SC_DATA = Object.freeze({
         b4_sc_captain_offer: { gate: 'officer', area: ['surface'], text: 'captain_offer', ev: { id: 'b4_sc_captain_offer', w: 30, cond: { age: [18, 90], job: ['adventurer'], hasFamilia: true, flags: ['sc_cap_ready'] }, text: '주신이 파밀리아의 단장을 맡아 달라고 했다.', choices: [
             { label: '단장을 맡는다', text: '파밀리아 전체를 짊어지기로 했다. 단원들이 박수로 맞아 주었다.', fx: { bond: 3, flags: ['sc_cap_yes'] } },
             { label: '간부로 남는다', text: '지금 자리에서 더 배울 것이 있다고 답했다.', fx: { flags: ['sc_cap_no'] } }] } },
-        b4_sc_officer_duty: { gate: 'officer', area: ['surface'], text: 'duty', ev: { id: 'b4_sc_officer_duty', w: 10, cool: 3, cond: { age: [16, 90], job: ['adventurer'], hasFamilia: true, flags: ['sc_officer'] }, text: '신참 단원들의 훈련을 맡았다.', choices: [
+        b4_sc_officer_duty: { gate: 'officer', area: ['surface'], text: 'duty', ev: { id: 'b4_sc_officer_duty', w: 10, cool: 3, cond: { age: [16, 90], job: ['adventurer'], hasFamilia: true, familiaRole: ['officer', 'captain'], flags: ['sc_officer'] }, text: '신참 단원들의 훈련을 맡았다.', choices: [
             { label: '엄하게 가르친다', text: '불평도 들었지만, 다들 눈에 띄게 단단해졌다.', fx: { bond: 1 } },
             { label: '하나하나 곁에서 봐 준다', text: '시간은 걸렸지만 신참들이 마음을 열었다.', fx: { bond: 3, hp: -2 } }] } },
-        b4_sc_expedition_lead: { gate: 'officer', area: ['dungeon'], text: 'lead', ev: { id: 'b4_sc_expedition_lead', w: 8, cool: 4, cond: { dungeonReach: true, canEnterDungeon: true, age: [16, 70], job: ['adventurer'], flags: ['falna', 'sc_officer'] }, text: '파밀리아 원정에서 한 부대를 이끌게 되었다.', choices: [
+        b4_sc_expedition_lead: { gate: 'officer', area: ['dungeon'], text: 'lead', ev: { id: 'b4_sc_expedition_lead', w: 8, cool: 4, cond: { dungeonReach: true, canEnterDungeon: true, age: [16, 70], job: ['adventurer'], flags: ['falna', 'sc_officer'], hasFamilia: true, familiaRole: ['officer', 'captain'] }, text: '파밀리아 원정에서 한 부대를 이끌게 되었다.', choices: [
             { label: '앞장서서 길을 연다', chance: { p: 0.65, stat: 'power', per: 0.002, ok: { text: '부대원 모두를 데리고 무사히 돌아왔다.', fx: { valis: 1200, bond: 3 } }, fail: { text: '부상자를 내고 물러날 수밖에 없었다.', fx: { hp: -14 } } } },
             { label: '무리하지 않고 본대를 받친다', text: '눈에 띄는 공은 없었지만 아무도 잃지 않았다.', fx: { valis: 500, bond: 1 } }] } },
         b4_sc_branch_offer: { gate: 'branch', area: ['surface'], text: 'branch_offer', ev: { id: 'b4_sc_branch_offer', w: 30, cond: { age: [20, 90], flags: ['sc_br_ready'] }, text: '지금까지와는 다른 길을 걸어 보지 않겠느냐는 제안을 받았다.', choices: [
@@ -3968,8 +3968,21 @@ let scApplied = false;   // S 밖
 })();
 function scGradeEntries() {   // #14 문구별 출처 표(TEXT_SOURCE_GRADES.events)에 6개 사건을 더한다 — S14-3 은 소스에 적힌 사건 id 전부(관문과 무관)를 요구한다. 표시는 사건이 나올 때만
     const o = {};
-    for (const id of Object.keys(SC_DATA.events)) o[id] = ['original', id.includes('branch') ? '직업 특별 갈래(게임 구성)' : '파밀리아 간부 · 단장(원작 일반 설정, 권 · 쪽 미기재 — 역할 · 조건은 게임 구성)'];
+    for (const id of Object.keys(SC_DATA.events)) o[id] = ['original', id.includes('branch') ? '직업 특별 갈래(게임 구성)' : '파밀리아 간부 · 단장(게임 고유 규칙 — 역할 · 승급 조건 · 수치 모두 게임 구성, 원작 확정 표기 없음)'];
     return o;
+}
+// QA1(ChatGPT SC18 1차 3항): 간부 · 단장 소속 기록이 '정상 승급'으로만 생겼는지 보는 순수 검사(상태를 읽기만 함, 난수 0). 문제 목록을 돌려준다(빈 배열 = 정상).
+//   조건: 팔나 받은 소속 · roleAt 이 입단 나이 이상 · 닫힌 소속이면 탈퇴 나이 이하 · scCareer 이력에 같은 파밀리아 · 같은 나이의 승급 기록 · 단장은 그 전 간부 기록 · 대형 파밀리아 단장 아님.
+//   test_runner · measure_runner 의 roleErrors 가 이 함수로 판정한다(member · protected 는 기존 규칙 그대로).
+function scRoleProblems(s, m) {
+    const out = [], r = m && m.role;
+    if (r !== 'officer' && r !== 'captain') return r === 'member' || r === 'protected' ? out : ['unknown_role:' + r];
+    if (!(m.falnaAt != null || m.falnaAlreadyHeld)) out.push('no_falna');
+    if (!Number.isFinite(m.roleAt)) out.push('no_roleAt'); else { if (m.roleAt < m.joinedAt) out.push('roleAt_before_join'); if (m.leftAt != null && m.roleAt > m.leftAt) out.push('roleAt_after_leave'); }
+    const H = (s && s.scCareer && Array.isArray(s.scCareer.history)) ? s.scCareer.history : [];
+    if (!H.some(h => h.kind === r && h.familiaId === m.familiaId && h.at === m.roleAt)) out.push('no_history');
+    if (r === 'captain') { if (SC_DATA.noCaptain.includes(m.familiaId)) out.push('captain_in_big'); if (!H.some(h => h.kind === 'officer' && h.familiaId === m.familiaId && Number.isFinite(m.roleAt) && h.at <= m.roleAt)) out.push('captain_without_officer'); }
+    return out;
 }
 function scState() { if (!S.scCareer) S.scCareer = { offer: null, offAsked: [], capAsked: [], branch: null, brAsked: [], history: [] }; return S.scCareer; }
 function scFlag(f, on) { if (on) w3b4AddFlag(f); else w3b4DelFlag(f); }

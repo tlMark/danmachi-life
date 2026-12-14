@@ -1,0 +1,52 @@
+// #18 관문 꺼짐 근거(ChatGPT SC18 1차 보류 1항, 2026-12-14): 세 사본을 같은 시드로 생애 끝까지 돌려 비교한다(Mock DOM, 실제 버튼 click · nextYear, 상태 주입 없음).
+//   BASE = main 1f6c609(#18 코드가 들어가기 전) · CUR = 작업 트리(SC_GATES 꺼짐) · NOBLK = 작업 트리에서 #18 블록을 최소 대체로 지운 사본.
+// 비교 항목(시드마다): ① 난수 호출 수 ② 난수 소비 순서 — 호출마다 '부른 함수 이름'(스택 첫 game.js 프레임) 열의 해시 ③ 난수 값 열 해시
+//   ④ 생애 끝 S 전체(snap) 해시 ⑤ 화면 DOM 해시. ②는 줄 번호가 아니라 함수 이름으로 본다(블록 삽입으로 줄 번호가 달라지기 때문).
+// '결과 동일'(④⑤)과 '난수 소비 동일'(①②③)을 따로 판정한다.
+// 사용: node tests/sc18_off_evidence.js [BASE 폴더] — BASE 폴더 기본값은 환경 변수 SC18_BASE_ROOT. 없으면 BASE 비교는 건너뛰고 그렇게 적는다.
+'use strict';
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { makeCtx, makeReporter, snap } = require('./lib_f1_ctx.js');
+const R = makeReporter(); const { check } = R;
+const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+const BASE = process.argv[2] || process.env.SC18_BASE_ROOT || '';
+const SEEDS = Number(process.env.SC18_SEEDS || 16), STEPS = Number(process.env.SC18_STEPS || 900);
+const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+const BLK = (() => { const a = JS.indexOf('// ── #18 특별 진로'); const b = JS.indexOf('\n// ── ', a + 10); return a < 0 ? '' : JS.slice(a, b > a ? b : undefined); })();
+const NOBLK = [['script.js', BLK, 'const SC_GATES = { officer: false, branch: false };\nconst SC_DATA = { memberRoles: [] };\nfunction scGradeEntries() { return {}; }\n']];
+const h = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
+function run(opts, seed) {
+  const T = makeCtx(Object.assign({ seed }, opts));
+  const M = T.G('Math'), orig = M.random; const sites = crypto.createHash('sha256'), vals = crypto.createHash('sha256'); let n = 0; const siteCount = {};
+  M.random = function () {
+    const v = orig.call(M); n++;
+    const fr = (new Error().stack || '').split('\n').slice(2).find(l => l.includes('game.js')) || '';
+    const m = fr.match(/at (?:new )?([^\s(]+) \(/); const site = m ? m[1] : '(anon)';
+    sites.update(site + '\n'); vals.update(String(v) + '\n'); siteCount[site] = (siteCount[site] || 0) + 1;
+    return v;
+  };
+  T.G('startLife()');
+  for (let i = 0; i < STEPS && !T.G('S.cause'); i++) { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); }
+  return { calls: n, sites: sites.digest('hex').slice(0, 16), vals: vals.digest('hex').slice(0, 16), S: h(snap(T.S())), dom: h(T.dom()), age: T.G('S.age'), cause: T.G('S.cause'), siteCount };
+}
+const env = `node ${process.version} · ${process.platform} · seeds 1..${SEEDS} · steps ≤ ${STEPS}`;
+console.log('ENV ' + env + ' · CUR=' + ROOT + ' · BASE=' + (BASE || '(없음)'));
+check('E-0 #18 블록 찾음 · 관문 꺼짐', BLK.length > 3000 && /const SC_GATES = \{ officer: false, branch: false \};/.test(JS));
+const rows = []; let sameResCN = 0, sameRngCN = 0, sameResCB = 0, sameRngCB = 0, totalCalls = 0;
+for (let seed = 1; seed <= SEEDS; seed++) {
+  const C = run({}, seed), N = run({ patch: NOBLK }, seed), B = BASE ? run({ root: BASE }, seed) : null;
+  const rCN = C.S === N.S && C.dom === N.dom, gCN = C.calls === N.calls && C.sites === N.sites && C.vals === N.vals;
+  const rCB = B ? C.S === B.S && C.dom === B.dom : null, gCB = B ? C.calls === B.calls && C.sites === B.sites && C.vals === B.vals : null;
+  if (rCN) sameResCN++; if (gCN) sameRngCN++; if (rCB) sameResCB++; if (gCB) sameRngCB++; totalCalls += C.calls;
+  rows.push({ seed, age: C.age, cause: C.cause, calls: [C.calls, N.calls, B ? B.calls : '-'], sites: [C.sites, N.sites, B ? B.sites : '-'], vals: [C.vals, N.vals, B ? B.vals : '-'], S: [C.S, N.S, B ? B.S : '-'], dom: [C.dom, N.dom, B ? B.dom : '-'] });
+  console.log(`ROW seed=${seed} age=${C.age} cause=${JSON.stringify(C.cause)} | calls CUR/NOBLK/BASE ${C.calls}/${N.calls}/${B ? B.calls : '-'} | sites ${C.sites}/${N.sites}/${B ? B.sites : '-'} | vals ${C.vals}/${N.vals}/${B ? B.vals : '-'} | S ${C.S}/${N.S}/${B ? B.S : '-'} | dom ${C.dom}/${N.dom}/${B ? B.dom : '-'}`);
+  if (seed === 1) console.log('SITES seed=1 CUR ' + JSON.stringify(C.siteCount));
+}
+check(`E-1 [실제 진행 · 결과] CUR = NOBLK: 생애 끝 S 전체 · 화면 ${sameResCN}/${SEEDS}`, sameResCN === SEEDS);
+check(`E-2 [실제 진행 · 난수] CUR = NOBLK: 호출 수 · 소비 순서(부른 함수 열) · 값 열 ${sameRngCN}/${SEEDS}`, sameRngCN === SEEDS);
+if (BASE) {
+  check(`E-3 [실제 진행 · 결과] CUR = BASE(1f6c609): S 전체 · 화면 ${sameResCB}/${SEEDS}`, sameResCB === SEEDS);
+  check(`E-4 [실제 진행 · 난수] CUR = BASE(1f6c609): 호출 수 · 소비 순서 · 값 열 ${sameRngCB}/${SEEDS}`, sameRngCB === SEEDS);
+} else console.log('INFO BASE 비교 미실행(폴더 없음)');
+console.log(`INFO 전체 난수 호출 ${totalCalls}회(CUR, ${SEEDS}생애)`);
+R.finish('sc18_off_evidence');

@@ -1,0 +1,16 @@
+3918c3918
+< const SC_GATES = { officer: false, branch: false };
+---
+> const SC_GATES = { officer: true, branch: true };
+4005c4005
+<             if (yes && ((O.kind === 'officer' && m.role === 'member') || (O.kind === 'captain' && m.role === 'officer'))) { m.role = O.kind; m.roleAt = S.age; st.history.push({ kind: O.kind, familiaId: m.familiaId, at: S.age }); }
+---
+>             if (yes && ((O.kind === 'officer' && m.role === 'member') || (O.kind === 'captain' && m.role === 'officer'))) { m.role = O.kind; m.roleAt = S.age; }
+3918c3918
+< const SC_GATES = { officer: false, branch: false };
+---
+> const SC_GATES = { officer: true, branch: true };
+4005c4005
+<             if (yes && ((O.kind === 'officer' && m.role === 'member') || (O.kind === 'captain' && m.role === 'officer'))) { m.role = O.kind; m.roleAt = S.age; st.history.push({ kind: O.kind, familiaId: m.familiaId, at: S.age }); }
+---
+>             if (yes && ((O.kind === 'officer' && m.role === 'member') || (O.kind === 'captain' && m.role === 'officer'))) { m.role = O.kind; st.history.push({ kind: O.kind, familiaId: m.familiaId, at: S.age }); }
