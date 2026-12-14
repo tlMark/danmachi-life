@@ -14,7 +14,7 @@ const gate = (w = {}, b = {}) => {
   const tw = `const W3_GATES = { wargame: ${!!w.wargame}, guild: ${!!w.guild}, denatus: ${!!w.denatus} };`, tb = `const B4_GATES = { companion: ${!!b.companion}, promotion: ${!!b.promotion}, canonEvents: ${!!b.canonEvents} };`;
   return [...(W3L && W3L !== tw ? [['script.js', W3L, tw]] : []), ...(B4L && B4L !== tb ? [['script.js', B4L, tb]] : [])];
 };
-const ALL = gate({ wargame: 1, guild: 1, denatus: 1 }, { companion: 1, promotion: 1, canonEvents: 1 });
+const ALL = gate({ wargame: 1, guild: 1, denatus: 1 }, { companion: 1, promotion: 1, canonEvents: 1 }).concat(require('./lib_sc18_gates.js').SC18_OFF);   // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: W3/B4 단독 동작을 보려고 SC 관문은 끈 사본(#18 은 sc18_test 가 본다)
 const BLK = (() => { const a = JS.indexOf('// ── W-3 · B4 · W13'); const b = JS.indexOf('\n// ── ', a + 10); return JS.slice(a, b > a ? b : undefined); })();
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 const IDS = ['w3_wargame_watch', 'w3_wargame_support', 'w3_guild_register', 'w3_magic_stone', 'w3_guild_quest', 'w3_denatus_news', 'b4_companion_dive', 'b4_companion_work', 'b4_companion_news', 'b4_promotion', 'b4_monster_festival', 'b4_city_rumor', 'b4_city_upheaval'];   // b4_city_upheaval = N5(루카 카드 2026-12-11 "권장안 전부")
@@ -36,7 +36,7 @@ test('W-0 [정적] 관문 줄 · 블록 · 연결 · 원작 인물 없음', () =
 });
 
 test('W-1 [합성 · 꺼짐 = 끈 사본] 사건 없음 · 상태 없음 · 연결 전후 같음', () => {
-  const OFF = gate({}, {});   // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 디스크 기본값은 켬. 꺼짐 동작은 끈 사본(패치)으로 본다.
+  const OFF = gate({}, {}).concat(require('./lib_sc18_gates.js').SC18_OFF);   /* 2026-12-14 #18 활성화 의도적 시험 변경: SC 관문도 끔 */   // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 디스크 기본값은 켬. 꺼짐 동작은 끈 사본(패치)으로 본다.
   const T = makeCtx({ patch: OFF }); T.G('startLife()');
   check('W-1a EVENTS 에 새 사건 없음', IDS.every(id => !T.G(`EVENTS.some(e => e.id === ${JSON.stringify(id)})`)));
   let same = 0;

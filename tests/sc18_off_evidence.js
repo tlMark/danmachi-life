@@ -13,6 +13,8 @@ const BASE = process.argv[2] || process.env.SC18_BASE_ROOT || '';
 const SEEDS = Number(process.env.SC18_SEEDS || 16), STEPS = Number(process.env.SC18_STEPS || 900);
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const BLK = (() => { const a = JS.indexOf('// ── #18 특별 진로'); const b = JS.indexOf('\n// ── ', a + 10); return a < 0 ? '' : JS.slice(a, b > a ? b : undefined); })();
+// 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 디스크 관문은 켬 → CUR 는 작업 트리에 관문만 끈 패치(lib_sc18_gates.js SC18_OFF)를 적용한 사본이다(꺼진 코드 경로의 결과 불변 근거는 그대로 유지).
+const { SC18_OFF } = require('./lib_sc18_gates.js');
 const NOBLK = [['script.js', BLK, 'const SC_GATES = { officer: false, branch: false };\nconst SC_DATA = { memberRoles: [] };\nfunction scGradeEntries() { return {}; }\n']];
 const h = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 function run(opts, seed) {
@@ -31,10 +33,10 @@ function run(opts, seed) {
 }
 const env = `node ${process.version} · ${process.platform} · seeds 1..${SEEDS} · steps ≤ ${STEPS}`;
 console.log('ENV ' + env + ' · CUR=' + ROOT + ' · BASE=' + (BASE || '(없음)'));
-check('E-0 #18 블록 찾음 · 관문 꺼짐', BLK.length > 3000 && /const SC_GATES = \{ officer: false, branch: false \};/.test(JS));
+check('E-0 #18 블록 찾음 · 끈 사본 패치(디스크 켬 → 끔) 1개', BLK.length > 3000 && (/const SC_GATES = \{ officer: false, branch: false \};/.test(JS) ? SC18_OFF.length === 0 : SC18_OFF.length === 1 && SC18_OFF[0][2] === 'const SC_GATES = { officer: false, branch: false };'));
 const rows = []; let sameResCN = 0, sameRngCN = 0, sameResCB = 0, sameRngCB = 0, totalCalls = 0;
 for (let seed = 1; seed <= SEEDS; seed++) {
-  const C = run({}, seed), N = run({ patch: NOBLK }, seed), B = BASE ? run({ root: BASE }, seed) : null;
+  const C = run({ patch: SC18_OFF }, seed), N = run({ patch: NOBLK }, seed), B = BASE ? run({ root: BASE }, seed) : null;
   const rCN = C.S === N.S && C.dom === N.dom, gCN = C.calls === N.calls && C.sites === N.sites && C.vals === N.vals;
   const rCB = B ? C.S === B.S && C.dom === B.dom : null, gCB = B ? C.calls === B.calls && C.sites === B.sites && C.vals === B.vals : null;
   if (rCN) sameResCN++; if (gCN) sameRngCN++; if (rCB) sameResCB++; if (gCB) sameRngCB++; totalCalls += C.calls;

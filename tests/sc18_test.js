@@ -35,7 +35,8 @@ function member(T, familiaId = 'ganesha', { job = 'adventurer', age = 25, joined
 const answer = (T, flag) => { T.S().flags.push(flag); T.G('scYearly()'); };
 
 test('SC-0 [정적] 관문 줄 · 블록 · 연결 · 금지 쓰기 · 원작 인물 없음', () => {
-  check('SC-0a 디스크 관문 줄 = 모두 꺼짐(1회)', GL === 'const SC_GATES = { officer: false, branch: false };' && JS.split('const SC_GATES =').length === 2, GL);
+  // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신(병합은 따로)", ChatGPT SC18 QA1 1차 통과 뒤) 의도적 시험 변경: 디스크 관문 = 모두 켬. 꺼짐 동작은 끈 사본(lib_sc18_gates.js SC18_OFF)으로 본다.
+  check('SC-0a 디스크 관문 줄 = 모두 켬(1회)', GL === 'const SC_GATES = { officer: true, branch: true };' && JS.split('const SC_GATES =').length === 2, GL);
   check('SC-0b 블록 있음 · 블록 안에 Math 난수 없음(난수 0)', CODE.length > 3000 && !/Math\.random/.test(CODE));
   check('SC-0c 기존 함수 감싸기는 관문 켜짐일 때만(w3b4Yearly · b4EventText · b4SummaryLines)', /if \(SC_GATES\.officer \|\| SC_GATES\.branch\) \{\s*const y0 = w3b4Yearly, t0 = b4EventText, s0 = b4SummaryLines;/.test(BLK));
   check('SC-0d S.level · S.abil · S.talent · S.relations · S.job · S.familia · S.partner 쓰기 없음(팔나 · 능력치 · 레벨 · 직업 · 소속 · 연애 불변)', !/S\.(level|abil|talent|relations|job|familia|partner|family)\s*=[^=]/.test(CODE) && !/S\.(abil|relations)\b\s*\./.test(CODE.replace(/S\.abil &&/g, '')));

@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), { spawnSyn
 const root = path.resolve(__dirname, '..');
 const T = 'sc18_test', F = 'script.js';
 const MUT = [
-  ['SCM1 관문 기본 켬', T, F, 'const SC_GATES = { officer: false, branch: false };', 'const SC_GATES = { officer: true, branch: false };', ['SC-0a']],
+  ['SCM1 관문 하나 꺼짐', T, F, 'const SC_GATES = { officer: true, branch: true };', 'const SC_GATES = { officer: true, branch: false };', ['SC-0a']],   // 2026-12-14 #18 활성화(루카 카드) 의도적 시험 변경: 디스크 기본이 켬 → 변이는 하나를 끈다
   ['SCM2 해마다 판정에 난수', T, F, "const lv = Number(S.level) || 0, A = SC_DATA.officer", "const lv = (Number(S.level) || 0) + (Math.random() < 0 ? 1 : 0), A = SC_DATA.officer", ['SC-0b']],
   ['SCM3 꺼져도 감싸기', T, F, '    if (SC_GATES.officer || SC_GATES.branch) {\n        const y0', '    if (true) {\n        const y0', ['SC-0c', 'SC-1c']],
   ['SCM4 간부 수락이 레벨을 올림', T, F, 'm.role = O.kind; m.roleAt = S.age;', 'm.role = O.kind; m.roleAt = S.age; S.level = S.level + 1;', ['SC-0d', 'SC-3d']],

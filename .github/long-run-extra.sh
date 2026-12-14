@@ -86,8 +86,8 @@ B2MFROM=$(grep -o 'const B2M_GATES = {[^}]*};' "$COPY/script.js"); B2MTO=${B2M:-
 [ "$B2MFROM" = "$B2MTO" ] || node -e "$PATCH" "$COPY/script.js" "$B2MFROM" "$B2MTO" || exit 3
 # 2026-12-11 D-FALNA_I0: 디스크 기본값은 꺼짐. falnai0 변형만 켠다(정확히 1회 일치해야 진행).
 if [ -n "${FI0:-}" ]; then FI0FROM=$(grep -o 'const FALNA_I0_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$FI0FROM" "$FI0" || exit 3; echo "falnai0: $(grep -n 'const FALNA_I0_GATES' "$COPY/script.js")"; fi
-# 2026-12-13 #18 특별 진로(루카 결정 카드 "권장안 전부(A+B)"): 디스크 기본값은 꺼짐. sc · scof · scbr 변형만 켠다(정확히 1회 일치해야 진행).
-if [ -n "${SC:-}" ]; then SCFROM=$(grep -o 'const SC_GATES = {[^}]*};' "$COPY/script.js"); node -e "$PATCH" "$COPY/script.js" "$SCFROM" "$SC" || exit 3; echo "sc: $(grep -n 'const SC_GATES' "$COPY/script.js")"; fi
+# 2026-12-13 #18 특별 진로(루카 결정 카드 "권장안 전부(A+B)"): 디스크 기본값은 꺼짐. sc · scof · scbr 변형만 켠다(정확히 1회 일치해야 진행).  2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 뒤: 디스크 기본값은 켬. sc · scof · scbr 은 각자 값, 나머지 변형은 끔(활성화 전 측정과 같은 구성). sc 는 이제 디스크 구성(깨끗한 사본과 같아야 함, 대조).
+SCFROM=$(grep -o 'const SC_GATES = {[^}]*};' "$COPY/script.js"); SCTO=${SC:-'const SC_GATES = { officer: false, branch: false };'}; [ "$SCFROM" = "$SCTO" ] || node -e "$PATCH" "$COPY/script.js" "$SCFROM" "$SCTO" || exit 3; echo "sc: $(grep -n 'const SC_GATES' "$COPY/script.js")"
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")"; echo "b2h: $(grep -n 'const B2H_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다

@@ -3915,7 +3915,7 @@ function b4SummaryLines(s) {   // 생애 요약에 덧붙임(관문 켜짐에서
 // 비모험자에게 던전 사건을 내지 않는다: 원정 지휘 사건은 job adventurer · canEnterDungeon · dungeonReach + EVENT_AREA dungeon.
 // 수치(근속 4 · 5 · 10년, Lv.2 · 3, 인연 30 · 50, 발리스 10000 · 5000 — 켠 사본 3,000생애의 직급 3단계 직업인 발리스 분포로 정함)는 모두 게임 고유 규칙. 간부 · 단장이 있다는 것은 원작 일반 설정(권 · 쪽 미기재 → 미확인).
 // 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 · 상태 · 문구 · 난수 모두 그대로.
-const SC_GATES = { officer: false, branch: false };
+const SC_GATES = { officer: true, branch: true };
 const SC_DATA = Object.freeze({
     memberRoles: Object.freeze(['member', 'officer', 'captain']),   // 던전 · 'member' 조건 사건에서 단원으로 치는 역할
     noCaptain: Object.freeze(['loki', 'freya', 'ganesha', 'hephaestus', 'ares']),   // SC-3: 원작 대형 파밀리아(data.js 설명 '최강 · 최대 규모 · 최고' · 라키아 정규군) — 분류는 게임 고유
