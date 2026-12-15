@@ -77,6 +77,7 @@
 
 - 실행(작성자, 로컬): sc18_act_browser file 12/12 exit 0 · inline 12/12 exit 0. inline 은 같은 전역 재사용을 피하려고 about:blank 로 이동한 뒤 setContent(새로고침 모사).
 - 변이 확인(임시 사본, 디스크 무변경): M1 각 SC 사건 두 번 넣기 → FAIL 7/10(사건 117) · M2 역할 확장 includes 확인 제거 → FAIL 4/10. 디프 · 로그 logs/v178_sc/act/qa1/mut_M*.{diff,log}.
-- p1_verify 등록 86_sc18_act_browser_file · 87_sc18_act_browser_inline(추가만, bash -n 통과). CI run 49426394187(d7a8199) 진행 중 — 결과는 끝나면 기록.
+- p1_verify 등록 86_sc18_act_browser_file · 87_sc18_act_browser_inline(추가만, bash -n 통과). CI run 49426394187(d7a8199, ubuntu 러너 node v22.23.4): p1verify — 명령 자체는 역사적 비교 32건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 197 = 195 + 86·87, 기록 실패 0), 후처리 비교 통과로 CI p1verify 작업 성공 · run48k 기준선 645796b 와 32/32 같음 · 측정 22개 모두 성공.
+- 검수: ChatGPT SC18-ACT QA1 재검수 1차 통과(2026-12-15, 수정 사항 해소 · 추가 코드 수정 불필요, 참고: SCA-4b 는 상태 객체 공존 확인이며 내부 상태 독립성 전체 증명은 아님). 루카 카드(2026-12-15) "CI 통과 뒤 병합".
 - 환경: Ubuntu 24.04.5 LTS · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88(logs/v178_sc/act/qa1/ENV.txt).
-- 검수 상태: ChatGPT 재확인 대기 · Codex 미요청(루카 2026-12-14: 이 묶음에 Codex QA 안 함).
+- 검수 상태: ChatGPT 재확인 1차 통과 · Codex 미요청(루카 2026-12-14: 이 묶음에 Codex QA 안 함).
