@@ -21,7 +21,9 @@ const EVID = require('./lib_s14_evidence.js');
 (async () => {
   const src = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
   const i0 = src.indexOf('// ── #14 ● 문구별 출처 표기(2026-12-13');
-  const block = i0 >= 0 ? src.slice(i0) : '';
+  // W-4(2026-12-15) 묶음은 관문 켜짐에서 S.w4Known 을 쓰므로 자기 정적 검사(w4_magic_test W4-0)로 따로 본다 — 이 검사는 W-4 표지 앞까지(의도적 시험 변경).
+  const iW4 = src.indexOf('// ── W-4 마법 · 스킬 개별 목록');
+  const block = i0 >= 0 ? src.slice(i0, iW4 > i0 ? iW4 : undefined) : '';
   check('S14-1 [정적] #14 묶음이 파일 끝(U4 묶음 뒤)에 있음 · 난수 낱말 없음', i0 > src.indexOf('// ── U4 시작 · 탄생 · 끝 화면(2026-12-13') && !/Math\.random/.test(block) && !/\brng\w*\(/.test(block));
   check('S14-2 [정적] #14 묶음은 S 에 대입하지 않음 · logHistory 를 건드리지 않음', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(block) && !/delete\s+S\./.test(block) && !/\bS\s*=(?!=)/.test(block) && !/logHistory/.test(block));
   const allSrc = fs.readFileSync(path.join(root, 'events.js'), 'utf8') + '\n' + src;

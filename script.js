@@ -4440,3 +4440,100 @@ if (typeof renderB1bSources === 'function' && !renderB1bSources.__s14) {
     };
     renderB1bSources.__s14 = true;
 }
+
+// ── W-4 마법 · 스킬 개별 목록(세계관 W7 재능 ◐ → ● 후보, 설계 docs/f1d4a/D-W4_MAGIC_SKILL_REQUEST_r1.md 권장안 A, 2026-12-15) ──
+// 무엇: 팔나를 받은 생애의 스테이터스에 마법(최대 3칸) · 스킬 이름을 적는다. 재능(S.talent) · 그리므와르(magic_user) · 저주 각성(cursed) · 늦은 발현(S.talentAwaken)에서
+//   lineageSeed 해시로 정한다(주 난수 0). 효과는 새로 만들지 않는다 — 힘 · 성장 편향 · 입단 가산은 기존 재능 · 아이템 · 사건 효과 그대로(능력치 5종 · 레벨업 공식 · 위업 불변).
+//   lifeDigest 입력(나이 · 레벨 · 직업 · 소속 · hp · 발리스 · 인연 · 전투력 · 사인 · 사건)에 닿지 않는다. S 에는 관문 켜짐에서만 S.w4Known(이미 기록한 항목 id)이 생긴다.
+// 표기: 마법 · 스킬 이름과 설명은 모두 게임 고유(원작 인물의 마법 · 스킬 이름을 쓰지 않음 — 원작 인물 원칙 2026-12-11). 예외: 재능 '동경일도(리아리스 프레제)'는 기존 재능 이름 그대로.
+//   '마법 슬롯은 최대 3개'는 원작 일반 설정으로 알려져 있으나 권 · 쪽 근거 미제출 → 미확인. '마법 · 스킬은 팔나(스테이터스)에 새겨진다'는 기존 재능 설명과 같은 추론.
+const W4_GATES = { list: false };
+const W4_DATA = Object.freeze({
+    magicSlots: 3,
+    magic: Object.freeze({
+        basic: Object.freeze([
+            { id: 'm_flame', name: '화염 포격', kind: '공격', desc: '긴 영창 끝에 불덩이를 날려 보내는 포격 마법' },
+            { id: 'm_frost', name: '얼음 창', kind: '공격', desc: '공기 중의 물기를 얼려 창으로 던지는 마법' },
+            { id: 'm_thunder', name: '뇌격', kind: '공격', desc: '하늘에서 번개를 끌어내리는 광역 마법' },
+            { id: 'm_heal', name: '치유의 빛', kind: '회복', desc: '상처를 감싸 아물게 하는 회복 마법' },
+            { id: 'm_wind', name: '바람 장벽', kind: '방어', desc: '몸 주위에 바람 벽을 둘러 화살과 파편을 흘려보내는 마법' },
+            { id: 'm_bind', name: '대지 속박', kind: '속박', desc: '땅에서 돌덩굴을 솟게 해 적의 발을 묶는 마법' },
+        ]),
+        chantless: Object.freeze([
+            { id: 'm_flash', name: '섬광 연사', kind: '공격 · 무영창', desc: '영창 없이 빛줄기를 잇달아 쏘는 속사 마법' },
+            { id: 'm_ember', name: '불티 사격', kind: '공격 · 무영창', desc: '영창 없이 손끝에서 작은 불꽃을 튕겨 내는 마법' },
+        ]),
+        curse: Object.freeze([
+            { id: 'c_wither', name: '쇠약의 낙인', kind: '저주', desc: '닿은 상대의 힘을 서서히 빼앗는 저주' },
+            { id: 'c_noheal', name: '아물지 않는 상처', kind: '저주', desc: '보통의 회복 마법으로는 낫지 않는 상처를 남기는 저주' },
+            { id: 'c_shadow', name: '그림자 결박', kind: '저주', desc: '상대의 그림자를 붙잡아 움직임을 묶는 저주' },
+        ]),
+    }),
+    skill: Object.freeze({
+        rare: Object.freeze([
+            { id: 's_rally', name: '역경 돌파', desc: '궁지에 몰릴수록 몸놀림이 날카로워진다' },
+            { id: 's_guard', name: '수호의 맹세', desc: '등 뒤의 동료를 지킬 때 버티는 힘이 커진다' },
+            { id: 's_eye', name: '사냥꾼의 눈', desc: '몬스터의 약한 곳이 눈에 먼저 들어온다' },
+            { id: 's_will', name: '불굴', desc: '쓰러질 법한 상처에서도 한 번은 다시 일어선다' },
+        ]),
+        liaris: Object.freeze({ id: 's_liaris', name: '동경일도(리아리스 프레제)', desc: '마음에 품은 뜻이 꺾이지 않는 한 성장이 빨라진다(기존 재능 설명)' }),
+    }),
+});
+function w4Hash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['w4', tag, S && S.lineageSeed])) >>> 0; }
+function w4Pick(list, tag, used) { const free = list.filter(x => !used.includes(x.id)); return free.length ? free[w4Hash(tag) % free.length] : null; }
+function w4HadFalna(s) { return !!(s && ((Array.isArray(s.flags) && s.flags.includes('falna')) || (s.levelHistory || []).some(r => r && r.kind === 'falna'))); }
+function w4Entries(s) {   // 읽기만(S 불변 · 난수 0). 팔나 전이면 빈 목록. 같은 생애(lineageSeed)면 언제 불러도 같은 이름
+    const out = { magic: [], skill: [] };
+    try {
+        if (!s || !w4HadFalna(s)) return out;
+        const used = [], M = W4_DATA.magic, t = s.talent && s.talent.id, fl = Array.isArray(s.flags) ? s.flags : [];
+        const add = (list, tag, src) => { if (out.magic.length >= W4_DATA.magicSlots) return; const m = w4Pick(list, tag, used); if (m) { used.push(m.id); out.magic.push(Object.assign({ src }, m)); } };
+        if (t === 'basic_magic') add(M.basic, 'talent', '타고난 재능');
+        if (t === 'chantless') add(M.chantless, 'talent', '타고난 재능');
+        if (t === 'curse') add(M.curse, 'talent', '타고난 재능');
+        if (s.talentAwaken && s.talentAwaken.id === 'basic_magic') add(M.basic, 'awaken', `${s.talentAwaken.age}세 늦은 발현`);
+        if (fl.includes('magic_user') && !(s.talentAwaken && s.talentAwaken.id)) add(M.basic, 'grimoire', '마도서');
+        if (fl.includes('cursed')) add(M.curse, 'cursed', '저주 각성');
+        if (t === 'rare_skill') { const k = w4Pick(W4_DATA.skill.rare, 'skill', []); if (k) out.skill.push(Object.assign({ src: '타고난 재능' }, k)); }
+        if (t === 'liaris') out.skill.push(Object.assign({ src: '타고난 재능' }, W4_DATA.skill.liaris));
+    } catch (_) {}
+    return out;
+}
+function w4Yearly() {   // 해마다 1번(scYearly 직후). 새로 새겨진 마법 · 스킬을 기록 줄로 한 번만 알린다. 난수 0
+    if (!W4_GATES.list) return;
+    try {
+        if (!S || !w4HadFalna(S)) return;
+        const e = w4Entries(S), known = Array.isArray(S.w4Known) ? S.w4Known : [];
+        const fresh = e.magic.map(x => ['마법', x]).concat(e.skill.map(x => ['스킬', x])).filter(([, x]) => !known.includes(x.id));
+        if (!fresh.length) return;
+        S.w4Known = known.concat(fresh.map(([, x]) => x.id));
+        say(`스테이터스에 새 ${fresh.map(([k, x]) => `${k} <b>【${x.name}】</b>`).join(' · ')}${josa(fresh[fresh.length - 1][1].name, '이가')} 새겨졌다. <small>(${fresh.map(([, x]) => x.desc).join(' / ')})</small>`, 'trait', S.age);
+    } catch (_) {}
+}
+function w4SummaryLines(s) {   // 생애 요약 · 끝 화면(관문 켜짐 · 항목이 있을 때만)
+    const e = w4Entries(s), out = [];
+    if (e.magic.length) out.push('마법: ' + e.magic.map(x => `【${x.name}】(${x.kind}, ${x.src})`).join(' · '));
+    if (e.skill.length) out.push('스킬: ' + e.skill.map(x => `【${x.name}】(${x.src})`).join(' · '));
+    return out;
+}
+function w4SheetFoot(s) {   // 스테이터스 시트 아래 줄(마법 슬롯 3칸 · 스킬)
+    const e = w4Entries(s), slots = [];
+    for (let i = 0; i < W4_DATA.magicSlots; i++) slots.push(e.magic[i] ? `【${e.magic[i].name}】` : '—');
+    return [`마법 슬롯: ${slots.join(' ')}`, `스킬: ${e.skill.length ? e.skill.map(x => `【${x.name}】`).join(' ') : '없음'}`];
+}
+{   // 기존 함수 감싸기(파일 중간 줄을 바꾸지 않기 위해). 관문이 꺼지면 감싸지 않는다 → 호출 · 문구 · 화면 그대로.
+    if (W4_GATES.list) {
+        const y0 = w3b4Yearly, s0 = b4SummaryLines, p0 = u2RenderPanel;
+        w3b4Yearly = function () { const r = y0.apply(this, arguments); w4Yearly(); return r; };
+        b4SummaryLines = function (s) { return s0.apply(this, arguments).concat(w4SummaryLines(s)); };
+        u2RenderPanel = function () {
+            const r = p0.apply(this, arguments);
+            try {
+                if (typeof document === 'undefined' || !S) return r;
+                const sheet = document.querySelector('#u2-panel .u2-sheet:not(.empty)'); if (!sheet) return r;
+                for (const line of w4SheetFoot(S)) { const d = document.createElement('div'); d.className = 'u2-sheet-foot w4-foot'; d.textContent = line; sheet.appendChild(d); }
+            } catch (_) {}
+            return r;
+        };
+    }
+}
