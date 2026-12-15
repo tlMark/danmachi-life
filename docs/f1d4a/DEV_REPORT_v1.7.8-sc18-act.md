@@ -61,3 +61,22 @@
 8. 기존 코드 삭제 · 축약 없음(시험 변경은 같은 줄 교체 + 주석, 기대값 기록).
 9. 남은 위험: hp 사망 +1.1%(표본 차이 1.44 표준오차) 관찰, B1BB-12 타이머 경합(기존).
 10. 미실행: 실기기, Codex(미요청).
+
+## 7. ChatGPT SC18-ACT 1차 '수정 1건 후 재확인'(2026-12-15) 반영 — 76da792
+
+관문 · 기준선 · 가중치 · 균형 · script.js 무변경(SC_GATES 둘 다 켬 유지, 기준선 645796b 유지, 팔나 I0 꺼짐 유지, main 병합 안 함).
+
+| 요청 | 반영 |
+|---|---|
+| 수정: sc18_browser_test 머리 주석 | "디스크 관문 꺼짐 · 임시 사본에서 켬" → "디스크 관문 둘 다 켬, SCB-0 이 디스크를 직접 확인, SCB-1~6 의 임시 사본도 켠 상태(디스크와 같음)"로 정정. 코드 무변경. 재실행 file 13/13 · inline 13/13 |
+| 추가 1: 새로고침 뒤 b4_sc 6개 정확히 1회 | 새 시험 tests/sc18_act_browser_test.js SCA-1b(새 전역인지 표지로 확인한 뒤 사건 111 · id 유일 · b4_sc_ 6개 각 1회) |
+| 추가 2: 여러 생애 연속 중복 없음 | SCA-2 × 3(시드 17 · 25 · 11, 다시 시작 버튼 → 시드 입력 → 시작 → 끝까지 첫 선택). 각 생애 시작 전 · 끝 뒤 사건 수 · 중복 · 역할 확인 |
+| 추가 3: wargame · neglect · supporter_route 역할 확장 중복 없음 | SCA-3a(새로고침 뒤) · SCA-3b(생애 3개 뒤): 셋 모두 정확히 ["member","officer","captain"], 전체 사건 familiaRole 중복 0 |
+| 추가 4: W3 · B4 활성화와 충돌 없음 | SCA-4a 관문 8개 켬 · SCA-1a W3/B4 사건 13개 그대로 · SCA-4b 한 생애에 B4 상태와 #18 상태 공존 · SCA-4c 끝 화면에 B4 요약과 #18 요약 함께 · SCA-4d 오류 0 |
+| 실제 브라우저 / 정적 구분 | 항목 꼬리표 [실제 브라우저 · file/inline] 와 [정적](SCA-S, 소스의 scApplied 표지 · includes 확인) 분리 |
+
+- 실행(작성자, 로컬): sc18_act_browser file 12/12 exit 0 · inline 12/12 exit 0. inline 은 같은 전역 재사용을 피하려고 about:blank 로 이동한 뒤 setContent(새로고침 모사).
+- 변이 확인(임시 사본, 디스크 무변경): M1 각 SC 사건 두 번 넣기 → FAIL 7/10(사건 117) · M2 역할 확장 includes 확인 제거 → FAIL 4/10. 디프 · 로그 logs/v178_sc/act/qa1/mut_M*.{diff,log}.
+- p1_verify 등록 86_sc18_act_browser_file · 87_sc18_act_browser_inline(추가만, bash -n 통과). CI run 49426394187(d7a8199) 진행 중 — 결과는 끝나면 기록.
+- 환경: Ubuntu 24.04.5 LTS · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88(logs/v178_sc/act/qa1/ENV.txt).
+- 검수 상태: ChatGPT 재확인 대기 · Codex 미요청(루카 2026-12-14: 이 묶음에 Codex QA 안 함).
