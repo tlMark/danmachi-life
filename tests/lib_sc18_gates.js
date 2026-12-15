@@ -1,0 +1,17 @@
+// #18 특별 진로 활성화(루카 결정 카드 2026-12-14 "켜고 기준선 갱신(병합은 따로)", ChatGPT SC18 QA1 재검수 1차 통과 뒤) 공용 시험 도구.
+// 활성화 뒤 디스크의 SC_GATES.officer · branch 는 true 다. 꺼진 동작 · 활성화 전 기준(b148962)과의 비교가 필요한 시험은
+// 이 패치로 관문을 끈 격리 사본을 만든다(의도적 시험 변경). 디스크의 게임 파일은 바꾸지 않는다. lib_w3b4_gates.js 의 W3B4_OFF 와 같은 방식.
+'use strict';
+const fs = require('fs'), path = require('path');
+const GAME_ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+function scLine(root = GAME_ROOT) {
+  const m = fs.readFileSync(path.join(root, 'script.js'), 'utf8').match(/const SC_GATES = \{[^}]*\};/g) || [];
+  if (m.length !== 1) throw new Error('SC_GATES 줄 1회 일치 아님: ' + m.length);
+  return m[0];
+}
+function sc18GatePatch(g = {}, root = GAME_ROOT) {
+  const to = `const SC_GATES = { officer: ${!!g.officer}, branch: ${!!g.branch} };`, cur = scLine(root);
+  return cur === to ? [] : [['script.js', cur, to]];
+}
+const SC18_OFF = sc18GatePatch();   // 둘 다 끔 = 활성화 전(b148962 + #18 꺼진 코드) 구성
+module.exports = { SC18_OFF, sc18GatePatch, scLine };

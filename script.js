@@ -687,7 +687,7 @@ const N2_GATES = { growth: false, dungeon: false };   // growth: N2-1 (나) 변�
 const P3N1_GATES = { regionFilter: true, localTavern: true, lostChildLocal: true, rakia: true, employEnd: true };
 const PATRON_ABSENCE_REASONS = Object.freeze([]);     // N2-6 A6 허용 사유. 값은 미결정(부재 사건 설계 때 사용자 결정) — 비어 있으면 부재가 시작되지 않는다
 // N2-2 (나): 개인 기준 active + 현재 소속의 member(연합 원정 해석 N2-2a: 같은 파밀리아일 필요 없음, 원정 상태는 만들지 않는다)
-const canEnterDungeon2ii = (s = S) => deriveFalnaState(s) === 'active' && !!s.familia && (openMembershipOf(s) || {}).role === 'member';
+const canEnterDungeon2ii = (s = S) => deriveFalnaState(s) === 'active' && !!s.familia && (((openMembershipOf(s) || {}).role === 'member') || (SC_GATES.officer && SC_DATA.memberRoles.includes((openMembershipOf(s) || {}).role)));   // #18: 간부 · 단장도 단원(관문 꺼지면 앞 조건 그대로)
 const canEnterDungeon = (s = S) => N2_GATES.dungeon ? canEnterDungeon2ii(s) : canUseFalna(s);   // 2-i 정의(= canUseFalna)는 관문을 켜기 전까지 그대로
 // N2-6 A6 정상 객체 판정(own 데이터 속성 since·reason·familiaId 셋, 접근자 호출 없음)
 function patronAbsenceValid(pa, s = S) {
@@ -3907,6 +3907,165 @@ function b4SummaryLines(s) {   // 생애 요약에 덧붙임(관문 켜짐에서
     return out;
 }
 
+// ── #18 특별 진로(2026-12-13, 루카 결정 카드 "권장안 전부(A+B)" · D-SPECIAL_CAREER_REQUEST_r1 SC-1~5) ─────────────────────────
+// A 파밀리아 간부 · 단장: 열린 소속의 역할(familiaHistory[].role)에 'officer' · 'captain' 값을 더한다(SC-2). 모험자 · 팔나 active · 레벨 · 근속 · 인연 조건을 채우면
+//   그해 제안 사건(맡는다 / 사양한다). 소속이 닫히면 새 소속은 다시 'member' 로 시작한다(역할은 그 소속에만 붙음). 원작 대형 파밀리아는 간부까지만(SC-3, 원작 인물인 단장을 대신하지 않도록).
+// B 직업별 특별 갈래(SC-4): 근속 직급(B4-2) 마지막 단계를 맡은 뒤 조건(발전 어빌리티 · 소속 · 위치 · 발리스)을 채우면 갈래 제안 사건. 갈래는 S.scCareer.branch(직업 · 시작 나이에 묶임, 전직하면 끝남).
+// 팔나 · 능력치 5종 · 레벨업 공식 · 사망 판정은 바꾸지 않는다. 효과는 사건의 인연 · 발리스 · 체력뿐(기존 사건과 같은 fx 종류). 해마다 판정은 난수 0(상태만 읽음).
+// 비모험자에게 던전 사건을 내지 않는다: 원정 지휘 사건은 job adventurer · canEnterDungeon · dungeonReach + EVENT_AREA dungeon.
+// 수치(근속 4 · 5 · 10년, Lv.2 · 3, 인연 30 · 50, 발리스 10000 · 5000 — 켠 사본 3,000생애의 직급 3단계 직업인 발리스 분포로 정함)는 모두 게임 고유 규칙. 간부 · 단장이 있다는 것은 원작 일반 설정(권 · 쪽 미기재 → 미확인).
+// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 · 상태 · 문구 · 난수 모두 그대로.
+const SC_GATES = { officer: true, branch: true };
+const SC_DATA = Object.freeze({
+    memberRoles: Object.freeze(['member', 'officer', 'captain']),   // 던전 · 'member' 조건 사건에서 단원으로 치는 역할
+    noCaptain: Object.freeze(['loki', 'freya', 'ganesha', 'hephaestus', 'ares']),   // SC-3: 원작 대형 파밀리아(data.js 설명 '최강 · 최대 규모 · 최고' · 라키아 정규군) — 분류는 게임 고유
+    officer: Object.freeze({ minLevel: 2, minYears: 4, minBond: 30, minAge: 16 }),
+    captain: Object.freeze({ minLevel: 3, minOfficerYears: 5 }),
+    branchMinYears: 10,
+    roleNames: Object.freeze({ member: '단원', officer: '간부', captain: '단장' }),
+    branches: Object.freeze({
+        blacksmith: Object.freeze({ id: 'babel_exhibitor', name: '바벨 매장 출품 장인', need: '헤파이스토스 파밀리아', work: '바벨 매장에 낼 작품을 벼렸다.' }),
+        healer: Object.freeze({ id: 'clinic_head', name: '치료원 원장', need: '조합 또는 인연 50 이상', work: '치료원을 맡아 환자와 견습생을 함께 돌보았다.' }),
+        guild_staff: Object.freeze({ id: 'advisor', name: '모험자 어드바이저', need: '오라리오 길드', work: '담당 모험자의 던전 계획을 함께 점검했다.' }),
+        merchant: Object.freeze({ id: 'trading_house', name: '상회 주인', need: '발리스 10000 이상', work: '상회의 거래처를 돌며 큰 계약을 매듭지었다.' }),
+        waitstaff: Object.freeze({ id: 'tavern_owner', name: '주점 주인', need: '오라리오 · 발리스 5000 이상', work: '내 이름을 건 주점의 문을 열고 손님을 맞았다.' })
+    }),
+    events: Object.freeze({
+        b4_sc_officer_offer: { gate: 'officer', area: ['surface'], text: 'officer_offer', ev: { id: 'b4_sc_officer_offer', w: 30, cond: { age: [16, 90], job: ['adventurer'], hasFamilia: true, flags: ['sc_off_ready'] }, text: '주신이 파밀리아의 간부를 맡아 달라고 했다.', choices: [
+            { label: '간부를 맡는다', text: '단원들을 이끄는 자리에 섰다. 어깨가 무거워졌다.', fx: { bond: 2, flags: ['sc_off_yes'] } },
+            { label: '사양한다', text: '아직은 한 사람의 단원으로 남고 싶다고 답했다.', fx: { flags: ['sc_off_no'] } }] } },
+        b4_sc_captain_offer: { gate: 'officer', area: ['surface'], text: 'captain_offer', ev: { id: 'b4_sc_captain_offer', w: 30, cond: { age: [18, 90], job: ['adventurer'], hasFamilia: true, flags: ['sc_cap_ready'] }, text: '주신이 파밀리아의 단장을 맡아 달라고 했다.', choices: [
+            { label: '단장을 맡는다', text: '파밀리아 전체를 짊어지기로 했다. 단원들이 박수로 맞아 주었다.', fx: { bond: 3, flags: ['sc_cap_yes'] } },
+            { label: '간부로 남는다', text: '지금 자리에서 더 배울 것이 있다고 답했다.', fx: { flags: ['sc_cap_no'] } }] } },
+        b4_sc_officer_duty: { gate: 'officer', area: ['surface'], text: 'duty', ev: { id: 'b4_sc_officer_duty', w: 10, cool: 3, cond: { age: [16, 90], job: ['adventurer'], hasFamilia: true, familiaRole: ['officer', 'captain'], flags: ['sc_officer'] }, text: '신참 단원들의 훈련을 맡았다.', choices: [
+            { label: '엄하게 가르친다', text: '불평도 들었지만, 다들 눈에 띄게 단단해졌다.', fx: { bond: 1 } },
+            { label: '하나하나 곁에서 봐 준다', text: '시간은 걸렸지만 신참들이 마음을 열었다.', fx: { bond: 3, hp: -2 } }] } },
+        b4_sc_expedition_lead: { gate: 'officer', area: ['dungeon'], text: 'lead', ev: { id: 'b4_sc_expedition_lead', w: 8, cool: 4, cond: { dungeonReach: true, canEnterDungeon: true, age: [16, 70], job: ['adventurer'], flags: ['falna', 'sc_officer'], hasFamilia: true, familiaRole: ['officer', 'captain'] }, text: '파밀리아 원정에서 한 부대를 이끌게 되었다.', choices: [
+            { label: '앞장서서 길을 연다', chance: { p: 0.65, stat: 'power', per: 0.002, ok: { text: '부대원 모두를 데리고 무사히 돌아왔다.', fx: { valis: 1200, bond: 3 } }, fail: { text: '부상자를 내고 물러날 수밖에 없었다.', fx: { hp: -14 } } } },
+            { label: '무리하지 않고 본대를 받친다', text: '눈에 띄는 공은 없었지만 아무도 잃지 않았다.', fx: { valis: 500, bond: 1 } }] } },
+        b4_sc_branch_offer: { gate: 'branch', area: ['surface'], text: 'branch_offer', ev: { id: 'b4_sc_branch_offer', w: 30, cond: { age: [20, 90], flags: ['sc_br_ready'] }, text: '지금까지와는 다른 길을 걸어 보지 않겠느냐는 제안을 받았다.', choices: [
+            { label: '새 길에 나선다', text: '익숙한 자리를 떠나 한 걸음 더 나아가기로 했다.', fx: { valis: 800, bond: 1, flags: ['sc_br_yes'] } },
+            { label: '지금 자리를 지킨다', text: '손에 익은 지금 일이 내 자리라고 답했다.', fx: { bond: 1, flags: ['sc_br_no'] } }] } },
+        b4_sc_branch_work: { gate: 'branch', area: ['surface'], text: 'branch_work', ev: { id: 'b4_sc_branch_work', w: 10, cool: 3, cond: { age: [20, 90], flags: ['sc_branch'] }, text: '맡은 일에 몰두했다.', choices: [
+            { label: '일에 매달린다', text: '쉴 틈은 없었지만 그만큼 벌이가 늘었다.', fx: { valis: 900, hp: -2 } },
+            { label: '뒤를 이을 사람을 키운다', text: '가르치는 동안 나도 많이 배웠다.', fx: { bond: 3 } }] } }
+    })
+});
+let scApplied = false;   // S 밖
+(function applySCGates() {
+    if (scApplied) return; scApplied = true;
+    for (const k of Object.keys(SC_GATES)) if (!['officer', 'branch'].includes(k) || typeof SC_GATES[k] !== 'boolean') throw new Error('SC: 관문 키 · 값 오류 ' + k);
+    for (const id of Object.keys(SC_DATA.events)) {
+        const d = SC_DATA.events[id]; if (!SC_GATES[d.gate]) continue;
+        const D = p3n1Copy(d.ev); if (EVENTS.some(x => x.id === D.id)) throw new Error('SC: 사건 중복 ' + D.id);
+        EVENTS.push(D); EVENT_AREA[D.id] = d.area.slice();
+    }
+    // 'member' 조건 사건(전쟁유희 · 방임 · 서포터 원정 등)은 간부 · 단장도 단원으로 친다. 관문이 꺼지면 역할이 'member' 밖으로 바뀌지 않으므로 건드리지 않는다.
+    if (SC_GATES.officer) for (const e of EVENTS) {
+        const c = e && e.cond; if (c && Array.isArray(c.familiaRole) && c.familiaRole.includes('member')) for (const r of SC_DATA.memberRoles) if (!c.familiaRole.includes(r)) c.familiaRole.push(r);
+        for (const ch of (e && Array.isArray(e.choices) ? e.choices : [])) { const cc = ch && ch.cond; if (cc && Array.isArray(cc.familiaRole) && cc.familiaRole.includes('member')) for (const r of SC_DATA.memberRoles) if (!cc.familiaRole.includes(r)) cc.familiaRole.push(r); }
+    }
+})();
+function scGradeEntries() {   // #14 문구별 출처 표(TEXT_SOURCE_GRADES.events)에 6개 사건을 더한다 — S14-3 은 소스에 적힌 사건 id 전부(관문과 무관)를 요구한다. 표시는 사건이 나올 때만
+    const o = {};
+    for (const id of Object.keys(SC_DATA.events)) o[id] = ['original', id.includes('branch') ? '직업 특별 갈래(게임 구성)' : '파밀리아 간부 · 단장(게임 고유 규칙 — 역할 · 승급 조건 · 수치 모두 게임 구성, 원작 확정 표기 없음)'];
+    return o;
+}
+// QA1(ChatGPT SC18 1차 3항): 간부 · 단장 소속 기록이 '정상 승급'으로만 생겼는지 보는 순수 검사(상태를 읽기만 함, 난수 0). 문제 목록을 돌려준다(빈 배열 = 정상).
+//   조건: 팔나 받은 소속 · roleAt 이 입단 나이 이상 · 닫힌 소속이면 탈퇴 나이 이하 · scCareer 이력에 같은 파밀리아 · 같은 나이의 승급 기록 · 단장은 그 전 간부 기록 · 대형 파밀리아 단장 아님.
+//   test_runner · measure_runner 의 roleErrors 가 이 함수로 판정한다(member · protected 는 기존 규칙 그대로).
+function scRoleProblems(s, m) {
+    const out = [], r = m && m.role;
+    if (r !== 'officer' && r !== 'captain') return r === 'member' || r === 'protected' ? out : ['unknown_role:' + r];
+    if (!(m.falnaAt != null || m.falnaAlreadyHeld)) out.push('no_falna');
+    if (!Number.isFinite(m.roleAt)) out.push('no_roleAt'); else { if (m.roleAt < m.joinedAt) out.push('roleAt_before_join'); if (m.leftAt != null && m.roleAt > m.leftAt) out.push('roleAt_after_leave'); }
+    const H = (s && s.scCareer && Array.isArray(s.scCareer.history)) ? s.scCareer.history : [];
+    if (!H.some(h => h.kind === r && h.familiaId === m.familiaId && h.at === m.roleAt)) out.push('no_history');
+    if (r === 'captain') { if (SC_DATA.noCaptain.includes(m.familiaId)) out.push('captain_in_big'); if (!H.some(h => h.kind === 'officer' && h.familiaId === m.familiaId && Number.isFinite(m.roleAt) && h.at <= m.roleAt)) out.push('captain_without_officer'); }
+    return out;
+}
+function scState() { if (!S.scCareer) S.scCareer = { offer: null, offAsked: [], capAsked: [], branch: null, brAsked: [], history: [] }; return S.scCareer; }
+function scFlag(f, on) { if (on) w3b4AddFlag(f); else w3b4DelFlag(f); }
+function scHasDev(id) { return Array.isArray(S.devAbilities) && S.devAbilities.some(r => r && r.id === id); }
+function scBranchOk(job) {
+    const here = S.location && S.location.regionId, v = Number(S.valis) || 0;
+    if (job === 'blacksmith') return !!(S.familia && S.familia.id === 'hephaestus');   // 바벨 매장에서 헤파이스토스 단원 작품을 판다(원작 2권, 시설 표 babel_shop) — 출품 장인이 되는 길은 게임 구성
+    if (job === 'healer') return scHasDev('mixing') || (Number(S.bond) || 0) >= 50;
+    if (job === 'guild_staff') return here === 'orario';
+    if (job === 'merchant') return v >= 10000;
+    if (job === 'waitstaff') return here === 'orario' && v >= 5000;
+    return false;
+}
+function scOfficerYearly(st) {
+    const m = S.familia ? openMembershipOf(S) : null;
+    const yes = S.flags.includes('sc_off_yes') || S.flags.includes('sc_cap_yes'), no = S.flags.includes('sc_off_no') || S.flags.includes('sc_cap_no');
+    if (yes || no) {
+        const O = st.offer;
+        if (O && m && m.id === O.mid) {
+            if (yes && ((O.kind === 'officer' && m.role === 'member') || (O.kind === 'captain' && m.role === 'officer'))) { m.role = O.kind; m.roleAt = S.age; st.history.push({ kind: O.kind, familiaId: m.familiaId, at: S.age }); }
+            (O.kind === 'officer' ? st.offAsked : st.capAsked).push(O.mid);
+        }
+        st.offer = null; for (const f of ['sc_off_yes', 'sc_off_no', 'sc_cap_yes', 'sc_cap_no', 'sc_off_ready', 'sc_cap_ready']) w3b4DelFlag(f);
+    }
+    if (st.offer && (!m || m.id !== st.offer.mid || S.job !== 'adventurer')) { st.offer = null; w3b4DelFlag('sc_off_ready'); w3b4DelFlag('sc_cap_ready'); }   // 소속이 닫혔거나 직업이 바뀌면 제안은 사라진다
+    const role = m ? m.role : null, adv = S.job === 'adventurer';
+    scFlag('sc_officer', !!m && adv && (role === 'officer' || role === 'captain'));
+    if (st.offer || !m || !adv || deriveFalnaState(S) !== 'active') return;
+    const lv = Number(S.level) || 0, A = SC_DATA.officer, B = SC_DATA.captain;
+    if (role === 'member' && lv >= A.minLevel && S.age >= A.minAge && S.age - m.joinedAt >= A.minYears && (Number(S.bond) || 0) >= A.minBond && !st.offAsked.includes(m.id)) { st.offer = { kind: 'officer', mid: m.id, at: S.age }; w3b4AddFlag('sc_off_ready'); }
+    else if (role === 'officer' && lv >= B.minLevel && S.age - (m.roleAt ?? S.age) >= B.minOfficerYears && !SC_DATA.noCaptain.includes(m.familiaId) && !st.capAsked.includes(m.id)) { st.offer = { kind: 'captain', mid: m.id, at: S.age }; w3b4AddFlag('sc_cap_ready'); }
+}
+function scBranchYearly(st) {
+    const job = S.job, D = SC_DATA.branches[job], key = job + '@' + S.jobSince;
+    if (S.flags.includes('sc_br_yes') || S.flags.includes('sc_br_no')) {
+        const O = st.brOffer;
+        if (O && O.key === key && S.flags.includes('sc_br_yes') && D) { st.branch = { id: D.id, job, since: S.jobSince, at: S.age }; st.history.push({ kind: 'branch', id: D.id, job, at: S.age }); }
+        if (O) st.brAsked.push(O.key);
+        st.brOffer = null; for (const f of ['sc_br_yes', 'sc_br_no', 'sc_br_ready']) w3b4DelFlag(f);
+    }
+    if (st.branch && (st.branch.job !== job || st.branch.since !== S.jobSince)) { const h = st.history.find(x => x.kind === 'branch' && x.id === st.branch.id && x.at === st.branch.at && x.endedAt == null); if (h) h.endedAt = S.age; st.branch = null; }   // 전직하면 갈래는 끝난다
+    if (st.brOffer && st.brOffer.key !== key) { st.brOffer = null; w3b4DelFlag('sc_br_ready'); }
+    scFlag('sc_branch', !!st.branch);
+    if (st.branch || st.brOffer || !D || !Number.isFinite(S.jobSince) || st.brAsked.includes(key)) return;
+    const R = S.b4JobRank, N = W3B4_DATA.rankNames[job];
+    if (!R || !N || R.job !== job || R.since !== S.jobSince || R.rank !== N.length - 1 || S.age - S.jobSince < SC_DATA.branchMinYears || !scBranchOk(job)) return;
+    st.brOffer = { key, id: D.id, at: S.age }; w3b4AddFlag('sc_br_ready');
+}
+function scYearly() {   // 해마다 1번(w3b4Yearly 직후 — 승진 기록을 먼저 갱신). 난수 0
+    if (!SC_GATES.officer && !SC_GATES.branch) return;
+    try { if (!S || !Array.isArray(S.flags)) return; const st = scState(); if (SC_GATES.officer) scOfficerYearly(st); if (SC_GATES.branch) scBranchYearly(st); } catch (_) {}
+}
+function scEventText(e) {
+    const d = SC_DATA.events[e.id]; if (!d) return e.text;
+    const fl = S.familia ? S.familia.label : '파밀리아', st = S.scCareer || {};
+    if (d.text === 'officer_offer') return `${fl}에서 지낸 시간이 쌓이자, 주신이 간부를 맡아 달라고 했다.`;
+    if (d.text === 'captain_offer') return `간부로 일해 온 모습을 지켜본 주신이 ${fl}의 단장을 맡아 달라고 했다.`;
+    if (d.text === 'duty') { const r = SC_DATA.roleNames[currentFamiliaRole()] || '간부'; return `${r}${josa(r, '으로로')}서 신참 단원들의 훈련을 맡았다.`; }
+    if (d.text === 'lead') { const r = SC_DATA.roleNames[currentFamiliaRole()] || '간부'; return `${r}${josa(r, '으로로')}서 파밀리아 원정의 한 부대를 이끌게 되었다.`; }
+    const B = SC_DATA.branches[S.job];
+    if (d.text === 'branch_offer' && B) return `${JOB_LABELS[S.job] || S.job} 일을 한 지 ${S.age - S.jobSince}년, '${B.name}'의 길을 걸어 보지 않겠느냐는 제안을 받았다.`;
+    if (d.text === 'branch_work' && st.branch) { const b = Object.values(SC_DATA.branches).find(x => x.id === st.branch.id); return b ? `${b.name}${josa(b.name, '으로로')}서 ${b.work}` : e.text; }
+    return e.text;
+}
+function scSummaryLines(s) {   // 생애 요약 · 끝 화면(관문 켜짐에서 상태가 있을 때만)
+    const out = [];
+    try {
+        const roles = (s.familiaHistory || []).filter(m => m && (m.role === 'officer' || m.role === 'captain')).map(m => `${m.label || m.familiaId} ${SC_DATA.roleNames[m.role]}(${m.roleAt ?? '?'}세~)`);
+        if (roles.length) out.push('파밀리아 역할: ' + roles.join(' · '));
+        const br = (s.scCareer && s.scCareer.history || []).filter(h => h.kind === 'branch').map(h => { const b = Object.values(SC_DATA.branches).find(x => x.id === h.id); return `${b ? b.name : h.id}(${h.at}세~${h.endedAt != null ? h.endedAt + '세' : ''})`; });
+        if (br.length) out.push('특별 진로: ' + br.join(' · '));
+    } catch (_) {}
+    return out;
+}
+{   // 기존 함수 감싸기(파일 중간 줄을 바꾸지 않기 위해). 관문이 모두 꺼지면 감싸지 않는다 → 호출 · 문구 그대로.
+    if (SC_GATES.officer || SC_GATES.branch) {
+        const y0 = w3b4Yearly, t0 = b4EventText, s0 = b4SummaryLines;
+        w3b4Yearly = function () { const r = y0.apply(this, arguments); scYearly(); return r; };
+        b4EventText = function (e) { return e && SC_DATA.events[e.id] ? scEventText(e) : t0.apply(this, arguments); };
+        b4SummaryLines = function (s) { return s0.apply(this, arguments).concat(scSummaryLines(s)); };
+    }
+}
+
 // ── U2 상태 패널(2026-12-12, 표시 전용 · 화면 개편안 r1 §4.1 · §5, 루카 결정 카드 "U1~U4 차례로 진행") ──────────────
 // 진행 화면 왼쪽 열에 인물 기록 · 스테이터스 시트 · 상태 막대 · 가족 · 소지품을 그린다. S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다.
 // 기존 #stats · #abil · #familia · #relations · #inventory 는 그대로 채워진다(시험 · 자동 진행이 읽는 글). 패널이 그려지면 CSS 가 #abil · #familia ·
@@ -4190,7 +4349,8 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         w3_guild_register: ['unverified', '길드 등록(2차 자료 N-G6 지지)'], w3_magic_stone: ['unverified', '마석 환전(2차 자료 N-G5 지지)'], w3_guild_quest: ['unverified', '길드 게시판 의뢰(2차 자료 N-G11 지지)'],
         w3_denatus_news: ['unverified', '신회 · 이명(C5-16 미확인, 4권 2차 인용)'],
         b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
-        b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)']
+        b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)'],
+        ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)
     }),
     endings: Object.freeze({
         minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['original', '골라이아스 · 17계층은 원작(G-07 · G-08), 도전 · 반파 · 도주 결말 줄거리는 게임 구성'],

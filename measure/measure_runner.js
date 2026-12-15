@@ -1134,7 +1134,7 @@ const integrationScript = `
                 if (lh.filter(h => h.kind !== 'levelup').length !== (S.falnaHistory || []).length) V.levelHistoryErrors += 1;
                 for (const m of (S.familiaHistory || [])) {
                     V.roleCounts[m.role] = (V.roleCounts[m.role] || 0) + 1;
-                    if (m.role !== 'member' && m.role !== 'protected') V.roleErrors += 1;
+                    if (m.role !== 'member' && m.role !== 'protected' && !(typeof scRoleProblems === 'function' && scRoleProblems(S, m).length === 0)) V.roleErrors += 1;   // #18 QA1: 간부 · 단장은 정상 승급 기록(scRoleProblems 빈 목록)만 허용, 그 밖의 값은 모두 오류
                     if (m.role === 'protected' && (m.falnaAt != null || m.falnaAlreadyHeld)) V.protectedNeverFalnaViolations += 1;
                     if (m.role === 'member' && m.falnaAt == null && !m.falnaAlreadyHeld) V.memberNeverReceivedFalna += 1;
                 }
