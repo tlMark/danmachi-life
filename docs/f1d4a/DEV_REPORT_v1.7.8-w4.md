@@ -53,3 +53,4 @@ lifeDigest 10/10: 켠 사본 3,000생애 바이트 동일이 digest 입력을 �
 - Windows run 49541583703: **실패** — u3_log_browser U3-2 · u4_screens_browser U4-2(file · inline, 두 판 모두). 원인은 U2-2 · S14-2 와 같다(정적 "S 대입 없음" 검사가 파일 끝까지 읽어 W-4 의 S.w4Known 을 잡음). 작성자 로컬 관문에서 u3 · u4 를 돌리지 않아 놓쳤다.
 - 수정 2ef5b9e: U3-2 · U4-2 범위도 W-4 표지 앞까지(의도적 시험 변경). 로컬 u3 file/inline 40/40 · u4 file/inline 30/30.
 - linux run 49541580669 은 같은 실패가 예상돼 취소(run48k 32/32 · 측정 23 성공은 완료됨). 재실행: linux 49588401902 · windows 49588397358(2ef5b9e) 진행 중.
+- **CI 2회차(2ef5b9e)**: linux-verify run 49588401902 — p1verify 명령 자체는 역사적 비교 34건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 204), 후처리 비교 통과로 CI p1verify 작업 성공 · run48k 기준선 3d82f63 와 32/32 같음 · 측정 22 성공. windows-verify run 49588397358 — verify(true) · verify(false) 각 162단계 실패 0. 환경: ubuntu-24.04 · node v22.23.4 / windows runner.
