@@ -1,0 +1,17 @@
+팔나 I0 활성화 기준선 — 3d82f63 (루카 요청 2026-12-15 "팔나 I0 … 켜 주시고", D-FALNA_I0 안 B: 루카 결정 카드 2026-12-11)
+기준 커밋: 3d82f63 (645796b 기준선 구성 + FALNA_I0_GATES.atGrant = true). 그 밖의 관문은 645796b 와 같다.
+게임 코드 변경: 3d82f63 에서 script.js 는 관문 줄 1줄만 바뀌었다(false → true). 그 밖은 시험 파일 · CI 측정 스크립트.
+포함된 의도적 변경(게임 고유 규칙, 'I0 에서 시작'은 루카 진술 — 원작 확정 표기 안 함): 팔나 최초 수여 때 보이는 능력치는 I0(합 0)에서 시작하고, 팔나 전 잠재력은 숨은 기반(S.hidden)으로 잠재력 × 2.5 만큼 이월(이전: 잠재력 50% 가 엑세리아로 바뀌어 곧바로 능력치). 봉인 뒤 재수여는 현행 유지. 레벨업 공식 · 능력치 5종 · convertExcelia · tryLevelUp 불변.
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 645796b 기준선과 다르다. 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 572763284(이전 2630955542). falnaGrants 1558(이전과 같음).
+  digest10: 645796b 와 0/10 같다(digest10_strict FAIL 10건 = 의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/v178_fi0/base/d10_vs_645796b.txt
+  48k: 16구성 모두 exit=0 · allInvariantsPassed true(logs/v178_fi0/base/48k_run.out).
+  끈 사본 대조: 3d82f63 사본의 FALNA_I0_GATES 를 false 로 바꾸면 tr_20261104 · tr_777 이 645796b 기준선과 바이트 동일(logs/v178_fi0/base/off_cmp.txt).
+기존 기준선(logs/v178_f1 · baseline_main_* 17개, 645796b 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: "git archive 3d82f63 | tar -x" 로 꺼낸 깨끗한 사본 두 개에서 실행(logs/v178_fi0/base/mkbase_3d82f63.sh = mkbase_645796b.sh 의 REV 만 바꿈). 명령은 645796b PROVENANCE 와 같다.
+  실행 시각: 2026-12-15T06:30:40Z 시작, tr end=2026-12-15T06:40:20Z, digest10 exit=0 end=2026-12-15T07:00:25Z, run48k exit=0 end=2026-12-15T07:08:09Z(시험 실행과 CPU 공유)
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44, Ubuntu 24.04.5, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = 645796b 기준선의 역사적 비교 실패 32개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05o_sc18 · 06o_sc18) = 34개. 새 05q · 06q 는 통과 예상. 첫 CI p1_verify 결과로 확인한다(다르면 CI 가 실패로 끝난다).
+사용처: tests/p1_verify.sh 05q_fi0_byte_compare · 06q_digest10_strict_fi0, .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL) · p1-diag.yml. 05o · 06o 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).
