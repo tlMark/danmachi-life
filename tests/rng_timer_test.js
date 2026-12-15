@@ -159,7 +159,11 @@ async function chromiumPage(browser, timerCapMs) {
                  "if (i > 0) { RI.moves += 1; tally(RI.movesByReason, h.reason); if (h.reason !== 'fled' && !(h.reason === 'retirement' && h.eventId === 'retire') && !(h.reason === 'relocation' && h.regionId === 'orario')) riFail('unapproved_move_reason'); }   // F1D4A P3 F-B(의도적 시험 변경): retire[1] 메렌 이주(이유 retirement, 사건 retire)만 추가 승인"],
                 // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 켠 게임에는 정상 승급한 officer · captain 소속 기록이 생긴다. F1 러너의 roleErrors(member · protected 만 허용)를 현재 러너의 판정(scRoleProblems 빈 목록만 추가 허용)으로 맞춘다(사본에만).
                 ["if (m.role !== 'member' && m.role !== 'protected') V.roleErrors += 1;",
-                 "if (m.role !== 'member' && m.role !== 'protected' && !(typeof scRoleProblems === 'function' && scRoleProblems(S, m).length === 0)) V.roleErrors += 1;   // #18 QA1: 간부 · 단장은 정상 승급 기록(scRoleProblems 빈 목록)만 허용, 그 밖의 값은 모두 오류"]
+                 "if (m.role !== 'member' && m.role !== 'protected' && !(typeof scRoleProblems === 'function' && scRoleProblems(S, m).length === 0)) V.roleErrors += 1;   // #18 QA1: 간부 · 단장은 정상 승급 기록(scRoleProblems 빈 목록)만 허용, 그 밖의 값은 모두 오류"],
+                // 2026-12-15 팔나 I0 활성화(루카 요청 "켜 주시고") 의도적 시험 변경: 켠 게임에서 팔나 수여 직후 능력치 합은 0(I0)이고 이월분은 숨은 기반으로 간다. F1 러너의 고정 단언(능력치 합 > 0)을
+                //   현재 러너의 관문 인식 단언(켬 = 합 0 · 숨은 기반 > 0, 꺼짐 = 합 > 0)으로 바꾼다. 사본에만 적용, F1 원본 · 기대값 불변.
+                ["assert(S.flags.includes('falna') && S.potential === 0 && sum > 0 && S.power >= Math.floor(powerBefore / 2), 'potential carry-over failed: ' + JSON.stringify(T.potentialCarry));",
+                 "assert(S.flags.includes('falna') && S.potential === 0 && ((typeof FALNA_I0_GATES !== 'undefined' && FALNA_I0_GATES.atGrant) ? sum === 0 && S.hidden > 0 : sum > 0) && S.power >= Math.floor(powerBefore / 2), 'potential carry-over failed: ' + JSON.stringify(T.potentialCarry));"]
             ];
             const p3compat = src => P3_COMPAT.reduce((acc, [from, to], i) => { if (acc.split(from).length !== 2) throw new Error('TM-2b P3 어댑터 #' + i + ': 치환 대상이 1곳이 아님'); return acc.replace(from, () => to); }, src);
             check('TM-2b P3 어댑터: 두 치환문이 현재 러너에 그대로 들어 있음(현재 러너와 같은 입력 상태) · F1 원본에는 각 1곳', P3_COMPAT.every(([from, to]) => cur.split(to).length === 2 && g.stdout.split(from).length === 2));
