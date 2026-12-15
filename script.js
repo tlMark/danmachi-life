@@ -3646,7 +3646,7 @@ function ptDecorateReflection(box, input, p) {
 //   같은 환산을 쓴다: 이월 엑세리아(잠재력 × 0.5)가 능력치로 바뀌었다면 될 합(× 50)의 /5 × 0.5 → 잠재력 × 2.5. 비율은 게임 고유(C5-14 '팔나 전 기술이 랭크업을 돕는다' 작가 발언과 방향 일치).
 //   'I0 에서 시작'은 루카 진술(권·쪽 근거 요청 중) — 원작 확정으로 표기하지 않는다. 봉인 뒤 재수여(N2-3c)는 이번 범위 밖(현행 carryPotential 유지).
 //   관문 꺼짐 = 이전과 같음(기존 carryPotential 호출). 난수 0. 기존 공식(convertExcelia · tryLevelUp · recompute · carryPotential) 불변.
-const FALNA_I0_GATES = { atGrant: false };
+const FALNA_I0_GATES = { atGrant: true };
 const FALNA_I0_DATA = Object.freeze({ hiddenPerPotential: 2.5 });
 function falnaI0CarryToHidden() {
     if (!S || !Array.isArray(S.flags) || !S.flags.includes('falna')) return 0;
