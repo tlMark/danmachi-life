@@ -1,7 +1,10 @@
-// #18 특별 진로 — 실제 Chromium 시험(Mock DOM 아님). 디스크 관문 SC_GATES 는 꺼짐이므로 두 관문을 켠 임시 사본을 연다(디스크 파일은 바꾸지 않음).
-// 표기: [실제 화면 조작] 환생하기 · 첫 선택지 클릭으로 실제 생애 진행(시드 #life-seed 고정, 합성 상태 주입 없음). [켠 사본] 임시 폴더.
+// #18 특별 진로 — 실제 Chromium 시험(Mock DOM 아님).
+// 2026-12-14 활성화(루카 카드 "켜고 기준선 갱신", 645796b) 뒤: 디스크 관문 SC_GATES 는 두 개 모두 켜져 있다. SCB-0 은 디스크 파일을 그대로 열어 켜진 상태(사건 6 · 역할 확장)를 직접 확인한다.
+//   SCB-1~6 은 임시 사본(onCopy)을 연다 — 사본은 관문 줄이 정확히 1회 있는지 확인한 뒤 '켬'으로 고정하므로 디스크와 같은 켜진 상태다(활성화 전에는 끈 디스크를 켜는 용도였다). 디스크 파일은 바꾸지 않는다.
+// 표기: [디스크] 저장소 파일 그대로 · [켠 사본] 임시 폴더 · [실제 화면 조작] 환생하기 · 첫 선택지 클릭으로 실제 생애 진행(시드 #life-seed 고정, 합성 상태 주입 없음).
 // 시드 11 · 17(간부 · 단장) · 25 · 45(직업 갈래)는 켠 사본에서 첫 선택지만 누를 때 해당 진로가 나오는 시드를 미리 찾아 둔 것(Chromium 158, 2026-12-13).
-// 확인: 제안 · 역할 · 갈래 사건이 실제 화면 기록에 나옴 · 조사(으로서/로서) · 비모험자에게 던전 사건 없음 · 끝 화면 요약 줄 · 꺼진 디스크 사본엔 사건 없음 · 페이지 오류 0.
+// 확인: 디스크 켬 · 제안 · 역할 · 갈래 사건이 실제 화면 기록에 나옴 · 조사(으로서/로서) · 비모험자에게 던전 사건 없음 · 끝 화면 요약 줄 · 페이지 오류 0.
+// 새로고침 · 여러 생애 연속 · 역할 확장 중복 · W3/B4 공존은 tests/sc18_act_browser_test.js 가 본다(ChatGPT SC18-ACT 1차 2026-12-15).
 // 사용: node tests/sc18_browser_test.js — BROWSER_LOAD=file(기본) | inline. 실패 1건 이상이면 종료 코드 1.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -37,7 +40,7 @@ async function open(browser, dir) {
   const dir = onCopy();
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} copy=${dir}`);
-  {   // 디스크(꺼짐) 그대로: 사건 · 출처 표 · 역할 확장 없음
+  {   // [디스크] 저장소 파일 그대로(2026-12-14 활성화 뒤 켬): 사건 6 · 출처 표 6 · 역할 확장 확인
     const { page, errors } = await open(browser, root);
     const r = await page.evaluate(() => ({ g: Object.values(SC_GATES).some(Boolean), ev: EVENTS.filter(e => /^b4_sc_/.test(e.id)).length, tbl: Object.keys(TEXT_SOURCE_GRADES.events).filter(k => /^b4_sc_/.test(k)).length, wr: JSON.stringify(EVENTS.find(e => e.id === 'wargame').cond.familiaRole) }));
     // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 디스크 = 켬 → 사건 6 · 전쟁유희 역할 member · officer · captain. 이전 기대: 꺼짐 · 사건 0 · ["member"]
