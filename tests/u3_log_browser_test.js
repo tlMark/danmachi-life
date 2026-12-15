@@ -18,14 +18,14 @@ let fail = 0, total = 0;
 const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${note !== undefined && !ok ? '  | ' + JSON.stringify(note) : ''}`); };
 const fnText = (src, name) => { const i = src.indexOf('function ' + name + '('); if (i < 0) return null; let d = 0, j = src.indexOf('{', i); for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}') { d--; if (!d) return src.slice(i, k + 1); } } return null; };
 
-async function openLife(browser, w, h) {
+async function openLife(browser, w, h, seed = LIFE_SEED) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   const page = await ctx.newPage(); page.setDefaultTimeout(30000);
   const errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
   if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html');
   await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });
-  await page.fill('#player-name', '벨'); await page.fill('#life-seed', LIFE_SEED);
+  await page.fill('#player-name', '벨'); await page.fill('#life-seed', seed);
   await page.click('#btn-start');
   await page.waitForFunction(() => !document.getElementById('screen-play').classList.contains('hidden'), null, { timeout: 10000 });
   return { ctx, page, errors };
@@ -151,9 +151,12 @@ async function playTo(page, target, onTurn) {
   //   (실측 선택 화면 나이: 2 · 3 · 5 · 7~14 · 16~21, 사건 없는 4 · 6 · 15세는 자동 진행). 초점은 선택 화면에서만 바꿀 수 있으므로 15세에는 고를 기회 자체가 없었다.
   //   그래서 목표 나이 12 · 15 · 18 의 '그 나이 또는 그 뒤 첫 선택 화면'에서 고르고(이 시드는 12 · 16 · 18세), 값은 그해 상자에 실제로 있는 선택지 중
   //   자동이 아니고 지금 값과 다르며 앞에서 아직 고르지 않은 첫째 칸(PREF 순서)으로 한다. 세 번 모두 실제로 골라져야 통과한다(U3-20).
+  // 2026-12-15 팔나 I0 활성화(루카 요청) 의도적 시험 변경: 시드 7 은 켠 뒤 생애 흐름이 바뀌어, 세 초점(가중치 배율만 바꿈)이 그해 뽑힌 사건을 우연히 하나도 바꾸지 않았다
+  //   → U3-20c 대조가 '같음'이 되어 동치 비교가 빈 비교가 됨. 판정 기준은 그대로 두고 이 동치 · 대조 묶음만 대조가 성립하는 시드(EQ_SEED = 11)로 돌린다. 후보 11 · 17 · 25 · 31 중 11 · 25 성립, 17 · 31 은 같은 이유로 대조 불성립(logs/v178_fi0/u3_seed_probe.txt). 다른 항목은 시드 7 유지.
+  const EQ_SEED = process.env.U3_EQ_SEED || '11';
   const PLAN_AGES = [12, 15, 18], PREF = ['training', 'work', 'rest', 'family', 'dungeon'];
   const run = async (how) => {
-    const { ctx, page, errors } = await openLife(browser, 1280, 900);
+    const { ctx, page, errors } = await openLife(browser, 1280, 900, EQ_SEED);
     const done = {}, offered = {};
     await playTo(page, 30, async (age) => {
       const k = Object.keys(done).length;
@@ -172,7 +175,7 @@ async function playTo(page, target, onTurn) {
     await ctx.close(); return { ...r, errors, done, offered };
   };
   const A = await run('chip'), B = await run('select');
-  console.log(`INFO U3-20 실제로 고른 초점: 칩 ${JSON.stringify(A.done)} · 상자 ${JSON.stringify(B.done)} · 그해 상자 선택지 ${JSON.stringify(A.offered)}`);
+  console.log(`INFO U3-20 시드 ${EQ_SEED} · 실제로 고른 초점: 칩 ${JSON.stringify(A.done)} · 상자 ${JSON.stringify(B.done)} · 그해 상자 선택지 ${JSON.stringify(A.offered)}`);
   const allThree = d => Object.keys(d).length === PLAN_AGES.length && Object.keys(d).every((a, i) => Number(a) >= PLAN_AGES[i] && typeof d[a] === 'string' && PREF.includes(d[a]));
   check(`U3-20 [동치] 12 · 15 · 18세(또는 그 뒤 첫 선택 화면) 세 번 모두 실제로 초점을 고름(칩 ${JSON.stringify(A.done)}) · 칩 생애 = 선택 상자 생애(S JSON · 기록 글 같음)`, allThree(A.done) && allThree(B.done) && JSON.stringify(A.done) === JSON.stringify(B.done) && A.s === B.s && A.log === B.log && A.errors.length === 0 && B.errors.length === 0, { sameS: A.s === B.s, sameLog: A.log === B.log, chip: A.done, select: B.done, offered: A.offered });
   const C = await run('none');
