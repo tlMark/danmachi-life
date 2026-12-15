@@ -1,0 +1,50 @@
+# 개발 보고서 v1.7.8-w4 — W-4 마법 · 스킬 개별 목록(관문 꺼짐)
+
+- 작성: Claude (Opus 5.5) · 2026-12-15 · 기준 main 2f2ad7d · 커밋 853b5d5(구현) · aeb58ab(p1_verify 등록)
+- 설계: docs/f1d4a/D-W4_MAGIC_SKILL_REQUEST_r1.md 권장안 A(목록 · 기록 · 표시만, 새 효과 없음)
+- 상태: **관문 W4_GATES.list = false 로 제출**. 활성화는 루카 승인 뒤. Codex 미요청. ChatGPT 1차 미검수.
+
+## 1. 변경 파일
+| 파일 | 변경 |
+|---|---|
+| script.js | 파일 끝에 W-4 블록 추가(기존 줄 무변경) |
+| tests/w4_magic_test.js | 신규 22항목(정적 6 · 합성 · 실제 경로 80시드) |
+| tests/w4_browser_test.js | 신규, 실제 Chromium 켠 사본 · 끈 사본 |
+| tests/u2_panel_browser_test.js · tests/s14_source_browser_test.js | **의도적 시험 변경**: U2-2 · S14-2 "S 대입 없음" 정적 검사 범위를 W-4 표지 앞까지로 한정(파일 끝까지 읽던 범위에 W-4 의 S.w4Known 이 들어와 실패). W-4 의 S 대입은 W4-0f 가 따로 검사(S.w4Known 하나뿐) |
+| tests/p1_verify.sh | 10_w4_magic_test · 88/89_w4_browser 등록 |
+| docs/f1d4a/D-W4_MAGIC_SKILL_REQUEST_r1.md | 설계 |
+
+## 2. 실행 결과(작성자 실행, Ubuntu 24.04.5 · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88 · 4 vCPU)
+| 명령 | 종료 | 결과 | 종류 |
+|---|---|---|---|
+| node --check script.js | 0 | OK | 문법 |
+| node tests/w4_magic_test.js | 0 | 22/22 | 정적 · 합성 · 실제 경로(Mock DOM) |
+| node tests/w4_browser_test.js | 0 | 12/12 file | 실제 Chromium |
+| BROWSER_LOAD=inline node tests/w4_browser_test.js | 0 | 12/12 inline | 실제 Chromium |
+| node tests/rng_sites_test.js | 0 | 140/140 | 정적 |
+| node tests/w2_luck_test.js | 0 | 27/27 | — |
+| node tests/sc18_qa1_test.js | 0 | 24/24 | — |
+| u2_panel_browser_test file / inline | 0 / 0 | 27/27 · 27/27 | 실제 Chromium(수정 전 1건 실패 → 범위 조정 뒤 통과) |
+| s14_source_browser_test file / inline | 0 / 0 | 16/16 · 16/16 | 실제 Chromium(같음) |
+| 켠 사본 test_runner 3,000생애 × 20261104 · 777 | — | 기준선 3d82f63 과 cmp 동일 | 실제 생애 |
+| 켠 사본 48k | — | 32/32 해시 동일 | 실제 생애 |
+| 끈 상태(디스크) | — | 블록이 감싸지 않으므로 기준선 그대로(CI 05q · 06q 로 확인 예정) | — |
+| p1_verify 전체 | — | **CI 진행 중**(linux run 49541580669 · windows run 49541583703) | — |
+
+lifeDigest 10/10: 켠 사본 3,000생애 바이트 동일이 digest 입력을 포함하므로 같음(CI 06q 에서 디스크판 재확인 예정).
+
+## 3. 10항목 자기 검토
+1. 요구 충족: W7 의 빠진 요소(개별 목록)를 기록 · 시트 · 끝 화면에 연결. 실제 게임 흐름 연결은 켠 사본 Chromium 생애로 확인.
+2. 결과 불변: 켠 사본 48k 32/32 · tr 두 시드 바이트 동일. 주 난수 호출 0(lineageSeed 해시).
+3. 관문: 꺼짐 제출, 꺼지면 함수 감싸기 자체를 안 함(W4-0e).
+4. 불변식: 팔나 · 능력치 · 레벨업 · 사망 판정 무변경. 비모험자 던전 사건 노출 없음(목록은 팔나 받은 생애만).
+5. 상태 독립성: 파밀리아 · 직업 · 가족 · 연애 상태 무변경. S 쓰기는 S.w4Known 하나(켜짐에서만).
+6. 원작 표기: 이름 전부 게임 고유. 마법 3칸은 **미확인**(권 · 쪽 미제출). 원작 인물 마법 · 스킬 이름 없음(W4-0d).
+7. 경계: 팔나 없음 → 목록 없음, 마법 4개 이상 출처 → 3칸에서 자름, 늦은 발현과 마도서 중복 방지, 같은 생애 다시 읽어도 같은 이름.
+8. 줄 번호: 파일 끝 블록만 → rng_sites 140/140, 'Math.random' 낱말 없음.
+9. 시험 구분: 합성(W4-1) · Mock DOM 실제 경로(W4-3) · 실제 Chromium(file · inline) 분리 기록.
+10. 남은 위험: 켠 상태 Windows 미실행(켜기 승인 뒤 측정 사본으로). 기존 시험 2개의 정적 범위를 좁힌 것은 의도적 변경 — 그 묶음들의 원래 대상(U2~#14)은 여전히 검사 범위 안.
+
+## 4. 승인 필요
+- W4_GATES.list 켜기(결과 불변이라 기준선 갱신은 없음 — 켠 뒤 05q/06q 가 그대로 통과해야 함).
+- main 병합은 따로.
