@@ -63,3 +63,19 @@
 - **판정 제안**: 길드 직원 음성은 실제 플레이로 만들 수 없으므로 요구 A 를 글자 그대로는 채울 수 없다. ChatGPT 가 SBR-9 도달성 근거를 받아들이지 않으면 **B(#18 ◐ 유지 → 전체 90.000%)** 로 한다. 작성자 값 90.833% 는 #18 ● 가정이며 확정이 아니다.
 - **사망까지 유지 경로: 미실행.** 실제 플레이 양성 5갈래는 모두 은퇴로 끝났다. SBR-3 의 그 분기는 실제 생애로 실행되지 않았다.
 - 실행: `node tests/sc18_branch_browser_test.js` exit 0 · 38/38(file), `BROWSER_LOAD=inline …` exit 0 · 38/38(inline). Ubuntu 24.04.5 · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88. 탐색 기록 logs/v178_sc/act/branch/neg_search_831_4830.txt(첫 버튼, 치료사 · 길드 직원 음성 0) · neg2_search.txt(mix, 시드 1~1000).
+
+## 8. r6 QA2(ChatGPT '통과 보류 — 수정 1', 2026-12-16) 반영 — 길드 직원 도달성 A 안
+- 치료사 부분 음성: 통과(ChatGPT). 생애 전체 음성으로 넓혀 쓰지 않는다.
+- 요구: fx.location 의 모든 정의 · 호출 · 전달 경로를 데이터 파일까지 추적(A) 또는 #18 ◐ · 90.000% 확정(B). → **A 로 다시 제출**(시험만 변경, 게임 코드 무변경).
+- 검사 범위: index.html 이 싣는 게임 파일 9개 전부(data.js · events.js · core/aging · growth · relations · items · recruit · lineage · script.js).
+  - SBR-9a 닫힌 목록: 위치를 바꾸는 모양의 줄 8줄(events.js:167 · 184, script.js:42 · 1115 · 1541 · 1707 · 1715 · 1752)이 모두 허용 모양. 오라리오 밖으로 옮기는 줄은 events.js:184 하나이고 같은 효과에 job 'retired'. 새 모양이 생기면 실패.
+  - SBR-9b 되돌리기: ROLLBACK_VALUE_FIELDS 에 job · location 이 함께 있어 같은 스냅숏(실제로 있던 상태)으로만 복원, RBX 에는 location 없음.
+  - SBR-9c 직업: S.job 대입은 setJob 본문 1곳, setJob 인자는 'supporter' · 'soldier' · 'retired' · fx.job · JOB_ORG[org.id] · chosenJob 뿐, joinOrganization 은 fx.organization 1곳.
+  - SBR-9d 효과 출처: apply() 호출 7곳이 선택지 결과 r.fx · MODS 표 · 퇴직금 { valis } 뿐.
+  - SBR-9e 실행 중 데이터 깊이 훑기: 게임 파일의 최상위 이름 539개(평가 실패 0)에서 닿는 객체 2,555개 중 location 키는 2개(['orario'] · ['melen', job 'retired']), job 'guild_staff' 는 1개(organization 'guild'), 길드 모집 지역 ['orario'], JOB_FAMILIA 에 guild_staff 없음.
+  - SBR-9f guild_staff · organization 'guild' 줄은 cond inRecruitAreaOf 'guild' 와 같은 선택지. SBR-9g 게임 파일에 eval · new Function 없음.
+  - 변이 확인: (a) events.js:184 에서 job 'retired' 를 빼면 9a · 9e 실패(42/44), (b) script.js 에 S.location = { regionId: 'rakia' } 함수를 더하면 9a 실패(43/44).
+- **남는 누락 가능성(단정하지 않음)**: 문자열 조합으로 만든 키, 함수 안에서 그때그때 만드는 효과 객체, location · job 낱말을 글자 그대로 쓰지 않는 코드는 깊이 훑기가 못 보고 정적 줄 검사로만 막는다. 브라우저 확장 · 외부 스크립트 같은 게임 파일 밖 경로는 범위 밖.
+- 사망까지 유지 경로: **미실행** 유지.
+- 판정은 ChatGPT. 이 근거를 받아들이지 않으면 B(#18 ◐ · 90.000%).
+- 실행: sc18_branch_browser_test file exit 0 · 44/44, inline exit 0 · 44/44(Ubuntu 24.04.5 · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88).

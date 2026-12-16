@@ -119,23 +119,77 @@ async function playLife(page, seed, policy) {   // [실제 플레이]
     await page.context().close();
   }
   {   // [정적 · 도달성 근거] 길드 직원 음성(오라리오 밖 길드 직원)이 실제 플레이에서 생길 수 없음 — 실제 플레이 음성 아님
-    const src = ['events.js', 'script.js'].map(f => [f, fs.readFileSync(path.join(root, f), 'utf8')]);
-    const lines = src.flatMap(([f, t]) => t.split('\n').map((l, i) => ({ f, i: i + 1, l })));
-    const locAway = lines.filter(x => /\blocation:\s*['"](?!orario['"])[a-z_]+['"]/.test(x.l));
-    const gJob = lines.filter(x => /\bjob:\s*['"]guild_staff['"]|\borganization:\s*['"]guild['"]/.test(x.l));
-    const locAssign = lines.filter(x => /\bS\.location\s*=(?!=)/.test(x.l));
-    const moveCalls = lines.filter(x => /moveLocation\(/.test(x.l) && !/function moveLocation/.test(x.l));
+    // r6 QA2(2026-12-16): 검사 범위 = index.html 이 싣는 게임 파일 전부(data.js · events.js · core/*.js · script.js). 닫힌 목록 방식: 위치 · 직업을 쓰는 모양의 줄을 모두 찾아,
+    //   아래 허용 모양이 아닌 줄이 하나라도 있으면 실패(새 경로가 생기면 이 시험이 깨진다). 실행 중 데이터도 모든 최상위 이름에서 깊이 훑는다(SBR-9e).
+    const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+    const lines = files.flatMap(f => fs.readFileSync(path.join(root, f), 'utf8').split('\n').map((l, i) => ({ f, i: i + 1, l })));
+    const at = xs => xs.map(x => x.f + ':' + x.i);
+    // 9a 위치 쓰기 모양: location 키 · .location 대입 · 'location' 문자열 · regionId 대입 · moveLocation 호출
+    const locW = lines.filter(x => /\blocation\s*:|\.location\s*=(?!=)|['"]location['"]|\bregionId\s*=(?!=)|moveLocation\(/.test(x.l));
+    const locKind = x => /\blocation:\s*'orario'/.test(x.l) ? 'event_to_orario'
+      : /\blocation:\s*'[a-z_]+'/.test(x.l) ? (/\bjob:\s*'retired'/.test(x.l) ? 'event_away_with_retired' : null)
+      : /^\s*location: \{ regionId: origin\.id, since: 0 \}/.test(x.l) ? 'birth'
+      : /^\s*S\.location = \{ regionId: toRegionId, since: S\.age \};/.test(x.l) ? 'moveLocation_body'
+      : /^function moveLocation\(toRegionId, reason\)/.test(x.l) ? 'moveLocation_def'
+      : /^ROLLBACK_VALUE_FIELDS\.push\('location'\);/.test(x.l) ? 'rollback_field'
+      : /moveLocation\('orario', 'relocation'\)/.test(x.l) ? 'call_to_orario'
+      : /if \(fx\.location\) moveLocation\(fx\.location, /.test(x.l) ? 'call_fx_location'
+      : /haltedEntry\('moveLocation'\)/.test(x.l) ? 'guard' : null;
+    const locUnknown = locW.filter(x => !locKind(x));
+    const awayEv = locW.filter(x => locKind(x) === 'event_away_with_retired');
+    check(`SBR-9a [정적 · 닫힌 목록 · ${LOAD}] 위치를 바꾸는 줄(${files.length}개 파일 ${locW.length}줄)이 모두 허용 모양: 오라리오로 옮김 · 오라리오 밖으로 옮기는 사건은 같은 효과에 job 'retired' · 출생 · moveLocation 본문 · 호출은 'orario' 또는 fx.location · 되돌리기 필드`,
+      locUnknown.length === 0 && awayEv.length >= 1, { unknown: locUnknown.map(x => x.f + ':' + x.i + ' ' + x.l.trim().slice(0, 100)), away: at(awayEv) });
+    // 9b 되돌리기: location 과 job 이 같은 스냅숏 값 필드라 함께 되돌아간다(예전에 실제로 있던 상태로만 복원). RBX(입단 되돌리기)에는 location 이 없다.
+    const rbJob = lines.some(x => /^const ROLLBACK_VALUE_FIELDS = \['job',/.test(x.l)), rbxLoc = lines.some(x => /RBX_VALUE_FIELDS.*['"]location['"]/.test(x.l));
+    check(`SBR-9b [정적 · ${LOAD}] 되돌리기는 job · location 을 같은 스냅숏에서 함께 복원(ROLLBACK_VALUE_FIELDS 에 둘 다) · RBX_VALUE_FIELDS 에 location 없음`, rbJob && !rbxLoc, { rbJob, rbxLoc });
+    // 9c 직업 쓰기: S.job 대입은 setJob 하나, setJob 호출 인자는 닫힌 목록
+    const jobAssign = lines.filter(x => /\bS\.job\s*=(?!=)|\[['"]job['"]\]\s*=(?!=)/.test(x.l));
+    const setJobCalls = lines.filter(x => /setJob\(/.test(x.l) && !/^function setJob\(/.test(x.l) && !/^\s*\/\//.test(x.l));
+    const sjArgs = setJobCalls.flatMap(x => [...x.l.matchAll(/setJob\(([^)]*)\)/g)].map(m => m[1].trim()));
+    const sjAllowed = new Set(["'supporter'", "'soldier'", "'retired'", 'fx.job', 'JOB_ORG[org.id]', 'chosenJob']);
+    const joinCalls = lines.filter(x => /joinOrganization\(/.test(x.l) && !/^function joinOrganization\(/.test(x.l));
+    check(`SBR-9c [정적 · 닫힌 목록 · ${LOAD}] S.job 대입은 setJob 본문 1곳 · setJob 인자는 'supporter' · 'soldier' · 'retired' · fx.job · JOB_ORG[org.id] · chosenJob 뿐 · joinOrganization 호출은 fx.organization 1곳`,
+      jobAssign.length === 1 && /S\.job = job;/.test(jobAssign[0].l) && sjArgs.length > 0 && sjArgs.every(a => sjAllowed.has(a)) && joinCalls.length === 1 && /if \(fx\.organization\) joinOrganization\(fx\.organization\)/.test(joinCalls[0].l),
+      { jobAssign: at(jobAssign), sjArgs, joinCalls: at(joinCalls) });
+    // 9d apply() 호출 출처: 선택지 결과 · MODS 표 · 퇴직금(valis) — 모두 SBR-9e 깊이 훑기 대상 데이터
+    const applyCalls = lines.filter(x => /(?<![\w.])apply\(/.test(x.l) && !/^function apply\(/.test(x.l));
+    const apArgs = applyCalls.map(x => (x.l.match(/(?<![\w.])apply\(([^;]*)\);/) || [])[1]);
+    const apAllowed = [/^r\.fx$/, /^m\.fx$/, /^\(MODS\.(organizations|origins|races|talents)\[[a-z]+\.id\] \|\| \{\}\)\.fx$/, /^\{ valis: sev\.amount \}$/];
+    check(`SBR-9d [정적 · 닫힌 목록 · ${LOAD}] apply() 호출 ${applyCalls.length}곳의 효과 출처가 선택지 결과(r.fx) · MODS 표 · 퇴직금 { valis } 뿐`, applyCalls.length > 0 && apArgs.every(a => a && apAllowed.some(re => re.test(a))), { applyCalls: applyCalls.map((x, k) => x.f + ':' + x.i + ' ' + apArgs[k]) });
+    // 9e 실행 중 데이터 깊이 훑기: 게임 파일의 모든 최상위 이름(const · let · var · function)에서 닿는 객체 중 location 키 · job 'guild_staff' · organization 'guild' 를 가진 것
+    const names = [...new Set(files.flatMap(f => [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/^(?:const|let|var|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1])))].filter(n => n !== 'S');
     const { page } = await open(browser);
-    const ra = await page.evaluate(() => { const g = (gachaData.organizations || []).find(o => o.id === 'guild'); return { area: g && g.recruitArea, jobOrg: JOB_ORG.guild }; });
+    const scan = await page.evaluate((names) => {
+      const seen = new Set(), loc = [], gjob = [], gorg = [], missing = []; let objs = 0;
+      const isNode = v => typeof Node !== 'undefined' && v instanceof Node;
+      const walk = (v, p, d) => { if (!v || typeof v !== 'object' || seen.has(v) || isNode(v) || v === window || d > 40) return; if (v === S) return; seen.add(v); objs++;
+        let keys; try { keys = Object.keys(v); } catch (_) { return; }
+        if (keys.includes('location')) loc.push({ p, location: v.location, job: v.job ?? null });
+        if (v.job === 'guild_staff') gjob.push({ p, org: v.organization ?? null });
+        if (v.organization === 'guild') gorg.push({ p, job: v.job ?? null });
+        for (const k of keys) { let c; try { c = v[k]; } catch (_) { continue; } walk(c, p + '.' + k, d + 1); }
+        if (v instanceof Map) for (const [k, c] of v) walk(c, p + '<' + String(k) + '>', d + 1);
+        if (v instanceof Set) for (const c of v) walk(c, p + '<set>', d + 1); };
+      for (const n of names) { let v; try { v = (0, eval)(n); } catch (_) { missing.push(n); continue; } if (typeof v === 'function') { try { for (const k of Object.keys(v)) walk(v[k], n + '.' + k, 1); } catch (_) {} continue; } walk(v, n, 0); }
+      // 선택지를 담은 사건 객체가 리터럴 중복으로 여러 경로에서 보일 수 있어 경로는 정보용
+      const owner = q => { const m = q.p.match(/choices\.(\d+)/); return q.p; };
+      return { objs, names: names.length, missing, loc, gjob, gorg, recruit: (gachaData.organizations || []).find(o => o.id === 'guild').recruitArea, jobOrg: JOB_ORG, jobFam: JOB_FAMILIA };
+    }, names);
     await page.context().close();
-    const ok = locAway.length > 0 && locAway.every(x => /\bjob:\s*['"]retired['"]/.test(x.l))
-      && gJob.length > 0 && gJob.every(x => /inRecruitAreaOf:\s*['"]guild['"]/.test(x.l))
-      && JSON.stringify(ra.area) === '["orario"]' && ra.jobOrg === 'guild_staff'
-      && locAssign.length > 0 && locAssign.every(x => x.f === 'script.js' && /regionId: toRegionId/.test(x.l))
-      && moveCalls.every(x => /moveLocation\('orario'/.test(x.l) || /moveLocation\(fx\.location/.test(x.l));
-    console.log(`INFO 도달성 오라리오 밖으로 옮기는 사건 ${locAway.map(x => x.f + ':' + x.i).join(',')} · 길드 직원이 되는 곳 ${gJob.map(x => x.f + ':' + x.i).join(',')} · 길드 모집 지역 ${JSON.stringify(ra.area)} · S.location 대입 ${locAssign.map(x => x.f + ':' + x.i).join(',')} · moveLocation 호출 ${moveCalls.map(x => x.f + ':' + x.i).join(',')}`);
-    check(`SBR-9 [정적 · 도달성 근거 · ${LOAD}] 길드 직원 음성은 실제 플레이에서 도달 불가: 길드 직원이 되는 길은 모두 inRecruitAreaOf 'guild'(모집 지역 오라리오뿐), 오라리오 밖으로 옮기는 사건은 모두 직업을 'retired' 로 바꿈, S.location 대입은 moveLocation 하나 · 호출은 'orario' 또는 fx.location 뿐`, ok,
-      { locAway: locAway.map(x => x.f + ':' + x.i), gJob: gJob.map(x => x.f + ':' + x.i), ra, locAssign: locAssign.map(x => x.f + ':' + x.i), moveCalls: moveCalls.map(x => x.f + ':' + x.i + ' ' + x.l.trim().slice(0, 60)) });
+    const locVals = [...new Set(scan.loc.map(q => JSON.stringify([q.location, q.job])))];
+    const locBad = scan.loc.filter(q => q.location !== 'orario' && q.job !== 'retired');
+    const gjobBad = scan.gjob.filter(q => q.org !== 'guild'), famGuild = Object.values(scan.jobFam).includes('guild_staff'), orgGuild = Object.entries(scan.jobOrg).filter(([, j]) => j === 'guild_staff').map(([o]) => o);
+    console.log(`INFO 도달성 9e 최상위 이름 ${scan.names}(평가 실패 ${scan.missing.length}: ${scan.missing.slice(0, 8).join(',')}) · 훑은 객체 ${scan.objs} · location 키 객체 ${scan.loc.length}(값·직업 ${locVals.join(' ')}) · job guild_staff ${scan.gjob.length} · organization guild ${scan.gorg.length} · 길드 모집 지역 ${JSON.stringify(scan.recruit)}`);
+    check(`SBR-9e [실행 중 데이터 · 깊이 훑기 · ${LOAD}] location 키를 가진 데이터는 'orario' 이거나 같은 객체에 job 'retired' · job 'guild_staff' 를 주는 데이터는 모두 organization 'guild' · 길드 모집 지역 ['orario'] · JOB_FAMILIA 에 guild_staff 없음 · JOB_ORG 는 guild 만`,
+      scan.objs > 1000 && scan.loc.length >= 2 && locBad.length === 0 && scan.gjob.length >= 1 && gjobBad.length === 0 && JSON.stringify(scan.recruit) === '["orario"]' && !famGuild && JSON.stringify(orgGuild) === '["guild"]',
+      { locBad, gjobBad, recruit: scan.recruit, famGuild, orgGuild, loc: scan.loc.slice(0, 6), gjob: scan.gjob.slice(0, 4) });
+    // 9f 길드 입사 조건: organization 'guild' 를 주는 선택지는 cond inRecruitAreaOf 'guild'(정적 줄) — 실행 중 데이터에서는 위 9e 가 같은 객체를 찾는다
+    const gOrgLines = lines.filter(x => /\borganization:\s*['"]guild['"]|\bjob:\s*['"]guild_staff['"]/.test(x.l));
+    check(`SBR-9f [정적 · ${LOAD}] job 'guild_staff' · organization 'guild' 를 쓰는 줄은 모두 cond inRecruitAreaOf 'guild' 와 같은 선택지`, gOrgLines.length >= 1 && gOrgLines.every(x => /cond: \{ inRecruitAreaOf: 'guild' \}/.test(x.l)), at(gOrgLines));
+    console.log(`INFO 도달성 범위 파일 ${files.join(',')} · 위치 쓰기 줄 ${at(locW).join(',')} · 오라리오 밖 사건 ${at(awayEv).join(',')} · setJob 인자 ${[...new Set(sjArgs)].join(' | ')} · apply 호출 ${at(applyCalls).join(',')}`);
+    console.log('INFO 도달성 한계: 문자열 조합으로 만든 키 · eval 로 만든 코드 · 함수 안에서 그때그때 만드는 효과 객체는 깊이 훑기(9e)가 보지 못한다. 그런 경로는 정적 줄 검사(9a · 9c · 9d)의 닫힌 목록으로만 막는다(키 이름 location · job 을 글자 그대로 쓰지 않는 코드는 놓칠 수 있음). eval · new Function 은 게임 파일에 없음(9g).');
+    const evalLines = lines.filter(x => /(?<![\w.])eval\(|new Function\(/.test(x.l));
+    check(`SBR-9g [정적 · ${LOAD}] 게임 파일에 eval · new Function 없음`, evalLines.length === 0, at(evalLines));
   }
   {   // [합성 주입] 갈래 5개 조건 경계: 조건만 다르게 한 두 상태에서 scBranchYearly 가 제안을 만들지
     const { page, errors } = await open(browser);

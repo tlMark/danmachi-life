@@ -1,4 +1,4 @@
-ENV  chromium=158.0.8127.88 node=v22.23.5 os=Linux 6.18.44-fc-v1782 load=inline root=/home/claude/repo
+ENV  chromium=158.0.8127.88 node=v22.23.5 os=Linux 6.18.44-fc-v2641 load=inline root=/home/claude/repo
 PASS  SBR-0 [디스크 · inline] SC_GATES.branch 켬 · 갈래 5개(babel_exhibitor · clinic_head · advisor · trading_house · tavern_owner)
 INFO babel_exhibitor seed=25(first) 진입 51세 · 끝 52세(직업 변경 retired) · 유지 단계 1 · 제안 표시 1 · 사망 true 89세 · 클릭 137
 PASS  SBR-1 [실제 플레이 · inline] babel_exhibitor: 시드 25 에서 갈래 제안이 화면 기록에 나오고(문구 '바벨 매장 출품 장인'의 길) 받아들여 진입
@@ -40,13 +40,21 @@ INFO 부분 음성 healer seed=48(mix) 자격 단계 37 · 그중 scBranchOk fal
 PASS  SBR-6b [실제 플레이 · inline] 부분 음성 healer 시드 48(mix, 인연 50 미만 · 조합 발전 어빌리티 없음): 최상위 직급 근속 10년 이상인데 scBranchOk false 인 단계가 있고, 그 단계들에서는 제안 · 갈래 0 · 첫 제안은 scBranchOk true 단계 뒤에만
 INFO 부분 음성 healer seed=152(mix) 자격 단계 25 · 그중 scBranchOk false 3(30세,30세,31세) · 첫 제안/갈래 단계 나이 32 · 첫 ok 단계 나이 31 · 갈래 ["clinic_head@35"] · 클릭 114
 PASS  SBR-6b [실제 플레이 · inline] 부분 음성 healer 시드 152(mix, 인연 50 미만 · 조합 발전 어빌리티 없음): 최상위 직급 근속 10년 이상인데 scBranchOk false 인 단계가 있고, 그 단계들에서는 제안 · 갈래 0 · 첫 제안은 scBranchOk true 단계 뒤에만
-INFO 도달성 오라리오 밖으로 옮기는 사건 events.js:184 · 길드 직원이 되는 곳 events.js:279 · 길드 모집 지역 ["orario"] · S.location 대입 script.js:1715 · moveLocation 호출 script.js:1115,script.js:1541
-PASS  SBR-9 [정적 · 도달성 근거 · inline] 길드 직원 음성은 실제 플레이에서 도달 불가: 길드 직원이 되는 길은 모두 inRecruitAreaOf 'guild'(모집 지역 오라리오뿐), 오라리오 밖으로 옮기는 사건은 모두 직업을 'retired' 로 바꿈, S.location 대입은 moveLocation 하나 · 호출은 'orario' 또는 fx.location 뿐
+PASS  SBR-9a [정적 · 닫힌 목록 · inline] 위치를 바꾸는 줄(9개 파일 8줄)이 모두 허용 모양: 오라리오로 옮김 · 오라리오 밖으로 옮기는 사건은 같은 효과에 job 'retired' · 출생 · moveLocation 본문 · 호출은 'orario' 또는 fx.location · 되돌리기 필드
+PASS  SBR-9b [정적 · inline] 되돌리기는 job · location 을 같은 스냅숏에서 함께 복원(ROLLBACK_VALUE_FIELDS 에 둘 다) · RBX_VALUE_FIELDS 에 location 없음
+PASS  SBR-9c [정적 · 닫힌 목록 · inline] S.job 대입은 setJob 본문 1곳 · setJob 인자는 'supporter' · 'soldier' · 'retired' · fx.job · JOB_ORG[org.id] · chosenJob 뿐 · joinOrganization 호출은 fx.organization 1곳
+PASS  SBR-9d [정적 · 닫힌 목록 · inline] apply() 호출 7곳의 효과 출처가 선택지 결과(r.fx) · MODS 표 · 퇴직금 { valis } 뿐
+INFO 도달성 9e 최상위 이름 539(평가 실패 0: ) · 훑은 객체 2555 · location 키 객체 2(값·직업 ["orario",null] ["melen","retired"]) · job guild_staff 1 · organization guild 1 · 길드 모집 지역 ["orario"]
+PASS  SBR-9e [실행 중 데이터 · 깊이 훑기 · inline] location 키를 가진 데이터는 'orario' 이거나 같은 객체에 job 'retired' · job 'guild_staff' 를 주는 데이터는 모두 organization 'guild' · 길드 모집 지역 ['orario'] · JOB_FAMILIA 에 guild_staff 없음 · JOB_ORG 는 guild 만
+PASS  SBR-9f [정적 · inline] job 'guild_staff' · organization 'guild' 를 쓰는 줄은 모두 cond inRecruitAreaOf 'guild' 와 같은 선택지
+INFO 도달성 범위 파일 data.js,events.js,core/aging.js,core/growth.js,core/relations.js,core/items.js,core/recruit.js,core/lineage.js,script.js · 위치 쓰기 줄 events.js:167,events.js:184,script.js:42,script.js:1115,script.js:1541,script.js:1707,script.js:1715,script.js:1752 · 오라리오 밖 사건 events.js:184 · setJob 인자 'supporter' | fx.job | 'soldier' | 'retired' | JOB_ORG[org.id] | chosenJob · apply 호출 script.js:1159,script.js:1578,script.js:1614,script.js:1764,script.js:1765,script.js:1766,script.js:2163
+INFO 도달성 한계: 문자열 조합으로 만든 키 · eval 로 만든 코드 · 함수 안에서 그때그때 만드는 효과 객체는 깊이 훑기(9e)가 보지 못한다. 그런 경로는 정적 줄 검사(9a · 9c · 9d)의 닫힌 목록으로만 막는다(키 이름 location · job 을 글자 그대로 쓰지 않는 코드는 놓칠 수 있음). eval · new Function 은 게임 파일에 없음(9g).
+PASS  SBR-9g [정적 · inline] 게임 파일에 eval · new Function 없음
 PASS  SBR-7 [합성 주입 · inline] blacksmith: 조건 충족 → 제안 babel_exhibitor · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] healer: 조건 충족 → 제안 clinic_head · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] guild_staff: 조건 충족 → 제안 advisor · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] merchant: 조건 충족 → 제안 trading_house · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] waitstaff: 조건 충족 → 제안 tavern_owner · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-8 [합성 주입 · inline] 페이지 오류 · 콘솔 오류 0
-RESULT: PASS 38/38 (sc18_branch_browser_test inline)
+RESULT: PASS 44/44 (sc18_branch_browser_test inline)
 exit=0
