@@ -2046,7 +2046,7 @@ function nextYear() {
             // F1D4A D-LUCK 엔진 경계(LUCK-1·6~8·12): 사건 조건은 형식 검사를 통과한 스냅숏으로만 판정한다. 위반이면 후보에서 제외(fail-closed).
             const cs = eventCondSnapshot(e.cond);
             if (!cs.ok) { noteEventCondMalformed(e, cs.reason); return false; }
-            yearCondSnaps.set(e, cs.snap);   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다
+            yearCondSnaps.set(e, cs.snap); if (hs15Skip(e, cs.snap)) return false;   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다 · #15 장면 빼기(파일 끝, 관문 HS15_GATES.skip 꺼지면 언제나 false = 이전과 같음)
             return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩: 보이는 선택지 0개 사건은 추첨 전에 제외
         }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });
         const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // B2 QA1b: 초점은 그해 추첨 1번에만 쓰고 자동으로 돌린다(S · 난수 0)
@@ -4439,4 +4439,176 @@ if (typeof renderB1bSources === 'function' && !renderB1bSources.__s14) {
         return r;
     };
     renderB1bSources.__s14 = true;
+}
+
+// ── W-4 마법 · 스킬 개별 목록(세계관 W7 재능 ◐ → ● 후보, 설계 docs/f1d4a/D-W4_MAGIC_SKILL_REQUEST_r1.md 권장안 A, 2026-12-15) ──
+// 무엇: 팔나를 받은 생애의 스테이터스에 마법(최대 3칸) · 스킬 이름을 적는다. 재능(S.talent) · 그리므와르(magic_user) · 저주 각성(cursed) · 늦은 발현(S.talentAwaken)에서
+//   lineageSeed 해시로 정한다(주 난수 0). 효과는 새로 만들지 않는다 — 힘 · 성장 편향 · 입단 가산은 기존 재능 · 아이템 · 사건 효과 그대로(능력치 5종 · 레벨업 공식 · 위업 불변).
+//   lifeDigest 입력(나이 · 레벨 · 직업 · 소속 · hp · 발리스 · 인연 · 전투력 · 사인 · 사건)에 닿지 않는다. S 에는 관문 켜짐에서만 S.w4Known(이미 기록한 항목 id)이 생긴다.
+// 표기: 마법 · 스킬 이름과 설명은 모두 게임 고유(원작 인물의 마법 · 스킬 이름을 쓰지 않음 — 원작 인물 원칙 2026-12-11). 예외: 재능 '동경일도(리아리스 프레제)'는 기존 재능 이름 그대로.
+//   '마법 슬롯은 최대 3개'는 원작 일반 설정으로 알려져 있으나 권 · 쪽 근거 미제출 → 미확인. '마법 · 스킬은 팔나(스테이터스)에 새겨진다'는 기존 재능 설명과 같은 추론.
+const W4_GATES = { list: true };
+const W4_DATA = Object.freeze({
+    magicSlots: 3,
+    magic: Object.freeze({
+        basic: Object.freeze([
+            { id: 'm_flame', name: '화염 포격', kind: '공격', desc: '긴 영창 끝에 불덩이를 날려 보내는 포격 마법' },
+            { id: 'm_frost', name: '얼음 창', kind: '공격', desc: '공기 중의 물기를 얼려 창으로 던지는 마법' },
+            { id: 'm_thunder', name: '뇌격', kind: '공격', desc: '하늘에서 번개를 끌어내리는 광역 마법' },
+            { id: 'm_heal', name: '치유의 빛', kind: '회복', desc: '상처를 감싸 아물게 하는 회복 마법' },
+            { id: 'm_wind', name: '바람 장벽', kind: '방어', desc: '몸 주위에 바람 벽을 둘러 화살과 파편을 흘려보내는 마법' },
+            { id: 'm_bind', name: '대지 속박', kind: '속박', desc: '땅에서 돌덩굴을 솟게 해 적의 발을 묶는 마법' },
+        ]),
+        chantless: Object.freeze([
+            { id: 'm_flash', name: '섬광 연사', kind: '공격 · 무영창', desc: '영창 없이 빛줄기를 잇달아 쏘는 속사 마법' },
+            { id: 'm_ember', name: '불티 사격', kind: '공격 · 무영창', desc: '영창 없이 손끝에서 작은 불꽃을 튕겨 내는 마법' },
+        ]),
+        curse: Object.freeze([
+            { id: 'c_wither', name: '쇠약의 낙인', kind: '저주', desc: '닿은 상대의 힘을 서서히 빼앗는 저주' },
+            { id: 'c_noheal', name: '아물지 않는 상처', kind: '저주', desc: '보통의 회복 마법으로는 낫지 않는 상처를 남기는 저주' },
+            { id: 'c_shadow', name: '그림자 결박', kind: '저주', desc: '상대의 그림자를 붙잡아 움직임을 묶는 저주' },
+        ]),
+    }),
+    skill: Object.freeze({
+        rare: Object.freeze([
+            { id: 's_rally', name: '역경 돌파', desc: '궁지에 몰릴수록 몸놀림이 날카로워진다' },
+            { id: 's_guard', name: '수호의 맹세', desc: '등 뒤의 동료를 지킬 때 버티는 힘이 커진다' },
+            { id: 's_eye', name: '사냥꾼의 눈', desc: '몬스터의 약한 곳이 눈에 먼저 들어온다' },
+            { id: 's_will', name: '불굴', desc: '쓰러질 법한 상처에서도 한 번은 다시 일어선다' },
+        ]),
+        liaris: Object.freeze({ id: 's_liaris', name: '동경일도(리아리스 프레제)', desc: '마음에 품은 뜻이 꺾이지 않는 한 성장이 빨라진다(기존 재능 설명)' }),
+    }),
+});
+function w4Hash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['w4', tag, S && S.lineageSeed])) >>> 0; }
+function w4Pick(list, tag, used) { const free = list.filter(x => !used.includes(x.id)); return free.length ? free[w4Hash(tag) % free.length] : null; }
+function w4HadFalna(s) { return !!(s && ((Array.isArray(s.flags) && s.flags.includes('falna')) || (s.levelHistory || []).some(r => r && r.kind === 'falna'))); }
+function w4Entries(s) {   // 읽기만(S 불변 · 난수 0). 팔나 전이면 빈 목록. 같은 생애(lineageSeed)면 언제 불러도 같은 이름
+    const out = { magic: [], skill: [] };
+    try {
+        if (!s || !w4HadFalna(s)) return out;
+        const used = [], M = W4_DATA.magic, t = s.talent && s.talent.id, fl = Array.isArray(s.flags) ? s.flags : [];
+        const add = (list, tag, src) => { if (out.magic.length >= W4_DATA.magicSlots) return; const m = w4Pick(list, tag, used); if (m) { used.push(m.id); out.magic.push(Object.assign({ src }, m)); } };
+        if (t === 'basic_magic') add(M.basic, 'talent', '타고난 재능');
+        if (t === 'chantless') add(M.chantless, 'talent', '타고난 재능');
+        if (t === 'curse') add(M.curse, 'talent', '타고난 재능');
+        if (s.talentAwaken && s.talentAwaken.id === 'basic_magic') add(M.basic, 'awaken', `${s.talentAwaken.age}세 늦은 발현`);
+        if (fl.includes('magic_user') && !(s.talentAwaken && s.talentAwaken.id)) add(M.basic, 'grimoire', '마도서');
+        if (fl.includes('cursed')) add(M.curse, 'cursed', '저주 각성');
+        if (t === 'rare_skill') { const k = w4Pick(W4_DATA.skill.rare, 'skill', []); if (k) out.skill.push(Object.assign({ src: '타고난 재능' }, k)); }
+        if (t === 'liaris') out.skill.push(Object.assign({ src: '타고난 재능' }, W4_DATA.skill.liaris));
+    } catch (_) {}
+    return out;
+}
+function w4Yearly() {   // 해마다 1번(scYearly 직후). 새로 새겨진 마법 · 스킬을 기록 줄로 한 번만 알린다. 난수 0
+    if (!W4_GATES.list) return;
+    try {
+        if (!S || !w4HadFalna(S)) return;
+        const e = w4Entries(S), known = Array.isArray(S.w4Known) ? S.w4Known : [];
+        const fresh = e.magic.map(x => ['마법', x]).concat(e.skill.map(x => ['스킬', x])).filter(([, x]) => !known.includes(x.id));
+        if (!fresh.length) return;
+        S.w4Known = known.concat(fresh.map(([, x]) => x.id));
+        say(`스테이터스에 새 ${fresh.map(([k, x]) => `${k} <b>【${x.name}】</b>`).join(' · ')}${josa(fresh[fresh.length - 1][1].name, '이가')} 새겨졌다. <small>(${fresh.map(([, x]) => x.desc).join(' / ')})</small>`, 'trait', S.age);
+    } catch (_) {}
+}
+function w4SummaryLines(s) {   // 생애 요약 · 끝 화면(관문 켜짐 · 항목이 있을 때만)
+    const e = w4Entries(s), out = [];
+    if (e.magic.length) out.push('마법: ' + e.magic.map(x => `【${x.name}】(${x.kind}, ${x.src})`).join(' · '));
+    if (e.skill.length) out.push('스킬: ' + e.skill.map(x => `【${x.name}】(${x.src})`).join(' · '));
+    return out;
+}
+function w4SheetFoot(s) {   // 스테이터스 시트 아래 줄(마법 슬롯 3칸 · 스킬)
+    const e = w4Entries(s), slots = [];
+    for (let i = 0; i < W4_DATA.magicSlots; i++) slots.push(e.magic[i] ? `【${e.magic[i].name}】` : '—');
+    return [`마법 슬롯: ${slots.join(' ')}`, `스킬: ${e.skill.length ? e.skill.map(x => `【${x.name}】`).join(' ') : '없음'}`];
+}
+{   // 기존 함수 감싸기(파일 중간 줄을 바꾸지 않기 위해). 관문이 꺼지면 감싸지 않는다 → 호출 · 문구 · 화면 그대로.
+    if (W4_GATES.list) {
+        const y0 = w3b4Yearly, s0 = b4SummaryLines, p0 = u2RenderPanel;
+        w3b4Yearly = function () { const r = y0.apply(this, arguments); w4Yearly(); return r; };
+        b4SummaryLines = function (s) { return s0.apply(this, arguments).concat(w4SummaryLines(s)); };
+        u2RenderPanel = function () {
+            const r = p0.apply(this, arguments);
+            try {
+                if (typeof document === 'undefined' || !S) return r;
+                const sheet = document.querySelector('#u2-panel .u2-sheet:not(.empty)'); if (!sheet) return r;
+                for (const line of w4SheetFoot(S)) { const d = document.createElement('div'); d.className = 'u2-sheet-foot w4-foot'; d.textContent = line; sheet.appendChild(d); }
+            } catch (_) {}
+            return r;
+        };
+    }
+}
+
+// ── #15 무거운 장면 빼기(참고 #15 ◐ → ● 후보, 설계 docs/f1d4a/D-HS15_SCENE_SKIP_r1.md 권장안, 2026-12-16) ──
+// 무엇: 시작 화면에서 "무거운 장면 빼기"를 고른 생애는 아래 사건이 그해 추첨 후보에서 빠진다(사건 풀 변경 = 결과가 바뀌는 기능).
+//   기존 B1b-3 "요약해 보기"(글만 바꿈, 결과 불변)는 그대로 두고 따로 고른다. 둘 다 기본 꺼짐.
+//   빼는 자리: nextYear 추첨 후보 filter 에서 조건 스냅숏을 만든 직후(같은 줄에 덧붙임 — 줄 번호 · 다른 시험의 치환 문자열 그대로). 추첨 1번 · 난수 소비 수는 같다(후보 목록만 짧아짐).
+//   사망 · 은퇴 · 도피 · 부상 판정 규칙, 능력치 · 레벨업 · 위업, 팔나 · 소속 · 직업 · 가족 · 연애 상태 모델은 바꾸지 않는다(그 사건이 안 일어날 뿐).
+// 생애 단위: 환생하기를 누를 때 확인란을 읽어 그 생애에만 적용(b1bPrepareBirth 와 같은 방식). 시뮬레이터 · 시험 하네스(startLife 직접)는 바뀌지 않는다.
+//   선택 값 · 뺀 사건 기록은 S 밖(hs15Gen · hs15Seen) — lifeDigest 입력에 섞지 않는다.
+// 분류(게임 고유 규칙, 원작 설정 아님): 전쟁 · 강제 전투(conscript · ares_mobilization · ritual) / 동의 없는 신체 접촉(elf_touch) / 방임(neglect) / 극한 절망(curse_awaken).
+//   흑룡 습격(hero_sacrifice)은 영웅 달성의 유일한 길이라 기본 분류에서 뺐다(요약해 보기로 글만 줄일 수 있음) — 넣을지는 활성화 때 결정(D-HS15 §3 D15-1).
+const HS15_GATES = { skip: true };   // 2026-12-16 루카 결정 카드 '권장대로 켜기(6종, 흑룡 제외)' — ChatGPT 1차 통과 뒤. 확인란 기본 꺼짐이라 기준선 3d82f63 그대로(측정 hsg)
+const HS15_KEY = 'danmachi.heavySkip';
+const HS15_DATA = Object.freeze({
+    groups: Object.freeze([
+        Object.freeze({ id: 'war', label: '전쟁 · 강제 전투', events: Object.freeze(['conscript', 'ares_mobilization', 'ritual']) }),
+        Object.freeze({ id: 'violation', label: '동의 없는 신체 접촉', events: Object.freeze(['elf_touch']) }),
+        Object.freeze({ id: 'neglect', label: '방임', events: Object.freeze(['neglect']) }),
+        Object.freeze({ id: 'despair', label: '극한의 절망', events: Object.freeze(['curse_awaken']) }),
+    ]),
+});
+const HS15_IDS = Object.freeze(HS15_DATA.groups.reduce((a, g) => a.concat(g.events), []));
+let hs15Memory = null, hs15Gen = -1, hs15Seen = { gen: -1, ids: [] };
+function hs15Stored() { if (hs15Memory !== null) return hs15Memory; try { return typeof localStorage !== 'undefined' && localStorage.getItem(HS15_KEY) === '1'; } catch (_) { return false; } }
+function hs15SetStored(on) { hs15Memory = !!on; try { if (typeof localStorage !== 'undefined') { if (on) localStorage.setItem(HS15_KEY, '1'); else localStorage.removeItem(HS15_KEY); } } catch (_) {} return hs15Memory; }
+function hs15Prepare() { hs15Gen = HS15_GATES.skip && hs15Stored() ? lifeGen + 1 : -1; return hs15Gen !== -1; }   // 환생하기 처리기에서만(startLife 가 lifeGen 을 1 올리기 전)
+function hs15Active() { return HS15_GATES.skip && hs15Gen === lifeGen; }
+function hs15Skip(e, snap) {   // nextYear 후보 filter 에서만(조건 스냅숏을 만든 직후). 목록 사건이면 뺀다. 꺼짐 = 언제나 false. S · 난수 0
+    if (!HS15_GATES.skip) return false;
+    try {
+        if (!e || !hs15Active() || !HS15_IDS.includes(e.id)) return false;
+        if (match(snap, e) && visibleChoices(e).length > 0) {   // 기록(안내용)은 그해 실제 후보가 될 수 있었던 사건만 — 판정 함수는 읽기만(filter 와 같은 순서)
+            if (hs15Seen.gen !== lifeGen) hs15Seen = { gen: lifeGen, ids: [] };
+            if (!hs15Seen.ids.includes(e.id)) hs15Seen.ids.push(e.id);
+        }
+        return true;
+    } catch (_) { return false; }
+}
+function hs15SkippedThisLife() { return hs15Seen.gen === lifeGen ? hs15Seen.ids.slice() : []; }
+function hs15Groups(ids) { return HS15_DATA.groups.filter(g => g.events.some(id => ids.includes(id))).map(g => g.label); }
+{   // 관문이 꺼지면 확인란 · 처리기 · 감싸기 모두 만들지 않는다 → 화면 · 호출 그대로.
+    if (HS15_GATES.skip) {
+        try {
+            const soft = typeof document !== 'undefined' ? $('heavy-soft') : null, row = soft && soft.closest ? soft.closest('.opt-row') : null;
+            if (row && row.parentNode && typeof document.createElement === 'function') {
+                const tip = '징집 · 강제 전투 · 동의 없는 신체 접촉 · 방임 · 극한의 절망 사건이 이번 생애에 일어나지 않습니다. 사건이 빠지므로 삶의 흐름과 결과가 달라집니다(흑룡 습격처럼 빼지 않는 사건은 "요약해 보기"로 글만 줄일 수 있습니다).';
+                const r = document.createElement('div'); r.className = 'opt-row hs15-row';
+                const lab = document.createElement('label'); lab.className = 'auto';
+                const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'heavy-skip'; box.checked = hs15Stored();
+                lab.appendChild(box); lab.appendChild(document.createTextNode(' 무거운 장면 빼기'));
+                const h = document.createElement('span'); h.className = 'help'; h.tabIndex = 0; h.setAttribute('role', 'note'); h.setAttribute('aria-label', tip); h.setAttribute('data-tip', tip); h.textContent = '?';
+                r.appendChild(lab); r.appendChild(h);
+                row.parentNode.insertBefore(r, row.nextSibling);
+                box.addEventListener('change', () => { box.checked = hs15SetStored(!!box.checked); });
+            }
+        } catch (_) {}
+        const n0 = renderHeavyNotice, sd0 = renderB1bSeed, pb0 = b1bPrepareBirth;
+        b1bPrepareBirth = function () { const r = pb0.apply(this, arguments); hs15Prepare(); return r; };   // 환생하기 처리기 안(startLife 는 1.5초 뒤) — 처리기를 새로 달지 않고 기존 호출에 붙인다
+        renderHeavyNotice = function () {
+            const r = n0.apply(this, arguments);
+            try {
+                const box = $('b1b-heavy'); if (!box || !hs15Active()) return r;
+                const ids = hs15SkippedThisLife();
+                box.appendChild(b1bEl('div', 'b1b-note hs15-note', ids.length
+                    ? `이번 생애는 "무거운 장면 빼기"를 골라 ${hs15Groups(ids).join(' · ')} 사건이 일어나지 않았습니다(사건 ${ids.length}종). 그만큼 삶의 흐름이 달라졌을 수 있습니다.`
+                    : '이번 생애는 "무거운 장면 빼기"를 골랐습니다(이번에는 빠진 사건이 없었습니다).'));
+            } catch (_) {}
+            return r;
+        };
+        renderB1bSeed = function () {
+            const r = sd0.apply(this, arguments);
+            try { const box = $('b1b-seed'); if (box && hs15Active() && b1bLifeSeed() != null) box.appendChild(b1bEl('div', 'b1b-note hs15-note', '이 생애는 "무거운 장면 빼기"를 켜고 살았습니다. 같은 생애를 다시 보려면 같은 설정으로 시작하세요.')); } catch (_) {}
+            return r;
+        };
+    }
 }

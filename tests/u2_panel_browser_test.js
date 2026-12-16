@@ -21,7 +21,9 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
 (async () => {
   const src = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
   const i0 = src.indexOf('// ── U2 상태 패널(2026-12-12');
-  const block = i0 >= 0 ? src.slice(i0) : '';
+  // W-4(2026-12-15) 묶음은 관문 켜짐에서 S.w4Known 을 쓰므로 자기 정적 검사(w4_magic_test W4-0)로 따로 본다 — 이 검사는 W-4 표지 앞까지(의도적 시험 변경).
+  const iW4 = src.indexOf('// ── W-4 마법 · 스킬 개별 목록');
+  const block = i0 >= 0 ? src.slice(i0, iW4 > i0 ? iW4 : undefined) : '';
   check('U2-1 [정적] U2 묶음이 파일 끝에 있음 · 난수 낱말 없음', i0 > 0 && !/Math\.random/.test(block) && !/\brng\w*\(/.test(block), i0);
   check('U2-2 [정적] U2 묶음은 S 에 대입하지 않음(S.x = · S.x += · delete S.)', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(block) && !/delete\s+S\./.test(block) && !/\bS\s*=(?!=)/.test(block));
   const hookLines = src.split('\n').filter(l => l.includes('u2RenderPanel()') && !l.includes('function u2RenderPanel'));

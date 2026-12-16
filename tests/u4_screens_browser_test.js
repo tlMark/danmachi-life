@@ -22,7 +22,9 @@ const SECTIONS = ['result-content', 'life-map', 'b1b-heavy', 'b1b-seed', 'b1b-re
 (async () => {
   const src = fs.readFileSync(path.join(root, 'script.js'), 'utf8');
   const i0 = src.indexOf('// ── U4 시작 · 탄생 · 끝 화면(2026-12-13');
-  const block = i0 >= 0 ? src.slice(i0) : '';
+  // W-4(2026-12-15) 묶음은 관문 켜짐에서 S.w4Known 을 쓰므로 자기 정적 검사(w4_magic_test W4-0f)로 따로 본다 — 이 검사는 W-4 표지 앞까지(의도적 시험 변경).
+  const iW4 = src.indexOf('// ── W-4 마법 · 스킬 개별 목록');
+  const block = i0 >= 0 ? src.slice(i0, iW4 > i0 ? iW4 : undefined) : '';
   check('U4-1 [정적] U4 묶음이 파일 끝(U3 묶음 뒤)에 있음 · 난수 낱말 없음', i0 > src.indexOf('// ── U3 기록 · 결정(2026-12-13') && !/Math\.random/.test(block) && !/\brng\w*\(/.test(block), i0);
   check('U4-2 [정적] U4 묶음은 S 에 대입하지 않음', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(block) && !/delete\s+S\./.test(block) && !/\bS\s*=(?!=)/.test(block));
   let base = null; try { base = execFileSync('git', ['-C', path.join(__dirname, '..'), 'show', 'ca006ab:script.js'], { encoding: 'utf8', maxBuffer: 64 << 20 }); } catch (_) {}

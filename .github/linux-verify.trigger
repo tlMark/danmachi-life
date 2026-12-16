@@ -74,3 +74,12 @@ sc18-qa1 p1 rerun 2026-12-14T07:21:55Z
 sc18-act baseline 2026-12-14T12:57:42Z
 2026-12-15 76da792 SC18-ACT QA1 (sc18_act_browser 86·87 등록)
 2026-12-15 5e04681 팔나 I0 활성화 + 새 기준선 3d82f63
+w4+sc18branch 853b5d5 2026-12-15T12:37:02Z
+u3u4 scope fix 2026-12-15T16:22:38Z
+sc18 branch qa2 2026-12-16T00:00:23Z
+sc18 qa3 2026-12-16T00:31:31Z
+sc18 qa4 2026-12-16T01:48:36Z
+w4 activation 2026-12-16T02:14:03Z
+hs15 off-gate impl 2026-12-16T02:34:20Z
+hs15 activation 2026-12-16T05:09:32Z
+sc18_off_evidence W-4/#15 off patch 2026-12-16T06:31:14Z
