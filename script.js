@@ -4447,7 +4447,7 @@ if (typeof renderB1bSources === 'function' && !renderB1bSources.__s14) {
 //   lifeDigest 입력(나이 · 레벨 · 직업 · 소속 · hp · 발리스 · 인연 · 전투력 · 사인 · 사건)에 닿지 않는다. S 에는 관문 켜짐에서만 S.w4Known(이미 기록한 항목 id)이 생긴다.
 // 표기: 마법 · 스킬 이름과 설명은 모두 게임 고유(원작 인물의 마법 · 스킬 이름을 쓰지 않음 — 원작 인물 원칙 2026-12-11). 예외: 재능 '동경일도(리아리스 프레제)'는 기존 재능 이름 그대로.
 //   '마법 슬롯은 최대 3개'는 원작 일반 설정으로 알려져 있으나 권 · 쪽 근거 미제출 → 미확인. '마법 · 스킬은 팔나(스테이터스)에 새겨진다'는 기존 재능 설명과 같은 추론.
-const W4_GATES = { list: false };
+const W4_GATES = { list: true };
 const W4_DATA = Object.freeze({
     magicSlots: 3,
     magic: Object.freeze({

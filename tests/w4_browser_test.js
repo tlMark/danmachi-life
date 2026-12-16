@@ -61,7 +61,7 @@ async function playToEnd(page) {   // [실제 화면 조작] 첫 선택지만 �
   console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} on=${on}`);
   {   // [디스크] 관문 꺼짐
     const { page } = await open(browser, root);
-    check(`W4B-0 [디스크 · ${LOAD}] W4_GATES.list = false`, await page.evaluate(() => W4_GATES.list === false));
+    check(`W4B-0 [디스크 · ${LOAD}] W4_GATES.list = true(2026-12-16 활성화)`, await page.evaluate(() => W4_GATES.list === true));
     await page.context().close();
   }
   const seeds = []; let found = 0;

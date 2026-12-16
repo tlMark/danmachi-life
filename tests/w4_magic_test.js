@@ -20,7 +20,7 @@ function play(T) { T.G('startLife()'); for (let i = 0; i < STEPS && !T.G('S.caus
 const prep = (T, talent, extra = '') => { T.G(`S.talent = gachaData.talents.find(t => t.id === '${talent}'); if (!S.flags.includes('falna')) S.flags.push('falna'); S.level = Math.max(1, S.level || 0); ${extra}`); setAge(T.S(), 20); };
 
 test('W4-0 [정적] 관문 · 블록 · 연결', () => {
-  check('W4-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === OFF && (JS.match(/const W4_GATES = /g) || []).length === 1, LINE);
+  check('W4-0a 디스크 관문 줄 = 켜짐(1회, 루카 카드 2026-12-16 "지금 켜기(병합은 따로)")', LINE === ON && (JS.match(/const W4_GATES = /g) || []).length === 1, LINE);
   check('W4-0b 블록이 파일 끝(마지막 블록) · Math.random 낱말 없음', BLK.length > 3000 && !/Math\.random/.test(BLK));
   check('W4-0c 효과 필드를 쓰지 않음(power · abil · hp · valis · bond · level · flags push · talent 대입 없음)', !/S\.(power|abil|hp|valis|bond|level|talent|excelia|potential|hidden)\s*[+\-*]?=[^=]/.test(CODE) && !/flags\.push/.test(CODE));
   check('W4-0d 원작 인물 마법 · 스킬 이름 없음(파이어볼트 · 아르고노트 · 윈 피앙세 · 라이트닝 · 레어 등)', !/파이어\s*볼트|아르고노트|윈\s*피앙세|에어리얼|루미너스|레어\s*마법|헬\s*피네가스|다이달로스|리베라/.test(BLK));
