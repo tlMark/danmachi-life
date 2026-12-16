@@ -50,11 +50,17 @@ PASS  SBR-9f [정적 · inline] job 'guild_staff' · organization 'guild' 를 �
 INFO 도달성 범위 파일 data.js,events.js,core/aging.js,core/growth.js,core/relations.js,core/items.js,core/recruit.js,core/lineage.js,script.js · 위치 쓰기 줄 events.js:167,events.js:184,script.js:42,script.js:1115,script.js:1541,script.js:1707,script.js:1715,script.js:1752 · 오라리오 밖 사건 events.js:184 · setJob 인자 'supporter' | fx.job | 'soldier' | 'retired' | JOB_ORG[org.id] | chosenJob · apply 호출 script.js:1159,script.js:1578,script.js:1614,script.js:1764,script.js:1765,script.js:1766,script.js:2163
 INFO 도달성 한계: 문자열 조합으로 만든 키 · eval 로 만든 코드 · 함수 안에서 그때그때 만드는 효과 객체는 깊이 훑기(9e)가 보지 못한다. 그런 경로는 정적 줄 검사(9a · 9c · 9d)의 닫힌 목록으로만 막는다(키 이름 location · job 을 글자 그대로 쓰지 않는 코드는 놓칠 수 있음). eval · new Function 은 게임 파일에 없음(9g).
 PASS  SBR-9g [정적 · inline] 게임 파일에 eval · new Function 없음
+INFO 멜렌 이주 seed=2(mix) 위치 변화 far_east→melen@46세(직업 adventurer→retired, 선택 "멜렌으로 이주해 낚시로 지낸다") · 오라리오 밖 길드 직원 단계 0 · 클릭 97
+PASS  SBR-9h [실제 플레이 · inline] 시드 2(mix): 멜렌 이주가 '멜렌으로 이주해 낚시로 지낸다' 선택에서 일어나고, 위치가 바뀐 바로 그 단계에서 직업이 이미 'retired'(같은 효과 안에서 직업 → 위치 순서) · 생애 전체에 오라리오 밖 길드 직원 단계 0
+INFO 멜렌 이주 seed=3(mix) 위치 변화 far_east→melen@45세(직업 retired→retired, 선택 "멜렌으로 이주해 낚시로 지낸다") · 오라리오 밖 길드 직원 단계 0 · 클릭 94
+PASS  SBR-9h [실제 플레이 · inline] 시드 3(mix): 멜렌 이주가 '멜렌으로 이주해 낚시로 지낸다' 선택에서 일어나고, 위치가 바뀐 바로 그 단계에서 직업이 이미 'retired'(같은 효과 안에서 직업 → 위치 순서) · 생애 전체에 오라리오 밖 길드 직원 단계 0
+INFO 멜렌 이주 seed=4(mix) 위치 변화 elven_forest→melen@47세(직업 retired→retired, 선택 "멜렌으로 이주해 낚시로 지낸다") · 오라리오 밖 길드 직원 단계 0 · 클릭 95
+PASS  SBR-9h [실제 플레이 · inline] 시드 4(mix): 멜렌 이주가 '멜렌으로 이주해 낚시로 지낸다' 선택에서 일어나고, 위치가 바뀐 바로 그 단계에서 직업이 이미 'retired'(같은 효과 안에서 직업 → 위치 순서) · 생애 전체에 오라리오 밖 길드 직원 단계 0
 PASS  SBR-7 [합성 주입 · inline] blacksmith: 조건 충족 → 제안 babel_exhibitor · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] healer: 조건 충족 → 제안 clinic_head · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] guild_staff: 조건 충족 → 제안 advisor · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] merchant: 조건 충족 → 제안 trading_house · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · inline] waitstaff: 조건 충족 → 제안 tavern_owner · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-8 [합성 주입 · inline] 페이지 오류 · 콘솔 오류 0
-RESULT: PASS 44/44 (sc18_branch_browser_test inline)
+RESULT: PASS 47/47 (sc18_branch_browser_test inline)
 exit=0

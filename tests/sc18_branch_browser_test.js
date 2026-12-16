@@ -57,7 +57,7 @@ async function playLife(page, seed, policy) {   // [실제 플레이]
       pick.click(); n++; k++;
       const st = S.scCareer || {}, R = S.b4JobRank, N = (W3B4_DATA.rankNames || {})[S.job];
       const top = !!(R && N && R.job === S.job && R.since === S.jobSince && R.rank === N.length - 1);
-      trace.push({ age: S.age, job: S.job, since: S.jobSince, top, years: S.age - S.jobSince, ok: SC_DATA.branches[S.job] ? scBranchOk(S.job) : null, offer: st.brOffer ? st.brOffer.id : null, branch: st.branch ? st.branch.id : null });
+      trace.push({ age: S.age, job: S.job, loc: S.location ? S.location.regionId : null, pick: pick.textContent.slice(0, 24), since: S.jobSince, top, years: S.age - S.jobSince, ok: SC_DATA.branches[S.job] ? scBranchOk(S.job) : null, offer: st.brOffer ? st.brOffer.id : null, branch: st.branch ? st.branch.id : null });
     }
     const st = S.scCareer || {};
     for (const t of [...document.querySelectorAll('#log .entry')].map(e => e.textContent)) if (/의 길을 걸어 보지 않겠느냐/.test(t)) offerText.push(t.slice(0, 80));
@@ -190,6 +190,17 @@ async function playLife(page, seed, policy) {   // [실제 플레이]
     console.log('INFO 도달성 한계: 문자열 조합으로 만든 키 · eval 로 만든 코드 · 함수 안에서 그때그때 만드는 효과 객체는 깊이 훑기(9e)가 보지 못한다. 그런 경로는 정적 줄 검사(9a · 9c · 9d)의 닫힌 목록으로만 막는다(키 이름 location · job 을 글자 그대로 쓰지 않는 코드는 놓칠 수 있음). eval · new Function 은 게임 파일에 없음(9g).');
     const evalLines = lines.filter(x => /(?<![\w.])eval\(|new Function\(/.test(x.l));
     check(`SBR-9g [정적 · ${LOAD}] 게임 파일에 eval · new Function 없음`, evalLines.length === 0, at(evalLines));
+  }
+  for (const seed of [2, 3, 4]) {   // [실제 플레이] r6 QA3: 멜렌 이주가 실제로 일어나는 생애 — 위치가 바뀐 그 단계의 직업 · 그 뒤 길드 직원 여부(logs/v178_sc/act/branch/melen_search.js)
+    const { page, errors } = await open(browser);
+    const r = await playLife(page, seed, 'mix');
+    const mv = r.trace.map((t, i) => [t, i]).filter(([t, i]) => i > 0 && t.loc !== r.trace[i - 1].loc);
+    const toMelen = mv.filter(([t]) => t.loc === 'melen');
+    const bad = r.trace.filter(t => t.job === 'guild_staff' && t.loc !== 'orario');
+    console.log(`INFO 멜렌 이주 seed=${seed}(mix) 위치 변화 ${mv.map(([t, i]) => r.trace[i - 1].loc + '→' + t.loc + '@' + t.age + '세(직업 ' + r.trace[i - 1].job + '→' + t.job + ', 선택 "' + t.pick + '")').join(' ; ')} · 오라리오 밖 길드 직원 단계 ${bad.length} · 클릭 ${r.n}`);
+    check(`SBR-9h [실제 플레이 · ${LOAD}] 시드 ${seed}(mix): 멜렌 이주가 '멜렌으로 이주해 낚시로 지낸다' 선택에서 일어나고, 위치가 바뀐 바로 그 단계에서 직업이 이미 'retired'(같은 효과 안에서 직업 → 위치 순서) · 생애 전체에 오라리오 밖 길드 직원 단계 0`,
+      toMelen.length >= 1 && toMelen.every(([t]) => t.job === 'retired' && /멜렌으로 이주해 낚시로/.test(t.pick)) && bad.length === 0 && errors.length === 0, { moves: mv.map(([t]) => t), bad: bad.slice(0, 3), errors });
+    await page.context().close();
   }
   {   // [합성 주입] 갈래 5개 조건 경계: 조건만 다르게 한 두 상태에서 scBranchYearly 가 제안을 만들지
     const { page, errors } = await open(browser);

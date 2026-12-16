@@ -79,3 +79,15 @@
 - 사망까지 유지 경로: **미실행** 유지.
 - 판정은 ChatGPT. 이 근거를 받아들이지 않으면 B(#18 ◐ · 90.000%).
 - 실행: sc18_branch_browser_test file exit 0 · 44/44, inline exit 0 · 44/44(Ubuntu 24.04.5 · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88).
+
+## 9. r6 QA3(ChatGPT '통과 보류 — 수정 1', 2026-12-16) 반영 — 멜렌 이주 경로
+- **사실 정정 요청**: ChatGPT 가 본 "events.js:184 에 job 'retired' 없음"은 **변이 a 사본**(mut_sbr9_a.log, 일부러 job 'retired' 를 지운 사본)의 내용이다. 정상 코드(37ebdee 이후 그대로) events.js:184 은 `fx: { hp: 12, flags: ['fisher'], job: 'retired', residence: 'melen', residenceReason: 'retirement', location: 'melen', locationReason: 'retirement' }` 이고, 정상 코드에서 SBR-9a · 9e 는 통과(9e 출력 `["melen","retired"]`). 변이에서만 실패한 것은 검사기가 의도대로 잡은 결과다.
+- **질문별 답(정적 분류와 실제 적용 순서를 나눠 적음)**
+  1. 실제로 S.location 을 바꾸나 — 예. [정적] 선택지 결과 r.fx → apply(script.js:1469) → applyEffects(1474) → `if (fx.location) moveLocation(...)`(1541) → `S.location = { regionId: toRegionId, … }`(1715). [실제 플레이] 시드 2 · 3 · 4(mix)에서 far_east · elven_forest → melen(45~47세) 확인.
+  2. 적용 시점의 직업 — [정적] 사건 'retire' 조건은 나이 45~70뿐(직업 조건 없음). 같은 applyEffects 안에서 `if (fx.job) setJob(fx.job)`(1504)이 위치 이동(1541)보다 먼저이고, 1474~1545 사이에 return · throw 가 없다 → 위치가 바뀌는 순간 직업은 이미 'retired'. [실제 플레이] 시드 2 는 모험자 → 은퇴, 시드 3 · 4 는 이미 은퇴 상태에서 이주. 세 생애 모두 위치가 바뀐 그 단계에서 직업 'retired'(SBR-9h).
+  3. 위치 이동과 직업 변경이 따로 일어날 수 있나 — 멜렌 쪽은 아니다(같은 효과 객체). 위치를 오라리오 밖으로 옮기는 다른 경로는 9a 닫힌 목록 · 9e 깊이 훑기에서 없음. 오라리오로 옮기는 경로(라키아 탈영 · 파밀리아 본거지 이주 제안 script.js:1115)는 직업을 바꾸지 않지만 목적지가 오라리오다.
+  4. 멜렌에서 길드 직원이 될 수 있나 — 아니다. 길드 직원이 되는 유일한 길은 사건 career_choice(events.js:278 · 279: 달력 나이 13~19 · 직업 child · 선택지 cond inRecruitAreaOf 'guild' = 현재 위치 오라리오). 멜렌 이주는 45세 이상 · 은퇴라 나이 · 직업 · 위치 세 조건 모두 어긋난다. [실제 플레이] 세 생애 전체에 '오라리오 밖 길드 직원' 단계 0.
+  5. 길드 직원 진입 조건을 채우는 다른 경로 — setJob 인자 닫힌 목록(9c)에서 guild_staff 는 fx.job(데이터 1곳, 9e) · JOB_ORG.guild(fx.organization 'guild', 같은 선택지)뿐.
+- 시험 추가 SBR-9h [실제 플레이] 시드 2 · 3 · 4(mix). 결과 file · inline 47/47.
+- 판정은 ChatGPT. 현재 ChatGPT 판정은 #18 ◐ · 90.000%.
+- **은퇴 뒤 이주지(루카 질문)**: 은퇴와 함께 이주하는 곳은 멜렌 하나뿐(사건 'retire' 두 선택지 중 하나). 다른 은퇴 경로(사건 'retire' 의 '후배를 가르친다', 모험자 표지를 지우는 효과, 파밀리아 탈퇴)는 위치를 바꾸지 않는다. 지명 '멜렌'은 원작 확정(오라리오 근처 항구 도시, 한국어판 표기 확인 2026-12-04), '은퇴 뒤 멜렌으로 이주해 낚시'는 **게임 고유 규칙**이다.
