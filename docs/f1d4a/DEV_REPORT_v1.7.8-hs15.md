@@ -94,3 +94,9 @@
 - 원인: sc18_off_evidence 의 BASE(main 1f6c609)에는 W-4 · #15 코드가 없는데, CUR · NOBLK 사본은 디스크 관문(W-4 켜짐)을 그대로 써서 W-4 기록(S.w4Known · 기록 줄)이 생긴 1시드가 BASE 와 달라짐. W-4 활성화 CI(49699679129, 0ecc2e2)에서 처음 나타났고 #15 꺼짐 판(49702698703)에서도 같음.
 - 수정(의도적 시험 변경): CUR · NOBLK 에 W4_GATES.list · HS15_GATES.skip 을 끈 패치를 함께 적용(FI0_OFF 와 같은 방식). 로컬 5/5(logs/v178_hs15/act/local/85_sc18_off_evidence_fix.log). 난수 비교(E-2 · E-4)는 수정 전에도 16/16.
 - 재실행: linux-verify 49735567694(a74c73a). fb714ac 판 linux 49724053031 은 같은 실패가 예상돼 취소. windows 49724050292(fb714ac)는 계속 진행(이 시험은 Windows 목록에 없음).
+
+## 10. 활성화 판 CI 최종(2026-12-16 10:30Z 확인)
+- **linux-verify 49735567694(a74c73a) — conclusion success.** run48k success: '48k: 기준선 3d82f63 와 32/32 같음'. p1verify success: 명령 자체는 역사적 비교 34건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 207, 기록 실패 0), 후처리 비교 통과('기준선 실패 목록과 같음(역사적 비교만 실패)'). 10_hs15_skip_test · 92/93_hs15_browser · 85_sc18_off_evidence 는 실패 목록에 없음(통과). measure 24개 변형 모두 success — hsg(관문 켬 · 안 고름) 깨끗한 사본과 같음, hs(모두 고름) 목록 사건 0(예: 징집 6,252 → 0 · 의식 3,264 → 0 · 신체 접촉 3,295 → 0).
+- **windows-verify 49724050292(fb714ac) — conclusion success.** verify(crlf false) · verify(crlf true) 두 job success, 실패 단계 0. B_hs15_skip_test · C_hs15_browser_file · C_hs15_browser_inline 두 판 모두 exit=0. (pt1 시험과 85_sc18_off_evidence 는 Windows 목록에 없음 — Linux 에서만 실행.)
+- 전체 검증 실패 여부: 신규 실패 0. fb714ac linux 49724053031 은 85_sc18_off_evidence 수정 전 판이라 취소(결과 없음).
+- 환경: ubuntu-24.04 · node v22.23.4 / windows runner(CI), 작성자 로컬 Ubuntu 24.04.5 · Node v22.23.5 · Chromium 158.0.8127.88.
