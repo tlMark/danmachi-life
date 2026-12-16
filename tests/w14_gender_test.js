@@ -29,7 +29,7 @@ test('W14-0 [정적] 관문 · 블록 · 연결', () => {
   check('W14-0d 블록의 S 대입은 S.gender 하나뿐(delete S. · S = 없음)', asg.length === 1 && asg[0] === 'gender' && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE), asg);
   check('W14-0e 꺼지면 설정 칸 · 감싸기를 만들지 않음(if (W14_GATES.gender) 안에서만 대입)', /if \(W14_GATES\.gender\) \{[\s\S]*b2hInit = function/.test(BLK) && (CODE.match(/^\s*(b1bPrepareBirth|b2hInit|bondListLines|u2RenderPanel|u4RenderResult|GameCore\.Relations\.\w+) = function/gm) || []).length === 7);
   check('W14-0f w14Init 첫 줄 = 관문 꺼지면 false', /function w14Init\(\) \{[^\n]*\n\s*if \(!W14_GATES\.gender\) return false;/.test(BLK));
-  check('W14-0g 비율 · 이름 · 연인 설정은 게임 고유 규칙 표기, 아마조네스는 "원작 확정 후보"(확정이라 적지 않음)', /게임 고유 규칙/.test(BLK) && !/원작 확정(?! 후보)/.test(BLK));
+  check('W14-0g 비율 · 이름 · 연인 설정 · 제노스는 게임 고유 규칙, 아마조네스 여성 고정은 게임 기존 규칙 표기(원작 확정이라 적지 않음 — ChatGPT 설계 확인 조건 3 · 4)', /게임 고유 규칙/.test(BLK) && /아마조네스는 항상 여성 = 게임 기존 규칙/.test(BLK) && /제노스는 성별을 두지 않는다\(게임 고유 규칙\)/.test(BLK) && !/원작 확정/.test(BLK));
   check('W14-0h 성별이 사건 조건으로 쓰이지 않음(events.js · 조건 함수에 gender 없음)', !fs.readFileSync(path.join(ROOT, 'events.js'), 'utf8').includes('gender') && !JS.slice(0, JS.indexOf('// ── W14 성별')).includes('gender'));
 });
 
@@ -80,6 +80,10 @@ test('W14-2 [합성] 연인 · 자녀 · 설정 · 이름 · 표시', () => {
   check('W14-2i 직접 쓴 이름은 그대로', T.G('playerName') === '직접');
   const line = JSON.parse(T.G("JSON.stringify(bondListLines({ relations: [{ subType: 'romance_candidate', name: '연인', race: 'human', age: 25, gender: 'male' }, { subType: 'romance_candidate', name: '연인', race: 'human', age: 25 }] }))"));
   check('W14-2j 관계 목록: 성별 기록 있는 연인 = "연인 · 남성", 옛 기록(성별 없음)은 그대로', line[0].startsWith('연인 · 남성(') && line[1].startsWith('연인('), line);
+  check('W14-2l 옛 기록 호환: 성별 없는 상태 · 관계는 표시 생략(w14Tag = 빈 문자열), 이상한 성별 값도 빈 문자열', T.G("w14Tag({}) === '' && w14Tag(null) === '' && w14Tag({ gender: 'x' }) === '' && w14Tag({ gender: null }) === ''"));
+  { const A = makeCtx({ seed: 5 }), B = makeCtx({ seed: 5, patch: gate(true) }); play(A); play(B);
+    const ra = A.G('JSON.stringify(lifeRecord(S))'), rb = B.G('JSON.stringify(lifeRecord(S))');
+    check('W14-2m 저장 형식 불변: 지난 생애 기록(lifeRecord, localStorage 저장 대상)이 꺼짐 = 켬(성별 필드를 저장 기록에 넣지 않음 → 구버전 저장 데이터와 같은 형식)', ra === rb && !/gender/.test(rb), [ra.slice(0, 120), rb.slice(0, 120)]); }
   const Toff = makeCtx({ patch: gate(false) }); Toff.G('startLife(); S.age = 25; S.chronologicalAge = 25');
   check('W14-2k 끈 사본: 연인 · 자녀에 gender 없음 · 자녀 이름 "자녀"', Toff.G("(r => r && !('gender' in r))(GameCore.Relations.createRomanticPartner(S, 'event', relationCtx()))") === true && Toff.G("GameCore.Relations.createChild(S, relationCtx()).name") === '자녀');
 });
