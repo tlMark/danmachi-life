@@ -54,3 +54,10 @@ lifeDigest 10/10: 켠 사본 3,000생애 바이트 동일이 digest 입력을 �
 - 수정 2ef5b9e: U3-2 · U4-2 범위도 W-4 표지 앞까지(의도적 시험 변경). 로컬 u3 file/inline 40/40 · u4 file/inline 30/30.
 - linux run 49541580669 은 같은 실패가 예상돼 취소(run48k 32/32 · 측정 23 성공은 완료됨). 재실행: linux 49588401902 · windows 49588397358(2ef5b9e) 진행 중.
 - **CI 2회차(2ef5b9e)**: linux-verify run 49588401902 — p1verify 명령 자체는 역사적 비교 34건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 204), 후처리 비교 통과로 CI p1verify 작업 성공 · run48k 기준선 3d82f63 와 32/32 같음 · 측정 22 성공. windows-verify run 49588397358 — verify(true) · verify(false) 각 162단계 실패 0. 환경: ubuntu-24.04 · node v22.23.4 / windows runner.
+
+## 6. 활성화(2026-12-16, 커밋 0ecc2e2)
+- 승인: 루카 결정 카드 "W-4 마법·스킬 목록을 켤까요?" → "지금 켜기(병합은 따로)"(2026-12-16 02:02:32Z). ChatGPT W-4 1차: 수정 요구 없음(활성화는 별도 승인 필요, Windows 켠 상태는 승인 뒤 확인).
+- 변경: script.js W4_GATES.list = true. 기준선 갱신 없음(켠 사본 48k 32/32 · tr 두 시드가 기준선 3d82f63 과 바이트 동일 — §2).
+- 의도적 시험 변경: W4-0a · W4B-0 이 디스크 관문 '켜짐'을 기대.
+- 로컬(켠 상태): 브라우저 시험 66개 + w4_magic · rng_sites · rng_timer · sc18_qa1 · w3b4 = 71/71 exit 0(logs/v178_w4/act/local/).
+- CI: linux 49699679129 · windows 49699677138 진행 중(완료 결과만 덧붙임).
