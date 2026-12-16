@@ -68,7 +68,7 @@
 
 ## 5. CI(8db538f · 9d8fbcc)
 - windows-verify run 49702731587(9d8fbcc): verify(crlf true) · verify(crlf false) 두 판 모두 성공, 실패 단계 0 — B_hs15_skip_test · C_hs15_browser_file · C_hs15_browser_inline 모두 exit=0.
-- linux-verify run 49702698703(8db538f): run48k 성공 — '48k: 기준선 3d82f63 와 32/32 같음'. p1verify · 측정 hs/hsg 진행 중(완료 결과만 덧붙인다).
+- linux-verify run 49702698703(8db538f): run48k 성공 — '48k: 기준선 3d82f63 와 32/32 같음'. 측정 hsg(관문만 켬 · 아무도 안 고름) 성공 — compare48k 16구성 모두 lifeDigest 같음 · 3000/3000 순번 동일(= 깨끗한 사본). p1verify · 측정 hs 진행 중(완료 결과만 덧붙인다).
 
 ## 6. 승인 필요
 - HS15_GATES.skip 켜기(결과가 바뀌는 기능 활성화). 확인란 기본값이 꺼짐이라 켜도 시뮬레이터 · 기준선 생애는 그대로일 것으로 예상(hsg 측정으로 확인) → 기준선 갱신 불필요 예상.
