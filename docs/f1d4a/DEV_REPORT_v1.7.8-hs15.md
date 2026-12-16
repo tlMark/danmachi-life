@@ -68,7 +68,7 @@
 
 ## 5. CI(8db538f · 9d8fbcc)
 - windows-verify run 49702731587(9d8fbcc): verify(crlf true) · verify(crlf false) 두 판 모두 성공, 실패 단계 0 — B_hs15_skip_test · C_hs15_browser_file · C_hs15_browser_inline 모두 exit=0.
-- linux-verify run 49702698703(8db538f): run48k 성공 — '48k: 기준선 3d82f63 와 32/32 같음'. 측정 hsg(관문만 켬 · 아무도 안 고름) 성공 — compare48k 16구성 모두 lifeDigest 같음 · 3000/3000 순번 동일(= 깨끗한 사본). p1verify · 측정 hs 진행 중(완료 결과만 덧붙인다).
+- linux-verify run 49702698703(8db538f): run48k 성공 — '48k: 기준선 3d82f63 와 32/32 같음'. 측정 hsg(관문만 켬 · 아무도 안 고름) 성공 — compare48k 16구성 모두 lifeDigest 같음 · 3000/3000 순번 동일(= 깨끗한 사본). 측정 hs 성공. **p1verify 실패**: 명령 자체는 역사적 비교 34건 + 85_sc18_off_evidence 로 exit 1, 실패 목록이 기준선과 1건 다름(신규 실패 1 = 85_sc18_off_evidence E-3 'CUR = BASE(1f6c609) S 전체 · 화면 15/16'). 원인은 #15 가 아니라 W-4 활성화(0ecc2e2) — 같은 실패가 W-4 활성화 CI 49699679129 에도 있음. 수정은 §9.
 
 ## 6. 승인 필요
 - HS15_GATES.skip 켜기(결과가 바뀌는 기능 활성화). 확인란 기본값이 꺼짐이라 켜도 시뮬레이터 · 기준선 생애는 그대로일 것으로 예상(hsg 측정으로 확인) → 기준선 갱신 불필요 예상.
@@ -89,3 +89,8 @@
 - CI: linux 49724053031 · windows 49724050292 진행 중(완료 결과만 덧붙임). 이전 판(8db538f, 꺼짐) p1verify run 49702698703 도 진행 중.
 - main 병합 · Pages 배포는 따로 묻는다.
 - ChatGPT 활성화 확인(2026-12-16 05:48Z, 루카 전달): 코드 변경 차단 · 수정 0. 기준선 유지 근거(hsg 16구성 · HS-3b · 디스크 켬 tr 2시드 · HS15 23/23)와 PT1-1 5 → 6 의도적 변경 인정. 최종 1차 통과는 CI(linux 49724053031 · windows 49724050292) 완료 결과 기록 뒤 확정 — conclusion · 주요 job · HS15 단계 종료 코드 · 전체 검증 실패 여부를 덧붙일 것. main 병합 · Pages 배포는 별도 승인 전 금지.
+
+## 9. CI 신규 실패 1건(85_sc18_off_evidence) 수정 — 커밋 a74c73a
+- 원인: sc18_off_evidence 의 BASE(main 1f6c609)에는 W-4 · #15 코드가 없는데, CUR · NOBLK 사본은 디스크 관문(W-4 켜짐)을 그대로 써서 W-4 기록(S.w4Known · 기록 줄)이 생긴 1시드가 BASE 와 달라짐. W-4 활성화 CI(49699679129, 0ecc2e2)에서 처음 나타났고 #15 꺼짐 판(49702698703)에서도 같음.
+- 수정(의도적 시험 변경): CUR · NOBLK 에 W4_GATES.list · HS15_GATES.skip 을 끈 패치를 함께 적용(FI0_OFF 와 같은 방식). 로컬 5/5(logs/v178_hs15/act/local/85_sc18_off_evidence_fix.log). 난수 비교(E-2 · E-4)는 수정 전에도 16/16.
+- 재실행: linux-verify 49735567694(a74c73a). fb714ac 판 linux 49724053031 은 같은 실패가 예상돼 취소. windows 49724050292(fb714ac)는 계속 진행(이 시험은 Windows 목록에 없음).
