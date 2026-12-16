@@ -61,3 +61,9 @@ lifeDigest 10/10: 켠 사본 3,000생애 바이트 동일이 digest 입력을 �
 - 의도적 시험 변경: W4-0a · W4B-0 이 디스크 관문 '켜짐'을 기대.
 - 로컬(켠 상태): 브라우저 시험 66개 + w4_magic · rng_sites · rng_timer · sc18_qa1 · w3b4 = 71/71 exit 0(logs/v178_w4/act/local/).
 - CI: linux 49699679129 · windows 49699677138 진행 중(완료 결과만 덧붙임).
+- **CI 1회차(0ecc2e2) 완료**
+  - linux-verify run 49699679129 conclusion=**failure**. 실행 환경 ubuntu-24.04 · node v22.23.4 · Linux 7.0.0-1018-aws. 명령 `bash tests/p1_verify.sh`(워크플로 linux-verify.yml p1verify 작업) → FAILED_STEPS 35(등록 204, 기록 실패 0) — 기준선 34 + **85_sc18_off_evidence exit=1**(신규 1). run48k 작업 success: 48k 기준선 3d82f63 와 32/32 같음. 측정 22 작업 success.
+  - 원인: sc18_off_evidence 는 CUR(작업 트리)을 W-4 가 없는 BASE(main 1f6c609)와 S 전체 · 화면으로 대조한다. W-4 를 켜면 S.w4Known · 마법 기록 줄이 생겨 E-3 이 15/16 으로 실패(로컬 재현: SC18_BASE_ROOT=1f6c609 사본, exit 1, 4/5). 로컬 71개 묶음에 이 시험이 빠져 있었다.
+  - 수정 ae57ec5: tests/lib_w4_gates.js W4_OFF(관문 끈 격리 사본, 팔나 I0 의 FI0_OFF 와 같은 방식)를 CUR · NOBLK 에 함께 적용(의도적 시험 변경). 로컬 재실행 exit 0 · 5/5(logs/v178_w4/act/sc18_off_evidence_fix.log).
+  - windows-verify run 49699677138 conclusion=success: windows-2025(windows-2025-vs2026) · node 22.23.4, verify(true) · verify(false) 각 162단계 실패 0. **단, 이 워크플로의 단계 목록에 w4 시험이 없어 Windows 에서 W4_GATES true 디스크 로드 시험은 실행되지 않았다(미실행).** → ae57ec5 에서 C_w4_magic · C_w4_browser_file/inline · C_sc18_branch_browser_file/inline 추가.
+- CI 2회차(ae57ec5): linux 49731431325 · windows 49731428926 진행 중.

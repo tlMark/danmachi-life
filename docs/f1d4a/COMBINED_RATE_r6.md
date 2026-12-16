@@ -98,3 +98,4 @@
 - 계속 표기: 치료사 음성은 부분 음성(SBR-6b), 사망까지 유지 경로는 미실행.
 - CI(fa0453d: linux 49695999767 · windows 49695996902)는 진행 중 — 완료 전 통과로 쓰지 않음.
 - 이 판정은 1차 독립 QA 결과이며 활성화 · main 병합 · 배포 승인이 아니다. Codex 미요청.
+- **CI 완료(fa0453d)**: linux-verify run 49695999767 conclusion=success — p1verify 명령 자체는 역사적 비교 34건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 204), 후처리 비교 통과로 CI p1verify 작업 성공 · run48k 기준선 3d82f63 와 32/32 같음 · 측정 22 성공. windows-verify run 49695996902 conclusion=success — verify(true) · verify(false) 각 162단계 실패 0(windows-2025 이미지 · node 22.23.4). (Windows 단계 목록에는 이 시점까지 sc18_branch_browser 가 없었음 → ae57ec5 에서 추가.)
