@@ -36,11 +36,17 @@ INFO 음성 merchant seed=5(first) 자격 단계 9 · 그 단계 scBranchOk=[fal
 PASS  SBR-6 [실제 플레이 · file] 음성 merchant 시드 5(발리스 10000 미만): 최상위 직급 근속 10년 이상 단계가 있고 그때마다 scBranchOk false → 제안 표시 0 · 갈래 기록 0 · 끝 화면 '특별 진로' 없음
 INFO 음성 waitstaff seed=63(hostess) 자격 단계 1 · 그 단계 scBranchOk=[false] · 제안 0 · 갈래 []
 PASS  SBR-6 [실제 플레이 · file] 음성 waitstaff 시드 63(오라리오 밖 또는 발리스 5000 미만): 최상위 직급 근속 10년 이상 단계가 있고 그때마다 scBranchOk false → 제안 표시 0 · 갈래 기록 0 · 끝 화면 '특별 진로' 없음
+INFO 부분 음성 healer seed=48(mix) 자격 단계 37 · 그중 scBranchOk false 5(24세,24세,25세,25세,26세) · 첫 제안/갈래 단계 나이 27 · 첫 ok 단계 나이 26 · 갈래 ["clinic_head@28"] · 클릭 100
+PASS  SBR-6b [실제 플레이 · file] 부분 음성 healer 시드 48(mix, 인연 50 미만 · 조합 발전 어빌리티 없음): 최상위 직급 근속 10년 이상인데 scBranchOk false 인 단계가 있고, 그 단계들에서는 제안 · 갈래 0 · 첫 제안은 scBranchOk true 단계 뒤에만
+INFO 부분 음성 healer seed=152(mix) 자격 단계 25 · 그중 scBranchOk false 3(30세,30세,31세) · 첫 제안/갈래 단계 나이 32 · 첫 ok 단계 나이 31 · 갈래 ["clinic_head@35"] · 클릭 114
+PASS  SBR-6b [실제 플레이 · file] 부분 음성 healer 시드 152(mix, 인연 50 미만 · 조합 발전 어빌리티 없음): 최상위 직급 근속 10년 이상인데 scBranchOk false 인 단계가 있고, 그 단계들에서는 제안 · 갈래 0 · 첫 제안은 scBranchOk true 단계 뒤에만
+INFO 도달성 오라리오 밖으로 옮기는 사건 events.js:184 · 길드 직원이 되는 곳 events.js:279 · 길드 모집 지역 ["orario"] · S.location 대입 script.js:1715 · moveLocation 호출 script.js:1115,script.js:1541
+PASS  SBR-9 [정적 · 도달성 근거 · file] 길드 직원 음성은 실제 플레이에서 도달 불가: 길드 직원이 되는 길은 모두 inRecruitAreaOf 'guild'(모집 지역 오라리오뿐), 오라리오 밖으로 옮기는 사건은 모두 직업을 'retired' 로 바꿈, S.location 대입은 moveLocation 하나 · 호출은 'orario' 또는 fx.location 뿐
 PASS  SBR-7 [합성 주입 · file] blacksmith: 조건 충족 → 제안 babel_exhibitor · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · file] healer: 조건 충족 → 제안 clinic_head · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · file] guild_staff: 조건 충족 → 제안 advisor · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · file] merchant: 조건 충족 → 제안 trading_house · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-7 [합성 주입 · file] waitstaff: 조건 충족 → 제안 tavern_owner · 조건 한 칸 미달 · 근속 9년 · 최상위 직급 아님 → 제안 없음
 PASS  SBR-8 [합성 주입 · file] 페이지 오류 · 콘솔 오류 0
-RESULT: PASS 35/35 (sc18_branch_browser_test file)
+RESULT: PASS 38/38 (sc18_branch_browser_test file)
 exit=0
