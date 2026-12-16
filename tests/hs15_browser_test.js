@@ -15,7 +15,7 @@ function copyWith(gateOn) {
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
-  const m = s.match(/const HS15_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('HS15 관문 줄 일치 1회 아님');
+  const m = s.match(/const HS15_GATES = \{[^}]*\};/g) || [];   // 디스크 켜짐 뒤에도 같은 치환(켠 사본 = 디스크) if (m.length !== 1) throw new Error('HS15 관문 줄 일치 1회 아님');
   s = s.replace(m[0], `const HS15_GATES = { skip: ${gateOn} };`); fs.writeFileSync(p, s);
   return dir;
 }
@@ -63,7 +63,7 @@ const result = page => page.evaluate(ids => ({ hit: ids.filter(id => (S.eventCou
   {   // [디스크] 관문 꺼짐: 확인란 없음
     const { page, errors } = await open(browser, root);
     const d = await page.evaluate(() => ({ gate: HS15_GATES.skip, box: !!document.getElementById('heavy-skip'), soft: !!document.getElementById('heavy-soft') }));
-    check(`HSB-0 [디스크 · ${LOAD}] HS15_GATES.skip = false · '무거운 장면 빼기' 확인란 없음 · 기존 '요약해 보기' 있음 · 오류 0`, d.gate === false && !d.box && d.soft && errors.length === 0, { d, errors });
+    check(`HSB-0 [디스크 · ${LOAD}] HS15_GATES.skip = true(2026-12-16 활성화) · '무거운 장면 빼기' 확인란 있음 · 기존 '요약해 보기' 있음 · 오류 0`, d.gate === true && d.box && d.soft && errors.length === 0, { d, errors });
     await page.context().close();
   }
   {   // [켠 사본] 확인란 · 저장 · 도움말

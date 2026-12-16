@@ -4547,7 +4547,7 @@ function w4SheetFoot(s) {   // 스테이터스 시트 아래 줄(마법 슬롯 3
 //   선택 값 · 뺀 사건 기록은 S 밖(hs15Gen · hs15Seen) — lifeDigest 입력에 섞지 않는다.
 // 분류(게임 고유 규칙, 원작 설정 아님): 전쟁 · 강제 전투(conscript · ares_mobilization · ritual) / 동의 없는 신체 접촉(elf_touch) / 방임(neglect) / 극한 절망(curse_awaken).
 //   흑룡 습격(hero_sacrifice)은 영웅 달성의 유일한 길이라 기본 분류에서 뺐다(요약해 보기로 글만 줄일 수 있음) — 넣을지는 활성화 때 결정(D-HS15 §3 D15-1).
-const HS15_GATES = { skip: false };
+const HS15_GATES = { skip: true };   // 2026-12-16 루카 결정 카드 '권장대로 켜기(6종, 흑룡 제외)' — ChatGPT 1차 통과 뒤. 확인란 기본 꺼짐이라 기준선 3d82f63 그대로(측정 hsg)
 const HS15_KEY = 'danmachi.heavySkip';
 const HS15_DATA = Object.freeze({
     groups: Object.freeze([

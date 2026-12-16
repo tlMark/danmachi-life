@@ -9,7 +9,7 @@ const { makeCtx, makeReporter, snap } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
-const LINE = (JS.match(/const HS15_GATES = \{[^}]*\};/g) || [])[0];
+const LINE = (JS.match(/const HS15_GATES = \{[^}]*\};/g) || [])[0];   // 2026-12-16 활성화: 디스크 = 켜짐(뒤 주석은 줄 밖)
 const OFF = 'const HS15_GATES = { skip: false };', ON = 'const HS15_GATES = { skip: true };';
 const ACT = 'function hs15Active() { return HS15_GATES.skip && hs15Gen === lifeGen; }', FORCE = 'function hs15Active() { return HS15_GATES.skip; }';
 const POOL_NEW = 'yearCondSnaps.set(e, cs.snap); if (hs15Skip(e, cs.snap)) return false;', POOL_OLD = 'yearCondSnaps.set(e, cs.snap);';
@@ -24,7 +24,7 @@ function play(T) { T.G('startLife()'); for (let i = 0; i < STEPS && !T.G('S.caus
 const hits = T => JSON.parse(T.G(`JSON.stringify(${JSON.stringify(IDS)}.filter(id => (S.eventCounts[id] || 0) > 0 || S.done.includes(id)))`));
 
 test('HS-0 [정적] 관문 · 블록 · 연결', () => {
-  check('HS-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === OFF && (JS.match(/const HS15_GATES = /g) || []).length === 1, LINE);
+  check('HS-0a 디스크 관문 줄 = 켜짐(1회, 루카 카드 2026-12-16 "권장대로 켜기")', LINE === ON && (JS.match(/const HS15_GATES = /g) || []).length === 1, LINE);
   check('HS-0b 블록이 파일 끝(마지막 블록) · Math.random 낱말 없음', BLK.length > 2000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
   check('HS-0c 추첨 후보 filter 한 곳만 바뀜(nextYear, 조건 스냅숏 직후 같은 줄 · 기존 return 줄은 바이트 그대로)', JS.split(POOL_NEW).length === 2 && JS.split('hs15Skip(').length - 1 === 2 && JS.includes('return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩'), JS.split('hs15Skip(').length - 1);
   check('HS-0d 블록의 S 대입 없음(S. 대입 · delete S. · S = 없음)', ![...CODE.matchAll(/\bS\.([A-Za-z_$][\w$.]*)\s*(=(?!=)|\+=|-=|\+\+|--)/g)].length && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE));
@@ -75,7 +75,7 @@ test(`HS-3 [실제 경로] ${SEEDS}시드 — 디스크 = 이전 코드, 켬(안
     if (seen.every(id => IDS.includes(id)) && (!hd.length || seen.length > 0)) seenOk++; else bad.push('seen@' + seed);
   }
   console.log(`INFO HS-3 시드 ${SEEDS} · 디스크=이전 ${sameOld} · 켬(안 고름)=꺼짐 ${sameOnNo}(난수 ${rngOnNo}) · 꺼짐에서 목록 사건 겪은 생애 ${offHit}(${[...hitIds].join(',')}) · 고름 생애 목록 사건 ${onHit} · 고름으로 결과가 달라진 생애 ${diff}`);
-  check('HS-3a 디스크(꺼짐) = filter 줄을 되돌린 이전 코드: 결과 · 사건 기록 · 난수 호출 수 같음', sameOld === SEEDS, bad.filter(x => /^old/.test(x)));
+  check('HS-3a 디스크(켜짐 · 확인란 안 고름) = filter 줄을 되돌린 이전 코드: 결과 · 사건 기록 · 난수 호출 수 같음', sameOld === SEEDS, bad.filter(x => /^old/.test(x)));
   check('HS-3b 켠 사본 · 고르지 않음 = 꺼짐(결과 · 사건 기록 · 난수 같음) — 기본 꺼진 확인란으로 켜도 기준선이 바뀌지 않음', sameOnNo === SEEDS && rngOnNo === SEEDS);
   check('HS-3c 켠 사본 · 고름: 목록 사건 0(모든 생애)', onHit === 0, bad.filter(x => /^onYes/.test(x)));
   check('HS-3d 꺼짐에서 목록 사건을 겪은 생애가 있음(시험이 비어 있지 않음, 3종 이상)', offHit >= 5 && hitIds.size >= 3, [...hitIds]);

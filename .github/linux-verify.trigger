@@ -81,3 +81,4 @@ sc18 qa3 2026-12-16T00:31:31Z
 sc18 qa4 2026-12-16T01:48:36Z
 w4 activation 2026-12-16T02:14:03Z
 hs15 off-gate impl 2026-12-16T02:34:20Z
+hs15 activation 2026-12-16T05:09:32Z
