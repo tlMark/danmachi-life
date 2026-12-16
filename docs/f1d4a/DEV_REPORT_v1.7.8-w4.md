@@ -69,4 +69,9 @@ lifeDigest 10/10: 켠 사본 3,000생애 바이트 동일이 digest 입력을 �
 - CI 2회차(ae57ec5): linux 49731431325 · windows 49731428926 진행 중.
 - **CI 2회차(ae57ec5) 완료 — 둘 다 conclusion=success**
   - linux-verify run 49731431325: ubuntu-24.04 · node v22.23.4 · Linux 7.0.0-1018-aws. p1verify(`bash tests/p1_verify.sh`) 명령 자체는 역사적 비교 34건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 204), 후처리 비교 통과로 CI p1verify 작업 성공(85_sc18_off_evidence 해소). run48k: 기준선 3d82f63 와 32/32 같음. 측정 22 작업 success.
-  - windows-verify run 49731428926: windows-2025-vs2026 · node 22.23.4 · Playwright Chromium(Chrome for Testing 153.0.8010.12). verify(true) · verify(false) 각 172단계 실패 0. 그중 **W4_GATES true 디스크 로드**: C_w4_magic exit 0, C_w4_browser_file exit 0, C_w4_browser_inline exit 0(W4B-0 은 디스크 관문 true 를 검사), C_sc18_branch_browser_file · inline exit 0 — 두 판 모두. Windows 워크플로는 통과한 단계의 항목 수를 로그에 남기지 않아(실패 때만 FAIL 줄 출력) 항목 수는 Linux · 로컬 값(w4_magic 22 · w4_browser 12 · sc18_branch 47)과 같다고 추정할 뿐, Windows 수치는 미기록.
+  - windows-verify run 49731428926: windows-2025-vs2026 · node 22.23.4 · Playwright Chromium(Chrome for Testing 153.0.8010.12). verify(true) · verify(false) 각 172단계 실패 0. 그중 **W4_GATES true 디스크 로드**: C_w4_magic exit 0, C_w4_browser_file exit 0, C_w4_browser_inline exit 0(W4B-0 은 디스크 관문 true 를 검사), C_sc18_branch_browser_file · inline exit 0 — 두 판 모두. Windows 워크플로는 통과한 단계의 항목 수를 로그에 남기지 않는다(실패 때만 FAIL 줄 출력) → Windows 는 172단계 성공까지만 기록하고, 개별 항목 수는 미기록(Linux · 로컬과 같다고 추정하지 않음).
+
+## 7. ChatGPT W-4 활성화 1차 최종 통과(2026-12-16 12:21Z)
+- 대상 0ecc2e2(활성화) · ae57ec5(CI 보완). 차단 0 · 수정 0 · 참고 1(Windows 개별 항목 수는 미기록, 172단계 성공까지만 기록 — §6 문구 고침).
+- 구현률 재판정 때 W-4 를 활성화된 기능으로 반영 가능.
+- main: PR 20(main 497e42a, #15 브랜치 경유, 루카 카드 승인)에 W-4 활성화가 들어가 배포됨. 이 브랜치의 ae57ec5(lib_w4_gates · Windows 단계 추가) · 문서 기록 커밋은 main 에 아직 없음 — 다음 병합 때 함께(병합은 루카 승인). sc18_off_evidence.js 는 main 판(LATER_OFF, W-4 · #15 관문 끔)을 따름.

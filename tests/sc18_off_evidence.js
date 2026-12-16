@@ -17,8 +17,9 @@ const BLK = (() => { const a = JS.indexOf('// ── #18 특별 진로'); const 
 const { SC18_OFF } = require('./lib_sc18_gates.js');
 // 2026-12-15 팔나 I0 활성화(루카 요청) 의도적 시험 변경: BASE(1f6c609)는 팔나 I0 꺼짐 구성이므로 CUR · NOBLK 사본에도 팔나 I0 관문을 끈 패치(lib_falnai0_gates.js FI0_OFF)를 함께 적용한다. #18 꺼진 경로 대조의 뜻은 그대로.
 const { FI0_OFF } = require('./lib_falnai0_gates.js');
-// 2026-12-16 W-4 활성화(루카 카드 "지금 켜기(병합은 따로)") 의도적 시험 변경: BASE(1f6c609)에는 W-4 가 없으므로 CUR · NOBLK 사본에도 W-4 관문을 끈 패치(lib_w4_gates.js W4_OFF)를 함께 적용한다.
-const { W4_OFF } = require('./lib_w4_gates.js');
+// 2026-12-16 W-4 활성화(0ecc2e2) · #15 활성화(fb714ac) 의도적 시험 변경: BASE(1f6c609)에는 W-4 · #15 코드가 없으므로 CUR · NOBLK 사본에서 두 관문도 끈다(W-4 켜짐은 S.w4Known · 기록 줄을 더해 E-3 이 15/16 으로 실패 — CI 49699679129 · 49702698703).
+const gateOff = (re, to) => { const m = JS.match(re) || []; if (m.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + re); return m[0] === to ? [] : [['script.js', m[0], to]]; };
+const LATER_OFF = gateOff(/const W4_GATES = \{[^}]*\};/g, 'const W4_GATES = { list: false };').concat(gateOff(/const HS15_GATES = \{[^}]*\};/g, 'const HS15_GATES = { skip: false };'));
 const NOBLK = [['script.js', BLK, 'const SC_GATES = { officer: false, branch: false };\nconst SC_DATA = { memberRoles: [] };\nfunction scGradeEntries() { return {}; }\n']];
 const h = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 function run(opts, seed) {
@@ -40,7 +41,7 @@ console.log('ENV ' + env + ' · CUR=' + ROOT + ' · BASE=' + (BASE || '(없음)'
 check('E-0 #18 블록 찾음 · 끈 사본 패치(디스크 켬 → 끔) 1개', BLK.length > 3000 && (/const SC_GATES = \{ officer: false, branch: false \};/.test(JS) ? SC18_OFF.length === 0 : SC18_OFF.length === 1 && SC18_OFF[0][2] === 'const SC_GATES = { officer: false, branch: false };'));
 const rows = []; let sameResCN = 0, sameRngCN = 0, sameResCB = 0, sameRngCB = 0, totalCalls = 0;
 for (let seed = 1; seed <= SEEDS; seed++) {
-  const C = run({ patch: SC18_OFF.concat(FI0_OFF, W4_OFF) }, seed), N = run({ patch: NOBLK.concat(FI0_OFF, W4_OFF) }, seed), B = BASE ? run({ root: BASE }, seed) : null;
+  const C = run({ patch: SC18_OFF.concat(FI0_OFF, LATER_OFF) }, seed), N = run({ patch: NOBLK.concat(FI0_OFF, LATER_OFF) }, seed), B = BASE ? run({ root: BASE }, seed) : null;
   const rCN = C.S === N.S && C.dom === N.dom, gCN = C.calls === N.calls && C.sites === N.sites && C.vals === N.vals;
   const rCB = B ? C.S === B.S && C.dom === B.dom : null, gCB = B ? C.calls === B.calls && C.sites === B.sites && C.vals === B.vals : null;
   if (rCN) sameResCN++; if (gCN) sameRngCN++; if (rCB) sameResCB++; if (gCB) sameRngCB++; totalCalls += C.calls;
