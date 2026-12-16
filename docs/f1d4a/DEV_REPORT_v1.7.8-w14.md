@@ -38,8 +38,8 @@
 | rng_sites · rng_timer · engine_p2 · n3b · eventcond · w4_magic · hs15_skip · b2h · b1b_heavy | 0 | 140 · 22 · 639 · 91 · 64 · 22 · 23 · 35 · 32 | 기존 시험(hs15 는 의도적 범위 변경 뒤) |
 | u1_layout · u2_panel · u3_log · u4_screens · pt1 · b1b · s14_source 브라우저 file / inline | 0 | 65 · 27 · 40 · 30 · 23 · 17(file)/16(inline) · 16 — 모두 통과 | 실제 Chromium |
 | 디스크(꺼짐) · 켠 사본 test_runner 3,000생애 × 20261104 · 777 | 0 | 넷 모두 기준선 3d82f63 과 바이트 동일(기준선 파일 끝의 `exit=0` 줄 제외 — 기준선은 래퍼가 덧붙인 줄) | 실제 생애 |
-| 디스크(꺼짐) · 켠 사본 digest10 + digest10_strict(3d82f63) | — | §3.1 | 실제 생애 |
-| 디스크(꺼짐) · 켠 사본 48k | — | §3.1 | 실제 생애 |
+| 디스크(꺼짐) · 켠 사본 digest10 + digest10_strict(3d82f63) | 0 · 0 | 둘 다 STRICT PASS 10/10 | 실제 생애 |
+| 디스크(꺼짐) · 켠 사본 48k | 0 · 0 | 둘 다 기준선 3d82f63 과 32/32 해시 동일 | 실제 생애 |
 | p1_verify 전체 · CI 48k · 측정 w14 · Windows | — | 미실행(커밋 뒤 CI, §5) | — |
 
 - W14-3(120시드, Mock DOM): 켠 사본 = 디스크 결과 · 사건 · 표지 120/120, 난수 호출 수 120/120, 여 65 · 남 55, 연인 104명 모두 성별 기록, 자녀 80명 모두 딸/아들, 디스크 생애에 gender 필드 0.
@@ -47,7 +47,10 @@
 - Chromium: 켠 사본에서 '동성'으로 시드 1 · 2(여성) · 3(남성) 실제 생애 → 출생 문장 · 인물 기록 · 묘비 · 이름 목록 · 연인 = 주인공 성별 · 자녀 딸/아들 · 오류 0, 같은 시드 디스크 → 결과 같음 · 성별 표시 없음(file · inline 모두).
 
 ### 3.1 48k · digest10
-(측정 뒤 기입)
+- 방법: 커밋 17b38a0 을 `git archive` 로 꺼낸 깨끗한 사본 두 개(/tmp/w14off = 디스크 그대로 꺼짐, /tmp/w14on = 관문 줄만 true 로 치환 1회)에서 `MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js <사본> <출력>`, `node logs/v178_f1/tools/digest10.js <사본> <json>` 뒤 `node tests/digest10_strict.js <json> logs/baseline_main_3d82f63/digest10.json 3d82f63`.
+- 48k: 꺼짐 16구성 exit 0 · 켬 16구성 exit 0, 생애 기록 JSON 16 + test_runner 로그 16 = 32개 해시가 기준선 logs/baseline_main_3d82f63/48k_SHA256SUMS.txt 와 **꺼짐 32/32 · 켬 32/32 같음**(logs/v178_w14/48k/off_SHA256SUMS.txt · on_SHA256SUMS.txt).
+- digest10: 꺼짐 · 켬 모두 STRICT PASS 10/10(lifeDigest · rngCallDigest · exit 0 · 3000생애 완주 · 불변식 통과, logs/v178_w14/48k/d10_*_strict.log).
+- 해석: 켠 상태도 결과 불변 → 활성화해도 기준선 갱신이 필요 없을 것으로 예상(CI 측정 변형 w14 로 다시 확인). 균형 비교(전후 통계)는 결과가 같아 불필요.
 
 ## 4. 불변식 점검
 - 팔나 · 능력치 5종 · 레벨업 공식 · 위업, 사망 · 은퇴 · 도피 · 부상 판정: 바꾸지 않음(코드 경로에 성별 조건 없음 — W14-0h 정적 검사: events.js · 블록 밖 script.js 에 gender 낱말 0).
