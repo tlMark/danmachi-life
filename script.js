@@ -2046,7 +2046,7 @@ function nextYear() {
             // F1D4A D-LUCK 엔진 경계(LUCK-1·6~8·12): 사건 조건은 형식 검사를 통과한 스냅숏으로만 판정한다. 위반이면 후보에서 제외(fail-closed).
             const cs = eventCondSnapshot(e.cond);
             if (!cs.ok) { noteEventCondMalformed(e, cs.reason); return false; }
-            yearCondSnaps.set(e, cs.snap);   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다
+            yearCondSnaps.set(e, cs.snap); if (hs15Skip(e, cs.snap)) return false;   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다 · #15 장면 빼기(파일 끝, 관문 HS15_GATES.skip 꺼지면 언제나 false = 이전과 같음)
             return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩: 보이는 선택지 0개 사건은 추첨 전에 제외
         }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });
         const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // B2 QA1b: 초점은 그해 추첨 1번에만 쓰고 자동으로 돌린다(S · 난수 0)
@@ -4533,6 +4533,81 @@ function w4SheetFoot(s) {   // 스테이터스 시트 아래 줄(마법 슬롯 3
                 const sheet = document.querySelector('#u2-panel .u2-sheet:not(.empty)'); if (!sheet) return r;
                 for (const line of w4SheetFoot(S)) { const d = document.createElement('div'); d.className = 'u2-sheet-foot w4-foot'; d.textContent = line; sheet.appendChild(d); }
             } catch (_) {}
+            return r;
+        };
+    }
+}
+
+// ── #15 무거운 장면 빼기(참고 #15 ◐ → ● 후보, 설계 docs/f1d4a/D-HS15_SCENE_SKIP_r1.md 권장안, 2026-12-16) ──
+// 무엇: 시작 화면에서 "무거운 장면 빼기"를 고른 생애는 아래 사건이 그해 추첨 후보에서 빠진다(사건 풀 변경 = 결과가 바뀌는 기능).
+//   기존 B1b-3 "요약해 보기"(글만 바꿈, 결과 불변)는 그대로 두고 따로 고른다. 둘 다 기본 꺼짐.
+//   빼는 자리: nextYear 추첨 후보 filter 에서 조건 스냅숏을 만든 직후(같은 줄에 덧붙임 — 줄 번호 · 다른 시험의 치환 문자열 그대로). 추첨 1번 · 난수 소비 수는 같다(후보 목록만 짧아짐).
+//   사망 · 은퇴 · 도피 · 부상 판정 규칙, 능력치 · 레벨업 · 위업, 팔나 · 소속 · 직업 · 가족 · 연애 상태 모델은 바꾸지 않는다(그 사건이 안 일어날 뿐).
+// 생애 단위: 환생하기를 누를 때 확인란을 읽어 그 생애에만 적용(b1bPrepareBirth 와 같은 방식). 시뮬레이터 · 시험 하네스(startLife 직접)는 바뀌지 않는다.
+//   선택 값 · 뺀 사건 기록은 S 밖(hs15Gen · hs15Seen) — lifeDigest 입력에 섞지 않는다.
+// 분류(게임 고유 규칙, 원작 설정 아님): 전쟁 · 강제 전투(conscript · ares_mobilization · ritual) / 동의 없는 신체 접촉(elf_touch) / 방임(neglect) / 극한 절망(curse_awaken).
+//   흑룡 습격(hero_sacrifice)은 영웅 달성의 유일한 길이라 기본 분류에서 뺐다(요약해 보기로 글만 줄일 수 있음) — 넣을지는 활성화 때 결정(D-HS15 §3 D15-1).
+const HS15_GATES = { skip: false };
+const HS15_KEY = 'danmachi.heavySkip';
+const HS15_DATA = Object.freeze({
+    groups: Object.freeze([
+        Object.freeze({ id: 'war', label: '전쟁 · 강제 전투', events: Object.freeze(['conscript', 'ares_mobilization', 'ritual']) }),
+        Object.freeze({ id: 'violation', label: '동의 없는 신체 접촉', events: Object.freeze(['elf_touch']) }),
+        Object.freeze({ id: 'neglect', label: '방임', events: Object.freeze(['neglect']) }),
+        Object.freeze({ id: 'despair', label: '극한의 절망', events: Object.freeze(['curse_awaken']) }),
+    ]),
+});
+const HS15_IDS = Object.freeze(HS15_DATA.groups.reduce((a, g) => a.concat(g.events), []));
+let hs15Memory = null, hs15Gen = -1, hs15Seen = { gen: -1, ids: [] };
+function hs15Stored() { if (hs15Memory !== null) return hs15Memory; try { return typeof localStorage !== 'undefined' && localStorage.getItem(HS15_KEY) === '1'; } catch (_) { return false; } }
+function hs15SetStored(on) { hs15Memory = !!on; try { if (typeof localStorage !== 'undefined') { if (on) localStorage.setItem(HS15_KEY, '1'); else localStorage.removeItem(HS15_KEY); } } catch (_) {} return hs15Memory; }
+function hs15Prepare() { hs15Gen = HS15_GATES.skip && hs15Stored() ? lifeGen + 1 : -1; return hs15Gen !== -1; }   // 환생하기 처리기에서만(startLife 가 lifeGen 을 1 올리기 전)
+function hs15Active() { return HS15_GATES.skip && hs15Gen === lifeGen; }
+function hs15Skip(e, snap) {   // nextYear 후보 filter 에서만(조건 스냅숏을 만든 직후). 목록 사건이면 뺀다. 꺼짐 = 언제나 false. S · 난수 0
+    if (!HS15_GATES.skip) return false;
+    try {
+        if (!e || !hs15Active() || !HS15_IDS.includes(e.id)) return false;
+        if (match(snap, e) && visibleChoices(e).length > 0) {   // 기록(안내용)은 그해 실제 후보가 될 수 있었던 사건만 — 판정 함수는 읽기만(filter 와 같은 순서)
+            if (hs15Seen.gen !== lifeGen) hs15Seen = { gen: lifeGen, ids: [] };
+            if (!hs15Seen.ids.includes(e.id)) hs15Seen.ids.push(e.id);
+        }
+        return true;
+    } catch (_) { return false; }
+}
+function hs15SkippedThisLife() { return hs15Seen.gen === lifeGen ? hs15Seen.ids.slice() : []; }
+function hs15Groups(ids) { return HS15_DATA.groups.filter(g => g.events.some(id => ids.includes(id))).map(g => g.label); }
+{   // 관문이 꺼지면 확인란 · 처리기 · 감싸기 모두 만들지 않는다 → 화면 · 호출 그대로.
+    if (HS15_GATES.skip) {
+        try {
+            const soft = typeof document !== 'undefined' ? $('heavy-soft') : null, row = soft && soft.closest ? soft.closest('.opt-row') : null;
+            if (row && row.parentNode && typeof document.createElement === 'function') {
+                const tip = '징집 · 강제 전투 · 동의 없는 신체 접촉 · 방임 · 극한의 절망 사건이 이번 생애에 일어나지 않습니다. 사건이 빠지므로 삶의 흐름과 결과가 달라집니다(흑룡 습격처럼 빼지 않는 사건은 "요약해 보기"로 글만 줄일 수 있습니다).';
+                const r = document.createElement('div'); r.className = 'opt-row hs15-row';
+                const lab = document.createElement('label'); lab.className = 'auto';
+                const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'heavy-skip'; box.checked = hs15Stored();
+                lab.appendChild(box); lab.appendChild(document.createTextNode(' 무거운 장면 빼기'));
+                const h = document.createElement('span'); h.className = 'help'; h.tabIndex = 0; h.setAttribute('role', 'note'); h.setAttribute('aria-label', tip); h.setAttribute('data-tip', tip); h.textContent = '?';
+                r.appendChild(lab); r.appendChild(h);
+                row.parentNode.insertBefore(r, row.nextSibling);
+                box.addEventListener('change', () => { box.checked = hs15SetStored(!!box.checked); });
+            }
+        } catch (_) {}
+        const n0 = renderHeavyNotice, sd0 = renderB1bSeed, pb0 = b1bPrepareBirth;
+        b1bPrepareBirth = function () { const r = pb0.apply(this, arguments); hs15Prepare(); return r; };   // 환생하기 처리기 안(startLife 는 1.5초 뒤) — 처리기를 새로 달지 않고 기존 호출에 붙인다
+        renderHeavyNotice = function () {
+            const r = n0.apply(this, arguments);
+            try {
+                const box = $('b1b-heavy'); if (!box || !hs15Active()) return r;
+                const ids = hs15SkippedThisLife();
+                box.appendChild(b1bEl('div', 'b1b-note hs15-note', ids.length
+                    ? `이번 생애는 "무거운 장면 빼기"를 골라 ${hs15Groups(ids).join(' · ')} 사건이 일어나지 않았습니다(사건 ${ids.length}종). 그만큼 삶의 흐름이 달라졌을 수 있습니다.`
+                    : '이번 생애는 "무거운 장면 빼기"를 골랐습니다(이번에는 빠진 사건이 없었습니다).'));
+            } catch (_) {}
+            return r;
+        };
+        renderB1bSeed = function () {
+            const r = sd0.apply(this, arguments);
+            try { const box = $('b1b-seed'); if (box && hs15Active() && b1bLifeSeed() != null) box.appendChild(b1bEl('div', 'b1b-note hs15-note', '이 생애는 "무거운 장면 빼기"를 켜고 살았습니다. 같은 생애를 다시 보려면 같은 설정으로 시작하세요.')); } catch (_) {}
             return r;
         };
     }

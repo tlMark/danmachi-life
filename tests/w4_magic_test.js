@@ -11,7 +11,7 @@ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const LINE = (JS.match(/const W4_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const W4_GATES = { list: false };', ON = 'const W4_GATES = { list: true };';
 const gate = on => (LINE && LINE !== (on ? ON : OFF)) ? [['script.js', LINE, on ? ON : OFF]] : [];
-const BLK = (() => { const a = JS.indexOf('// ── W-4 마법 · 스킬 개별 목록'); return a < 0 ? '' : JS.slice(a); })();
+const BLK = (() => { const a = JS.indexOf('// ── W-4 마법 · 스킬 개별 목록'), z = JS.indexOf('// ── #15 무거운 장면 빼기'); return a < 0 ? '' : JS.slice(a, z > a ? z : undefined); })();   // 2026-12-16 #15 블록이 뒤에 붙음 → W-4 블록만(의도적 시험 변경, #15 는 hs15_skip_test HS-0 이 따로 봄)
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 const STEPS = Number(process.env.W4_STEPS || 1500), SEEDS = Number(process.env.W4_SEEDS || 80);
 const KEY = T => T.G('JSON.stringify([S.age, S.level, S.job, S.familia ? S.familia.id : null, Math.round(S.hp * 1000), S.valis, S.bond, S.power, S.cause])');
