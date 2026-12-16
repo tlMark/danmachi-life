@@ -77,6 +77,11 @@ jobs:
           BROWSER_LOAD=inline step C_u4_browser_inline node tests/u4_screens_browser_test.js
           step C_n2_browser_rollback_file node tests/n2_browser_rollback_test.js
           BROWSER_LOAD=inline step C_n2_browser_rollback_inline node tests/n2_browser_rollback_test.js
+          step C_w4_magic node tests/w4_magic_test.js   # 2026-12-16 W-4 활성화(W4_GATES.list = true) — Windows 켠 상태 디스크 로드 확인(ChatGPT W-4 ACT 1차 보완 ⑤)
+          step C_w4_browser_file node tests/w4_browser_test.js
+          BROWSER_LOAD=inline step C_w4_browser_inline node tests/w4_browser_test.js
+          step C_sc18_branch_browser_file node tests/sc18_branch_browser_test.js
+          BROWSER_LOAD=inline step C_sc18_branch_browser_inline node tests/sc18_branch_browser_test.js
           step D_ast_check node measure/ast_check.js
           step D_ast_neg node measure/tests/ast_neg_test.js
           step D_meas_fault node measure/tests/meas_fault_test.js "$RUNNER_TEMP/meas_fault"
