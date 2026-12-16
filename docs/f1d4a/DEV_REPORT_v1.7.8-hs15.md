@@ -100,3 +100,8 @@
 - **windows-verify 49724050292(fb714ac) — conclusion success.** verify(crlf false) · verify(crlf true) 두 job success, 실패 단계 0. B_hs15_skip_test · C_hs15_browser_file · C_hs15_browser_inline 두 판 모두 exit=0. (pt1 시험과 85_sc18_off_evidence 는 Windows 목록에 없음 — Linux 에서만 실행.)
 - 전체 검증 실패 여부: 신규 실패 0. fb714ac linux 49724053031 은 85_sc18_off_evidence 수정 전 판이라 취소(결과 없음).
 - 환경: ubuntu-24.04 · node v22.23.4 / windows runner(CI), 작성자 로컬 Ubuntu 24.04.5 · Node v22.23.5 · Chromium 158.0.8127.88.
+
+## 11. ChatGPT 활성화 1차 최종(2026-12-16 11:57Z, 루카 전달)
+- 판정: **1차 통과 — 차단 0 · 수정 0 · 참고 1**(대상 fb714ac · a74c73a). #15 는 구현률 재판정 때 ● 후보.
+- 참고: Linux p1verify 안의 역사적 비교 명령 exit 1 은 감추지 않고 '기준선과 같은 기존 실패'로 분류해 기록 유지(§10 표현 그대로).
+- main 병합: 루카 결정 카드(2026-12-16 11:11Z) "ChatGPT 최종 확인 뒤 병합" — 이 통과로 조건 충족, PR 로 병합 · Pages 배포 진행.
