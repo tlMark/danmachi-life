@@ -81,6 +81,9 @@ jobs:
           step B_w14_gender_test node tests/w14_gender_test.js   # 2026-12-16 W14 성별(관문 꺼짐, 켠 동작은 격리 사본)
           step C_w14_browser_file node tests/w14_browser_test.js
           BROWSER_LOAD=inline step C_w14_browser_inline node tests/w14_browser_test.js
+          step B_w15_test node tests/w15_test.js   # 2026-12-17 W15 사망 기록 · 생명표 1단계(관문 꺼짐, 켠 동작은 격리 사본)
+          step C_w15_browser_file node tests/w15_browser_test.js
+          BROWSER_LOAD=inline step C_w15_browser_inline node tests/w15_browser_test.js
           step C_n2_browser_rollback_file node tests/n2_browser_rollback_test.js
           BROWSER_LOAD=inline step C_n2_browser_rollback_inline node tests/n2_browser_rollback_test.js
           step D_ast_check node measure/ast_check.js
