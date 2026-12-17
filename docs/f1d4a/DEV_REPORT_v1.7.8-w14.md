@@ -110,3 +110,11 @@
   5. run48k success(기준선 32/32), measure w14 포함 측정 작업 success.
 - Windows windows-verify 49949435007: success(verify true/false 두 판).
 - 로그: /mnt/project-files/w14/act/logs/ci_linux_49949437115_p1verify.log.
+
+## 11. ChatGPT 활성화 1차 통과(2026-12-17 07:51Z 전달) · 참고 1 반영
+- 판정: 97d2abe 활성화 1차 통과(차단 0 · 수정 0). main 병합 · 배포는 사용자 별도 승인.
+- 참고 1(PT1-1 로그 구분):
+  1. **커밋에 포함된 최초 실패 로그**: logs/v178_w14/act/act_pt1_web_feedback_browser_test_{file,inline}.log = FAIL 22/23(PT1-1), act_u4_screens_browser_test_{file,inline}.log = FAIL 28/30(U4-9 두 폭). 관문을 켠 직후, 시험 기대값을 고치기 **전** 실행 결과다.
+  2. **재실행 명령 · 환경**: `BROWSER_LOAD=file|inline node tests/pt1_web_feedback_browser_test.js`, `BROWSER_LOAD=file|inline node tests/u4_screens_browser_test.js` — Ubuntu 24.04.5 · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88 · 4 vCPU(작성자 실행). 대상 코드 = 97d2abe 와 같은 script.js · 시험 파일.
+  3. **재실행 결과**: pt1 file 23/23 · inline 23/23, u4 file 30/30 · inline 30/30, 넷 모두 exit=0(logs/v178_w14/act/rerun_*.log — 끝 줄에 종료 코드).
+  4. **달라진 원인**: 시간 경합이나 재현 불안정이 아니라 **의도적 시험 변경** 때문이다. 관문을 켜면 시작 화면에 '연인 성별' 도움말이 1개 늘고(6 → 7), 묘비 부제 앞에 '여성 · ' / '남성 · ' 가 붙는다. 최초 실행은 옛 기대값(6개 · 성별 없는 부제)으로 실패했고, 기대값을 켜진 화면에 맞춘(§9) 뒤 재실행에서 통과했다. 옛 기대값 그대로면 지금도 같은 실패가 재현된다(결정적).
