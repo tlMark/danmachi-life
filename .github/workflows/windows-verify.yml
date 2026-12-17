@@ -84,6 +84,10 @@ jobs:
           step B_w15_test node tests/w15_test.js   # 2026-12-17 W15 사망 기록 · 생명표 1단계(관문 꺼짐, 켠 동작은 격리 사본)
           step C_w15_browser_file node tests/w15_browser_test.js
           BROWSER_LOAD=inline step C_w15_browser_inline node tests/w15_browser_test.js
+          mkdir -p wout/w15base && git archive c895218 | tar x -C wout/w15base   # 2026-12-17 W15 QA1: BASE = main c895218(W15 전) — 같은 autocrlf 설정으로 꺼냄
+          step B_w15_hazard_qa1 node tests/w15_hazard_qa1_test.js wout/w15base
+          step C_w15_hazard_browser_file node tests/w15_hazard_browser_test.js
+          BROWSER_LOAD=inline step C_w15_hazard_browser_inline node tests/w15_hazard_browser_test.js
           step C_n2_browser_rollback_file node tests/n2_browser_rollback_test.js
           BROWSER_LOAD=inline step C_n2_browser_rollback_inline node tests/n2_browser_rollback_test.js
           step D_ast_check node measure/ast_check.js
