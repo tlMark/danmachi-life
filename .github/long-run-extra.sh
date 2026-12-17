@@ -97,7 +97,8 @@ if [ "${HS15:-0}" = 1 ]; then HSFROM=$(grep -o 'const HS15_GATES = {[^}]*};' "$C
 if [ "${HS15FORCE:-0}" = 1 ]; then node -e "$PATCH" "$COPY/script.js" 'function hs15Active() { return HS15_GATES.skip && hs15Gen === lifeGen; }' 'function hs15Active() { return HS15_GATES.skip; }' || exit 3; fi
 echo "hs15: $(grep -n 'const HS15_GATES' "$COPY/script.js") / $(grep -c 'function hs15Active() { return HS15_GATES.skip; }' "$COPY/script.js")"
 # 2026-12-16 W14 성별(루카 결정 카드 "권장안 전부로 구현"): 디스크 기본값은 꺼짐. w14 변형만 켠다(표시 · 기록만, 깨끗한 사본과 같아야 함 — 결과 불변 확인).
-if [ "${W14:-0}" = 1 ]; then node -e "$PATCH" "$COPY/script.js" 'const W14_GATES = { gender: false };' 'const W14_GATES = { gender: true };' || exit 3; fi
+# 2026-12-17 W14 활성화(루카 카드 "지금 켜기"): 디스크 기본값 켬. w14 변형은 켬(= 디스크), 나머지 변형은 끔(활성화 전 측정 구성 유지, 결과 불변이라 통계 차이 없음).
+W14FROM=$(grep -o 'const W14_GATES = {[^}]*};' "$COPY/script.js"); if [ "${W14:-0}" = 1 ]; then W14TO='const W14_GATES = { gender: true };'; else W14TO='const W14_GATES = { gender: false };'; fi; [ "$W14FROM" = "$W14TO" ] || node -e "$PATCH" "$COPY/script.js" "$W14FROM" "$W14TO" || exit 3
 echo "w14: $(grep -n 'const W14_GATES' "$COPY/script.js")"
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")"; echo "b2h: $(grep -n 'const B2H_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"

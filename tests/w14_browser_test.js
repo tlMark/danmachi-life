@@ -62,14 +62,18 @@ const result = page => page.evaluate(() => ({ k: JSON.stringify([S.age, S.level,
   log: (document.getElementById('log') || {}).innerText || '', tomb: ((document.querySelector('#u4-tomb .u4-tomb-sub') || {}).innerText) || '',
   side: ((document.querySelector('#u2-panel .u2-sub') || {}).innerText) || '' }));
 (async () => {
-  const on = copyWith(true);
+  const on = copyWith(true), off = copyWith(false);   // 2026-12-17 활성화: 디스크 = 켜짐, '꺼짐' 대조는 끈 사본
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} on=${on}`);
   {   // [디스크] 관문 꺼짐: 설정 칸 없음
     const { page, errors } = await open(browser, root);
-    const d = await page.evaluate(() => ({ gate: W14_GATES.gender, sel: !!document.getElementById('w14-partner'), helps: document.querySelectorAll('#screen-start .help, .help').length }));
-    check(`WB-0 [디스크 · ${LOAD}] W14_GATES.gender = false · '연인 성별' 칸 없음 · 오류 0`, d.gate === false && !d.sel && errors.length === 0, { d, errors });
+    const d = await page.evaluate(() => ({ gate: W14_GATES.gender, sel: !!document.getElementById('w14-partner') }));
+    check(`WB-0 [디스크 · ${LOAD}] W14_GATES.gender = true(2026-12-17 활성화) · '연인 성별' 칸 있음 · 오류 0`, d.gate === true && d.sel && errors.length === 0, { d, errors });
     await page.context().close();
+    const O = await open(browser, off);
+    const o = await O.page.evaluate(() => ({ gate: W14_GATES.gender, sel: !!document.getElementById('w14-partner') }));
+    check(`WB-0b [끈 사본 · ${LOAD}] W14_GATES.gender = false · '연인 성별' 칸 없음 · 오류 0`, o.gate === false && !o.sel && O.errors.length === 0, { o, e: O.errors });
+    await O.page.context().close();
   }
   {   // [켠 사본] 설정 칸 · 저장 · 도움말
     const { page, errors } = await open(browser, on);
@@ -99,12 +103,12 @@ const result = page => page.evaluate(() => ({ k: JSON.stringify([S.age, S.level,
     const g = y.gender, ok = g === 'female' || g === 'male';
     check(`WB-5 [켠 사본 · ${LOAD}] 시드 ${seed}: 출생 문장 '${ok ? CHILD[g] : '?'}로 태어났다' · 인물 기록 첫머리 성별 · 묘비 성별 · 무작위 이름이 성별 목록`, ok && y.log.includes(`${CHILD[g]}로 태어났다`) && y.side0.startsWith(LABEL[g] + ' · ') && y.tomb.startsWith(LABEL[g] + ' · ') && NAMES[g].includes(y.name), y);
     check(`WB-6 [켠 사본 · 동성 · ${LOAD}] 시드 ${seed}: 연인 성별 = 주인공 성별 · 자녀는 딸/아들 · 아마조네스면 여성 · 생애 끝까지 · 오류 0`, ok && y.partners.every(p => p === g) && y.kids.every(([kg, nm]) => nm === CHILD[kg]) && (y.race !== 'amazon' || g === 'female') && y.dead && y.errors.length === 0, y);
-    const D = await open(browser, root); await start(D.page, seed); await playToEnd(D.page); const d = await result(D.page);
-    check(`WB-7 [디스크 vs 켠 사본 · 실제 화면 조작 · ${LOAD}] 시드 ${seed}: 결과(나이 · 레벨 · 직업 · 소속 · 사인 · 전투력 · 발리스 · 인연 · 겪은 사건) 같음 · 디스크에는 성별 표시 · 필드 없음`, d.k === y.k && d.gender === 'undef' && d.partners.every(p => p === null) && !/여성 · |남성 · /.test(d.tomb + d.side) && D.errors.length === 0, { d: d.k, y: y.k, dg: d.gender, tomb: d.tomb });
+    const D = await open(browser, off); await start(D.page, seed); await playToEnd(D.page); const d = await result(D.page);
+    check(`WB-7 [끈 사본 vs 켠 사본 · 실제 화면 조작 · ${LOAD}] 시드 ${seed}: 결과(나이 · 레벨 · 직업 · 소속 · 사인 · 전투력 · 발리스 · 인연 · 겪은 사건) 같음 · 끈 사본에는 성별 표시 · 필드 없음`, d.k === y.k && d.gender === 'undef' && d.partners.every(p => p === null) && !/여성 · |남성 · /.test(d.tomb + d.side) && D.errors.length === 0, { d: d.k, y: y.k, dg: d.gender, tomb: d.tomb });
     await D.page.context().close();
   }
   await browser.close();
-  fs.rmSync(on, { recursive: true, force: true });
+  fs.rmSync(on, { recursive: true, force: true }); fs.rmSync(off, { recursive: true, force: true });
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (w14_browser_test ${LOAD})`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); console.log('RESULT: FAIL (예외)'); process.exit(1); });

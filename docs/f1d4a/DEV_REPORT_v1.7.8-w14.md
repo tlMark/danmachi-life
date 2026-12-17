@@ -94,3 +94,9 @@
 
 ## 8. ChatGPT 1차 QA 결과(2026-12-17 00:48Z 전달)
 - 판정: **관문 꺼짐 상태 1차 통과** — 차단 0 · 수정 0 · 참고 1(§3.1 구분 문장으로 반영). W14_GATES.gender 는 false 유지. 켜기 · main 병합 · 배포는 사용자 별도 승인 전 진행하지 않는다. Codex 미요청.
+
+## 9. 활성화(2026-12-17, 루카 결정 카드 00:50Z "지금 켜기(병합은 따로)")
+- script.js 관문 줄 1줄: `W14_GATES = { gender: true }`. 기준선 3d82f63 유지(켬 · 끔 결과 동일, §3.1).
+- 의도적 시험 변경: w14_gender W14-0a 디스크 = 켜짐 · '꺼짐' 대조는 끈 사본(gate(false)) / w14_browser WB-0 디스크 = 켜짐, WB-0b 끈 사본 칸 없음, WB-7 끈 사본 대조 / u4_screens U4-9 묘비 기대값에 성별 앞머리 / pt1 PT1-1 도움말 6 → 7('연인 성별') / sc18_off_evidence LATER_OFF 에 W14 끈 패치 / long-run-extra 는 w14 변형만 켬 · 나머지 끔.
+- 로컬(작성자 실행, 같은 환경): w14_gender 36/36 · sc18_off_evidence 5/5(SC18_BASE_ROOT = 1f6c609 사본) · hs15 23 · rng_sites 140 · rng_timer 22 · b2h 35 · eventcond 64. Chromium file/inline 모두 통과: w14 15 · hs15 13 · u1 65 · u2 27 · u3 40 · u4 30 · pt1 23 · b1b 17/16 · s14 16 · sc18_act 12 · w4 12. 디스크(켜짐) tr 20261104 · 777 = 기준선 3d82f63 바이트 동일. 로그 logs/v178_w14/act/.
+- CI: 활성화 커밋 뒤 실행(§10 에 기록 예정). main 병합 · 배포는 사용자 별도 승인.

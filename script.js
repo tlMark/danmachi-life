@@ -4622,7 +4622,7 @@ function hs15Groups(ids) { return HS15_DATA.groups.filter(g => g.events.some(id 
 //   사건 조건 · 확률 · 수치, 팔나 · 능력치 · 레벨업, 사망 · 은퇴 판정, 소속 · 직업 · 가족 · 연애 상태 전이는 바꾸지 않는다(성별은 그 어디에도 조건으로 쓰지 않는다).
 //   lifeDigest 입력(test_runner.js 나이 · 레벨 · 직업 · 소속 · hp · 발리스 · 인연 · 힘 · 사인 · 사건)에 들어가지 않는다. 비율 50 : 50 은 게임 고유 규칙.
 // 연결: 출생 직후 b2hInit 를 감싸 그 뒤에 w14Init(줄 번호 · 다른 시험 치환 문자열 그대로). 연인 · 자녀는 GameCore.Relations 생성 함수를 감싼다. 관문이 꺼지면 아무것도 만들지 않는다.
-const W14_GATES = { gender: false };   // 관문 꺼짐 — 켜기는 사용자 승인 뒤(사전 승인 게이트)
+const W14_GATES = { gender: true };   // 2026-12-17 루카 결정 카드 '지금 켜기(병합은 따로)' — ChatGPT 1차 통과 뒤. 켬 · 끔 결과 동일이라 기준선 3d82f63 유지
 const W14_PREF_KEY = 'danmachi.partnerGender';
 const W14_DATA = Object.freeze({
     label: Object.freeze({ female: '여성', male: '남성' }),

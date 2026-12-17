@@ -10,7 +10,7 @@ const R = makeReporter(); const { check, test } = R;
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const LINE = (JS.match(/const W14_GATES = \{[^}]*\};/g) || [])[0];
-const OFF = 'const W14_GATES = { gender: false };', ON = 'const W14_GATES = { gender: true };';
+const OFF = 'const W14_GATES = { gender: false };', ON = 'const W14_GATES = { gender: true };';   // 2026-12-17 활성화: 디스크 = 켜짐. 아래 '디스크' 대조는 끈 사본(gate(false))으로
 const gate = on => (LINE && LINE !== (on ? ON : OFF)) ? [['script.js', LINE, on ? ON : OFF]] : [];
 const BLK = (() => { const a = JS.indexOf('// ── W14 성별'); return a < 0 ? '' : JS.slice(a); })();
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
@@ -22,7 +22,7 @@ function play(T) { T.G('startLife()'); for (let i = 0; i < STEPS && !T.G('S.caus
 const partnerAt = (T, pref) => { T.G('startLife()'); T.G(`w14LifePref = { gen: lifeGen, pref: ${JSON.stringify(pref)} }; S.age = 25; S.chronologicalAge = 25`); return JSON.parse(T.G("JSON.stringify((r => r ? { g: r.gender, own: S.gender } : null)(GameCore.Relations.createRomanticPartner(S, 'event', relationCtx())))")); };
 
 test('W14-0 [정적] 관문 · 블록 · 연결', () => {
-  check('W14-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === OFF && (JS.match(/const W14_GATES = /g) || []).length === 1, LINE);
+  check('W14-0a 디스크 관문 줄 = 켜짐(1회, 루카 카드 2026-12-17 "지금 켜기")', LINE === ON && (JS.match(/const W14_GATES = /g) || []).length === 1, LINE);
   check('W14-0b 블록이 파일 끝(마지막 블록) · Math.random 낱말 없음', BLK.length > 3000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
   check('W14-0c 블록 밖 기존 코드에 W14 낱말 없음(중간 줄 수정 0)', !JS.slice(0, JS.indexOf('// ── W14 성별')).includes('w14') && !JS.slice(0, JS.indexOf('// ── W14 성별')).includes('W14_'));
   const asg = [...CODE.matchAll(/\bS\.([A-Za-z_$][\w$.]*)\s*(=(?!=)|\+=|-=|\+\+|--)/g)].map(m => m[1]);
@@ -81,7 +81,7 @@ test('W14-2 [합성] 연인 · 자녀 · 설정 · 이름 · 표시', () => {
   const line = JSON.parse(T.G("JSON.stringify(bondListLines({ relations: [{ subType: 'romance_candidate', name: '연인', race: 'human', age: 25, gender: 'male' }, { subType: 'romance_candidate', name: '연인', race: 'human', age: 25 }] }))"));
   check('W14-2j 관계 목록: 성별 기록 있는 연인 = "연인 · 남성", 옛 기록(성별 없음)은 그대로', line[0].startsWith('연인 · 남성(') && line[1].startsWith('연인('), line);
   check('W14-2l 옛 기록 호환: 성별 없는 상태 · 관계는 표시 생략(w14Tag = 빈 문자열), 이상한 성별 값도 빈 문자열', T.G("w14Tag({}) === '' && w14Tag(null) === '' && w14Tag({ gender: 'x' }) === '' && w14Tag({ gender: null }) === ''"));
-  { const A = makeCtx({ seed: 5 }), B = makeCtx({ seed: 5, patch: gate(true) }); play(A); play(B);
+  { const A = makeCtx({ seed: 5, patch: gate(false) }), B = makeCtx({ seed: 5, patch: gate(true) }); play(A); play(B);
     const ra = A.G('JSON.stringify(lifeRecord(S))'), rb = B.G('JSON.stringify(lifeRecord(S))');
     check('W14-2m 저장 형식 불변: 지난 생애 기록(lifeRecord, localStorage 저장 대상)이 꺼짐 = 켬(성별 필드를 저장 기록에 넣지 않음 → 구버전 저장 데이터와 같은 형식)', ra === rb && !/gender/.test(rb), [ra.slice(0, 120), rb.slice(0, 120)]); }
   const Toff = makeCtx({ patch: gate(false) }); Toff.G('startLife(); S.age = 25; S.chronologicalAge = 25');
@@ -91,7 +91,7 @@ test('W14-2 [합성] 연인 · 자녀 · 설정 · 이름 · 표시', () => {
 test(`W14-3 [실제 경로] ${SEEDS}시드 — 디스크(꺼짐) = 켠 사본(결과 · 사건 · 난수), 켠 사본의 성별 기록`, () => {
   let same = 0, rng = 0, female = 0, male = 0, none = 0, amazonBad = 0, partners = 0, partnersG = 0, kids = 0, kidsOk = 0, offLeak = 0; const bad = [];
   for (let seed = 1; seed <= SEEDS; seed++) {
-    const D = makeCtx({ seed }), N = makeCtx({ seed, patch: gate(true) });
+    const D = makeCtx({ seed, patch: gate(false) }), N = makeCtx({ seed, patch: gate(true) });
     play(D); play(N);
     if (KEY(D) === KEY(N)) same++; else bad.push('key@' + seed);
     if (D.calls() === N.calls()) rng++; else bad.push('rng@' + seed);
@@ -103,11 +103,11 @@ test(`W14-3 [실제 경로] ${SEEDS}시드 — 디스크(꺼짐) = 켠 사본(�
     if (D.G("'gender' in S || S.relations.some(r => 'gender' in r)")) offLeak++;
   }
   console.log(`INFO W14-3 시드 ${SEEDS} · 결과 같음 ${same} · 난수 같음 ${rng} · 여 ${female} · 남 ${male} · 없음 ${none} · 연인 ${partners}(성별 ${partnersG}) · 자녀 ${kids}(딸/아들 ${kidsOk})`);
-  check('W14-3a 켠 사본 = 디스크(꺼짐): 생애 결과 · 사건 기록 · 표지 같음(모든 시드)', same === SEEDS, bad.filter(x => /^key/.test(x)));
-  check('W14-3b 켠 사본 = 디스크: 난수 호출 수 같음(모든 시드)', rng === SEEDS, bad.filter(x => /^rng/.test(x)));
+  check('W14-3a 켠 사본(= 디스크) = 끈 사본: 생애 결과 · 사건 기록 · 표지 같음(모든 시드)', same === SEEDS, bad.filter(x => /^key/.test(x)));
+  check('W14-3b 켠 사본 = 끈 사본: 난수 호출 수 같음(모든 시드)', rng === SEEDS, bad.filter(x => /^rng/.test(x)));
   check('W14-3c 아마조네스 주인공은 모두 여성 · 두 성별 모두 나옴', amazonBad === 0 && female > 0 && male > 0, { female, male, none, amazonBad });
   check('W14-3d 실제 생애의 연인 모두 성별 기록 · 자녀는 딸/아들(시험이 비어 있지 않음: 연인 ≥ 10)', partners >= 10 && partnersG === partners && kidsOk === kids, { partners, partnersG, kids, kidsOk });
-  check('W14-3e 디스크(꺼짐) 생애에는 gender 필드가 없음', offLeak === 0, offLeak);
+  check('W14-3e 끈 사본 생애에는 gender 필드가 없음', offLeak === 0, offLeak);
 });
 
 test('W14-4 [변이] 시험이 결함을 잡는가(변이 사본 — 정상 코드 판정 아님)', () => {
@@ -116,7 +116,7 @@ test('W14-4 [변이] 시험이 결함을 잡는가(변이 사본 — 정상 코�
   const am = Number(m1.G("(() => { const keep = S.lineageSeed, race = S.race, am = gachaData.races.find(r => r.id === 'amazon'); let f = 0; for (let i = 1; i <= 400; i++) { S.lineageSeed = (i * 2654435761) >>> 0; S.race = am; if (w14GenderFor(S) === 'female') f++; } S.lineageSeed = keep; S.race = race; return f; })()"));
   check('W14-4a 변이 M1(아마조네스 여성 고정 지움) → W14-1e 조건이 깨짐', am < 400, am);
   const m2 = makeCtx({ seed: 3, patch: gate(true).concat([['script.js', "function w14Pick(tag) { return w14Hash(tag) % 2 === 0 ? 'female' : 'male'; }", "function w14Pick(tag) { return Math.random() < 0.5 ? 'female' : 'male'; }"]]) });
-  const d2 = makeCtx({ seed: 3 }); play(m2); play(d2);
+  const d2 = makeCtx({ seed: 3, patch: gate(false) }); play(m2); play(d2);
   check('W14-4b 변이 M2(성별에 게임 난수 사용) → W14-3b 조건(난수 호출 수)이 깨짐', m2.calls() !== d2.calls(), [m2.calls(), d2.calls()]);
   const m3 = makeCtx({ patch: gate(true).concat([['script.js', "if (own && pref === 'same') return own;", '']]) });
   const r3 = []; for (let k = 0; k < 20; k++) { const a = partnerAt(m3, 'same'); if (a && a.own) r3.push(a.g === a.own); }
