@@ -1,7 +1,7 @@
 # 개발 보고서 v1.7.8-w15 — W15 던전 사망 양상 · 생명표 1단계(관문 꺼짐)
 
 - 작성: Claude (Opus 5.5), 2026-12-17 · 브랜치 `claude/project-thread-o4ojy3` · 기준 main `c895218`(기준선 `logs/baseline_main_3d82f63`)
-- 커밋: 81a2651(요청서 · 12k 측정) → 08973eb(1단계 구현 · 시험) → d116154(CI 표지)
+- 커밋: 81a2651(요청서 · 12k 측정) → 08973eb(1단계 구현 · 시험) → d116154(CI 표지) → e0eaa0f(2단계 요청서 r1) → e4b2bf2(2단계 구현, 관문 꺼짐) → 2fffd91(CI Windows 실패 3건 수정)
 - 결정: 루카 결정 카드 2026-12-17 11:27Z LT-1 "1단계 먼저(결과 불변)". LT-2 ~ LT-4 는 권장안(말 없으면 권장안 진행 — 요청서 §5).
 - 루카 진술(2026-12-17 11:30Z): 원작 서술 근거(U-10)는 "모르기도 하고 없을 것" → **게임 고유 규칙**으로 둔다. 방향 "사건이 터지면 갈려 나가는 게 젊은 모험자" → 2단계 요청서 방향.
 - 상태: 작성자 실행. ChatGPT 1차 미요청(이 보고서와 함께 요청) · Codex 미요청(100% 때 루카 결정).
@@ -33,8 +33,7 @@
 | `w15_browser_test` file:// | PASS 10/10, exit 0 | logs/v178_w15/local/w15_browser_file.log |
 | `w15_browser_test` inline | PASS 10/10, exit 0 | logs/v178_w15/local/w15_browser_inline.log |
 | 3,000생애 × 4시드 켬 · 끔 | tr 로그 4쌍 바이트 동일, lifeDigest 4개 모두 기준선 3d82f63 physical 값과 같음, allInvariantsPassed true | logs/v178_w15/local/onoff_12k.txt |
-| CI linux-verify(p1_verify 전체 · 깨끗한 48k · 측정 변형 w15 포함) | **진행 중**(run 50042923276) | 결과 나오면 §6 에 기입 |
-| CI windows-verify | **진행 중**(run 50042919411) | 〃 |
+| CI linux-verify · windows-verify | §6 | §6 |
 
 - 합성 주입(W15-3 분류 · 서술, W15-4 자료)과 실제 생애(W15-2 · W15-5 · Chromium)는 시험 이름의 [합성] / [실제 경로] 표기로 나눴다.
 - 비모험자 불변식: 60시드 실제 경로에서 던전 분류는 던전 사건 · 팔나 보유자뿐(W15-2c), 12k 켠 사본에서 던전 분류 314건은 모두 '모험자로 산 사람' 무리.
@@ -58,6 +57,34 @@
 9. 의도적 시험 변경 1건(w14_gender_test 범위) 기록 — 예.
 10. 남은 것: CI 결과 기입, ChatGPT 1차, 활성화 승인(결과 불변이라 기준선 유지 예정), 구현률 r9 판정, 2단계 요청서.
 
-## 6. CI 결과
+## 6. CI 결과(GitHub, 작성자가 띄운 실행 — 독립 검수 아님)
 
-(기입 예정)
+| 커밋 | 작업 | 결과 |
+|---|---|---|
+| d116154 | linux 50042923276 · windows 50042919411 | 취소(e4b2bf2 가 1단계를 포함해 다시 돌림) |
+| e4b2bf2 | windows 50049170564 | **실패**: 두 판(autocrlf true · false) 모두 같은 3건 — ① eventcond LK-S8a(2단계가 EVENTS 에 사건을 넣는 코드가 승인 함수 밖) ② s14 S14-3(출처 표에 w15_irregular 없음) ③ w15_browser W15B-1(시험의 켠 사본 저장 줄이 주석에 덮임). → 2fffd91 에서 고침(의도적 시험 변경 2건: LK-S8a9 · W15-0c, 아래 §7) |
+| e4b2bf2 | linux 50049174432 | run48k success(깨끗한 48k 해시 = 기준선 3d82f63) · measure w15 success(**48k 1단계 켬 = 깨끗한 사본, 16/16 구성 lifeDigest · 생애별 3000/3000 동일**) · measure w15h success(2단계 켠 사본, §8) · p1verify 는 고친 판을 돌리려고 취소 |
+| 2fffd91 | windows 50082001056 | **success** — verify(true) · verify(false) 모두 실패 단계 0(w15_test · w15_browser file/inline · eventcond · s14 browser 포함) |
+| 2fffd91 | linux 50082005884 | run48k success · measure w15 success · measure w15h success · p1verify 명령 자체는 역사적 비교 34건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 213), 후처리 비교 통과로 CI p1verify 작업 success(job 154405012264, 14:57~19:00Z) |
+
+## 7. 의도적 시험 변경(2단계 · CI 수정)
+
+- `tests/eventcond_test.js` LK-S8a9: `applyW15Hazard`(적재 시 1회, w15HazardApplied 가드, 관문 꺼지면 돌아감) 본문만 EVENTS 수정 검사에서 뺀다. B2 · B2F · B2H · W3B4 · SC 와 같은 방식.
+- `tests/w15_test.js` W15-0c: W15 블록 밖 w15 낱말 금지에서 #14 출처 표 `w15_irregular` 등급 한 줄만 예외(S14-3 은 소스의 사건 id 전부를 요구).
+- `script.js` TEXT_SOURCE_GRADES.events 에 `w15_irregular: ['original', …]` 한 줄(표시 전용, 관문 꺼짐이면 사건이 없어 보이지 않음).
+
+## 8. 2단계(관문 W15_GATES.hazard 꺼짐) — 측정 사본 결과(결과가 바뀌는 변경, 활성화 전)
+
+- 설계: `D-W15B_YOUNG_ADVENTURER_RISK_r2.md`. 루카 결정 카드 "이레귤러 + 신참 보정"(2026-12-17, 말로 답함).
+- 12k(로컬, physical 4시드) 2회: 1회차 값은 신참 비율 23.7% · 모험자 천수 아닌 사망 31.75%로 목표 경계 → 2회차(제출 값)로 조정. `logs/v178_w15/hazard/`.
+
+| 지표(12k, 1단계 켠 사본 대비) | 전 | 후 |
+|---|---|---|
+| 던전 사망 중 팔나 뒤 0 ~ 4년 | 7.3% | 26.0% |
+| 모험자로 산 사람의 천수 아닌 사망 | 22.43% | 30.10% |
+| 던전 사망 / 이레귤러 3사건 사망 | 314 / 158 | 477 / 297 |
+| 비모험자 던전 사망 | 0 | 0 |
+| Lv.2 이상 도달 생애 | 1,728 | 1,704(−1.4%) |
+
+- 48k(CI measure w15h, e4b2bf2 · 2fffd91 같은 코드): 16구성 모두 완주 · 런타임 예외 0 · 불변식 16/16. 종료 사유 hp 2,748 → 3,348(+600) · 천수 44,143 → 43,550(−593) · 사건 1,109 → 1,102. 생애 말 직업 모험자 +552 · 은퇴자 −596. 팔나 이력 생애 25,610 → 25,582. physical 4시드 lifeDigest 는 로컬 2회차와 같음(재현). `logs/v178_w15/ci/compare48k_w15h_e4b2bf2.txt`.
+- 끈 판(디스크): 4시드 lifeDigest = 기준선, 48k w15 변형 16/16 동일.
