@@ -99,4 +99,14 @@
 - script.js 관문 줄 1줄: `W14_GATES = { gender: true }`. 기준선 3d82f63 유지(켬 · 끔 결과 동일, §3.1).
 - 의도적 시험 변경: w14_gender W14-0a 디스크 = 켜짐 · '꺼짐' 대조는 끈 사본(gate(false)) / w14_browser WB-0 디스크 = 켜짐, WB-0b 끈 사본 칸 없음, WB-7 끈 사본 대조 / u4_screens U4-9 묘비 기대값에 성별 앞머리 / pt1 PT1-1 도움말 6 → 7('연인 성별') / sc18_off_evidence LATER_OFF 에 W14 끈 패치 / long-run-extra 는 w14 변형만 켬 · 나머지 끔.
 - 로컬(작성자 실행, 같은 환경): w14_gender 36/36 · sc18_off_evidence 5/5(SC18_BASE_ROOT = 1f6c609 사본) · hs15 23 · rng_sites 140 · rng_timer 22 · b2h 35 · eventcond 64. Chromium file/inline 모두 통과: w14 15 · hs15 13 · u1 65 · u2 27 · u3 40 · u4 30 · pt1 23 · b1b 17/16 · s14 16 · sc18_act 12 · w4 12. 디스크(켜짐) tr 20261104 · 777 = 기준선 3d82f63 바이트 동일. 로그 logs/v178_w14/act/.
-- CI: 활성화 커밋 뒤 실행(§10 에 기록 예정). main 병합 · 배포는 사용자 별도 승인.
+- CI: §10. main 병합 · 배포는 사용자 별도 승인.
+
+## 10. 활성화 판 CI(97d2abe)
+- Linux linux-verify 49949437115: **최종 conclusion success**(p1verify job success 2026-12-17T04:24:04Z).
+  1. p1_verify 명령 자체 종료 코드: **exit=1**.
+  2. **FAILED_STEPS 34 / 등록 항목 210, 기록 실패 0건**.
+  3. 기준선 실패 목록과의 차이: **없음**(CI 판정 "기준선 실패 목록과 같음(역사적 비교만 실패)"). **역사적 실패 34** = 05 · 05a~05p 바이트 비교 17 + 06 · 06a~06p digest10 엄격 대조 17(옛 기준선 대상, W14 전부터 있던 목록). **신규 실패 0**.
+  4. 현재 기준선 비교 **05q_fi0_byte_compare · 06q_digest10_strict_fi0: 통과**(실패 목록에 없음) → 켜진 디스크가 기준선 3d82f63 과 같음.
+  5. run48k success(기준선 32/32), measure w14 포함 측정 작업 success.
+- Windows windows-verify 49949435007: success(verify true/false 두 판).
+- 로그: /mnt/project-files/w14/act/logs/ci_linux_49949437115_p1verify.log.
