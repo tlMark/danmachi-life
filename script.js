@@ -4612,3 +4612,115 @@ function hs15Groups(ids) { return HS15_DATA.groups.filter(g => g.events.some(id 
         };
     }
 }
+
+// ── W14 성별(세계관 W14 ○ → ● 후보, 설계 docs/f1d4a/D-W14_GENDER_REQUEST_r1.md 권장안 전부 — 2026-12-16 루카 결정 카드) ──
+// 무엇: 출생 때 주인공 성별(S.gender: 'female' | 'male', 제노스는 null)을 정하고, 연인 · 자녀 성별을 기록해 화면 · 기록에만 보여 준다(1단계 = 표시 · 기록).
+//   정하는 법: 출생 직후 파생 시드(S.lineageSeed — 출신 · 종족 · 재능 · 가족 구성의 해시)로 50 : 50. 게임 난수열(페이지 난수 함수)을 부르지 않는다 → 생애 결과 · 난수열 불변이 목표.
+//   아마조네스는 항상 여성 = 게임 기존 규칙(종족 설명 · 부모 규칙과 같음. 원작 근거 권 · 쪽이 확보되기 전까지 이 등급으로 표시). 제노스는 성별을 두지 않는다(게임 고유 규칙).
+//   연인 성별: 시작 화면 '연인 성별'(상관없음 = 파생 시드 50 : 50 · 이성 · 동성, S 밖 설정, 환생하기 때 그 생애에 적용). 자녀 성별: 파생 시드 50 : 50.
+//   무작위 이름(이름 칸을 비운 경우)은 성별 목록에서 다시 고른다(이름 표 게임 고유, 원작 인물 이름 없음). 직접 쓴 이름은 그대로.
+//   사건 조건 · 확률 · 수치, 팔나 · 능력치 · 레벨업, 사망 · 은퇴 판정, 소속 · 직업 · 가족 · 연애 상태 전이는 바꾸지 않는다(성별은 그 어디에도 조건으로 쓰지 않는다).
+//   lifeDigest 입력(test_runner.js 나이 · 레벨 · 직업 · 소속 · hp · 발리스 · 인연 · 힘 · 사인 · 사건)에 들어가지 않는다. 비율 50 : 50 은 게임 고유 규칙.
+// 연결: 출생 직후 b2hInit 를 감싸 그 뒤에 w14Init(줄 번호 · 다른 시험 치환 문자열 그대로). 연인 · 자녀는 GameCore.Relations 생성 함수를 감싼다. 관문이 꺼지면 아무것도 만들지 않는다.
+const W14_GATES = { gender: true };   // 2026-12-17 루카 결정 카드 '지금 켜기(병합은 따로)' — ChatGPT 1차 통과 뒤. 켬 · 끔 결과 동일이라 기준선 3d82f63 유지
+const W14_PREF_KEY = 'danmachi.partnerGender';
+const W14_DATA = Object.freeze({
+    label: Object.freeze({ female: '여성', male: '남성' }),
+    child: Object.freeze({ female: '딸', male: '아들' }),
+    prefs: Object.freeze([['any', '상관없음'], ['opposite', '이성'], ['same', '동성']]),
+    names: Object.freeze({   // PT_NAMES 30개를 성별로 나눈 것(게임 고유)
+        female: Object.freeze(['리나', '에르나', '세라', '미라', '아냐', '엘리', '니나', '유나', '클로에', '릴라', '에마', '시엘', '로제', '마야', '실비아']),
+        male: Object.freeze(['알렌', '카일', '노아', '루크', '테오', '레온', '단테', '오린', '하이스', '바르트', '로이', '펠릭스', '도란', '케이', '에반']),
+    }),
+});
+let w14PrefMemory = null, w14LifePref = { gen: -1, pref: 'any' };
+function w14CleanPref(v) { return W14_DATA.prefs.some(p => p[0] === v) ? v : 'any'; }
+function w14StoredPref() { if (w14PrefMemory !== null) return w14PrefMemory; try { return typeof localStorage !== 'undefined' ? w14CleanPref(localStorage.getItem(W14_PREF_KEY)) : 'any'; } catch (_) { return 'any'; } }
+function w14SetPref(v) { w14PrefMemory = w14CleanPref(v); try { if (typeof localStorage !== 'undefined') { if (w14PrefMemory !== 'any') localStorage.setItem(W14_PREF_KEY, w14PrefMemory); else localStorage.removeItem(W14_PREF_KEY); } } catch (_) {} return w14PrefMemory; }
+function w14Prepare() { w14LifePref = { gen: lifeGen + 1, pref: W14_GATES.gender ? w14StoredPref() : 'any' }; return w14LifePref.pref; }   // 환생하기 처리기에서만(startLife 가 lifeGen 을 1 올리기 전)
+function w14PrefNow() { return w14LifePref.gen === lifeGen ? w14LifePref.pref : 'any'; }   // 시뮬레이터 · 시험 하네스(startLife 직접)는 언제나 '상관없음'
+function w14Hash(tag) {   // FNV 의 낮은 비트는 입력 글자의 낮은 비트와 선형이라 섞기(murmur3 fmix32)를 한 번 더 한다
+    let h = GameCore.Lineage.fnv((Number(S && S.lineageSeed) >>> 0), 'w14:' + tag) >>> 0;
+    h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16;
+    return h >>> 0;
+}
+function w14Pick(tag) { return w14Hash(tag) % 2 === 0 ? 'female' : 'male'; }
+function w14GenderFor(s) {   // 출생 때 한 번. 난수 0
+    const race = s && s.race && s.race.id;
+    if (race === 'xenos') return null;
+    if (race === 'amazon') return 'female';
+    return w14Pick('self');
+}
+function w14Label(g) { return W14_DATA.label[g] || ''; }
+function w14Init() {   // 출생 직후(lineageSeed 확정 뒤). 관문 꺼짐 = 아무것도 안 함
+    if (!W14_GATES.gender) return false;
+    try {
+        if (!S || S.gender !== undefined) return false;
+        S.gender = w14GenderFor(S);
+        if (!S.gender) return true;
+        say(`<b>${W14_DATA.child[S.gender]}</b>${josa(W14_DATA.child[S.gender], '으로로')} 태어났다.`, 'result', 0);
+        if (typeof ptNameRandom !== 'undefined' && ptNameRandom) {
+            const list = W14_DATA.names[S.gender];
+            playerName = list[w14Hash('name:' + S.gender) % list.length];
+        }
+        return true;
+    } catch (_) { return false; }
+}
+function w14PartnerGender(rel) {
+    const own = S && S.gender, pref = w14PrefNow();
+    if (own && pref === 'same') return own;
+    if (own && pref === 'opposite') return own === 'female' ? 'male' : 'female';
+    return w14Pick('partner:' + (rel && rel.id));
+}
+function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
+{   // 관문이 꺼지면 설정 칸 · 감싸기 모두 만들지 않는다 → 화면 · 호출 그대로.
+    if (W14_GATES.gender) {
+        try {
+            const anchor = typeof document !== 'undefined' ? ($('heavy-skip') || $('heavy-soft')) : null, row = anchor && anchor.closest ? anchor.closest('.opt-row') : null;
+            if (row && row.parentNode && typeof document.createElement === 'function') {
+                const tip = '연인이 생길 때 상대의 성별입니다. 상관없음이면 반반으로 정해집니다. 주인공의 성별은 태어날 때 정해지며 고를 수 없습니다(아마조네스는 언제나 여성). 성별은 표시와 기록에만 쓰이고 삶의 결과는 바뀌지 않습니다.';
+                const r = document.createElement('div'); r.className = 'opt-row w14-row';
+                const lab = document.createElement('label'); lab.className = 'auto'; lab.appendChild(document.createTextNode('연인 성별 '));
+                const sel = document.createElement('select'); sel.id = 'w14-partner';
+                for (const [v, t] of W14_DATA.prefs) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
+                sel.value = w14StoredPref();
+                lab.appendChild(sel);
+                const h = document.createElement('span'); h.className = 'help'; h.tabIndex = 0; h.setAttribute('role', 'note'); h.setAttribute('aria-label', tip); h.setAttribute('data-tip', tip); h.textContent = '?';
+                r.appendChild(lab); r.appendChild(h);
+                row.parentNode.insertBefore(r, row.nextSibling);
+                sel.addEventListener('change', () => { sel.value = w14SetPref(sel.value); });
+            }
+        } catch (_) {}
+        const pb0 = b1bPrepareBirth, hi0 = b2hInit, rp0 = GameCore.Relations.createRomanticPartner, ch0 = GameCore.Relations.createChild;
+        const bl0 = bondListLines, u2p0 = u2RenderPanel, u4r0 = u4RenderResult;
+        b1bPrepareBirth = function () { const r = pb0.apply(this, arguments); w14Prepare(); return r; };   // 환생하기 처리기 안 — 처리기를 새로 달지 않는다
+        b2hInit = function () { const r = hi0.apply(this, arguments); w14Init(); return r; };   // startLife 의 가족 · 재능 초기화 줄(lineageSeed 확정 뒤)
+        GameCore.Relations.createRomanticPartner = function (s) {
+            const rel = rp0.apply(this, arguments);
+            try { if (rel && s === S) rel.gender = w14PartnerGender(rel); } catch (_) {}
+            return rel;
+        };
+        GameCore.Relations.createChild = function (s) {
+            const rel = ch0.apply(this, arguments);
+            try { if (rel && s === S) { rel.gender = w14Pick('child:' + rel.id); rel.name = W14_DATA.child[rel.gender]; } } catch (_) {}
+            return rel;
+        };
+        bondListLines = function (s) {   // 연인 줄에 성별 표시(자녀는 이름이 딸 · 아들). 성별 기록이 없는 관계 · 옛 기록은 그대로
+            try {
+                const rel = Array.isArray(s && s.relations) ? s.relations : null;
+                if (rel && rel.some(r => r && r.gender && r.subType === 'romance_candidate')) s = Object.assign({}, s, { relations: rel.map(r => r && r.gender && r.subType === 'romance_candidate' ? Object.assign({}, r, { name: `${r.name || '연인'} · ${w14Label(r.gender)}` }) : r) });
+            } catch (_) {}
+            return bl0.call(this, s);
+        };
+        u2RenderPanel = function () {
+            const r = u2p0.apply(this, arguments);
+            try { const t = w14Tag(S), sub = t && typeof document !== 'undefined' ? document.querySelector('#u2-panel .u2-sub') : null; if (sub && !sub.dataset.w14) { sub.textContent = `${t} · ${sub.textContent}`; sub.dataset.w14 = '1'; } } catch (_) {}
+            return r;
+        };
+        u4RenderResult = function (s) {
+            const r = u4r0.apply(this, arguments);
+            try { const t = w14Tag(s), sub = t && typeof document !== 'undefined' ? document.querySelector('#u4-tomb .u4-tomb-sub') : null; if (sub && !sub.dataset.w14) { sub.textContent = `${t} · ${sub.textContent}`; sub.dataset.w14 = '1'; } } catch (_) {}
+            return r;
+        };
+    }
+}

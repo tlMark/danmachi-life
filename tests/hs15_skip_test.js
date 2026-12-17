@@ -15,7 +15,7 @@ const ACT = 'function hs15Active() { return HS15_GATES.skip && hs15Gen === lifeG
 const POOL_NEW = 'yearCondSnaps.set(e, cs.snap); if (hs15Skip(e, cs.snap)) return false;', POOL_OLD = 'yearCondSnaps.set(e, cs.snap);';
 const gate = on => (LINE && LINE !== (on ? ON : OFF)) ? [['script.js', LINE, on ? ON : OFF]] : [];
 const chosen = on => gate(on).concat([['script.js', ACT, FORCE]]);          // [고름 주입]
-const BLK = (() => { const a = JS.indexOf('// ── #15 무거운 장면 빼기'); return a < 0 ? '' : JS.slice(a); })();
+const BLK = (() => { const a = JS.indexOf('// ── #15 무거운 장면 빼기'), b = JS.indexOf('// ── W14 성별'); return a < 0 ? '' : JS.slice(a, b > a ? b : undefined); })();   // 2026-12-16 의도적 변경: 뒤에 W14 블록이 붙어 #15 블록 끝 = W14 표지 앞
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 const STEPS = Number(process.env.HS15_STEPS || 1500), SEEDS = Number(process.env.HS15_SEEDS || 120);
 const IDS = ['conscript', 'ares_mobilization', 'ritual', 'elf_touch', 'neglect', 'curse_awaken'];
@@ -25,7 +25,7 @@ const hits = T => JSON.parse(T.G(`JSON.stringify(${JSON.stringify(IDS)}.filter(i
 
 test('HS-0 [정적] 관문 · 블록 · 연결', () => {
   check('HS-0a 디스크 관문 줄 = 켜짐(1회, 루카 카드 2026-12-16 "권장대로 켜기")', LINE === ON && (JS.match(/const HS15_GATES = /g) || []).length === 1, LINE);
-  check('HS-0b 블록이 파일 끝(마지막 블록) · Math.random 낱말 없음', BLK.length > 2000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
+  check('HS-0b 블록이 파일 끝(마지막 블록 — 2026-12-16 W14 블록 표지 앞까지) · Math.random 낱말 없음', BLK.length > 2000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
   check('HS-0c 추첨 후보 filter 한 곳만 바뀜(nextYear, 조건 스냅숏 직후 같은 줄 · 기존 return 줄은 바이트 그대로)', JS.split(POOL_NEW).length === 2 && JS.split('hs15Skip(').length - 1 === 2 && JS.includes('return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩'), JS.split('hs15Skip(').length - 1);
   check('HS-0d 블록의 S 대입 없음(S. 대입 · delete S. · S = 없음)', ![...CODE.matchAll(/\bS\.([A-Za-z_$][\w$.]*)\s*(=(?!=)|\+=|-=|\+\+|--)/g)].length && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE));
   check('HS-0e 꺼지면 확인란 · 감싸기를 만들지 않음(if (HS15_GATES.skip) 안에서만 대입)', /if \(HS15_GATES\.skip\) \{[\s\S]*const n0 = renderHeavyNotice, sd0 = renderB1bSeed, pb0 = b1bPrepareBirth;/.test(BLK));

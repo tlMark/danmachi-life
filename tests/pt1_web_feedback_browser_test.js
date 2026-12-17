@@ -41,7 +41,7 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
   // ① 도움말 툴팁 · 이름 자리표시
   let page = await open(browser, errors);
   const tips = await page.evaluate(() => [...document.querySelectorAll('.help')].map(h => [h.closest('.help-row, .opt-row, .timebar-row') ? 'ok' : 'loose', (h.getAttribute('data-tip') || '').length, h.tabIndex]));
-  check('PT1-1 도움말 6개(시드 · 성찰 · 무거운 장면 요약 · 무거운 장면 빼기 · 시간 흐름 · 자동 결정) 모두 글 · 키보드 초점', tips.length === 6 &&   // 2026-12-16 #15 활성화로 '무거운 장면 빼기' 도움말 1개 추가(의도적 시험 변경)
+  check('PT1-1 도움말 7개(시드 · 성찰 · 무거운 장면 요약 · 무거운 장면 빼기 · 연인 성별 · 시간 흐름 · 자동 결정) 모두 글 · 키보드 초점', tips.length === 7 &&   // 2026-12-17 W14 활성화로 '연인 성별' 도움말 1개 추가(의도적 시험 변경)   // 2026-12-16 #15 활성화로 '무거운 장면 빼기' 도움말 1개 추가(의도적 시험 변경)
     tips.every(t => t[0] === 'ok' && t[1] > 20 && t[2] === 0), tips);
   await page.focus('.help-row .help');
   const tipShown = await page.evaluate(() => getComputedStyle(document.querySelector('.help-row .help'), '::after').display);
