@@ -15,7 +15,7 @@ function copyWith(on) {
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   const m = s.match(/const W15_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('W15 관문 줄 일치 1회 아님');
-  s = s.replace(m[0], `const W15_GATES = { record: ${on}, narrative: ${on}, table: ${on} };`); fs.writeFileSync(p, s);
+  s = s.replace(m[0], `const W15_GATES = { record: ${on}, narrative: ${on}, table: ${on}, hazard: false };`);   // 1단계 시험: hazard(2단계)는 끈 채로 fs.writeFileSync(p, s);
   return dir;
 }
 function inlineHtml(dir) {
@@ -70,7 +70,7 @@ const result = page => page.evaluate(() => {
     const g = await page.evaluate(() => JSON.stringify(W15_GATES));
     await start(page, 1); await playToEnd(page); await page.waitForTimeout(300);
     const r = await result(page);
-    check(`W15B-0 [디스크 · ${LOAD}] W15_GATES 모두 꺼짐 · 생애 끝 · 사망 칸 없음 · '사망' 탭 없음 · 오류 0`, g === '{"record":false,"narrative":false,"table":false}' && r.dead && !r.box && !r.tab.some(t => /사망/.test(t)) && errors.length === 0, { g, r: { box: r.box, tab: r.tab }, errors });
+    check(`W15B-0 [디스크 · ${LOAD}] W15_GATES 모두 꺼짐 · 생애 끝 · 사망 칸 없음 · '사망' 탭 없음 · 오류 0`, g === '{"record":false,"narrative":false,"table":false,"hazard":false}' && r.dead && !r.box && !r.tab.some(t => /사망/.test(t)) && errors.length === 0, { g, r: { box: r.box, tab: r.tab }, errors });
     await page.context().close();
   }
   const found = { event: null, natural: null };

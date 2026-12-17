@@ -9,9 +9,9 @@ const R = makeReporter(); const { check, test } = R;
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const LINE = (JS.match(/const W15_GATES = \{[^}]*\};/g) || [])[0];
-const OFF = 'const W15_GATES = { record: false, narrative: false, table: false };';
-const onLine = (r, n, t) => `const W15_GATES = { record: ${r}, narrative: ${n}, table: ${t} };`;
-const gate = (r = true, n = true, t = true) => (LINE && LINE !== onLine(r, n, t)) ? [['script.js', LINE, onLine(r, n, t)]] : [];
+const OFF = 'const W15_GATES = { record: false, narrative: false, table: false, hazard: false };';
+const onLine = (r, n, t, h = false) => `const W15_GATES = { record: ${r}, narrative: ${n}, table: ${t}, hazard: ${h} };`;
+const gate = (r = true, n = true, t = true, h = false) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const MARK = '// ── W15 던전 사망 양상 · 생명표 1단계';
 const BLK = (() => { const a = JS.indexOf(MARK); return a < 0 ? '' : JS.slice(a); })();
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
@@ -109,6 +109,32 @@ test('W15-5 [실제 경로] 결과 화면 칸(켬)', () => {
   check('W15-5d 다음 생애 끝에도 칸 1개 · 기록 새로 계산', T.G("U4_TABS.filter(t => t[0] === 'death').length") === 1 && !!T.G('w15LastRecord()'));
   const Tr = makeCtx({ patch: gate(true, false, false) }); play(Tr);
   check('W15-5e 기록만 켬: 서술 · 생명표 없음 · 칸 이름 "사망 기록"', !Tr.el('w15-death').kids.some(k => k.className === 'w15-narr' || k.className === 'w15-table') && Tr.G("U4_TABS.find(t => t[0] === 'death')[1]") === '사망 기록');
+});
+
+test('W15-6 [합성] 2단계 hazard(이레귤러 · 신참 보정) — 디스크 꺼짐, 켠 동작은 격리 사본', () => {
+  const Toff = makeCtx();
+  check('W15-6a 꺼짐: w15_irregular 사건 없음 · getChoiceProbability · apply 원래 함수', Toff.G("EVENTS.some(e => e.id === 'w15_irregular')") === false && Toff.G('getChoiceProbability.name') === 'getChoiceProbability' && Toff.G('apply.name') === 'apply');
+  const T = makeCtx({ patch: gate(false, false, false, true) });
+  const ev = JSON.parse(T.G("JSON.stringify((() => { const i = EVENTS.findIndex(e => e.id === 'w15_irregular'); return { n: EVENTS.filter(e => e.id === 'w15_irregular').length, after: EVENTS[i - 1] && EVENTS[i - 1].id, area: EVENT_AREA.w15_irregular, cond: EVENTS[i].cond }; })())"));
+  check('W15-6b 켬: 사건 1개 · minotaur 바로 뒤 · 던전 영역 · 조건 = 모험자 · 팔나 · 던전 접근', ev.n === 1 && ev.after === 'minotaur' && ev.area[0] === 'dungeon' && JSON.stringify(ev.cond.job) === '["adventurer"]' && JSON.stringify(ev.cond.flags) === '["falna"]' && ev.cond.dungeonReach === true && ev.cond.canEnterDungeon === true, ev);
+  T.G('startLife()');
+  const probe = (career, evId, choiceIdx) => JSON.parse(T.G(`(() => { S.age = 30; S.chronologicalAge = 30; S.levelHistory = [{ kind: 'falna', age: ${30 - career} }]; S.currentEventId = ${JSON.stringify(evId)};
+    const e = EVENTS.find(x => x.id === ${JSON.stringify(evId)}), ch = e.choices.filter(c => c.chance && c.chance.fail && c.chance.ok)[${choiceIdx}].chance; const p = getChoiceProbability(ch);
+    S.hp = 100; apply(ch.fail.fx); const fail = 100 - S.hp; S.hp = 100; apply(ch.ok.fx); const ok = 100 - S.hp; S.currentEventId = null; return JSON.stringify({ p, fail, ok }); })()`));
+  const base = JSON.parse(T.G(`(() => { S.currentEventId = null; const ch = EVENTS.find(x => x.id === 'minotaur').choices[0].chance; return JSON.stringify({ p: getChoiceProbability(ch) }); })()`));
+  const r1 = probe(1, 'minotaur', 0), r3 = probe(3, 'minotaur', 0), r10 = probe(10, 'minotaur', 0), r20 = probe(20, 'minotaur', 0), d1 = probe(1, 'dive1', 0);
+  console.log('INFO W15-6 ' + JSON.stringify({ base, r1, r3, r10, r20, d1 }));
+  check('W15-6c 미노타우로스 실패 피해: 1년 ×1.7(−93, Math.round(−93.5)) · 3년 ×1.3(−71) · 10년 ×1(−55) · 20년 ×0.8(−44)', r1.fail === 93 && r3.fail === 71 && r10.fail === 55 && r20.fail === 44, { r1, r3, r10, r20 });
+  check('W15-6d 성공 결과 피해는 배율 없음(−15 그대로)', r1.ok === 15 && r20.ok === 15);
+  check('W15-6e 성공 확률: 1년 −0.2 · 3년 −0.1 · 10년 0 · 20년 +0.08(0.05 ~ 0.95 안)', Math.abs((r10.p - r1.p) - 0.2) < 1e-9 && Math.abs((r10.p - r3.p) - 0.1) < 1e-9 && Math.abs((r20.p - r10.p) - 0.08) < 1e-9 && Math.abs(r10.p - base.p) < 1e-9, { r1, r3, r10, r20, base });
+  const d1same = JSON.parse(T.G(`(() => { S.levelHistory = [{ kind: 'falna', age: S.age - 1 }]; const ch = EVENTS.find(x => x.id === 'dive1').choices.filter(c => c.chance && c.chance.fail && c.chance.ok)[0].chance; S.currentEventId = 'dive1'; const a = getChoiceProbability(ch); S.hp = 100; apply(ch.fail.fx); const da = 100 - S.hp; S.currentEventId = null; const b = getChoiceProbability(ch); S.hp = 100; apply(ch.fail.fx); const db = 100 - S.hp; return JSON.stringify([a, b, da, db]); })()`));
+  check('W15-6f 이레귤러가 아닌 던전 사건(dive1)은 보정 없음(같은 상태에서 사건 문맥 있음 · 없음 비교)', d1same[0] === d1same[1] && d1same[2] === d1same[3], d1same);
+  const nf = JSON.parse(T.G(`(() => { S.levelHistory = []; S.currentEventId = 'minotaur'; S.hp = 100; apply(EVENTS.find(x => x.id === 'minotaur').choices[0].chance.fail.fx); const d = 100 - S.hp; S.currentEventId = null; return JSON.stringify(d); })()`));
+  check('W15-6g 팔나 기록이 없으면 보정 없음', nf === 55, nf);
+  let lives = 0, irr = 0, bad = 0;
+  for (let k = 0; k < 20; k++) { const U = makeCtx({ seed: 777 + k * 104729, patch: gate(true, true, true, true) }); play(U); lives++; const n = U.G("S.eventCounts.w15_irregular || 0"); if (n) { irr++; if (!U.G("S.levelHistory.some(h => h && h.kind === 'falna') && w15EverAdventurer(S)")) bad++; } }
+  console.log('INFO W15-6h ' + JSON.stringify({ lives, irr, bad }));
+  check('W15-6h [실제 경로] 켬 20생애 완주 · 이레귤러를 겪은 생애는 모두 팔나 · 모험자 경험', lives === 20 && bad === 0, { lives, irr, bad });
 });
 
 R.finish('w15_test');

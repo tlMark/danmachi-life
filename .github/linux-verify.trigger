@@ -86,3 +86,4 @@ sc18_off_evidence W-4/#15 off patch 2026-12-16T06:31:14Z
 w14 gender gate-off 2026-12-16T13:22:15Z
 w14 activation 2026-12-17T01:18:31Z
 w15 stage1 gate-off 2026-12-17T11:31:55Z
+w15 stage2 hazard gate-off + w15h measure 2026-12-17T12:07:51Z

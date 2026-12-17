@@ -4732,7 +4732,7 @@ function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
 //   던전 분류는 마지막 사건이 던전 사건(EVENT_AREA 'dungeon' 또는 조건 dungeonReach · canEnterDungeon)일 때만 붙는다 → 비모험자에게 던전 문구가 나오지 않는다.
 //   장소(상층 · 중층 · 하층 · 심층)는 사건 문구에 적힌 층을 옮긴 게임 고유 분류다. 생명표 수치는 모두 '게임 고유 통계(모의 결과)'이며 원작 통계가 아니다.
 // 연결: endLife 를 감싸 시작 때 S.currentEventId(사망 사건, endLife 가 지우기 전)를 읽어 두고, 결과 화면 그리기(u4RenderResult)를 감싸 기록 · 칸을 만든다. 관문이 꺼지면 아무것도 감싸지 않는다.
-const W15_GATES = { record: false, narrative: false, table: false };   // 2026-12-17 관문 끈 채 제출(LT-1 결정 카드 대기). 켬 · 끔 결과 동일이 목표
+const W15_GATES = { record: false, narrative: false, table: false, hazard: false };   // 2026-12-17 관문 끈 채 제출(LT-1 루카 카드 '1단계 먼저'). record · narrative · table 은 켬 · 끔 결과 동일이 목표. hazard 는 2단계(결과 변경, 사전 승인 — D-W15B r2)
 const W15_PLACE = Object.freeze({   // 사건 → 장소(게임 고유 분류. 사건 문구에 적힌 층 기준)
     dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper',
     encounter_goliath: 'middle', mid_floor_expedition: 'middle', buy_elemental_cloth: 'middle',
@@ -4789,7 +4789,8 @@ function w15Narrative(rec) {   // 게임 고유 문장(원작 인용 없음). �
     if (rec.cat === 'dungeon') {
         const c = rec.career;
         const tail = c == null ? '' : c <= 2 ? ` 팔나를 받은 지 ${c}년, 아직 던전이 낯설던 때였다.` : ` ${c}년을 모험자로 지낸 끝이었다.`;
-        return `마지막 상처는 ${where}에서 입었다.${tail}`;
+        const irr = W15_GATES.hazard && W15_IRREGULAR.includes(rec.evId) ? ' 예상하지 못한 이레귤러였다.' : '';   // 2단계(hazard)에서만
+        return `마지막 상처는 ${where}에서 입었다.${irr}${tail}`;
     }
     if (rec.cat === 'ritual') return '마지막 순간은 텔스큐라의 의식에서 찾아왔다.';
     if (rec.cat === 'dragon') return '마지막 순간은 흑룡이 오라리오를 덮친 날 찾아왔다.';
@@ -4854,6 +4855,48 @@ function w15Render(s) {
     }
 }
 function w15LastRecord() { return w15Last; }   // 측정 하네스(test_runner SIM_LIFE_DUMP_W15)용 읽기
+// [W15 2단계 hazard] 이레귤러 · 신참 대처 미숙(D-W15B_YOUNG_ADVENTURER_RISK_r2, 루카 2026-12-17 "대비해도 그 이상으로 위험한 사건" · "신참은 이레귤러에 미숙하게 대처해서 자주 죽는다").
+//   결과가 바뀌는 변경(사망 판정 변경 = 사전 승인). 관문 W15_GATES.hazard 꺼짐이면 사건 추가 · 감싸기 모두 없음.
+//   ① 새 던전 사건 w15_irregular(그 층에 있을 리 없는 강한 몬스터, 원작 인물 · 고유 명칭 없음). 모험자 · 팔나 보유자만(사건 조건).
+//   ② 이레귤러 사건(W15_IRREGULAR)에서 팔나 뒤 햇수에 따른 대처 보정: 성공 확률 가감 · 실패 결과의 체력 피해 배율. 숫자는 모두 게임 고유 규칙(측정 뒤 조정 대상).
+//   실패 결과(choice.chance.fail 객체 그대로)에만 배율을 건다 — 성공 결과 · 다른 사건 · 사건 밖 apply 는 그대로.
+const W15_IRREGULAR = Object.freeze(['w15_irregular', 'minotaur', 'high_excelia']);
+const W15_HAZARD = Object.freeze({   // 팔나 뒤 햇수 c → [성공 확률 가감, 실패 피해 배율] (게임 고유)
+    steps: Object.freeze([[2, -0.2, 1.7], [4, -0.1, 1.3], [14, 0, 1], [Infinity, 0.08, 0.8]]),   // r2 측정 1회차(−0.15/×1.5 · −0.08/×1.25 · +0.05/×0.85, 가중치 12)는 신참 비율 23.7% · 모험자 천수 아닌 사망 31.75% → 조정
+});
+const W15_IRREGULAR_EVENT = { id: 'w15_irregular', w: 10, cool: 4, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], age: [13, 70] }, text: '탐색하던 층에 있을 리 없는 강한 몬스터가 나타났다. 준비해 온 것보다 한 단계 위의 위험이다.', choices: [
+    { label: '침착하게 퇴로를 찾는다', chance: { p: 0.55, stat: 'power', per: 0.002, ok: { text: '겨우 퇴로를 찾아 빠져나왔다.', fx: { hp: -10 } }, fail: { text: '퇴로가 막혀 큰 상처를 입었다.', fx: { hp: -45 } } } },
+    { label: '맞서 싸운다', chance: { p: 0.25, stat: 'power', per: 0.002, ok: { text: '예상 밖의 적을 끝내 쓰러뜨렸다.', fx: { power: 8, feat: 1 } }, fail: { text: '준비해 온 것으로는 부족했다.', fx: { hp: -60 } } } }] };
+function w15Career(s) { const h = ((s && Array.isArray(s.levelHistory)) ? s.levelHistory : []).find(x => x && x.kind === 'falna'); return h && Number.isFinite(h.age) ? Math.max(0, s.age - h.age) : null; }
+function w15HazardStep(s) {
+    if (!W15_GATES.hazard || !s || !W15_IRREGULAR.includes(s.currentEventId)) return null;
+    const c = w15Career(s); if (c == null) return null;
+    return W15_HAZARD.steps.find(x => c <= x[0]) || null;
+}
+function w15IsFailFx(fx) {   // 지금 사건의 실패 결과 객체인지(객체 동일성)
+    const e = S && EVENTS.find(x => x && x.id === S.currentEventId);
+    return !!(e && fx && (e.choices || []).some(c => c && c.chance && c.chance.fail && c.chance.fail.fx === fx));
+}
+{
+    if (W15_GATES.hazard) {
+        const D = p3n1Copy(W15_IRREGULAR_EVENT);
+        if (EVENTS.some(x => x.id === D.id)) throw new Error('W15: 사건 중복 ' + D.id);
+        const i = EVENTS.findIndex(x => x.id === 'minotaur'); EVENTS.splice(i < 0 ? EVENTS.length : i + 1, 0, D); EVENT_AREA[D.id] = ['dungeon'];
+        const gp0 = getChoiceProbability, ap0 = apply;
+        getChoiceProbability = function (chance, extraPower) {
+            const p = gp0.apply(this, arguments);
+            try { const st = w15HazardStep(S); if (st && st[1]) return Math.min(0.95, Math.max(0.05, p + st[1])); } catch (_) {}
+            return p;
+        };
+        apply = function (fx) {
+            try {
+                const st = w15HazardStep(S);
+                if (st && st[2] !== 1 && fx && typeof fx === 'object' && typeof fx.hp === 'number' && fx.hp <= -20 && w15IsFailFx(fx)) return ap0.call(this, Object.assign({}, fx, { hp: Math.round(fx.hp * st[2]) }));
+            } catch (_) {}
+            return ap0.apply(this, arguments);
+        };
+    }
+}
 {   // 관문이 꺼지면 아무것도 감싸지 않는다 → 화면 · 호출 그대로.
     if (W15_GATES.record) {
         const el0 = endLife, u4r0 = u4RenderResult;
