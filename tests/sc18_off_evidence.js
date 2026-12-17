@@ -19,7 +19,7 @@ const { SC18_OFF } = require('./lib_sc18_gates.js');
 const { FI0_OFF } = require('./lib_falnai0_gates.js');
 // 2026-12-16 W-4 활성화(0ecc2e2) · #15 활성화(fb714ac) 의도적 시험 변경: BASE(1f6c609)에는 W-4 · #15 코드가 없으므로 CUR · NOBLK 사본에서 두 관문도 끈다(W-4 켜짐은 S.w4Known · 기록 줄을 더해 E-3 이 15/16 으로 실패 — CI 49699679129 · 49702698703).
 const gateOff = (re, to) => { const m = JS.match(re) || []; if (m.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + re); return m[0] === to ? [] : [['script.js', m[0], to]]; };
-const LATER_OFF = gateOff(/const W4_GATES = \{[^}]*\};/g, 'const W4_GATES = { list: false };').concat(gateOff(/const HS15_GATES = \{[^}]*\};/g, 'const HS15_GATES = { skip: false };'));
+const LATER_OFF = gateOff(/const W4_GATES = \{[^}]*\};/g, 'const W4_GATES = { list: false };').concat(gateOff(/const HS15_GATES = \{[^}]*\};/g, 'const HS15_GATES = { skip: false };'), gateOff(/const W14_GATES = \{[^}]*\};/g, 'const W14_GATES = { gender: false };'));   // 2026-12-17 W14 활성화: 끈 패치 추가
 const NOBLK = [['script.js', BLK, 'const SC_GATES = { officer: false, branch: false };\nconst SC_DATA = { memberRoles: [] };\nfunction scGradeEntries() { return {}; }\n']];
 const h = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 function run(opts, seed) {

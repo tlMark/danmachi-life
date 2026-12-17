@@ -84,7 +84,7 @@ const SECTIONS = ['result-content', 'life-map', 'b1b-heavy', 'b1b-seed', 'b1b-re
       const keys = [...document.querySelectorAll('#u4-tomb .u4-key')].map(k => [k.querySelector('.k').textContent, k.querySelector('b').textContent]);
       const lt = lifeTexture(S);
       return { shown: !scr.classList.contains('hidden'), name: t && t.querySelector('.u4-tomb-name').textContent, sub: t && t.querySelector('.u4-tomb-sub').textContent,
-        wantSub: `${S.origin.label} 출신 ${GameCore.Lineage.raceLabel(S)} · 향년 ${S.age}세${S.phase + 2 <= S.age ? ` (체감 ${S.phase}세)` : ''}`,
+        wantSub: `${S.gender === 'female' ? '여성 · ' : S.gender === 'male' ? '남성 · ' : ''}${S.origin.label} 출신 ${GameCore.Lineage.raceLabel(S)} · 향년 ${S.age}세${S.phase + 2 <= S.age ? ` (체감 ${S.phase}세)` : ''}`,
         cause: t && t.querySelector('.u4-tomb-cause').textContent, wantCause: heavyCause(S.cause),
         alias: !!(t && t.querySelector('.u4-tomb-alias')), wantAlias: hasAliasValue(S.alias),
         keys, wantKeys: [['최고 레벨', (S.maxLevel || 0) >= 1 ? 'Lv.' + S.maxLevel : '팔나 없음'], ['인연', String(S.bond)], ['발리스', String(S.valis)], ['삶의 결', lt ? lt.label : '—']],

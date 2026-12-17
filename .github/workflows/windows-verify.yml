@@ -78,6 +78,9 @@ jobs:
           step B_hs15_skip_test node tests/hs15_skip_test.js   # 2026-12-16 #15 무거운 장면 빼기(관문 꺼짐, 켠 동작은 격리 사본)
           step C_hs15_browser_file node tests/hs15_browser_test.js
           BROWSER_LOAD=inline step C_hs15_browser_inline node tests/hs15_browser_test.js
+          step B_w14_gender_test node tests/w14_gender_test.js   # 2026-12-16 W14 성별(관문 꺼짐, 켠 동작은 격리 사본)
+          step C_w14_browser_file node tests/w14_browser_test.js
+          BROWSER_LOAD=inline step C_w14_browser_inline node tests/w14_browser_test.js
           step C_n2_browser_rollback_file node tests/n2_browser_rollback_test.js
           BROWSER_LOAD=inline step C_n2_browser_rollback_inline node tests/n2_browser_rollback_test.js
           step C_w4_magic node tests/w4_magic_test.js   # 2026-12-16 W-4 활성화(W4_GATES.list = true) — Windows 켠 상태 디스크 로드 확인(ChatGPT W-4 ACT 1차 보완 ⑤)
