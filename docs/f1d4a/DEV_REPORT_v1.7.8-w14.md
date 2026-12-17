@@ -50,6 +50,7 @@
 - 방법: 커밋 17b38a0 을 `git archive` 로 꺼낸 깨끗한 사본 두 개(/tmp/w14off = 디스크 그대로 꺼짐, /tmp/w14on = 관문 줄만 true 로 치환 1회)에서 `MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js <사본> <출력>`, `node logs/v178_f1/tools/digest10.js <사본> <json>` 뒤 `node tests/digest10_strict.js <json> logs/baseline_main_3d82f63/digest10.json 3d82f63`.
 - 48k: 꺼짐 16구성 exit 0 · 켬 16구성 exit 0, 생애 기록 JSON 16 + test_runner 로그 16 = 32개 해시가 기준선 logs/baseline_main_3d82f63/48k_SHA256SUMS.txt 와 **꺼짐 32/32 · 켬 32/32 같음**(logs/v178_w14/48k/off_SHA256SUMS.txt · on_SHA256SUMS.txt).
 - digest10: 꺼짐 · 켬 모두 STRICT PASS 10/10(lifeDigest · rngCallDigest · exit 0 · 3000생애 완주 · 불변식 통과, logs/v178_w14/48k/d10_*_strict.log).
+- **구분(ChatGPT 1차 참고 1)**: 위 48k 32/32 · digest10 10/10 은 **W14 켬/끔 동등성 시험**(작성자 로컬, 기준선 3d82f63 대조)이다. CI p1_verify 로그의 digest10 strict 항목 06 · 06a~06p 가 '0/10 동일'로 실패한 것은 옛 기준선(F1 · a1 · … · p5)과의 **역사적 비교**이며 W14 와 무관하다(기준선 생성 때부터 실패 목록에 있음). 현재 기준선 3d82f63 대조 06q 는 CI 에서도 통과.
 - 해석: 켠 상태도 결과 불변 → 활성화해도 기준선 갱신이 필요 없을 것으로 예상(CI 측정 변형 w14 로 다시 확인). 균형 비교(전후 통계)는 결과가 같아 불필요.
 
 ## 4. 불변식 점검
@@ -90,3 +91,6 @@
 | 5 | 1단계 표시 · 기록만 | 충족 | events.js · 블록 밖 script.js 에 gender 0(W14-0h) · 결과 · 사건 · 표지 동일(W14-3a) · 48k 32/32 · digest10 10/10 · tr 동일(켬) |
 | 6 | 2단계 미구현 | 충족 | have_child · 성별 조건 사건 · 동성 자녀 조건 변경 없음(events.js 무변경, W14-0h) |
 | 7 | 구버전 저장 데이터 호환 | 충족 | 옛 관계 · 상태 표시(W14-2j · 2l) · lifeRecord 형식 불변(W14-2m) · 이상한 설정 값(W14-2g) · 저장소 거부(inline WB-2) |
+
+## 8. ChatGPT 1차 QA 결과(2026-12-17 00:48Z 전달)
+- 판정: **관문 꺼짐 상태 1차 통과** — 차단 0 · 수정 0 · 참고 1(§3.1 구분 문장으로 반영). W14_GATES.gender 는 false 유지. 켜기 · main 병합 · 배포는 사용자 별도 승인 전 진행하지 않는다. Codex 미요청.
