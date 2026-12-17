@@ -88,3 +88,4 @@ w14 activation 2026-12-17T01:18:31Z
 w15 stage1 gate-off 2026-12-17T11:31:55Z
 w15 stage2 hazard gate-off + w15h measure 2026-12-17T12:07:51Z
 w15 CI fix (windows 3 fails) 2026-12-17T14:57:23Z
+w15 QA1 hazard tests 98-100 2026-12-17T23:17:28Z
