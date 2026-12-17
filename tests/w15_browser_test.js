@@ -15,7 +15,7 @@ function copyWith(on) {
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   const m = s.match(/const W15_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('W15 관문 줄 일치 1회 아님');
-  s = s.replace(m[0], `const W15_GATES = { record: ${on}, narrative: ${on}, table: ${on}, hazard: false };`);   // 1단계 시험: hazard(2단계)는 끈 채로 fs.writeFileSync(p, s);
+  s = s.replace(m[0], `const W15_GATES = { record: ${on}, narrative: ${on}, table: ${on}, hazard: false };`); fs.writeFileSync(p, s);   // 1단계 시험: hazard(2단계)는 끈 채로
   return dir;
 }
 function inlineHtml(dir) {

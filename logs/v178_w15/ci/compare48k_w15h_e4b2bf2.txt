@@ -1,0 +1,151 @@
+===== compare48k (w15h) =====
+# 48,000생애 전후 비교 — A = js1 기준(base_instr), B = F-1 구현(impl). 4시드(20261104, 777, 314159, 8675309) × 4모드(physical, calendar, off, newborn_parent_familia) × 3,000
+
+## 구성별 lifeDigest·생애별 대조
+구성 | A lifeDigest | B lifeDigest | 첫 거절·차단 생애(A) | 첫 불일치 생애 | 그 이전 전부 동일 | 첫 불일치 = 첫 거절·차단 | 순번 동일 생애 수
+physical/20261104 | 572763284 | 601773685 | 8 | 9 | true | false | 9/3000
+physical/777 | 371859019 | 1819059233 | 6 | 0 | false | false | 0/3000
+physical/314159 | 1259935871 | 420717998 | 1 | 14 | true | false | 17/3000
+physical/8675309 | 3474158267 | 2049968607 | 9 | 0 | false | false | 2/3000
+calendar/20261104 | 3452950486 | 2148461122 | 8 | 9 | true | false | 14/3000
+calendar/777 | 600570725 | 3139671784 | 15 | 11 | false | false | 11/3000
+calendar/314159 | 1532164054 | 3877379576 | 1 | 11 | true | false | 11/3000
+calendar/8675309 | 2491309528 | 267663077 | 6 | 0 | false | false | 2/3000
+off/20261104 | 3598218683 | 4239258731 | 7 | 3 | false | false | 13/3000
+off/777 | 596377126 | 1005928648 | 14 | 0 | false | false | 0/3000
+off/314159 | 1062524707 | 1682560114 | 1 | 5 | true | false | 5/3000
+off/8675309 | 2285812771 | 407339719 | 18 | 0 | false | false | 21/3000
+newborn_parent_familia/20261104 | 3684296618 | 4207500963 | 15 | 14 | false | false | 14/3000
+newborn_parent_familia/777 | 3903072333 | 3179029577 | 4 | 0 | false | false | 0/3000
+newborn_parent_familia/314159 | 4249577973 | 2287033555 | 13 | 2 | false | false | 2/3000
+newborn_parent_familia/8675309 | 1219082940 | 2442845665 | 4 | 12 | true | false | 27/3000
+
+## 통합 지표(§3.6)
+지표 | A(js1) | B(F-1)
+생애 수(완료) | 48000 (48000) | 48000 (48000)
+런타임 예외 / 불변식 통과 구성 | 0 / 16/16 | 0 / 16/16
+소속 이력 생애 | 25691 (53.52%) | 25654 (53.45%)
+팔나 이력 생애 | 25610 (53.35%) | 25582 (53.30%)
+일반 지원 생애 / 거절 경험 생애 | 23821 / 5610 (23.55%) | 23912 / 5555 (23.23%)
+일반 지원 건수 / scout 직접 입단 | 24273 / 5370 | 24366 / 5181
+차단 cooldown / lifetime_cap | 323 / 0 | 319 / 0
+join_hard 거절·차단 경험 생애 | 3524 | 3442
+생애 말 supporter 직업 / supporter 플래그 | 416 / 449 | 438 / 480
+사건 발생 생애: join_hard | 22956 | 22735
+사건 발생 생애: join | 21056 | 21253
+사건 발생 생애: career_choice | 16417 | 16462
+사건 발생 생애: latejoin | 10586 | 10507
+사건 발생 생애: supporter_scorn | 13873 | 13754
+사건 발생 생애: free_supporter_route | 3029 | 3045
+사건 발생 생애: buy_dual_potion | 2863 | 2532
+후속 선택 표시(러너는 stay 고정) / 서포터 선택지 노출 | 3524 / 3382 | 3442 / 3304
+F-1 러너 불변식 위반 합계 | 0 | 0
+
+## 생애 말 직업 분포
+직업 | A | B | 차이
+adventurer | 1974 | 2526 | 552
+blacksmith | 85 | 93 | 8
+child | 104 | 86 | -18
+farmer | 64 | 69 | 5
+guild_staff | 2 | 5 | 3
+healer | 65 | 70 | 5
+merchant | 2408 | 2394 | -14
+retired | 42760 | 42164 | -596
+soldier | 116 | 151 | 35
+supporter | 416 | 438 | 22
+waitstaff | 6 | 4 | -2
+===== p3n1_stats (w15h) =====
+항목                                             A 깨끗     B 측정     차이
+lives                                         48000    48000        0
+completed                                     48000    48000        0
+exc                                               0        0        0
+invOk                                            16       16        0
+gateViol                                          0        0        0
+falnaLives                                    25610    25582      -28
+famLives                                      25691    25654      -37
+ev 생애수 tavern                                 21291    20795     -496
+ev 생애수 local_tavern                           34548    34146     -402
+ev 생애수 lost_child                             45915    45322     -593
+ev 생애수 conscript                               6252     6223      -29
+ev 생애수 soldier_patrol                          4877     4906      +29
+ev 생애수 ares_mobilization                       1650     1654       +4
+ev 생애수 retire                                 44884    44292     -592
+ev 생애수 career_pivot                           45296    44663     -633
+ev 생애수 join                                   21056    21253     +197
+ev 생애수 join_hard                              22956    22735     -221
+ev 생애수 career_choice                          16417    16462      +45
+ev 생애수 conscript                               6252     6223      -29
+ev 생애수 ares_mobilization                       1650     1654       +4
+ev 생애수 ritual                                  3264     3310      +46
+ev 생애수 elf_touch                               3295     3241      -54
+ev 생애수 curse_awaken                              29       32       +3
+ev 생애수 hero_sacrifice                           244      189      -55
+ev 생애수 b4_sc_officer_offer                     3196     2898     -298
+ev 생애수 b4_sc_captain_offer                      150      147       -3
+ev 생애수 b4_sc_officer_duty                       673      614      -59
+ev 생애수 b4_sc_expedition_lead                    450      379      -71
+ev 생애수 b4_sc_branch_offer                      1959     1929      -30
+ev 생애수 b4_sc_branch_work                        457      431      -26
+ev 생애수 wargame                                 3461     3197     -264
+ev 생애수 neglect                                  704      629      -75
+ev 생애수 supporter_route                         1984     2041      +57
+ev 생애수 w3_wargame_watch                       19600    19213     -387
+ev 생애수 w3_wargame_support                     10587    10451     -136
+ev 생애수 w3_guild_register                       4724     4176     -548
+ev 생애수 w3_magic_stone                          2832     2519     -313
+ev 생애수 w3_guild_quest                          2452     2180     -272
+ev 생애수 w3_denatus_news                        10905    10441     -464
+ev 생애수 b4_companion_dive                       1733     1551     -182
+ev 생애수 b4_companion_work                      26421    26245     -176
+ev 생애수 b4_companion_news                      17980    17740     -240
+ev 생애수 b4_promotion                           36910    36700     -210
+ev 생애수 b4_monster_festival                    20153    19725     -428
+ev 생애수 b4_city_rumor                          18338    17977     -361
+ev 생애수 b4_city_upheaval                       18536    18021     -515
+ev 생애수 b2_parent_past                         11065    11113      +48
+ev 생애수 b2_hidden_legacy                         254      244      -10
+ev 생애수 b2_borrow                               5290     5156     -134
+ev 생애수 b2_market                               2238     1947     -291
+ev 생애수 b2_school                               2162     2094      -68
+ev 생애수 b2_treatment                            5797     5758      -39
+ev 생애수 theology                               21474    21288     -186
+ev 생애수 gods_whim                              23410    22716     -694
+ev 생애수 merchant_trade                         14086    13890     -196
+ev 생애수 farm_season                             3102     3158      +56
+ev 생애수 buy_dual_potion                         2863     2532     -331
+ev 생애수 buy_pyonkichi                            969      792     -177
+ev 생애수 craft_drop_weapon                        798      685     -113
+ev 생애수 magic_sword_crozzo                       581      487      -94
+ev 생애수 buy_elemental_cloth                     1102      962     -140
+ev 생애수 blacksmith_forge                        4012     3963      -49
+ev 생애수 sick                                   47946    47909      -37
+ev 생애수 hieroglyph_unlock                      21288    20703     -585
+ev 생애수 minotaur                                 881      774     -107
+입단(familiaJoins) ares                          3983     3967      -16
+입단(familiaJoins) freya                         2344     2349       +5
+입단(familiaJoins) ganesha                       5066     5071       +5
+입단(familiaJoins) hephaestus                    3620     3693      +73
+입단(familiaJoins) hestia                          37       42       +5
+입단(familiaJoins) kali                          1135     1145      +10
+입단(familiaJoins) loki                          2461     2413      -48
+최종 직업 adventurer                               1974     2526     +552
+최종 직업 blacksmith                                 85       93       +8
+최종 직업 child                                     104       86      -18
+최종 직업 farmer                                     64       69       +5
+최종 직업 guild_staff                                 2        5       +3
+최종 직업 healer                                     65       70       +5
+최종 직업 merchant                                 2408     2394      -14
+최종 직업 retired                                 42760    42164     -596
+최종 직업 soldier                                   116      151      +35
+최종 직업 supporter                                 416      438      +22
+최종 직업 waitstaff                                   6        4       -2
+종료 사유 event                                    1109     1102       -7
+종료 사유 hp                                       2748     3348     +600
+종료 사유 natural                                 44143    43550     -593
+조직 합류 guild:guild_staff->guild_staff            817      792      -25
+조직 합류 hostess:waitstaff->waitstaff              771      775       +4
+미발생(파일 수) curse_awaken                            1        3       +2
+미발생(파일 수) falna_request                          16       16        0
+end=2026-12-17T14:21:21Z
+long-run-extra 판정 RC=0
+long-run-extra exit=0

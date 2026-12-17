@@ -4351,6 +4351,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
         b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)'],
         ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)
+        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
     }),
     endings: Object.freeze({
         minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['original', '골라이아스 · 17계층은 원작(G-07 · G-08), 도전 · 반파 · 도주 결말 줄거리는 게임 구성'],
@@ -4877,8 +4878,11 @@ function w15IsFailFx(fx) {   // 지금 사건의 실패 결과 객체인지(객�
     const e = S && EVENTS.find(x => x && x.id === S.currentEventId);
     return !!(e && fx && (e.choices || []).some(c => c && c.chance && c.chance.fail && c.chance.fail.fx === fx));
 }
-{
-    if (W15_GATES.hazard) {
+let w15HazardApplied = false;
+(function applyW15Hazard() {   // 적재 시 1회(w15HazardApplied 가드). 관문 꺼지면 돌아감
+    if (w15HazardApplied) return; w15HazardApplied = true;
+    if (!W15_GATES.hazard) return;
+    {
         const D = p3n1Copy(W15_IRREGULAR_EVENT);
         if (EVENTS.some(x => x.id === D.id)) throw new Error('W15: 사건 중복 ' + D.id);
         const i = EVENTS.findIndex(x => x.id === 'minotaur'); EVENTS.splice(i < 0 ? EVENTS.length : i + 1, 0, D); EVENT_AREA[D.id] = ['dungeon'];
@@ -4896,7 +4900,7 @@ function w15IsFailFx(fx) {   // 지금 사건의 실패 결과 객체인지(객�
             return ap0.apply(this, arguments);
         };
     }
-}
+})();
 {   // 관문이 꺼지면 아무것도 감싸지 않는다 → 화면 · 호출 그대로.
     if (W15_GATES.record) {
         const el0 = endLife, u4r0 = u4RenderResult;

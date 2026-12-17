@@ -24,7 +24,8 @@ test('W15-0 [정적] 관문 · 블록 · 연결', () => {
   check('W15-0a 디스크 관문 줄 = 모두 꺼짐(1회)', LINE === OFF && (JS.match(/const W15_GATES = /g) || []).length === 1, LINE);
   check('W15-0b 블록이 파일 끝(마지막 블록) · Math.random 낱말 없음', BLK.length > 3000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
   const before = JS.slice(0, JS.indexOf(MARK));
-  check('W15-0c 블록 밖 기존 코드에 w15 · W15_ 낱말 없음(중간 줄 수정 0)', !before.includes('w15') && !before.includes('W15_'));
+  const beforeX = before.split('\n').filter(l => !/^\s*w15_irregular: \['original', /.test(l)).join('\n');   // 2026-12-17 2단계: #14 출처 표(TEXT_SOURCE_GRADES)의 사건 등급 한 줄만 예외(S14-3 요구)
+  check('W15-0c 블록 밖 기존 코드에 w15 · W15_ 낱말 없음(예외: #14 출처 표의 w15_irregular 등급 한 줄)', !beforeX.includes('w15') && !beforeX.includes('W15_') && before.split('\n').filter(l => l.includes('w15')).length === 1);
   check('W15-0d 블록에 S 대입 · delete S. · S = 없음', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(CODE) && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE));
   check('W15-0e 감싸기(endLife · u4RenderResult)는 if (W15_GATES.record) 안에서만', /if \(W15_GATES\.record\) \{[\s\S]*endLife = function[\s\S]*u4RenderResult = function/.test(BLK) && (CODE.match(/^\s*(endLife|u4RenderResult) = function/gm) || []).length === 2);
   check('W15-0f 사인(S.cause)을 쓰지 않음 — 블록 안 cause 는 읽기뿐', !/\.cause\s*=(?!=)/.test(CODE));
