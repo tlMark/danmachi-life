@@ -1,0 +1,17 @@
+W15 1·2단계 활성화 기준선 — 602675e (루카 결정 카드 2026-12-18 "1·2단계 함께 켜고 기준선 갱신", ChatGPT W15 QA1 재검수 1차 통과 2026-12-18 01:31Z 뒤)
+기준 커밋: 602675e (3d82f63 기준선 구성 + W15_GATES { record, narrative, table, hazard } 모두 true). 그 밖의 관문은 3d82f63 과 같다.
+게임 코드 변경: 602675e 에서 script.js 의 W15 블록만 바뀌었다 — 관문 줄(false → true) · W15_TEXT_FIX(high_excelia 성공 문구, hazard 관문 안에서만 적용) · W15_TABLE_DATA(생명표 자료를 활성화 판 12k 로 다시 만듦, 화면 표시 전용).
+포함된 의도적 변경(모두 게임 고유 규칙, 원작 근거 없음 — 루카 2026-12-17 "게임 오리진으로"): ① 새 던전 사건 w15_irregular(모험자 · 팔나 보유자만) ② 이레귤러 3사건(w15_irregular · minotaur · high_excelia)에서 팔나 뒤 햇수에 따른 대처 보정(0~2년 성공 −0.2 · 실패 피해 ×1.7, 3~4년 −0.1 · ×1.3, 15년+ +0.08 · ×0.8, 실패 결과만) ③ high_excelia 성공 문구 "…달성했다!" → "…달성했지만, 온몸에 깊은 상처가 남았다."(효과 · 확률 그대로, 사인 문구가 바뀌어 digest 에 들어감) ④ 사망 기록 · 양상 서술 · 생명표 화면(결과 불변).
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 3d82f63 기준선과 다르다. 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 1223938537(이전 572763284), 777 = 632278167(이전 371859019).
+  digest10: 3d82f63 와 0/10 같다(digest10_strict FAIL 10건 = 의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/v178_w15/act/base/d10_vs_3d82f63.txt
+  48k: 16구성 모두 exit=0 · allInvariantsPassed true(logs/v178_w15/act/base/48k_run.out).
+  끈 사본 대조: 602675e 사본의 W15_GATES 를 모두 false 로 바꾸면 tr_20261104 · tr_777 이 3d82f63 기준선과 바이트 동일(logs/v178_w15/act/base/off_cmp.txt).
+기존 기준선(logs/v178_f1 · baseline_main_* 18개, 3d82f63 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: "git archive 602675e | tar -x" 로 꺼낸 깨끗한 사본 두 개에서 실행(logs/v178_w15/act/base/mkbase_602675e.sh = mkbase_3d82f63.sh 의 SRC · REV 만 바꿈). 명령은 3d82f63 PROVENANCE 와 같다.
+  실행 시각: 2026-12-18T03:11:40Z 시작, tr end=2026-12-18T03:19:08Z, digest10 exit=0 end=2026-12-18T03:38:31Z, run48k exit=0 end=2026-12-18T03:46:57Z. 앞선 두 번의 시도(01:52Z · 02:39Z)는 클라우드 환경 재시작으로 끊겨 버리고 처음부터 다시 실행했다.
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44, Ubuntu 24.04.5, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = 3d82f63 기준선의 역사적 비교 실패 34개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05q_fi0 · 06q_fi0) = 36개. 새 05r · 06r 는 통과 예상. 첫 CI p1_verify 결과로 확인한다(다르면 CI 가 실패로 끝난다).
+사용처: tests/p1_verify.sh 05r_w15_byte_compare · 06r_digest10_strict_w15, .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL) · p1-diag.yml. 05q · 06q 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).

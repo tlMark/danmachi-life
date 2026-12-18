@@ -109,7 +109,7 @@
 ### 9.1 CI(d6ee0c7)
 
 - windows run 50181609131(d6ee0c7): verify(true) · verify(false) success — B_w15_hazard_qa1(BASE c895218) · C_w15_hazard_browser_file/inline 포함.
-- linux run 50181558595(d6ee0c7): run48k success · 측정 변형 전부 success(w15 · w15h 포함) · p1verify @@QA1P1@@
+- linux run 50181558595(d6ee0c7): run48k success · 측정 변형 전부 success(w15 · w15h 포함) · p1verify 명령 자체는 역사적 비교 34건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 216, 98 · 99 · 100 포함), 후처리 비교 통과로 CI p1verify 작업 success(job 154755500996). → Linux CI 전체 완료
 
 ### 9.2 ChatGPT QA1 재검수(2026-12-18 01:31Z) — 1차 통과(차단 0 · 수정 0 · 참고 2)
 
