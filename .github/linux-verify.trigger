@@ -90,3 +90,4 @@ w15 stage2 hazard gate-off + w15h measure 2026-12-17T12:07:51Z
 w15 CI fix (windows 3 fails) 2026-12-17T14:57:23Z
 w15 QA1 hazard tests 98-100 2026-12-17T23:17:28Z
 w15 activation 602675e baseline 2026-12-18T03:47:38Z
+w15 activation test fixes add059b 2026-12-18T06:59:37Z
