@@ -52,8 +52,19 @@
 - 12k: 신참(팔나 뒤 0~4년) 던전 사망 비율 7.3% → 26.0%, 모험자 천수 아닌 사망 22.4% → 30.1%, Lv.2+ −1.4%, 비모험자 던전 사망 0.
 - 이 CI 의 measure w15h(cd615a3) = 새 디스크 구성이라 깨끗한 사본과 같아야 한다(대조, §6).
 
-## 6. CI(cd615a3)
-@@ACTCI@@
+## 6. CI
+
+### 6.1 첫 CI (cd615a3)
+- run48k 32/32 · 예상 실패 36 목록 일치. p1verify 신규 실패 24(사건 수 111→112 · 던전 20→21 · 이전 판 대조에 W15_OFF 누락 · U 시험 기본 시드 7(20세 이레귤러 사망) · U4 칸 순서 · sc18_act 사건 수). Windows 20단계 실패(같은 원인).
+- 전부 시험 쪽 의도적 변경으로 고침(add059b · a29cd7e, 게임 코드 무변경). 요약 logs/v178_w15/act/ci/p1verify_cd615a3_summary.txt.
+
+### 6.2 최종 CI
+- Linux run 50244649958 (a29cd7e, ubuntu-24.04): 모든 작업 success.
+  - run48k: 기준선 602675e 와 32/32 같음.
+  - 측정 matrix: w15h(디스크 켬) = 깨끗한 사본 lifeDigest 16/16 같음, invOk 16, 예외 0.
+  - p1verify: 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 218, 기록 실패 0), 후처리 비교 통과로 CI p1verify 작업 success. 요약 logs/v178_w15/act/ci/p1verify_a29cd7e_summary.txt.
+- Windows run 50239616973 (add059b, workflow_dispatch): verify true/false 두 판 success. a29cd7e 의 추가 변경은 sc18_act_browser 사건 수 한 줄(Linux 로 확인).
+- 독립 검수: ChatGPT 1차 대기 · Codex 미요청.
 
 ## 7. 자기 검토 10항목
 1. 승인 범위: 카드 문구(관문 4개 켬 · high_excelia 문구 · 생명표 재생성 · 새 기준선 · ChatGPT 검수) 안. main 병합 · 배포 안 함.
