@@ -10,6 +10,7 @@ const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const LINE = (JS.match(/const W15_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const W15_GATES = { record: false, narrative: false, table: false, hazard: false };';
+const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, hazard: true };';   // 2026-12-18 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") — 디스크는 모두 켬. 꺼진 동작은 gate(false, false, false, false) 격리 사본(의도적 시험 변경)
 const onLine = (r, n, t, h = false) => `const W15_GATES = { record: ${r}, narrative: ${n}, table: ${t}, hazard: ${h} };`;
 const gate = (r = true, n = true, t = true, h = false) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const MARK = '// ── W15 던전 사망 양상 · 생명표 1단계';
@@ -21,7 +22,7 @@ function play(T) { T.G('startLife()'); for (let i = 0; i < STEPS && !T.G('S.caus
 const rec = T => JSON.parse(T.G('JSON.stringify(w15LastRecord())'));
 
 test('W15-0 [정적] 관문 · 블록 · 연결', () => {
-  check('W15-0a 디스크 관문 줄 = 모두 꺼짐(1회)', LINE === OFF && (JS.match(/const W15_GATES = /g) || []).length === 1, LINE);
+  check('W15-0a 디스크 관문 줄 = 모두 켬(1회, 2026-12-18 활성화)', LINE === ON4 && (JS.match(/const W15_GATES = /g) || []).length === 1, LINE);
   check('W15-0b 블록이 파일 끝(마지막 블록) · Math.random 낱말 없음', BLK.length > 3000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
   const before = JS.slice(0, JS.indexOf(MARK));
   const beforeX = before.split('\n').filter(l => !/^\s*w15_irregular: \['original', /.test(l)).join('\n');   // 2026-12-17 2단계: #14 출처 표(TEXT_SOURCE_GRADES)의 사건 등급 한 줄만 예외(S14-3 요구)
@@ -33,8 +34,8 @@ test('W15-0 [정적] 관문 · 블록 · 연결', () => {
   check('W15-0h events.js 무변경 영역: 사건 조건에 w15 없음', !fs.readFileSync(path.join(ROOT, 'events.js'), 'utf8').includes('w15'));
 });
 
-test('W15-1 [합성] 꺼진 디스크 판: 아무것도 감싸지 않음', () => {
-  const T = makeCtx();
+test('W15-1 [합성] 꺼진 사본(관문 4개 false): 아무것도 감싸지 않음', () => {
+  const T = makeCtx({ patch: gate(false, false, false, false) });
   T.G('startLife()');
   check('W15-1a 꺼짐: endLife · u4RenderResult 가 원래 함수(이름 그대로)', T.G('endLife.name') === 'endLife' && T.G('u4RenderResult.name') === 'u4RenderResult');
   check('W15-1b 꺼짐: U4_TABS 에 death 칸 없음', T.G("U4_TABS.some(t => t[0] === 'death')") === false);
@@ -46,7 +47,7 @@ test('W15-2 [실제 경로] 켬 = 끔(결과 · 난수 호출 수) · 기록 불
   let same = 0, n = 0, dungeon = 0, badDungeon = [], kinds = {}, nonNull = 0;
   for (let k = 0; k < SEEDS; k++) {
     const seed = 20261104 + k * 7919;
-    const A = makeCtx({ seed }), B = makeCtx({ seed, patch: gate() });
+    const A = makeCtx({ seed, patch: gate(false, false, false, false) }), B = makeCtx({ seed, patch: gate() });
     play(A); play(B); n++;
     if (KEY(A) === KEY(B) && A.calls() === B.calls() && A.G('S.age') === B.G('S.age')) same++;
     const r = rec(B); if (r) nonNull++; else continue;
@@ -112,8 +113,8 @@ test('W15-5 [실제 경로] 결과 화면 칸(켬)', () => {
   check('W15-5e 기록만 켬: 서술 · 생명표 없음 · 칸 이름 "사망 기록"', !Tr.el('w15-death').kids.some(k => k.className === 'w15-narr' || k.className === 'w15-table') && Tr.G("U4_TABS.find(t => t[0] === 'death')[1]") === '사망 기록');
 });
 
-test('W15-6 [합성] 2단계 hazard(이레귤러 · 신참 보정) — 디스크 꺼짐, 켠 동작은 격리 사본', () => {
-  const Toff = makeCtx();
+test('W15-6 [합성] 2단계 hazard(이레귤러 · 신참 보정) — 꺼짐 · 켬 모두 격리 사본', () => {
+  const Toff = makeCtx({ patch: gate(false, false, false, false) });
   check('W15-6a 꺼짐: w15_irregular 사건 없음 · getChoiceProbability · apply 원래 함수', Toff.G("EVENTS.some(e => e.id === 'w15_irregular')") === false && Toff.G('getChoiceProbability.name') === 'getChoiceProbability' && Toff.G('apply.name') === 'apply');
   const T = makeCtx({ patch: gate(false, false, false, true) });
   const ev = JSON.parse(T.G("JSON.stringify((() => { const i = EVENTS.findIndex(e => e.id === 'w15_irregular'); return { n: EVENTS.filter(e => e.id === 'w15_irregular').length, after: EVENTS[i - 1] && EVENTS[i - 1].id, area: EVENT_AREA.w15_irregular, cond: EVENTS[i].cond }; })())"));
@@ -136,6 +137,15 @@ test('W15-6 [합성] 2단계 hazard(이레귤러 · 신참 보정) — 디스크
   for (let k = 0; k < 20; k++) { const U = makeCtx({ seed: 777 + k * 104729, patch: gate(true, true, true, true) }); play(U); lives++; const n = U.G("S.eventCounts.w15_irregular || 0"); if (n) { irr++; if (!U.G("S.levelHistory.some(h => h && h.kind === 'falna') && w15EverAdventurer(S)")) bad++; } }
   console.log('INFO W15-6h ' + JSON.stringify({ lives, irr, bad }));
   check('W15-6h [실제 경로] 켬 20생애 완주 · 이레귤러를 겪은 생애는 모두 팔나 · 모험자 경험', lives === 20 && bad === 0, { lives, irr, bad });
+});
+
+test('W15-7 [합성] W15-4 high_excelia 성공 문구 수정(hazard 관문 안, 2026-12-18 활성화)', () => {
+  const A = makeCtx({ patch: gate(false, false, false, true) }), B = makeCtx({ patch: gate(false, false, false, false) });
+  const fx = T => JSON.parse(T.G("JSON.stringify(EVENTS.find(e => e.id === 'high_excelia').choices[0].chance.ok)"));
+  const fix = JSON.parse(A.G('JSON.stringify(W15_TEXT_FIX.high_excelia)')), a = fx(A), b = fx(B);
+  check('W15-7a 켬: 새 문구(상처를 남김) · 꺼짐: 이전 문구', a.text === fix[1] && b.text === fix[0] && /상처/.test(fix[1]) && /달성했다!$/.test(fix[0]), { a: a.text, b: b.text });
+  check('W15-7b 효과 · 확률은 그대로(문구만): ok.fx · 선택지 확률 키 같음', JSON.stringify(a.fx) === JSON.stringify(b.fx) && A.G("JSON.stringify(Object.assign({}, EVENTS.find(e => e.id === 'high_excelia').choices[0].chance, { ok: 0 }))") === B.G("JSON.stringify(Object.assign({}, EVENTS.find(e => e.id === 'high_excelia').choices[0].chance, { ok: 0 }))"));
+  check('W15-7c 디스크(켬) 문맥도 새 문구', fx(makeCtx()).text === fix[1]);
 });
 
 R.finish('w15_test');

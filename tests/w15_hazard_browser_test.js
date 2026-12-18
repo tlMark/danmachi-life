@@ -19,6 +19,15 @@ function copyOn() {
   fs.writeFileSync(p, s);
   return dir;
 }
+function copyOff() {   // 관문 4개 false 사본
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'w15hb-off-'));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
+  const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
+  const m = s.match(/const W15_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('W15 관문 줄 일치 1회 아님');
+  fs.writeFileSync(p, s.replace(m[0], 'const W15_GATES = { record: false, narrative: false, table: false, hazard: false };'));
+  return dir;
+}
 function inlineHtml(dir) {
   let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
   html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(dir, href), 'utf8') + '</style>');
@@ -74,12 +83,13 @@ const probe = page => page.evaluate(() => { const keep = { age: S.age, ca: S.chr
   const on = copyOn();
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} on=${on}`);
-  {   // ① 디스크
-    const { page, errors } = await open(browser, root);
+  const offDir = copyOff();
+  {   // ① 끈 사본(2026-12-18 활성화 뒤 디스크는 켬 → 꺼진 동작은 끈 사본, 의도적 시험 변경)
+    const { page, errors } = await open(browser, offDir);
     const g = await page.evaluate(() => JSON.stringify(W15_GATES)), s = await state(page);
-    check(`HB-0 [디스크 · ${LOAD}] 관문 모두 꺼짐 · w15_irregular 0 · 확률 · 적용 함수 감싸기 없음 · 오류 0`, g === '{"record":false,"narrative":false,"table":false,"hazard":false}' && s.n === 0 && !s.gpW && !s.apW && errors.length === 0, { g, s, errors });
+    check(`HB-0 [끈 사본 · ${LOAD}] 관문 모두 꺼짐 · w15_irregular 0 · 확률 · 적용 함수 감싸기 없음 · 오류 0`, g === '{"record":false,"narrative":false,"table":false,"hazard":false}' && s.n === 0 && !s.gpW && !s.apW && errors.length === 0, { g, s, errors });
     await start(page, 3); const pr = await probe(page);
-    check(`HB-0b [디스크 · ${LOAD} · 합성] 보정 없음: 확률 차 0 · 실패 피해 55 · 성공 피해 15`, pr.dp === 0 && pr.d === 55 && pr.dOk === 15, pr);
+    check(`HB-0b [끈 사본 · ${LOAD} · 합성] 보정 없음: 확률 차 0 · 실패 피해 55 · 성공 피해 15`, pr.dp === 0 && pr.d === 55 && pr.dOk === 15, pr);
     await page.context().close();
   }
   const { page, errors } = await open(browser, on);
@@ -108,7 +118,7 @@ const probe = page => page.evaluate(() => { const keep = { age: S.age, ca: S.chr
   check(`HB-4 [켠 사본 · ${LOAD} · 실제 화면 조작] 같은 쪽에서 2생애 연속 완주: 매번 사건 1 · 함수 동일성 · 가드 true, 끝난 뒤 효과 1겹 · 재적재 오류 말고 오류 0`, lives.every(l => l.dead && l.n === 1 && l.gpSame && l.apSame && l.applied) && JSON.stringify(p4) === JSON.stringify(p1) && pageErr.length === 0, { lives, p4, pageErr: pageErr.slice(0, 3) });
   await page.context().close();
   await browser.close();
-  fs.rmSync(on, { recursive: true, force: true });
+  fs.rmSync(on, { recursive: true, force: true }); fs.rmSync(offDir, { recursive: true, force: true });
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (w15_hazard_browser_test ${LOAD})`);
   process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); console.log('RESULT: FAIL (예외)'); process.exit(1); });

@@ -5,7 +5,7 @@
 //   QA-4 비모험자 · 팔나 미보유자에게 던전 사건이 보이지 않는가(합성 조건 판정 + 실제 생애 표시 기록).
 //   QA-5 w15HazardApplied 가드가 재초기화(새 생애) · 복수 적재(여러 문맥)에서 상태를 오염시키지 않는가.
 // 표기: [정적] 소스 · 자료 비교. [합성] startLife() 뒤 상태를 맞추고 함수를 직접 부른다(Mock DOM). [실제 생애] startLife → 첫 버튼 click · nextYear 로 생애 끝까지(Mock DOM, 시드 고정, 주입 없음 — 표시 기록용 showEvent 감시만, 난수 · 상태 불변을 함께 확인).
-// 켠 동작은 격리 사본(patch)에서만 본다. 디스크 관문은 모두 꺼짐. 실제 Chromium 의 새로고침 · 중복 적재는 w15_hazard_browser_test 가 본다.
+// 켠 동작은 격리 사본(patch)에서만 본다. 디스크 관문은 모두 꺼짐(QA1 당시). 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐' 비교는 관문 4개 false 격리 사본(OFFP, 의도적 시험 변경). 실제 Chromium 의 새로고침 · 중복 적재는 w15_hazard_browser_test 가 본다.
 // 사용: node tests/w15_hazard_qa1_test.js [BASE 폴더] — BASE 기본값은 환경 변수 W15_BASE_ROOT(main c895218 사본). BASE 가 없으면 QA-1 의 BASE 비교는 FAIL 로 적는다(W15_ALLOW_NO_BASE=1 이면 SKIP).
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -19,6 +19,8 @@ const OFF = 'const W15_GATES = { record: false, narrative: false, table: false, 
 const onLine = (r, n, t, h) => `const W15_GATES = { record: ${r}, narrative: ${n}, table: ${t}, hazard: ${h} };`;
 const gate = (r, n, t, h) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const HZ = gate(false, false, false, true), ALL = gate(true, true, true, true);
+const OFFP = gate(false, false, false, false);   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
+const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, hazard: true };';
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
 const STEPS = 1500;
@@ -32,16 +34,16 @@ const hasBase = !!BASE && fs.existsSync(path.join(BASE, 'script.js'));
 console.log('ENV ' + JSON.stringify({ node: process.version, root: ROOT, base: BASE || null, hasBase, gateLine: LINE }));
 
 test('QA-0 [정적] 전제', () => {
-  check('QA-0a 디스크 관문 = 모두 꺼짐', LINE === OFF, LINE);
+  check('QA-0a 디스크 관문 = 모두 켬(2026-12-18 활성화)', LINE === ON4, LINE);
   check('QA-0b applyW15Hazard 즉시 실행 블록을 소스에서 1개 찾음', IIFE.length > 300 && (JS.match(/\(function applyW15Hazard\(\)/g) || []).length === 1);
   const gameSrc = FILES.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   const refs = gameSrc.split('\n').map(l => l.replace(/\/\/.*$/, '').trimEnd()).filter(l => l.includes('w15HazardApplied'));
   check('QA-0c w15HazardApplied 는 선언 1줄 + 즉시 실행 블록 안 1줄뿐(게임 파일 9개 전체, 다른 곳에서 읽거나 되돌리지 않음)', refs.length === 2 && /^let w15HazardApplied = false;$/.test(refs[0]) && /if \(w15HazardApplied\) return; w15HazardApplied = true;/.test(refs[1]), refs);
 });
 
-test('QA-1 hazard 꺼짐(디스크) = main c895218', () => {
+test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = main c895218', () => {
   if (!hasBase) { if (process.env.W15_ALLOW_NO_BASE === '1') { console.log('SKIP QA-1 BASE 없음(W15_ALLOW_NO_BASE=1)'); return; } check('QA-1 BASE(main c895218 사본) 있음', false, BASE || '(지정 없음)'); return; }
-  const A = makeCtx({ root: BASE }), B = makeCtx();
+  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: OFFP });
   const cmp = expr => [A.G(expr), B.G(expr)];
   { const [a, b] = cmp(`${SER}(EVENTS)`); check('QA-1a [정적] EVENTS 전체(조건 · 선택지 · 결과 · 함수 소스까지) 같음', a === b, { lenA: a.length, lenB: b.length }); }
   { const [a, b] = cmp(`${SER}([EVENT_AREA, MATCH_KEYS, typeof CHOICE_COND_KEYS === 'undefined' ? null : CHOICE_COND_KEYS])`); check('QA-1b [정적] EVENT_AREA · MATCH_KEYS · CHOICE_COND_KEYS 같음', a === b); }
@@ -56,12 +58,12 @@ test('QA-1 hazard 꺼짐(디스크) = main c895218', () => {
     check('QA-1e [정적] #14 출처 표 TEXT_SOURCE_GRADES: w15_irregular 등급 1줄을 빼면 같음(이 1줄은 화면 꼬리표 자료, 사건 목록 · 판정에 안 쓰임)', a === b && B.G("!EVENTS.some(e => e.id === 'w15_irregular')")); }
   // [실제 생애] 30시드: 결과 · 난수 호출 수
   let same = 0; const bad = [];
-  for (let k = 0; k < 30; k++) { const seed = 20261104 + k * 7919; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed }); play(a); play(b); if (KEY(a) === KEY(b) && a.calls() === b.calls()) same++; else bad.push(seed); }
+  for (let k = 0; k < 30; k++) { const seed = 20261104 + k * 7919; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed, patch: OFFP }); play(a); play(b); if (KEY(a) === KEY(b) && a.calls() === b.calls()) same++; else bad.push(seed); }
   check('QA-1f [실제 생애] 30시드 생애 결과 · 난수 호출 수 BASE 와 같음', same === 30, bad);
   // [실제 생애 + 탐침] 해마다 사건 조건 판정(match) 결과 목록과 확률 선택지의 getChoiceProbability 값을 BASE 와 비교. 탐침은 난수 0(호출 수로 확인).
   const PROBE = `(() => { const c0 = 0; const ids = EVENTS.filter(e => { try { return match(e.cond || {}, e); } catch (_) { return 'x'; } }).map(e => e.id); const ps = []; for (const e of EVENTS) for (const ch of (e.choices || [])) if (ch && ch.chance) { const s0 = S.currentEventId; S.currentEventId = e.id; ps.push(getChoiceProbability(ch.chance)); S.currentEventId = s0; } return JSON.stringify([ids, ps]); })()`;
   let steps = 0, eq = 0, rngOk = true; const where = [];
-  for (let k = 0; k < 12; k++) { const seed = 777 + k * 104729; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed }); const la = [], lb = [];
+  for (let k = 0; k < 12; k++) { const seed = 777 + k * 104729; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed, patch: OFFP }); const la = [], lb = [];
     play(a, T => { const c = T.calls(); la.push(T.G(PROBE)); if (T.calls() !== c) rngOk = false; });
     play(b, T => { const c = T.calls(); lb.push(T.G(PROBE)); if (T.calls() !== c) rngOk = false; });
     for (let i = 0; i < Math.max(la.length, lb.length); i++) { steps++; if (la[i] === lb[i]) eq++; else if (where.length < 3) where.push({ seed, i }); } }
@@ -69,7 +71,7 @@ test('QA-1 hazard 꺼짐(디스크) = main c895218', () => {
   check('QA-1g [실제 생애 + 탐침] 12시드 모든 걸음에서 사건 조건 통과 목록 · 모든 확률 선택지의 성공 확률이 BASE 와 같음 · 탐침 난수 0', steps > 300 && eq === steps && rngOk, { steps, eq, rngOk, where });
   // [합성] 모든 사건 · 모든 선택지의 결과(fx · ok.fx · fail.fx)를 같은 순서로 apply → 매번 S 전체 · 난수 호출 수 비교(신참 1년 상태, 사건 문맥 = 그 사건)
   const APPLY_ALL = `(() => { const out = []; for (const e of EVENTS) for (const ch of (e.choices || [])) { const fxs = [ch && ch.fx, ch && ch.chance && ch.chance.ok && ch.chance.ok.fx, ch && ch.chance && ch.chance.fail && ch.chance.fail.fx]; for (const fx of fxs) { if (!fx || typeof fx !== 'object' || fx.die) continue; S.hp = __H; S.cause = null; S.currentEventId = e.id; try { apply(fx); } catch (err) { out.push('ERR ' + e.id); } S.currentEventId = null; out.push(Math.round(S.hp * 1000) + ':' + S.valis + ':' + S.power + ':' + S.bond); } } return JSON.stringify(out); })()`;
-  const a2 = makeCtx({ root: BASE }), b2 = makeCtx(); a2.G('startLife()'); b2.G('startLife()'); careerSet(a2, 1); careerSet(b2, 1);
+  const a2 = makeCtx({ root: BASE }), b2 = makeCtx({ patch: OFFP }); a2.G('startLife()'); b2.G('startLife()'); careerSet(a2, 1); careerSet(b2, 1);
   const ra = a2.G(APPLY_ALL), rb = b2.G(APPLY_ALL);
   check('QA-1h [합성] 전 사건 · 전 결과 apply 순차 적용: 매 결과 뒤 체력 · 발리스 · 힘 · 인연, 마지막 S 전체, 난수 호출 수 BASE 와 같음', ra === rb && snap(a2.S()) === snap(b2.S()) && a2.calls() === b2.calls(), { n: JSON.parse(ra).length });
 });
@@ -105,7 +107,7 @@ test('QA-2 hazard 켬: 한 번만 적용', () => {
 });
 
 test('QA-3 보정은 세 이레귤러 사건의 실패 결과에만', () => {
-  const ON = makeCtx({ seed: 99, patch: HZ }), OF = makeCtx({ seed: 99 });
+  const ON = makeCtx({ seed: 99, patch: HZ }), OF = makeCtx({ seed: 99, patch: OFFP });
   ON.G('startLife()'); OF.G('startLife()');
   const ids = JSON.parse(ON.G("JSON.stringify(EVENTS.map(e => e.id))"));
   const per = (T, c, evId) => JSON.parse(T.G(`(() => { const e = EVENTS.find(x => x.id === ${JSON.stringify(evId)}); if (!e) return 'null'; const out = []; (e.choices || []).forEach((ch, ci) => {
@@ -125,7 +127,7 @@ test('QA-3 보정은 세 이레귤러 사건의 실패 결과에만', () => {
   const fresh = (patch, c) => { const X = makeCtx({ seed: 99, patch }); X.G('startLife()'); careerSet(X, c); return X; };   // 측정마다 새 문맥(앞 측정의 결과가 상태에 쌓이지 않게)
   for (const id of IRR) {
     const ref = per(fresh(HZ, 10), 10, id);   // 10년 = 보정 0 · 배율 1 → 기준
-    let refOff = null; if (id !== 'w15_irregular') refOff = per(fresh([], 10), 10, id);
+    let refOff = null; if (id !== 'w15_irregular') refOff = per(fresh(OFFP, 10), 10, id);
     if (refOff && JSON.stringify(refOff) !== JSON.stringify(ref)) { okAll = false; rows.push({ id, refMismatch: true, ref, refOff }); }
     for (const [c, dp, m] of steps) { const got = per(fresh(HZ, c), c, id);
       got.forEach((g, i) => { const r = ref[i];
@@ -173,8 +175,8 @@ test('QA-4 비모험자 · 팔나 미보유자 던전 사건 노출 없음', () 
   const tally = { on: { lives: 0, shown: 0, dungeon: 0, irr: 0, w15: 0, bad: [], neverFalnaLives: 0, neverFalnaDungeon: 0 }, off: { lives: 0, shown: 0, dungeon: 0, irr: 0, w15: 0, bad: [], neverFalnaLives: 0, neverFalnaDungeon: 0 } };
   let watchSame = true;
   for (const mode of ['on', 'off']) for (let k = 0; k < 120; k++) {
-    const seed = (314159 + k * 15485863) % 2147483647; const U = makeCtx({ seed, patch: mode === 'on' ? ALL : [] }); U.G(WATCH); play(U);
-    if (k < 6) { const P = makeCtx({ seed, patch: mode === 'on' ? ALL : [] }); play(P); if (KEY(P) !== KEY(U) || P.calls() !== U.calls()) watchSame = false; }
+    const seed = (314159 + k * 15485863) % 2147483647; const U = makeCtx({ seed, patch: mode === 'on' ? ALL : OFFP }); U.G(WATCH); play(U);
+    if (k < 6) { const P = makeCtx({ seed, patch: mode === 'on' ? ALL : OFFP }); play(P); if (KEY(P) !== KEY(U) || P.calls() !== U.calls()) watchSame = false; }
     const t = tally[mode], sh = JSON.parse(U.G('JSON.stringify(__shown)')); t.lives++; t.shown += sh.length;
     const everFalna = U.G("(S.levelHistory || []).some(h => h && h.kind === 'falna')");
     if (!everFalna) t.neverFalnaLives++;
@@ -192,7 +194,7 @@ test('QA-4 비모험자 · 팔나 미보유자 던전 사건 노출 없음', () 
 });
 
 test('QA-5 가드 · 재초기화 · 복수 적재', () => {
-  const a = makeCtx({ patch: HZ }), b = makeCtx(), c = makeCtx({ patch: HZ });
+  const a = makeCtx({ patch: HZ }), b = makeCtx({ patch: OFFP }), c = makeCtx({ patch: HZ });
   const st = T => JSON.parse(T.G(`JSON.stringify({ applied: w15HazardApplied, n: EVENTS.filter(e => e.id === 'w15_irregular').length, gpOrig: !/w15HazardStep/.test(String(getChoiceProbability)), apOrig: !/w15HazardStep/.test(String(apply)), area: EVENT_AREA.w15_irregular || null })`));
   const sa = st(a), sb = st(b), sc = st(c);
   check('QA-5a [합성] 한 프로세스에서 켬 → 끔 → 켬 문맥 차례로 적재: 켬 둘은 각각 사건 1 · 감싸기, 끔은 사건 0 · 원래 함수 · 영역 없음(가드는 꺼져도 true — 블록이 실행됐다는 뜻만)', sa.n === 1 && !sa.gpOrig && !sa.apOrig && sc.n === 1 && !sc.gpOrig && sb.n === 0 && sb.gpOrig && sb.apOrig && sb.area === null && sa.applied && sb.applied && sc.applied, { sa, sb, sc });
@@ -207,7 +209,7 @@ test('QA-5 가드 · 재초기화 · 복수 적재', () => {
   // 같은 문맥에 게임 소스를 한 번 더 실행(복수 적재 흉내): 최상위 const/let 재선언으로 즉시 SyntaxError → 아무 문장도 실행되지 않아 상태 그대로
   const e = makeCtx({ patch: HZ }); e.G('globalThis.__gp1 = getChoiceProbability; globalThis.__len = EVENTS.length; true');
   let err = '';
-  try { e.G(fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8').replace(OFF, onLine(false, false, false, true))); } catch (x) { err = (x && x.name) + ': ' + (x && x.message); }
+  try { e.G(fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8').replace(LINE, onLine(false, false, false, true))); } catch (x) { err = (x && x.name) + ': ' + (x && x.message); }
   const se = JSON.parse(e.G(`JSON.stringify({ gp: getChoiceProbability === __gp1, len: EVENTS.length === __len, n: EVENTS.filter(x => x.id === 'w15_irregular').length, applied: w15HazardApplied })`));
   check('QA-5d [합성] 같은 문맥에 script.js 재실행: SyntaxError(재선언)로 전체 거부 · 함수 · EVENTS · 가드 그대로', /SyntaxError/.test(err) && se.gp && se.len && se.n === 1 && se.applied, { err, se });
 });

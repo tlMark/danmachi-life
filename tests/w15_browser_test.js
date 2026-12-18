@@ -65,12 +65,20 @@ const result = page => page.evaluate(() => {
   const on = copyWith(true), off = copyWith(false);
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${os.type()} ${os.release()} load=${LOAD} on=${on}`);
-  {   // [디스크] 관문 꺼짐
+  {   // [끈 사본] 관문 꺼짐(2026-12-18 활성화 뒤: 디스크는 모두 켬 → 꺼진 동작은 끈 사본으로 본다, 의도적 시험 변경)
+    const { page, errors } = await open(browser, off);
+    const g = await page.evaluate(() => JSON.stringify(W15_GATES));
+    await start(page, 1); await playToEnd(page); await page.waitForTimeout(300);
+    const r = await result(page);
+    check(`W15B-0 [끈 사본 · ${LOAD}] W15_GATES 모두 꺼짐 · 생애 끝 · 사망 칸 없음 · '사망' 탭 없음 · 오류 0`, g === '{"record":false,"narrative":false,"table":false,"hazard":false}' && r.dead && !r.box && !r.tab.some(t => /사망/.test(t)) && errors.length === 0, { g, r: { box: r.box, tab: r.tab }, errors });
+    await page.context().close();
+  }
+  {   // [디스크] 2026-12-18 활성화: 관문 모두 켬
     const { page, errors } = await open(browser, root);
     const g = await page.evaluate(() => JSON.stringify(W15_GATES));
     await start(page, 1); await playToEnd(page); await page.waitForTimeout(300);
     const r = await result(page);
-    check(`W15B-0 [디스크 · ${LOAD}] W15_GATES 모두 꺼짐 · 생애 끝 · 사망 칸 없음 · '사망' 탭 없음 · 오류 0`, g === '{"record":false,"narrative":false,"table":false,"hazard":false}' && r.dead && !r.box && !r.tab.some(t => /사망/.test(t)) && errors.length === 0, { g, r: { box: r.box, tab: r.tab }, errors });
+    check(`W15B-0d [디스크 · ${LOAD}] W15_GATES 모두 켬 · 생애 끝 · 사망 기록 칸 · '사망 · 생명표' 탭 · 오류 0`, g === '{"record":true,"narrative":true,"table":true,"hazard":true}' && r.dead && r.box && r.tab.includes('사망 · 생명표') && errors.length === 0, { g, r: { box: r.box, tab: r.tab }, errors });
     await page.context().close();
   }
   const found = { event: null, natural: null };
