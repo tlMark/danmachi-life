@@ -103,6 +103,7 @@ echo "hs15: $(grep -n 'const HS15_GATES' "$COPY/script.js") / $(grep -c 'functio
 W14FROM=$(grep -o 'const W14_GATES = {[^}]*};' "$COPY/script.js"); if [ "${W14:-0}" = 1 ]; then W14TO='const W14_GATES = { gender: true };'; else W14TO='const W14_GATES = { gender: false };'; fi; [ "$W14FROM" = "$W14TO" ] || node -e "$PATCH" "$COPY/script.js" "$W14FROM" "$W14TO" || exit 3
 echo "w14: $(grep -n 'const W14_GATES' "$COPY/script.js")"
 # 2026-12-17 w15h = w15 + 2단계 hazard(이레귤러 · 신참 보정, 결과 변경 — 측정 전용).
+# 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 뒤: 디스크 기본값은 모두 켬. W15 를 정하지 않은 변형은 끈다(= 활성화 전 측정 구성 유지). w15h = 새 디스크 구성(깨끗한 사본과 같아야 함, 대조), w15 = 1단계만 켬(이제 깨끗한 사본과 다름 — hazard 꺼진 비교용).
 # 2026-12-17 W15 사망 기록 · 양상 서술 · 생명표 1단계(루카 결정 카드 "1단계 먼저(결과 불변)"): 디스크 기본값은 꺼짐. w15 변형만 켠다(= w14 구성 + W15 켬, 표시 · 기록만, 깨끗한 사본과 같아야 함 — 결과 불변 확인).
 W15FROM=$(grep -o 'const W15_GATES = {[^}]*};' "$COPY/script.js"); if [ "${W15:-0}" = 1 ]; then W15TO='const W15_GATES = { record: true, narrative: true, table: true, hazard: '"${W15H:-false}"' };'; else W15TO='const W15_GATES = { record: false, narrative: false, table: false, hazard: false };'; fi; [ "$W15FROM" = "$W15TO" ] || node -e "$PATCH" "$COPY/script.js" "$W15FROM" "$W15TO" || exit 3
 echo "w15: $(grep -n 'const W15_GATES' "$COPY/script.js")"
