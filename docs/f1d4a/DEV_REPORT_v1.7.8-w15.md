@@ -108,4 +108,12 @@
 
 ### 9.1 CI(d6ee0c7)
 
-@@QA1CI@@
+- windows run 50181609131(d6ee0c7): verify(true) · verify(false) success — B_w15_hazard_qa1(BASE c895218) · C_w15_hazard_browser_file/inline 포함.
+- linux run 50181558595(d6ee0c7): run48k success · 측정 변형 전부 success(w15 · w15h 포함) · p1verify @@QA1P1@@
+
+### 9.2 ChatGPT QA1 재검수(2026-12-18 01:31Z) — 1차 통과(차단 0 · 수정 0 · 참고 2)
+
+- 참고 1: hazard 꺼짐에서도 w15HazardApplied = true 는 블록 실행 표식, 기능 영향 없음 → 현 상태 인정.
+- 참고 2: high_excelia 성공 문구 + 사망 기록 불일치 38건은 알려진 잔여 문제, 2단계 활성화 · 기준선 갱신 때 수정.
+- 판정 범위: 관문 꺼짐 상태의 구현 검수. 1 · 2단계 활성화 · 기준선 갱신 · main 병합 · Pages 배포 승인은 포함하지 않음 — 네 관문 꺼짐 유지. Linux CI 전체 완료(p1verify)는 따로 기록.
+- Codex: 미요청.
