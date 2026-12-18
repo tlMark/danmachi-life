@@ -23,6 +23,12 @@
 | .github/long-run-extra.sh | 주석: W15 를 정하지 않은 측정 변형은 끔(이전 구성 유지), w15h = 새 디스크 구성 | 디스크 기본값 켬 |
 | 새 도구 tests/lib_w15_gates.js | W15_OFF(관문 4개 false 격리 사본 패치) | lib_falnai0_gates 와 같은 방식 |
 | p1_verify · 워크플로 | 05r_w15_byte_compare · 06r_digest10_strict_w15, 기준선 경로 602675e | 새 기준선 |
+| engine_p2 E2-3 · PF-14a · eventcond LK-11a/c · sync_2i §8 · b2_act B2A-0 · b2f_act B2FA-0 · sc18_act SCA-1a/1b/2 | 사건 수 111 → 112 | w15_irregular 1건(applyW15Hazard 가 1회 등록) |
+| p4 FA-T2a/d(+ FA-T2a4 새) · engine_p2 EN-12c | 던전 사건 20 → 21 | w15_irregular(모험자 · 팔나 · canEnterDungeon · dungeonReach) |
+| n3a RF-17a · n3b RF-9b · a34 A34-T2 · feat_p5 FD-6 승인 표 | 이전 판 대조 사본에 W15_OFF 추가 | 이전 판에는 W15 사건 · 문구 수정 없음 |
+| feat_p5 FD-6h | 켠 상태 추가 지급에 w15_irregular[1].ok=1 | D-W15B r2 승인 설계('맞서 싸운다' 성공 feat 1). 위업 구조 · 공식 불변 |
+| u1_layout · u2_panel · u2_temperament · u3_log 기본 시드 | 7 → 9 | 시드 7 은 켠 뒤 20세에 이레귤러(w15_irregular)로 사망 → 22세 진행 화면 시험 불성립. 끈 사본에서는 시드 7 그대로 통과(u2_temperament 27/27 확인). 판정 기준 그대로 |
+| u4_screens U4-11 | 칸 순서 비교에서 사망 기록 칸(w15-death) 허용 · 인생 지도 바로 앞 확인 | 1단계 화면 칸 추가 |
 
 ## 3. 새 기준선 logs/baseline_main_602675e
 - tr_20261104 · tr_777: exit=0 · completed 3000 · allInvariantsPassed true. lifeDigest 20261104 = 1223938537(이전 572763284) · 777 = 632278167(이전 371859019).
@@ -35,7 +41,10 @@
 ## 4. 로컬 시험(작성자 실행)
 - w15_test 41/41 · w15_hazard_qa1_test 32/32(BASE c895218) · w15_browser file 11/11 · inline 11/11 · w15_hazard_browser file 7/7 · inline 7/7 · sc18_off_evidence 5/5(BASE 1f6c609).
 - 12k(physical 4시드, 켬): 옛 성공 문구 사망 0 · 새 문구 사망 45 · 모험자 천수 아닌 사망 30.10% · 불변식 4/4.
-- p1_verify 전체 · 다른 회귀: 로컬 미실행(환경 재시작으로 백그라운드가 끊겨 CI 로 대신, §6).
+- 회귀 64개(regress9 목록) 모두 exit 0 · 변이 · 난수 28개 모두 exit 0(p3n1_gates_mutation 은 작성자 시간 제한 900초에 걸려 제한 없이 다시 실행, 17/17) — logs/v178_w15/act/local/RESULT.txt.
+- 브라우저(실패 반영분): b2_act 6/6 · b2f_act 10/10 · u1 65/65 · u2 27/27 · u2 기질 27/27 · u3 40/40 · u4 30/30 · s14 16/16 · sc18_act 12/12 — file · inline 모두.
+- 첫 CI(cd615a3)에서 의도적 변경 없이 깨진 시험 = Windows 20단계 · p1_verify 신규 24건 → 모두 사건 수 · 이전 판 대조 · 시드 · 칸 순서 문제(§2), 게임 코드 수정 없음.
+- p1_verify 전체: 로컬 미실행(환경 재시작으로 백그라운드가 끊겨 CI 로 대신, §6).
 - 환경: Ubuntu 24.04.5 LTS · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88 · 4 vCPU.
 
 ## 5. 균형(측정 사본 48k, 켠 상태 = w15h 변형)
