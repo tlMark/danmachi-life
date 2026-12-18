@@ -368,3 +368,17 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 #log .entry.event[data-src="inferred"]::before { color: #c9a0dc; }
 #log .entry.event[data-src="unverified"]::before { color: #9fb3c8; }
 #log .entry.event[data-src="original"]::before { color: #8a8f98; opacity: .6; }
+
+/* W15 사망 기록 · 생명표(관문 W15_GATES 꺼짐이면 칸을 만들지 않음) */
+#w15-death:empty { display: none; }
+#w15-death { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(141, 150, 171, .35); border-radius: 8px; }
+#w15-death .w15-title { margin: 0 0 6px; font-size: 1rem; }
+#w15-death .w15-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: .9rem; }
+#w15-death .w15-row .k { color: #8d96ab; }
+#w15-death .w15-narr { margin: 8px 0 4px; }
+#w15-death .w15-pos { margin: 4px 0; font-size: .9rem; color: #8d96ab; }
+#w15-death .w15-table summary { cursor: pointer; font-size: .9rem; margin-top: 6px; }
+#w15-death .w15-table table { border-collapse: collapse; margin-top: 6px; font-size: .82rem; width: 100%; }
+#w15-death .w15-table th, #w15-death .w15-table td { border-bottom: 1px solid rgba(141, 150, 171, .25); padding: 3px 6px; text-align: right; }
+#w15-death .w15-table th:first-child, #w15-death .w15-table td:first-child { text-align: left; }
+#w15-death .w15-src { font-size: .78rem; color: #8a8f98; margin: 6px 0 0; }

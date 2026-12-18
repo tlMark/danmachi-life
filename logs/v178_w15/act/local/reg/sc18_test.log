@@ -1,0 +1,40 @@
+PASS SC-0a 디스크 관문 줄 = 모두 켬(1회)
+PASS SC-0b 블록 있음 · 블록 안에 Math 난수 없음(난수 0)
+PASS SC-0c 기존 함수 감싸기는 관문 켜짐일 때만(w3b4Yearly · b4EventText · b4SummaryLines)
+PASS SC-0d S.level · S.abil · S.talent · S.relations · S.job · S.familia · S.partner 쓰기 없음(팔나 · 능력치 · 레벨 · 직업 · 소속 · 연애 불변)
+PASS SC-0e 문구에 원작 인물 이름 없음(파밀리아 이름 표기 제외)
+PASS SC-0f 던전 진입 판정: 꺼지면 앞 조건(role === member) 그대로, 켜면 memberRoles
+PASS SC-0g 출처 표(#14)에 사건 6개를 더함(S14-3: 소스의 사건 id 전부)
+PASS SC-1a EVENTS 에 새 사건 없음(출처 표에는 게임 고유로 있음 — 소스 기준 표)
+PASS SC-1b member 조건 사건(전쟁유희 · 방임 · 서포터 원정)의 역할 목록 그대로 ["member"]
+PASS SC-1c 16시드 120단계: 꺼짐 = 블록 없는 사본(난수 호출 수 · S 전체 · 화면)
+PASS SC-1d 꺼짐 한 생애 끝까지: scCareer 없음 · sc_ 표지 없음 · 역할은 member/protected 만
+PASS SC-2a 6개 사건 모두 1회씩 · 출처 표에 게임 고유로 있음
+PASS SC-2b 던전 사건은 원정 지휘 1개 · 모험자 · 던전 진입 · dungeonReach 조건(비모험자 노출 없음)
+PASS SC-2c 지상 사건에 dungeonReach 없음(P4 계약)
+PASS SC-2d member 조건 사건은 간부 · 단장도 포함
+PASS SC-2e 간부 · 단장 사건은 모험자 직업 조건
+PASS SC-3a 조건 충족(Lv.2 · 근속 10년 · 인연 40) → 간부 제안 표지
+PASS SC-3b 수락 → 열린 소속 역할 officer · roleAt · 기록 · 제안 표지 지움
+PASS SC-3c currentFamiliaRole = officer · 던전 진입 판정 유지 · 간부 사건 표지
+PASS SC-3d 직업 · 레벨 · 능력치 · 팔나 · 가족 · 연애 · 재능 · 소속 불변
+PASS SC-3e 같은 소속에서 간부 제안은 다시 오지 않음
+PASS SC-3f 레벨 1 · 근속 2년 · 인연 10 · 비모험자는 제안 없음
+PASS SC-3g 사양 → 역할 member 유지 · 다시 묻지 않음
+PASS SC-4a 간부 5년 · Lv.3 · 중소 파밀리아 → 단장 제안
+PASS SC-4b 수락 → captain · 단장 표지 유지(sc_officer)
+PASS SC-4b0 단장 사건 본문 조사(단장으로서)
+PASS SC-4c 대형 파밀리아 5곳(로키 · 프레야 · 가네샤 · 헤파이스토스 · 아레스)은 간부까지만(SC-3)
+PASS SC-4d 탈퇴 → 소속 닫힘 · 역할은 닫힌 소속 기록에만 남음 · 표지 지움
+PASS SC-4e 제안 대기 중 소속이 바뀌면 제안 사라짐(새 소속은 근속 0)
+PASS SC-5a 갈래 조건 15사례(직업 5개 · 직급 마지막 · 근속 10년 · 소속/위치/발리스/인연/조합)
+PASS SC-5b 수락 → 갈래 기록(상회 주인) · 갈래 사건 표지
+PASS SC-5c 요약 줄에 특별 진로
+PASS SC-5d 전직 → 갈래 끝(endedAt) · 표지 지움 · 같은 직업 경력 아니면 다시 묻지 않음
+PASS SC-5e 사양 → 갈래 없음 · 같은 경력에서 다시 묻지 않음
+PASS SC-5f 갈래는 직업 · 소속 · 팔나 · 레벨 · 능력치 · 가족과 독립
+PASS SC-5g 갈래 사건 본문(받침에 맞는 조사: 장인으로서)
+PASS SC-5h 갈래 사건 본문(받침 없음: 어드바이저로서) · 간부 사건 본문(간부로서 / 단장으로서)
+PASS SC-6a 실제 생애 60개: 간부 7 · 단장 1 · 갈래 3 — 간부 ≥ 1 · 갈래 ≥ 1
+PASS SC-6b 간부 · 단장은 팔나 받은 소속만 · 대형 파밀리아 단장 없음 · 무소속에 간부 표지 없음
+RESULT: PASS 39/39 (sc18_test)

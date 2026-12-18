@@ -12,7 +12,7 @@ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const LINE = (JS.match(/const W14_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const W14_GATES = { gender: false };', ON = 'const W14_GATES = { gender: true };';   // 2026-12-17 활성화: 디스크 = 켜짐. 아래 '디스크' 대조는 끈 사본(gate(false))으로
 const gate = on => (LINE && LINE !== (on ? ON : OFF)) ? [['script.js', LINE, on ? ON : OFF]] : [];
-const BLK = (() => { const a = JS.indexOf('// ── W14 성별'); return a < 0 ? '' : JS.slice(a); })();
+const BLK = (() => { const a = JS.indexOf('// ── W14 성별'), b = JS.indexOf('// ── W15 던전 사망 양상'); return a < 0 ? '' : JS.slice(a, b > a ? b : undefined); })();   // 2026-12-17 의도적 시험 변경: 뒤에 W15 블록이 붙어 범위를 W15 표지 앞까지로
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 const STEPS = Number(process.env.W14_STEPS || 1500), SEEDS = Number(process.env.W14_SEEDS || 120);
 const F = ['리나', '에르나', '세라', '미라', '아냐', '엘리', '니나', '유나', '클로에', '릴라', '에마', '시엘', '로제', '마야', '실비아'];
@@ -23,7 +23,7 @@ const partnerAt = (T, pref) => { T.G('startLife()'); T.G(`w14LifePref = { gen: l
 
 test('W14-0 [정적] 관문 · 블록 · 연결', () => {
   check('W14-0a 디스크 관문 줄 = 켜짐(1회, 루카 카드 2026-12-17 "지금 켜기")', LINE === ON && (JS.match(/const W14_GATES = /g) || []).length === 1, LINE);
-  check('W14-0b 블록이 파일 끝(마지막 블록) · Math.random 낱말 없음', BLK.length > 3000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
+  check('W14-0b 블록이 파일 끝(마지막 블록 — 2026-12-17 W15 블록 표지 앞까지) · Math.random 낱말 없음', BLK.length > 3000 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK.slice(5)));
   check('W14-0c 블록 밖 기존 코드에 W14 낱말 없음(중간 줄 수정 0)', !JS.slice(0, JS.indexOf('// ── W14 성별')).includes('w14') && !JS.slice(0, JS.indexOf('// ── W14 성별')).includes('W14_'));
   const asg = [...CODE.matchAll(/\bS\.([A-Za-z_$][\w$.]*)\s*(=(?!=)|\+=|-=|\+\+|--)/g)].map(m => m[1]);
   check('W14-0d 블록의 S 대입은 S.gender 하나뿐(delete S. · S = 없음)', asg.length === 1 && asg[0] === 'gender' && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE), asg);

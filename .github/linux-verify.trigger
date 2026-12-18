@@ -85,3 +85,11 @@ hs15 activation 2026-12-16T05:09:32Z
 sc18_off_evidence W-4/#15 off patch 2026-12-16T06:31:14Z
 w14 gender gate-off 2026-12-16T13:22:15Z
 w14 activation 2026-12-17T01:18:31Z
+w15 stage1 gate-off 2026-12-17T11:31:55Z
+w15 stage2 hazard gate-off + w15h measure 2026-12-17T12:07:51Z
+w15 CI fix (windows 3 fails) 2026-12-17T14:57:23Z
+w15 QA1 hazard tests 98-100 2026-12-17T23:17:28Z
+w15 activation 602675e baseline 2026-12-18T03:47:38Z
+w15 activation test fixes add059b 2026-12-18T06:59:37Z
+w15 activation sc18_act count fix 2026-12-18T07:01:17Z
+2026-12-18 W15 활성화 1차 수정 1: p1verify 05r · 06r 원문 · 등록 목록을 작업 로그에 남겨 재실행

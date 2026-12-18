@@ -9,7 +9,7 @@ const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 // 생애 시드: 22세까지 첫 선택지로 진행했을 때 팔나를 받는 생애여야 한다(시트 확인용). main ca006ab(W3 · B4 · B2M 활성화, 기준선 b148962) 병합 뒤
 // 777 은 22세까지 팔나가 없는 생애가 되어 7 로 바꿨다(2026-12-12 확인: 777 · 20261104 · 4 · 5 · 6 · 8 은 팔나 없음, 1 · 2 · 3 · 7 은 팔나 있음). 화면 코드와 무관한 시험 입력 변경.
-const LIFE_SEED = process.env.U_LIFE_SEED || '7';
+const LIFE_SEED = process.env.U_LIFE_SEED || '9';   // 2026-12-18 W15 활성화(루카 카드) 의도적 시험 변경: 시드 7 은 켠 뒤 20세에 이레귤러(w15_irregular)로 사망 → 22세까지 진행하는 화면 시험이 성립하지 않음. 시드 9(22세 생존 · 팔나 있음)로 바꿈. 판정 기준은 그대로. 이전 값 '7'
 const SHOT_DIR = process.env.U1_SHOT_DIR || '';   // 지정하면 360 · 390px 맨 아래 화면 사진을 남긴다(검수 제출용)
 function inlineHtml() {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

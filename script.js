@@ -4351,6 +4351,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
         b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)'],
         ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)
+        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
     }),
     endings: Object.freeze({
         minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['original', '골라이아스 · 17계층은 원작(G-07 · G-08), 도전 · 반파 · 도주 결말 줄거리는 게임 구성'],
@@ -4721,6 +4722,203 @@ function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
             const r = u4r0.apply(this, arguments);
             try { const t = w14Tag(s), sub = t && typeof document !== 'undefined' ? document.querySelector('#u4-tomb .u4-tomb-sub') : null; if (sub && !sub.dataset.w14) { sub.textContent = `${t} · ${sub.textContent}`; sub.dataset.w14 = '1'; } } catch (_) {}
             return r;
+        };
+    }
+}
+
+// ── W15 던전 사망 양상 · 생명표 1단계(세계관 W15 ○ → ● 후보, 설계 docs/f1d4a/D-W15_LIFE_TABLE_REQUEST_r1.md W15-1 ~ W15-3) ──
+// 무엇: 생애가 끝날 때 사망 기록(분류 · 장소 · 나이 · 몸의 나이 · 최고 레벨 · 모험 경력)을 계산해 결과 화면 '사망 · 생명표' 칸에 보이고,
+//   사망 양상 문장 한 줄(게임 고유 문장, 원작 인용 없음)과 게임 내 모의 통계 생명표(W15_LIFE_TABLE)를 함께 보여 준다(1단계 = 기록 · 표시).
+//   S 쓰기 0 · 난수 0 · S.cause 불변 → lifeDigest · 난수열 불변이 목표. 사망 판정(사건 즉사 · 체력 · 노화 · 천수)은 바꾸지 않는다(2단계 = 별도 요청서 · 사전 승인).
+//   던전 분류는 마지막 사건이 던전 사건(EVENT_AREA 'dungeon' 또는 조건 dungeonReach · canEnterDungeon)일 때만 붙는다 → 비모험자에게 던전 문구가 나오지 않는다.
+//   장소(상층 · 중층 · 하층 · 심층)는 사건 문구에 적힌 층을 옮긴 게임 고유 분류다. 생명표 수치는 모두 '게임 고유 통계(모의 결과)'이며 원작 통계가 아니다.
+// 연결: endLife 를 감싸 시작 때 S.currentEventId(사망 사건, endLife 가 지우기 전)를 읽어 두고, 결과 화면 그리기(u4RenderResult)를 감싸 기록 · 칸을 만든다. 관문이 꺼지면 아무것도 감싸지 않는다.
+const W15_GATES = { record: true, narrative: true, table: true, hazard: true };   // 2026-12-18 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT QA1 1차 통과 뒤). 이전: 2026-12-17 관문 끈 채 제출(LT-1 루카 카드 '1단계 먼저'). record · narrative · table 은 켬 · 끔 결과 동일이 목표. hazard 는 2단계(결과 변경, 사전 승인 — D-W15B r2)
+const W15_PLACE = Object.freeze({   // 사건 → 장소(게임 고유 분류. 사건 문구에 적힌 층 기준)
+    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper',
+    encounter_goliath: 'middle', mid_floor_expedition: 'middle', buy_elemental_cloth: 'middle',
+    deep_floor_survey: 'lower', expedition: 'deep', daedalus_orb: 'knossos',
+});
+const W15_CAT = Object.freeze({   // 던전 밖 사건 → 분류(게임 고유)
+    ritual: 'ritual', hero_sacrifice: 'dragon', clash: 'conflict', wargame: 'conflict', gods_whim: 'conflict', b4_city_upheaval: 'conflict',
+    sea: 'sea', sick: 'illness', conscript: 'war',
+});
+const W15_LABEL = Object.freeze({
+    cat: Object.freeze({ dungeon: '던전', ritual: '텔스큐라 의식', dragon: '흑룡 습격', conflict: '지상 분쟁', sea: '바다', illness: '질병', war: '전쟁', accident: '사고 · 부상', natural: '천수', frail: '노쇠' }),
+    place: Object.freeze({ upper: '던전 상층', middle: '던전 중층', lower: '던전 하층', deep: '던전 심층', knossos: '인조미궁 부근', dungeon: '던전(층 기록 없음)', surface: '지상', sea: '바다', telskyura: '텔스큐라' }),
+    group: Object.freeze({ adventurer: '모험자로 산 사람', falna: '팔나를 받았지만 모험자는 아니었던 사람', none: '팔나 없이 산 사람' }),
+});
+let w15PendingEv = { gen: -1, id: null }, w15Last = null;
+function w15EverAdventurer(s) {
+    if (s && s.job === 'adventurer') return true;
+    return Array.isArray(s && s.logHistory) && s.logHistory.some(h => h && h.type === 'job' && /^직업이 모험자\(으\)로 바뀌었다\.$/.test(h.text || ''));
+}
+function w15Group(s) {
+    if (w15EverAdventurer(s)) return 'adventurer';
+    const fa = Array.isArray(s && s.levelHistory) && s.levelHistory.some(h => h && h.kind === 'falna');
+    return fa ? 'falna' : 'none';
+}
+function w15IsDungeonEvent(id) {
+    if (!id) return false;
+    const area = (typeof EVENT_AREA !== 'undefined' && EVENT_AREA[id]) || [];
+    if (area[0] === 'dungeon') return true;
+    if (area[0] === 'surface' || area[0] === 'surface_ref') return id === 'buy_elemental_cloth';   // 실패 문구가 중층 · 하층 환경 피해(구매 사건은 지상)
+    const e = EVENTS.find(x => x && x.id === id), c = (e && e.cond) || {};
+    return c.dungeonReach === true || c.canEnterDungeon === true;
+}
+function w15DeathRecord(s, evId) {   // 순수 함수: S 읽기만, 난수 0
+    if (!s) return null;
+    const cause = typeof s.cause === 'string' ? s.cause : '';
+    const fa = ((Array.isArray(s.levelHistory) ? s.levelHistory : []).find(h => h && h.kind === 'falna') || {}).age;
+    const rec = { kind: 'event', cat: 'accident', place: 'surface', age: s.age, phase: s.phase, maxLevel: s.maxLevel || 0, career: Number.isFinite(fa) ? Math.max(0, s.age - fa) : null, group: w15Group(s), deep: Number.isSafeInteger(s.deepestFloor) ? s.deepestFloor : 0, evId: evId || null };
+    if (!evId) {
+        if (/^긴 생을 마치고/.test(cause)) { rec.kind = 'natural'; rec.cat = 'natural'; }
+        else { rec.kind = 'frail'; rec.cat = 'frail'; }
+        return rec;
+    }
+    if (w15IsDungeonEvent(evId)) { rec.cat = 'dungeon'; rec.place = W15_PLACE[evId] || 'dungeon'; }
+    else { rec.cat = W15_CAT[evId] || 'accident'; rec.place = evId === 'sea' ? 'sea' : evId === 'ritual' ? 'telskyura' : 'surface'; }
+    return rec;
+}
+function w15Narrative(rec) {   // 게임 고유 문장(원작 인용 없음). 무거운 장면 빼기가 켜져 있으면 사건 사망은 자세한 문장을 쓰지 않는다
+    if (!rec) return '';
+    const lifeNote = rec.phase + 2 <= rec.age ? ` 실제 나이 ${rec.age}세, 몸의 나이 ${rec.phase}세였다.` : '';
+    if (rec.kind === 'natural') return `천수를 다했다.${lifeNote}`;
+    if (rec.kind === 'frail') return `오랜 피로와 노쇠가 겹쳐 몸이 먼저 멈췄다.${lifeNote}`;
+    try { if (typeof heavySoftOn === 'function' && heavySoftOn()) return '마지막 순간의 자세한 이야기는 줄였습니다.'; } catch (_) {}
+    const where = W15_LABEL.place[rec.place] || '지상';
+    if (rec.cat === 'dungeon') {
+        const c = rec.career;
+        const tail = c == null ? '' : c <= 2 ? ` 팔나를 받은 지 ${c}년, 아직 던전이 낯설던 때였다.` : ` ${c}년을 모험자로 지낸 끝이었다.`;
+        const irr = W15_GATES.hazard && W15_IRREGULAR.includes(rec.evId) ? ' 예상하지 못한 이레귤러였다.' : '';   // 2단계(hazard)에서만
+        return `마지막 상처는 ${where}에서 입었다.${irr}${tail}`;
+    }
+    if (rec.cat === 'ritual') return '마지막 순간은 텔스큐라의 의식에서 찾아왔다.';
+    if (rec.cat === 'dragon') return '마지막 순간은 흑룡이 오라리오를 덮친 날 찾아왔다.';
+    if (rec.cat === 'sea') return '마지막 상처는 바다에서 입었다.';
+    if (rec.cat === 'illness') return '앓던 병이 끝내 낫지 않았다.';
+    if (rec.cat === 'war') return '마지막 상처는 전쟁터에서 입었다.';
+    if (rec.cat === 'conflict') return '마지막 상처는 지상의 다툼 속에서 입었다.';
+    return '뜻밖의 상처가 끝이 되었다.';
+}
+// 생명표 자료(게임 고유 통계, 모의 결과): 생성 도구 logs/v178_w15/tools/make_life_table.js, 입력 = 관문 켠 측정 사본의 12,000생애(physical · 4시드 × 3,000).
+// d = 실제 나이별 사망 수(0 ~ 120세는 1년 단위, 그 위는 10년 단위 열쇠 'b130' 등), e = 같은 열쇠의 천수 · 노쇠가 아닌 사망 수.
+const W15_TABLE_DATA = Object.freeze({"base":"기준 c895218 + W15 1 · 2단계 켬(활성화 판), physical · 시드 20261104 · 777 · 314159 · 8675309 × 3,000생애","lives":12000,"groups":{"adventurer":{"n":2176,"d":{"14":10,"15":11,"16":11,"17":20,"18":26,"19":41,"20":21,"21":19,"22":19,"23":27,"24":11,"25":19,"26":20,"27":15,"28":18,"29":21,"30":15,"31":20,"32":27,"33":17,"34":13,"35":12,"36":9,"37":16,"38":7,"39":10,"40":16,"41":2,"42":8,"43":4,"44":9,"45":4,"46":3,"47":9,"48":2,"49":6,"50":2,"51":5,"52":6,"53":6,"54":7,"55":3,"56":5,"57":3,"58":10,"60":3,"61":4,"62":6,"63":4,"64":2,"66":5,"68":9,"69":10,"70":16,"71":23,"72":34,"73":23,"74":23,"75":31,"76":45,"77":39,"78":54,"79":57,"80":64,"81":54,"82":50,"83":56,"84":50,"85":47,"86":45,"87":37,"88":38,"89":43,"90":34,"91":28,"92":36,"93":30,"94":28,"95":14,"96":23,"97":28,"98":19,"99":20,"100":20,"101":18,"102":12,"103":17,"104":15,"105":15,"106":8,"107":13,"108":5,"109":11,"110":6,"111":9,"112":11,"113":8,"114":6,"115":3,"116":3,"117":2,"118":5,"119":4,"120":8,"b120":34,"b130":27,"b140":24,"b150":12,"b160":12,"b170":7,"b180":9,"b190":4,"b200":6,"b210":2,"b220":15,"b230":8,"b240":4,"b250":13,"b260":6,"b270":6,"b280":8,"b290":4,"b300":5,"b310":5,"b320":8,"b330":2,"b340":5,"b350":4,"b360":7,"b370":2,"b380":1,"b390":5,"b400":6,"b410":4,"b420":2,"b440":1,"b450":1,"b470":2,"b480":3,"b490":2,"b500":2,"b510":2,"b530":2,"b540":3,"b550":2,"b560":1,"b570":1,"b580":1},"e":{"14":10,"15":11,"16":11,"17":20,"18":26,"19":41,"20":21,"21":19,"22":19,"23":27,"24":11,"25":19,"26":20,"27":15,"28":18,"29":21,"30":15,"31":20,"32":27,"33":17,"34":13,"35":12,"36":9,"37":16,"38":7,"39":10,"40":16,"41":2,"42":8,"43":4,"44":9,"45":4,"46":3,"47":9,"48":2,"49":6,"50":2,"51":5,"52":6,"53":6,"54":7,"55":3,"56":5,"57":3,"58":10,"60":3,"61":4,"62":6,"63":4,"64":2,"66":5,"68":2,"69":1,"70":1,"71":5,"72":6,"73":2,"74":3,"75":2,"76":4,"77":2,"78":1,"79":1,"80":2,"81":1,"82":2,"83":1,"84":2,"85":1,"90":1,"91":1,"94":1,"96":1,"97":1,"101":1,"104":1,"105":2}},"falna":{"n":4101,"d":{"14":2,"15":5,"16":3,"17":4,"18":4,"19":3,"20":2,"21":2,"22":1,"29":1,"30":1,"31":1,"35":1,"36":1,"45":1,"46":1,"57":1,"60":2,"66":1,"67":2,"72":5,"73":19,"74":57,"75":147,"76":217,"77":293,"78":341,"79":326,"80":364,"81":322,"82":325,"83":284,"84":227,"85":167,"86":148,"87":117,"88":82,"89":71,"90":45,"91":45,"92":34,"93":25,"94":24,"95":14,"96":13,"97":16,"98":9,"99":5,"100":1,"101":3,"102":3,"103":1,"104":3,"107":1,"109":2,"110":1,"111":1,"117":1,"b230":10,"b240":26,"b250":56,"b260":50,"b270":50,"b280":30,"b290":23,"b300":13,"b310":21,"b320":9,"b330":7,"b340":6,"b360":1,"b420":1},"e":{"14":2,"15":5,"16":3,"17":4,"18":4,"19":3,"20":2,"21":2,"22":1,"29":1,"30":1,"31":1,"35":1,"36":1,"45":1,"46":1,"57":1,"60":2,"66":1,"67":2}},"none":{"n":5723,"d":{"14":68,"15":34,"16":23,"17":12,"18":6,"19":5,"20":2,"21":1,"22":4,"64":1,"66":216,"67":413,"68":572,"69":664,"70":674,"71":628,"72":567,"73":490,"74":391,"75":276,"76":157,"77":91,"78":52,"79":21,"80":10,"81":6,"82":3,"b200":27,"b210":76,"b220":96,"b230":86,"b240":36,"b250":13,"b260":2},"e":{"14":68,"15":34,"16":23,"17":12,"18":6,"19":5,"20":2,"21":1,"22":4}}}});
+function w15TableData() { return W15_TABLE_DATA; }
+function w15Ages(g) {   // [[나이, 사망 수, 사건 사망 수], ...] 나이 오름차순
+    const out = [];
+    for (const k of Object.keys(g.d)) { const a = k[0] === 'b' ? Number(k.slice(1)) : Number(k); out.push([a, g.d[k], (g.e && g.e[k]) || 0]); }
+    return out.sort((x, y) => x[0] - y[0]);
+}
+function w15DiedBefore(g, age) { let n = 0; for (const [a, c] of w15Ages(g)) if (a < age) n += c; return n; }   // 10년 단위 열쇠는 구간 시작 나이로 센다(근사)
+const W15_BANDS = Object.freeze([[0, 14], [15, 19], [20, 29], [30, 39], [40, 49], [50, 59], [60, 69], [70, 79], [80, 99], [100, 199], [200, 9999]]);
+function w15BandRows(g) {
+    const A = w15Ages(g), rows = [];
+    for (const [lo, hi] of W15_BANDS) {
+        let lx = 0, dx = 0, ex = 0;
+        for (const [a, c, e] of A) { if (a >= lo) lx += c; if (a >= lo && a <= hi) { dx += c; ex += e; } }
+        rows.push({ lo, hi, lx, dx, ex, qx: lx ? dx / lx : 0 });
+    }
+    return rows;
+}
+function w15Render(s) {
+    if (typeof document === 'undefined' || !W15_GATES.record) return;
+    const scr = document.getElementById('screen-result'), anchor = document.getElementById('life-map');
+    if (!scr) return;
+    let box = document.getElementById('w15-death');
+    if (!box) { box = document.createElement('div'); box.id = 'w15-death'; if (anchor && anchor.parentNode === scr) scr.insertBefore(box, anchor); else scr.appendChild(box); }
+    box.innerHTML = '';
+    const rec = w15Last; if (!rec) return;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+    box.appendChild(el('h3', 'w15-title', '사망 기록'));
+    const kv = el('div', 'w15-kv');
+    const rows = [['분류', W15_LABEL.cat[rec.cat] || rec.cat], ['장소', rec.kind === 'event' ? (W15_LABEL.place[rec.place] || '지상') : '—'], ['나이', `${rec.age}세${rec.phase + 2 <= rec.age ? ` (몸의 나이 ${rec.phase}세)` : ''}`], ['최고 레벨', rec.maxLevel >= 1 ? 'Lv.' + rec.maxLevel : '팔나 없음']];
+    if (rec.career != null) rows.push(['팔나 뒤 햇수', `${rec.career}년`]);
+    if (rec.deep > 0) rows.push(['가장 깊이 내려간 층', `${rec.deep}층`]);
+    for (const [k, v] of rows) { const r = el('div', 'w15-row'); r.appendChild(el('span', 'k', k)); r.appendChild(el('span', 'v', v)); kv.appendChild(r); }
+    box.appendChild(kv);
+    if (W15_GATES.narrative) { const t = w15Narrative(rec); if (t) box.appendChild(el('p', 'w15-narr', t)); }
+    const T = W15_GATES.table ? w15TableData() : null, g = T && T.groups && T.groups[rec.group];
+    if (g && g.n > 0) {
+        const before = w15DiedBefore(g, rec.age), per = Math.round(1000 * before / g.n);
+        box.appendChild(el('p', 'w15-pos', `같은 무리(${W15_LABEL.group[rec.group]}) 1,000명 중 약 ${per}명이 ${rec.age}세가 되기 전에 세상을 떠났다.`));
+        const det = el('details', 'w15-table'); det.appendChild(el('summary', null, `생명표 — ${W15_LABEL.group[rec.group]} (${g.n.toLocaleString('ko-KR')}명)`));
+        const tb = el('table'); const hr = el('tr'); for (const h of ['나이', '살아 있던 수(1,000명 기준)', '이 구간 사망률', '그중 사고 · 사건']) hr.appendChild(el('th', null, h)); tb.appendChild(hr);
+        for (const r of w15BandRows(g)) {
+            if (!r.lx) continue;
+            const tr = el('tr'), last = r.hi >= 9999;
+            for (const v of [last ? `${r.lo}세 이상` : `${r.lo} ~ ${r.hi}세`, Math.round(1000 * r.lx / g.n), (100 * r.qx).toFixed(1) + '%', r.dx ? Math.round(100 * r.ex / r.dx) + '%' : '—']) tr.appendChild(el('td', null, v));
+            tb.appendChild(tr);
+        }
+        det.appendChild(tb);
+        det.appendChild(el('p', 'w15-src', `출처: 게임 고유 통계 — 이 게임을 ${T.lives.toLocaleString('ko-KR')}생애 모의 실행한 결과(${T.base}). 원작의 통계가 아니며, 기준이 바뀌면 다시 만든다.`));
+        box.appendChild(det);
+    }
+}
+function w15LastRecord() { return w15Last; }   // 측정 하네스(test_runner SIM_LIFE_DUMP_W15)용 읽기
+// [W15 2단계 hazard] 이레귤러 · 신참 대처 미숙(D-W15B_YOUNG_ADVENTURER_RISK_r2, 루카 2026-12-17 "대비해도 그 이상으로 위험한 사건" · "신참은 이레귤러에 미숙하게 대처해서 자주 죽는다").
+//   결과가 바뀌는 변경(사망 판정 변경 = 사전 승인). 관문 W15_GATES.hazard 꺼짐이면 사건 추가 · 감싸기 모두 없음.
+//   ① 새 던전 사건 w15_irregular(그 층에 있을 리 없는 강한 몬스터, 원작 인물 · 고유 명칭 없음). 모험자 · 팔나 보유자만(사건 조건).
+//   ② 이레귤러 사건(W15_IRREGULAR)에서 팔나 뒤 햇수에 따른 대처 보정: 성공 확률 가감 · 실패 결과의 체력 피해 배율. 숫자는 모두 게임 고유 규칙(측정 뒤 조정 대상).
+//   실패 결과(choice.chance.fail 객체 그대로)에만 배율을 건다 — 성공 결과 · 다른 사건 · 사건 밖 apply 는 그대로.
+const W15_IRREGULAR = Object.freeze(['w15_irregular', 'minotaur', 'high_excelia']);
+const W15_HAZARD = Object.freeze({   // 팔나 뒤 햇수 c → [성공 확률 가감, 실패 피해 배율] (게임 고유)
+    steps: Object.freeze([[2, -0.2, 1.7], [4, -0.1, 1.3], [14, 0, 1], [Infinity, 0.08, 0.8]]),   // r2 측정 1회차(−0.15/×1.5 · −0.08/×1.25 · +0.05/×0.85, 가중치 12)는 신참 비율 23.7% · 모험자 천수 아닌 사망 31.75% → 조정
+});
+const W15_IRREGULAR_EVENT = { id: 'w15_irregular', w: 10, cool: 4, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], age: [13, 70] }, text: '탐색하던 층에 있을 리 없는 강한 몬스터가 나타났다. 준비해 온 것보다 한 단계 위의 위험이다.', choices: [
+    { label: '침착하게 퇴로를 찾는다', chance: { p: 0.55, stat: 'power', per: 0.002, ok: { text: '겨우 퇴로를 찾아 빠져나왔다.', fx: { hp: -10 } }, fail: { text: '퇴로가 막혀 큰 상처를 입었다.', fx: { hp: -45 } } } },
+    { label: '맞서 싸운다', chance: { p: 0.25, stat: 'power', per: 0.002, ok: { text: '예상 밖의 적을 끝내 쓰러뜨렸다.', fx: { power: 8, feat: 1 } }, fail: { text: '준비해 온 것으로는 부족했다.', fx: { hp: -60 } } } }] };
+function w15Career(s) { const h = ((s && Array.isArray(s.levelHistory)) ? s.levelHistory : []).find(x => x && x.kind === 'falna'); return h && Number.isFinite(h.age) ? Math.max(0, s.age - h.age) : null; }
+function w15HazardStep(s) {
+    if (!W15_GATES.hazard || !s || !W15_IRREGULAR.includes(s.currentEventId)) return null;
+    const c = w15Career(s); if (c == null) return null;
+    return W15_HAZARD.steps.find(x => c <= x[0]) || null;
+}
+function w15IsFailFx(fx) {   // 지금 사건의 실패 결과 객체인지(객체 동일성)
+    const e = S && EVENTS.find(x => x && x.id === S.currentEventId);
+    return !!(e && fx && (e.choices || []).some(c => c && c.chance && c.chance.fail && c.chance.fail.fx === fx));
+}
+const W15_TEXT_FIX = Object.freeze({ high_excelia: Object.freeze(['불가능을 가능으로 바꾸며 엄청난 위업을 달성했다!', '불가능을 가능으로 바꾸며 엄청난 위업을 달성했지만, 온몸에 깊은 상처가 남았다.']) });   // [이전 문구, 새 문구] — hazard 관문과 함께 적용
+let w15HazardApplied = false;
+(function applyW15Hazard() {   // 적재 시 1회(w15HazardApplied 가드). 관문 꺼지면 돌아감
+    if (w15HazardApplied) return; w15HazardApplied = true;
+    if (!W15_GATES.hazard) return;
+    {
+        const D = p3n1Copy(W15_IRREGULAR_EVENT);
+        if (EVENTS.some(x => x.id === D.id)) throw new Error('W15: 사건 중복 ' + D.id);
+        const i = EVENTS.findIndex(x => x.id === 'minotaur'); EVENTS.splice(i < 0 ? EVENTS.length : i + 1, 0, D); EVENT_AREA[D.id] = ['dungeon'];
+        {   // W15-4(루카 카드 2026-12-18 "1·2단계 함께 켜고 기준선 갱신"): high_excelia 성공 결과는 hp −30 이라 사망할 수 있는데 문구가 "…달성했다!" 로 끝나 사인과 어긋났다(12k 38건). 문구만 고친다(효과 · 확률 그대로, 게임 문구).
+            const he = EVENTS.find(x => x.id === 'high_excelia'), ok = he && he.choices && he.choices[0] && he.choices[0].chance && he.choices[0].chance.ok;
+            if (!ok || ok.text !== W15_TEXT_FIX.high_excelia[0]) throw new Error('W15: high_excelia 성공 문구가 예상과 다름');
+            ok.text = W15_TEXT_FIX.high_excelia[1];
+        }
+        const gp0 = getChoiceProbability, ap0 = apply;
+        getChoiceProbability = function (chance, extraPower) {
+            const p = gp0.apply(this, arguments);
+            try { const st = w15HazardStep(S); if (st && st[1]) return Math.min(0.95, Math.max(0.05, p + st[1])); } catch (_) {}
+            return p;
+        };
+        apply = function (fx) {
+            try {
+                const st = w15HazardStep(S);
+                if (st && st[2] !== 1 && fx && typeof fx === 'object' && typeof fx.hp === 'number' && fx.hp <= -20 && w15IsFailFx(fx)) return ap0.call(this, Object.assign({}, fx, { hp: Math.round(fx.hp * st[2]) }));
+            } catch (_) {}
+            return ap0.apply(this, arguments);
+        };
+    }
+})();
+{   // 관문이 꺼지면 아무것도 감싸지 않는다 → 화면 · 호출 그대로.
+    if (W15_GATES.record) {
+        const el0 = endLife, u4r0 = u4RenderResult;
+        endLife = function () {
+            try { w15PendingEv = { gen: lifeGen, id: S ? (S.currentEventId ?? null) : null }; } catch (_) {}
+            return el0.apply(this, arguments);
+        };
+        u4RenderResult = function (s) {   // endLife 가 실제로 생애를 끝낼 때만 불린다(막힌 endLife 는 여기 오지 않음)
+            try { w15Last = w15DeathRecord(s, w15PendingEv.gen === lifeGen ? w15PendingEv.id : null); w15Render(s); } catch (_) { w15Last = null; }
+            if (W15_GATES.table && !U4_TABS.some(t => t[0] === 'death')) U4_TABS.splice(Math.max(1, U4_TABS.length - 1), 0, ['death', '사망 · 생명표', ['w15-death']]);
+            else if (!U4_TABS.some(t => t[0] === 'death')) U4_TABS.splice(Math.max(1, U4_TABS.length - 1), 0, ['death', '사망 기록', ['w15-death']]);
+            return u4r0.apply(this, arguments);
         };
     }
 }
