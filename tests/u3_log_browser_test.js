@@ -7,7 +7,7 @@ const path = require('path'), fs = require('fs');
 const { execFileSync } = require('child_process');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
-const LIFE_SEED = process.env.U_LIFE_SEED || '7';
+const LIFE_SEED = process.env.U_LIFE_SEED || '9';   // 2026-12-18 W15 활성화(루카 카드) 의도적 시험 변경: 시드 7 은 켠 뒤 20세에 이레귤러(w15_irregular)로 사망 → 22세까지 진행하는 화면 시험이 성립하지 않음. 시드 9(22세 생존 · 팔나 있음)로 바꿈. 판정 기준은 그대로. 이전 값 '7'
 function inlineHtml() {
   let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(root, href), 'utf8') + '</style>');
