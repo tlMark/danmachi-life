@@ -87,3 +87,6 @@ c895218(main) 과 20404c8 사이에는 이 작업 브랜치가 main 에 아직 �
 | d847df5 | r7 QA1 문서 보강 | docs/f1d4a/COMBINED_RATE_r7.md | 아니오(r7) |
 | 20404c8 | r7 §6 통과 기록 · **r8 신규** | docs/f1d4a/COMBINED_RATE_r7.md · **docs/f1d4a/COMBINED_RATE_r8.md** | **예** |
 - 이 §5 보강 커밋도 COMBINED_RATE_r8.md 한 파일만 바꾼다. 코드 · 시험 · 기준선 · main 무변경.
+
+## 6. ChatGPT 1차 검수 기록
+- 2026-12-19 08:04Z(루카 전달, r9 와 함께 판정) **1차 통과**: W14 성별 다섯 요소 충족, '연결'에 결과 변화를 요구하는 근거 없음 → W14 ●, r8 전체 96.667% 인정. 상세는 COMBINED_RATE_r9 §6.
