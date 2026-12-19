@@ -30,7 +30,7 @@
 ## 2. 실행 환경(작성자)
 - 로컬: Ubuntu 24.04.5 LTS · Linux 6.18.44 · Node v22.23.5 · Chromium 158.0.8127.88(Playwright) · 4 vCPU.
 - CI(linux-verify.yml): ubuntu-24.04 고정(새 우분투의 uutils coreutils 는 p1_verify 거부) · Node v22.23.4.
-- Windows(windows-verify.yml): windows-latest · Node 22.23.4 · playwright 1.63.0 · crlf true/false 두 판. 마지막 완료 = add059b(run 50239616973) 두 판 success. **91b636a 와 게임 · 시험이 같은 판(d95c409 = 91b636a + 문서)으로 run 50465133509 재실행 중(2026-12-19 08:25Z 시작, 약 2시간)** — 결과는 이 문서 §5 에 덧붙인다.
+- Windows(windows-verify.yml): windows-latest · Node 22.23.4 · playwright 1.63.0 · crlf true/false 두 판. 마지막 완료 = add059b(run 50239616973) 두 판 success. **91b636a 와 게임 · 시험이 같은 판(d95c409 = 91b636a + 문서)으로 재실행한 run 50465133509 success**(2026-12-19 08:25Z ~ 10:16Z, MINGW64_NT-10.0-26100 · Node v22.23.4): crlf=true · false 두 판 각 99단계 모두 exit=0(§5).
 
 ## 3. 명령 · 기대값
 ZIP 을 풀거나 저장소를 받은 폴더에서 실행. **얕은 복제면 먼저 `git fetch --unshallow origin`**(a34_text · fsr_g1 · n3a · n3b · rng_timer · sc18_off_evidence · w15_hazard_qa1 등이 옛 커밋을 `git show` / `git archive` 한다). ZIP 에는 .git 이 없으므로 p1_verify 전체는 저장소 복제본에서 돌려야 한다. p1_verify.sh 는 Linux 전용이다(지난 Codex: Windows Git Bash 에서 `vr_init` 종료 코드 2).
@@ -65,7 +65,7 @@ ZIP 을 풀거나 저장소를 받은 폴더에서 실행. **얕은 복제면 �
 - CI Windows run 50239616973(add059b): verify true(job 154948810813) · false(job 154948811312) success.
 - 기대 실패 목록 `expected_failed_steps_602675e.txt`(36줄).
 - 로컬 재실행(2026-12-19, 91b636a 게임 파일): w15_test 41/41 · w15_browser file 11/11 · inline 11/11, 모두 exit 0 · ENV.txt.
-- **Windows 재실행 run 50465133509(d95c409) — 진행 중, 끝나면 여기에 결과 기입.**
+- **Windows 재실행 run 50465133509(d95c409, 게임 · 시험 = 91b636a) success**: verify true(job 155713380108) · false(job 155713380431) 각 99단계 모두 exit=0 — tr 20261104 · 777 기준선 602675e 와 바이트 동일 · digest10 strict exit=0 · W15 · W14 · HS15 단위 시험과 Chromium file · inline 포함. 원본 작업 로그 windows_verify_d95c409_job*.log(이 zip). (단계 수는 로그의 `<단계> exit=` 줄을 단계 이름 기준으로 센 값.)
 
 ## 6. 알려진 한계 · 범위 밖
 - 미실행: 실제 휴대폰 실기기 · 화면 낭독기(#14 꼬리표는 CSS ::before) · 키보드만으로 탭 조작 · :has() 미지원 브라우저 대체(지난 Codex 때부터 후속 과제).
