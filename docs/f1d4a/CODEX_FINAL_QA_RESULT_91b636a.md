@@ -14,10 +14,10 @@
 ## 2. 미실행(Codex 환경) → 작성자 보완
 | Codex 미실행 | 사유(회신) | 보완 | 상태 |
 |---|---|---|---|
-| tests/p1_verify.sh 전체 | Windows · Git Bash 접근 거부 · WSL 없음 | GitHub CI linux-verify, **정확히 91b636a**(main, workflow_dispatch) run 50477505764 — p1verify 작업 | 실행 중 |
+| tests/p1_verify.sh 전체 | Windows · Git Bash 접근 거부 · WSL 없음 | GitHub CI linux-verify, **정확히 91b636a**(main, workflow_dispatch) run 50477505764 — p1verify job 155752095679(ubuntu-24.04 · Linux 7.0.0-1018-aws · Node v22.23.4, 10:41 ~ 14:24Z) | **완료: 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(`FAILED_STEPS: 36 (등록 항목 218 개, 기록 실패 0 건)` · `판정: 기준선 실패 목록과 같음`), 후처리 비교 통과로 CI p1verify 작업 success.** 05r_w15_byte_compare: tr 20261104 · 777 SHA-256 74fbfce4… · a2911366… 기준선과 바이트 동일, exit=0. 로그 logs/codex_91b636a/ci/linux_p1verify_job155752095679_91b636a.log |
 | 48,000생애 대조(run48k) | 약 20분 결과 없어 중단 | 같은 run 의 run48k 작업 job 155752095861(HEAD 91b636a, Node v22.23.4 · 4 vCPU) | **success — `48k: 기준선 602675e 와 32/32 같음`**(10:41 ~ 11:30Z). 로그 logs/codex_91b636a/ci/linux_run48k_job155752095861_91b636a.log. 측정 matrix 27변형도 모두 success |
-| digest10 대조 | 같은 이유 중단 | p1verify 안의 06r_digest10_strict_w15(기준선 602675e digest10.json 엄격 대조) | 실행 중 |
-| Playwright Chromium 자동 시험 | 브라우저 설치 실패 | p1verify 등록 시험의 Chromium file · inline 시험들(실행 중) + **Windows run 50477507562(HEAD 91b636a) success**: verify true job 155752100577 · false job 155752100358, MINGW64_NT-10.0-26100 · Node v22.23.4 · playwright 1.63.0 Chromium, 각 99단계 모두 exit=0 — tr 20261104 · 777 기준선 602675e 와 바이트 동일 · digest10 strict exit=0 · Chromium file · inline 시험 포함. 로그 logs/codex_91b636a/ci/windows_verify_job*_91b636a.log | Windows 완료 · Linux 실행 중 |
+| digest10 대조 | 같은 이유 중단 | p1verify 안의 06r_digest10_strict_w15(기준선 602675e digest10.json 엄격 대조) | **`STRICT: PASS — 동일 10/10, 문제 0건`**, 10구성 모두 exit=0 · completed 3000 · inv=true · exc 0 |
+| Playwright Chromium 자동 시험 | 브라우저 설치 실패 | p1verify 등록 시험의 Chromium file · inline 시험 74단계 + **Windows run 50477507562(HEAD 91b636a) success**: verify true job 155752100577 · false job 155752100358, MINGW64_NT-10.0-26100 · Node v22.23.4 · playwright 1.63.0 Chromium, 각 99단계 모두 exit=0 — tr 20261104 · 777 기준선 602675e 와 바이트 동일 · digest10 strict exit=0 · Chromium file · inline 시험 포함. 로그 logs/codex_91b636a/ci/windows_verify_job*_91b636a.log | **완료**: Linux p1verify 등록 218단계 중 Chromium 시험 74단계(file · inline, Chrome for Testing 153.0.8010.12 / playwright 1.63.0) 모두 실패 목록 밖(기준선 실패 36줄은 모두 05* · 06* 역사적 비교) · Windows 두 판 success |
 - 91b636a 로 바로 돌리기 위해 기본 브랜치(main, 머리 = 91b636a)에서 수동 실행했다. 게임 코드 · main 내용 변경 없음.
 - 참고(앞선 실행, 같은 게임 · 시험 파일): Linux run 50244649958(a29cd7e) · 50306140762(f7f7a49), Windows run 50239616973(add059b) · 50465133509(d95c409) 모두 success — Codex 지적대로 91b636a 자체 결과는 아니다.
 
@@ -26,5 +26,5 @@
 - Node v24 · Windows 11 계열(NT 10.0.26300)에서도 단위 시험 · 3,000생애 바이트 일치 → 환경 차이에 따른 결과 차이 관찰 없음.
 
 ## 4. 남은 일
-- CI 두 run 결과를 §2 에 기입 → Codex 재확인용 보완 전달문 → Codex 재확인.
+- CI 두 run 결과 §2 기입 완료(2026-12-19 15:5xZ). 보완 전달문 /mnt/project-files/codex/main_91b636a/supp/CODEX_SUPP_HANDOFF_91b636a.md → Codex 재확인 대기.
 - main 병합 · 배포 · 코드 수정 없음(루카 지시). Cloudflare Pages 배포는 Codex 확인 · 마지막 QA 뒤 별도 승인.
