@@ -1,0 +1,16 @@
+ENV  chromium=158.0.8127.88 node=v22.23.5 os=Linux 6.18.44-fc-v3140 load=inline on=/tmp/w15b-L8SAHJ
+PASS  W15B-0 [끈 사본 · inline] W15_GATES 모두 꺼짐 · 생애 끝 · 사망 칸 없음 · '사망' 탭 없음 · 오류 0
+PASS  W15B-0d [디스크 · inline] W15_GATES 모두 켬 · 생애 끝 · 사망 기록 칸 · '사망 · 생명표' 탭 · 오류 0
+INFO 켬 시드 1: natural · {"kind":"natural","cat":"natural","place":"surface","age":76,"phase":66,"maxLevel":1,"career":62,"group":"falna","deep":0,"evId":null} · 서술 "천수를 다했다. 실제 나이 76세, 몸의 나이 66세였다." · 위치 "같은 무리(팔나를 받았지만 모험자는 아니었던 사람) 1,000명 중 약 65명이 76세가 되기 전에 세상을 떠났다."
+INFO 켬 시드 15: event · {"kind":"event","cat":"dragon","place":"surface","age":80,"phase":46,"maxLevel":6,"career":65,"group":"adventurer","deep":18,"evId":"hero_sacrifice"} · 서술 "마지막 순간은 흑룡이 오라리오를 덮친 날 찾아왔다." · 위치 "같은 무리(모험자로 산 사람) 1,000명 중 약 438명이 80세가 되기 전에 세상을 떠났다."
+PASS  W15B-1 [켠 사본 · 실제 화면 조작 · inline] 시드 1 ~ 40 안에서 사건 사망 · 천수 생애 모두 찾음
+PASS  W15B-2 [켠 사본 · inline] 시드 15(event): 사망 기록 칸이 보임(인생 지도 앞) · 분류 · 장소 · 나이 · 최고 레벨 줄
+PASS  W15B-3 [켠 사본 · inline] 시드 15: 서술 한 줄 · '1,000명 중 약 N명' 한 줄 · 생명표 접이식(행 2개 이상) · 출처 '게임 고유 통계'(접힌 칸이라 textContent 로 확인)
+PASS  W15B-4 [켠 사본 · inline] 시드 15: 끝 화면 탭에 '사망 · 생명표' · 오류 0
+PASS  W15B-5 [끈 사본 vs 켠 사본 · 실제 화면 조작 · inline] 시드 15: 결과(나이 · 레벨 · 직업 · 소속 · 사인 · 전투력 · 발리스 · 인연 · 겪은 사건) 같음 · 끈 사본에는 사망 칸 없음
+PASS  W15B-2 [켠 사본 · inline] 시드 1(natural): 사망 기록 칸이 보임(인생 지도 앞) · 분류 · 장소 · 나이 · 최고 레벨 줄
+PASS  W15B-3 [켠 사본 · inline] 시드 1: 서술 한 줄 · '1,000명 중 약 N명' 한 줄 · 생명표 접이식(행 2개 이상) · 출처 '게임 고유 통계'(접힌 칸이라 textContent 로 확인)
+PASS  W15B-4 [켠 사본 · inline] 시드 1: 끝 화면 탭에 '사망 · 생명표' · 오류 0
+PASS  W15B-5 [끈 사본 vs 켠 사본 · 실제 화면 조작 · inline] 시드 1: 결과(나이 · 레벨 · 직업 · 소속 · 사인 · 전투력 · 발리스 · 인연 · 겪은 사건) 같음 · 끈 사본에는 사망 칸 없음
+RESULT: PASS 11/11 (w15_browser_test inline)
+exit 0
