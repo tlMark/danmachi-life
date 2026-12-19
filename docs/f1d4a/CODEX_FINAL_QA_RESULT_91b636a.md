@@ -15,9 +15,9 @@
 | Codex 미실행 | 사유(회신) | 보완 | 상태 |
 |---|---|---|---|
 | tests/p1_verify.sh 전체 | Windows · Git Bash 접근 거부 · WSL 없음 | GitHub CI linux-verify, **정확히 91b636a**(main, workflow_dispatch) run 50477505764 — p1verify 작업 | 실행 중 |
-| 48,000생애 대조(run48k) | 약 20분 결과 없어 중단 | 같은 run 의 run48k 작업(기준선 602675e 48k_SHA256SUMS 대조) | 실행 중 |
+| 48,000생애 대조(run48k) | 약 20분 결과 없어 중단 | 같은 run 의 run48k 작업 job 155752095861(HEAD 91b636a, Node v22.23.4 · 4 vCPU) | **success — `48k: 기준선 602675e 와 32/32 같음`**(10:41 ~ 11:30Z). 로그 logs/codex_91b636a/ci/linux_run48k_job155752095861_91b636a.log. 측정 matrix 27변형도 모두 success |
 | digest10 대조 | 같은 이유 중단 | p1verify 안의 06r_digest10_strict_w15(기준선 602675e digest10.json 엄격 대조) | 실행 중 |
-| Playwright Chromium 자동 시험 | 브라우저 설치 실패 | p1verify 등록 시험의 Chromium file · inline 시험들 + Windows windows-verify run 50477507562(91b636a, crlf true/false) | 실행 중 |
+| Playwright Chromium 자동 시험 | 브라우저 설치 실패 | p1verify 등록 시험의 Chromium file · inline 시험들(실행 중) + **Windows run 50477507562(HEAD 91b636a) success**: verify true job 155752100577 · false job 155752100358, MINGW64_NT-10.0-26100 · Node v22.23.4 · playwright 1.63.0 Chromium, 각 99단계 모두 exit=0 — tr 20261104 · 777 기준선 602675e 와 바이트 동일 · digest10 strict exit=0 · Chromium file · inline 시험 포함. 로그 logs/codex_91b636a/ci/windows_verify_job*_91b636a.log | Windows 완료 · Linux 실행 중 |
 - 91b636a 로 바로 돌리기 위해 기본 브랜치(main, 머리 = 91b636a)에서 수동 실행했다. 게임 코드 · main 내용 변경 없음.
 - 참고(앞선 실행, 같은 게임 · 시험 파일): Linux run 50244649958(a29cd7e) · 50306140762(f7f7a49), Windows run 50239616973(add059b) · 50465133509(d95c409) 모두 success — Codex 지적대로 91b636a 자체 결과는 아니다.
 
