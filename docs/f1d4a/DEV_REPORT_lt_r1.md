@@ -70,3 +70,16 @@ MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js <사본> <출력>
 - 결과(작성자 실행): **file:// 126/126 exit 0 · inline 123/123 exit 0.** 드라이버 4종 재연 모두 일치, 토큰 변조 10종 모두 거부, 예약 표 일대일 대조 8/8.
 - 시범 중 고친 것: ① 예약 종류 판별 정규식이 템플릿 문자열 안에서 깨져 'other' 로 분류됨 → 포함 검사로 바꿈 ② 화면 번호를 클릭 뒤에 올려 정상 생애가 token_screen 으로 거부됨 → 클릭 전에 올림 ③ 생애 끝 순간 드라이버 경합(시험 쪽) → 건너뜀.
 - 남은 한계: 생애 중 속도 변경 미시험(폐기 규칙이 거짓 거부할 수 있음) · 본 실행에서 flow · stay 사용 토큰 미발생 · 실제 사람 손 조작 미실행.
+
+---
+
+# 추가 — LT-R1d(ChatGPT 재검수 2026-12-20 15:22Z LT-R1c '통과 보류' 반영)
+
+- 계기: 차단 1(flow · stay 사용 토큰 · relocate 자동 클릭이 본 실행에 없음 → 강제 드라이버) · 수정 1(생애 중 속도 변경 시험). 진행 경계 지킴(게임 파일 · Worker/D1/Wrangler · 수집 · 병합 · 배포 없음).
+- 추가: tests/lt_r1d_forced_paths_test.js(r1c 를 바탕으로 한 새 파일, r1c 는 그대로) · logs/lt_r1/r1d_file.log · r1d_inline.log · r1d_inline_run2_superseded.log(2차 실행 실패 원 로그) · 설계 r5 §5.3f.
+- 결과(작성자 실행, 독립 검수 아님): **file:// 115/115 exit 0 · inline 108/108 exit 0.** 강제 경로 사용 토큰 flow 92 · stay 1 · relocate 2(file)/1(inline). 속도 변경 3생애 v4 재연 모두 일치, 같은 기록을 v3 규칙으로 재연하면 3/3 거짓 거부(r4 의 알려진 한계 실측 확인).
+- 계약 v4: 속도 입력 s(via ui/direct) · 예약 지연 dl · 폐기 규칙을 'u.dl ≤ t.dl' 일 때만 폐기로 좁힘.
+- 시범 중 고친 것: ① stayreloc 첫 판은 사람이 먼저 누르게 해 늦게 울린 사건 예약이 후속 선택 버튼을 눌러 stay · relocate 가 헛돎(6생애 중 relocate d 2, stay 0) → 루프는 누르지 않고 '끈질기게'만 관찰자가 누르며 속도를 0.25 로 바꿈. ② 속도 입력의 상태 지문을 누르기 직전 값으로 잡아 속도 3생애 모두 state 거부 → change 순간 값으로. ③ flow 자동 → 사람 클릭 변조가 결과 동일로 통과 → 난수 없는 콜백은 동등 생애로 판정(relocate 는 거부 유지). ④ 2차 inline 107/108: 속도 바꾼 뒤 같은 종류 · 지연이 다른 두 예약의 맞바꿈이 결과 동일로 통과 → 순서를 기록만으로 정할 수 없는 경우로 분리하고, 같은 지연 맞바꿈은 반드시 거부 항목을 추가. 3차 실행이 위 결과.
+- 자기 검토 10항목 변화: 2 경계에 flow · stay · relocate 실제 클릭 · 생애 중 속도 변경 · 지연 다른 예약 겹침 추가. 5 위조 여지: 속도 입력은 표시 전용이라 서버가 검증 못 함 — 이를 써서 얻는 것은 지연이 다른 같은 종류 토큰 사이 순서뿐이고 결과는 같음(§5.3f 동등 생애 3). 8 합성 · 실제 구분: '끈질기게' 클릭과 stayreloc 의 속도 변경은 페이지 안 합성(direct)로 표기. 나머지 같음.
+- 미실행: 실제 사람 손 조작 · p1_verify · Windows · CI · tr 3,000×2 · digest10 · 48k(게임 파일 무변경).
+- 재현: `BROWSER_LOAD=file node tests/lt_r1d_forced_paths_test.js` · `BROWSER_LOAD=inline node tests/lt_r1d_forced_paths_test.js`(동시 실행 시 각 약 10분). 디버그용 `LT_ONLY=speed`(본 실행은 비움).
