@@ -3536,7 +3536,7 @@ function ptSetTimeFlow(on) {
     ptFlowMemory = !!on;
     try { if (typeof localStorage !== 'undefined') { if (on) localStorage.setItem(PT_FLOW_KEY, '1'); else localStorage.removeItem(PT_FLOW_KEY); } } catch (_) {}
     ptRenderFlowButton();
-    if (on) ptKickFlow();
+    if (on) ptKickFlow(); else if (!($('auto') && $('auto').checked)) ptProgress(0);   // PT-2: 멈추면 막대 숨김
     return ptFlowMemory;
 }
 function ptRenderFlowButton() {
@@ -3546,7 +3546,7 @@ function ptRenderFlowButton() {
 function ptProgress(ms) {
     try {
         const p = $('timebar-progress'); if (!p || !p.style) return;
-        p.style.transition = 'none'; p.style.width = '0%';
+        p.style.transition = 'none'; p.style.width = '0%'; ptTrackShow(ms > 0);   // PT-2: 셀 때만 보이기(파일 끝)
         if (!(ms > 0)) return;
         void p.offsetWidth;   // 다시 그리기(transition 재시작)
         p.style.transition = `width ${Math.max(0, ms)}ms linear`; p.style.width = '100%';
@@ -4921,4 +4921,16 @@ let w15HazardApplied = false;
             return u4r0.apply(this, arguments);
         };
     }
+}
+// PT-2(2026-12-20, 표시 전용): 나이 아래 막대는 '다음 해로'가 저절로 눌리기를 기다리는 동안만 보인다.
+// 다 차면(해가 넘어가면) 숨기고, 다음 '다음 해로'가 다시 예약될 때 나타난다. 선택지 · 성찰 카드 · 멈춤 상태에서는 숨김.
+function ptTrackShow(on) {
+    try {
+        const t = $('timebar-track'); if (!t || !t.classList) return;
+        t.classList.toggle('counting', !!on);
+    } catch (_) {}
+}
+{
+    const p = $('timebar-progress');
+    if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }

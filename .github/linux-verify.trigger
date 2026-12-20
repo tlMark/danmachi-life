@@ -93,3 +93,4 @@ w15 activation 602675e baseline 2026-12-18T03:47:38Z
 w15 activation test fixes add059b 2026-12-18T06:59:37Z
 w15 activation sc18_act count fix 2026-12-18T07:01:17Z
 2026-12-18 W15 활성화 1차 수정 1: p1verify 05r · 06r 원문 · 등록 목록을 작업 로그에 남겨 재실행
+2026-12-20 PT-2 나이 아래 막대 흐를 때만 보이기(표시 전용) 2026-12-20T02:58:42Z
