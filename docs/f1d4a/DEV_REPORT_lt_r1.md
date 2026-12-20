@@ -48,3 +48,14 @@ git archive HEAD | tar -x -C <사본>; cd <사본>; SIM_SEED=20261104 node test_
 node logs/v178_f1/tools/digest10.js <사본> <출력.json>
 MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js <사본> <출력>
 ```
+
+---
+
+# 추가 — LT-R1b(ChatGPT 재검수 2026-12-20 10:26Z '통과 보류' 반영)
+
+- 계기: 차단 1 · 수정 2 — d · 자동 결정 전환 · 입력 경계 · 설정 기록을 실행 시험으로. 진행 경계(게임 파일 변경 · Worker/D1/Wrangler · 외부 수집 · 병합 · 배포 미승인) 지킴.
+- 추가 파일: tests/lt_r1b_replay_edge_test.js · logs/lt_r1/r1b_file.log · r1b_inline.log · 설계 r3(§5.3c). **게임 파일 무변경**(origin/main 대비 git diff 0).
+- 결과(작성자 실행, 독립 검수 아님): **file:// 181/181 · inline 181/181, exit 0.** 세부는 설계 r3 §5.3c.
+- 시범 중 고친 것: ① 'd 반복' 변조가 결과 동일로 통과(반복 d 의 난수가 다음 자동 클릭의 난수 자리를 대신함) → 자동 콜백 클릭의 난수 수 ad 를 기록 · 정확 대조. ② '무거운 장면 빼기' 뒤집기 판정이 표본에 좌우 → '뺄 사건이 후보였으면 달라지고 없었으면 같다' 양방향 판정으로 바꿈(첫 본 실행 v1 로그는 참고용으로만, 저장소에 넣지 않음).
+- 자기 검토 10항목 변화: 1 · 3 · 6 · 7 같음(실제 Chromium · 실제 생애 · file/inline 따로). 2 경계에 키보드 · 끈 뒤 예약 콜백 · 헛도는 콜백 · 일시정지 · 시간 흐름 추가. 4 결과 불변은 게임 파일 무변경으로 §5.3b 결과 유지(이번엔 재실행 안 함 — 미실행으로 표기). 9 미실행: p1_verify · Windows · CI · tr/digest10/48k 재실행 · 실제 사람 손 조작. 10 남은 위험: 남는 토큰만큼의 자동 동작 여지(사람도 자동 결정을 켜서 얻을 수 있는 범위), 드라이버 3종이 모든 사람 조작 순서를 덮지는 않음.
+- 재현: `BROWSER_LOAD=file node tests/lt_r1b_replay_edge_test.js` · `BROWSER_LOAD=inline node tests/lt_r1b_replay_edge_test.js`(각 약 20분, 동시 실행 시).
