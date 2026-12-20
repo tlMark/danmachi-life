@@ -179,7 +179,7 @@
 | 48k(4시드 × 4모드 × 3,000) | 기준선 48k_SHA256SUMS 와 **32/32 동일**(diff 0), 16구성 모두 exit 0 |
 | p1_verify | 미실행(게임 파일 무변경 · 문서 + 시험 파일 추가뿐. 새 시험은 p1_verify 미등록 — 등록은 LT-R2 때) |
 - 원시 로그: logs/lt_r1/replay_file.log · replay_inline.log · tr_20261104.log · tr_777.log · digest10.json · digest10_run.log · 48k_run.out · 48k_SHA256SUMS.txt · 48k_vs_baseline.diff
-- 48k 는 git archive HEAD 사본에서 MAX_PARALLEL=2 run48k.js(2026-12-20 10:06Z ~ 10:55Z 무렵, 작성자 로컬).
+- 48k 는 git archive HEAD 사본에서 MAX_PARALLEL=2 run48k.js(2026-12-20, digest10 실행이 끝난 직후 시작해 약 1시간, 작성자 로컬).
 
 ### 5.4 집계 규칙
 - **같은 (ruleset, seed) 는 1건만** 센다(처음 검증된 것). 같은 시드를 반복해 좋은 결과만 고르는 플레이가 표를 기울이지 못하게.
