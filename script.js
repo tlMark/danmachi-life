@@ -2033,7 +2033,7 @@ function nextYear() {
         if (reflectPoint) { renderStats(); return showReflection(reflectPoint, skipped); } else b2AutoReflectionMark();   // B2-1 #8(루카 결정 2026-12-07 B2-8 가): 자동 진행 중이면 멈추지 않고 표시 한 줄(DOM 전용, S · 난수 0)
       }
         resume = false;
-        if (falnaOfferReady()) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(falnaOfferEvent()); }   // F1D4A P-8(P8-B): 그해 사건 표시 단계에서 결정 카드(추첨 없음)
+        if (falnaOfferReady()) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(falnaOfferEvent()); } { const rg = pt3gRegisterDue(); if (rg) { renderStats(); if (skipped) say(`평온하게 ${skipped}년이 흘렀다.`, 'result'); return showEvent(rg); } }   // F1D4A P-8(P8-B): 그해 사건 표시 단계에서 결정 카드(추첨 없음)   // PT3-G: 관문 켜면 모험자가 된 뒤 첫 사건 자리에 길드 등록(추첨 없음, 꺼지면 null)
         const yearCondSnaps = new Map();   // 이번 추첨에서만 쓰는 사건 → 조건 스냅숏(후보 레코드 연결용, 매년 새로 만든다)
         const pool = EVENTS.filter(e => {
             const count = S.eventCounts[e.id] || 0;
@@ -5037,3 +5037,19 @@ function pt3dRaceKey(origin) {   // startLife 의 종족 추첨 키. 관문 꺼�
     try { return (PT3D_GATES.originRace && origin && Object.prototype.hasOwnProperty.call(PT3D_DATA.originRace, origin.id)) ? 'pt3w_' + origin.id : 'weight'; } catch (_) { return 'weight'; }
 }
 applyPT3DGates();
+
+// PT3-G(2026-12-20, 외부 플레이 피드백 1 후속 — ChatGPT PT3 1차 "길드 등록 시점 수정은 별도 의도적 변경으로 분리하고 별도 측정")
+// registerOnAdventurer: 모험자 직업 · 팔나 · 오라리오 거주가 처음 갖춰지면, 그 뒤 첫 사건 자리에 길드 등록 사건(w3_guild_register)을 추첨 없이 보여 준다.
+//   그해 사건 추첨(난수 1회)을 건너뛰므로 결과가 바뀐다 → 관문 꺼짐. 꺼지면 pt3gRegisterDue 는 언제나 null(난수 · 상태 · 사건 데이터 그대로).
+//   조건 판정은 추첨 후보와 같은 경로(eventCondSnapshot → match → 보이는 선택지)를 쓴다. 등록 사건은 once 라 한 번 보이면 다시 오지 않는다.
+// 등급: 길드에 모험자로 등록해야 던전에 들어간다는 것은 2차 자료 N-G6 지지(미확인). '첫 사건 자리'라는 시점은 게임 고유 규칙.
+const PT3G_GATES = { registerOnAdventurer: false };
+function pt3gRegisterDue() {   // 읽기만(S · 난수 0). 관문 꺼짐 · 이미 등록 · 사건 없음 · 조건 불충족 = null
+    try {
+        if (!PT3G_GATES.registerOnAdventurer || !S || S.job !== 'adventurer' || (S.done || []).includes('w3_guild_register')) return null;
+        const e = EVENTS.find(x => x && x.id === 'w3_guild_register');
+        if (!e) return null;
+        const cs = eventCondSnapshot(e.cond);
+        return (cs.ok && match(cs.snap, e) && visibleChoices(e).length > 0) ? e : null;
+    } catch (_) { return null; }
+}
