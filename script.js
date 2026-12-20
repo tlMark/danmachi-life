@@ -1732,7 +1732,7 @@ function startLife() {
     lastRollbackFailure = null; rollbackFailureUnrecorded = false; lastRollbackReport = null; clearAutoTimers();   // 새 게임: 정지 해제는 여기서만. 이전 생애의 자동 진행 타이머는 세대 불일치로 무효
     // v1.7.8-2i(U3): 깊이는 검사만 하고 바꾸지 않는다(모듈 로드 시 1회 0).
     if (syncDepth !== 0) syncInvariantLog.push({ kind: 'sync_depth_nonzero_at_life_start', value: syncDepth });
-    const origin = getRandomItemByWeight(gachaData.origins);
+    const origin = b1bBirthOrigin(getRandomItemByWeight(gachaData.origins));   // PT3-A: 고른 출생지를 출생 문구 · 거주지 · 위치 · 보정 모두에 쓴다(추첨 난수 1회는 그대로, 시뮬레이터 경로는 추첨값)
     const race = getRandomItemByWeight(gachaData.races);
     const talent = getRandomItemByWeight(gachaData.talents);
     S = { age: 0, chronologicalAge: 0, physicalAge: 0, phase: 0, hp: 70, power: 0,

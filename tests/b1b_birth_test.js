@@ -42,4 +42,22 @@ test('B1B3-4 [합성] 공유 카드에 "(출신지 직접 고름)" 표시', () =
   check('B1B3-4b 운에 맡긴 생애: 표시 없음', !/직접 고름/.test(U.el('b1b-result').kids[1].textContent));
 });
 
+test('B1B3-5 [합성] PT3-A(외부 플레이 피드백 2): 고른 출생지 = 출생 문구 = 거주지 = 현재 위치 = 출신지 보정(7곳 모두)', () => {
+  const ids = makeCtx().G('gachaData.origins.map(o => o.id)');
+  for (const id of ids) {
+    const T = makeCtx({ seed: 3, timers: 'sync' }); T.el('birth-origin').value = id; T.el('life-seed').value = '9001';
+    T.G('var __pt3fx = []; { const a0 = apply; apply = function (fx) { __pt3fx.push(fx); return a0.apply(this, arguments); }; }');
+    T.el('btn-start').click();
+    const s = T.S(), label = T.G(`gachaData.origins.find(o => o.id === '${id}').label`);
+    const first = (s.logHistory || []).find(h => h && h.type === 'event' && h.age === 0);
+    check(`B1B3-5a ${id}: S.origin · 거주지 · 거주 이력 · 현재 위치 · 위치 이력 모두 고른 곳`, s.origin.id === id && s.residence.regionId === id && s.residenceHistory[0].regionId === id && s.location.regionId === id && s.locationHistory[0].regionId === id,
+      [s.origin.id, s.residence.regionId, s.location.regionId]);
+    check(`B1B3-5b ${id}: 출생 문구가 고른 곳 이름으로 시작`, !!first && String(first.text).replace(/<[^>]+>/g, '').indexOf(label + '에서') === 0, first && String(first.text).slice(0, 40));
+    check(`B1B3-5c ${id}: 첫 보정 = 고른 출신지의 MODS 보정(같은 객체)`, T.G(`__pt3fx[0] === (MODS.origins['${id}'] || {}).fx`));
+  }
+  const U = makeCtx({ seed: 3, timers: 'sync' }); U.el('life-seed').value = '9001'; U.el('btn-start').click();
+  const su = U.S();
+  check('B1B3-5d 운에 맡긴 생애: 출신지 · 거주지 · 위치 모두 추첨값으로 일치', su.origin.id === su.residence.regionId && su.origin.id === su.location.regionId);
+});
+
 R.finish('b1b_birth_test');
