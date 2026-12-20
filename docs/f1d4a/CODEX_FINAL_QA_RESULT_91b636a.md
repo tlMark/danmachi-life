@@ -1,7 +1,8 @@
 # Codex 최종 QA 결과 기록 — main 91b636a(전체 구현률 100% 이정표)
 
 - 전달문: docs/f1d4a/CODEX_FINAL_QA_HANDOFF_main_91b636a.md(2026-12-19, 21bfa04). 결과 회신: 루카 전달 2026-12-19 10:41Z. 원문 사본 logs/codex_91b636a/CODEX_QA_REPORT_91b636a_original.md(Codex 원시 로그는 Codex 로컬 환경에 있어 저장소에 없음).
-- **판정: 조건부 확인**(Codex). 차단 · 수정 지적 없음. 조건 = 아래 §2 의 미실행 4종.
+- 1차 판정(2026-12-19): 조건부 확인(Codex). 차단 · 수정 지적 없음. 조건 = 아래 §2 의 미실행 4종.
+- **최종 판정(2026-12-20, 보완 재확인): PASS(기준선 예외 명시)** — §5.
 - Codex 는 저장소 · GitHub 를 바꾸지 않았다(detached HEAD 91b636a, git status 깨끗).
 
 ## 1. Codex 독립 실행(회신 요약)
@@ -28,3 +29,13 @@
 ## 4. 남은 일
 - CI 두 run 결과 §2 기입 완료(2026-12-19 15:5xZ). 보완 전달문 /mnt/project-files/codex/main_91b636a/supp/CODEX_SUPP_HANDOFF_91b636a.md → Codex 재확인 대기.
 - main 병합 · 배포 · 코드 수정 없음(루카 지시). Cloudflare Pages 배포는 Codex 확인 · 마지막 QA 뒤 별도 승인.
+
+## 5. Codex 재확인 — 최종 PASS(기준선 예외 명시), 2026-12-20
+- 원문 사본: logs/codex_91b636a/CODEX_QA_REPORT_91b636a_final_original.md(루카 전달 2026-12-20 02:32Z).
+- 대상 확인: Actions API 로 run 50477505764(Linux, job 29개) · 50477507562(Windows, job 2개) 모두 workflow_dispatch · head_sha 91b636a · completed/success. 통합 commit-status 목록은 비어 있으나 run/job API 로 확인.
+- 첨부 로그 4개를 GitHub job-log API 로 다시 받아 SHA-256 바이트 일치(p1verify 6c577d76… · run48k a66571c6… · win true 3cca89bc… · win false 5bab7295…). 첨부 ZIP SHA-256 FA3C1611….
+- Linux p1: 등록 218 = exit 0 182 + 역사적 비교 실패 36 · 기록 실패 0, 실패 목록 = expected_failed_steps_602675e 36/36(차이 없음). 05r 바이트 동일 · 06r STRICT 10/10 · Chromium file/inline 74단계(37쌍) exit 0. **기준선 예외**: p1 명령 자체 exit 1 은 역사적 비교 36건 때문이며 숨기지 않고 명시.
+- 48k: run48k 16시나리오 exit 0, 602675e 와 32/32 동일 · 측정 matrix 모두 success. Windows: 두 판 각 99단계 exit 0.
+- 이전 Windows 로컬(Node v24) 재실행 결과 유효. 로컬 Playwright · 장기 검증 미실행은 정확한 SHA 의 CI 로 보완된 것으로 인정.
+- 남은 지적(비차단): 한국어 제목 마지막 한 음절 줄바꿈 — 시각 다듬기, QA blocker 아님.
+- Codex 는 커밋 · 병합 · 배포 · GitHub 쓰기 안 함. 이 판정은 배포 승인이 아니다 → Cloudflare 배포는 루카 별도 승인(D-CLOUDFLARE_DEPLOY_REQUEST_r1).
