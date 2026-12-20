@@ -215,7 +215,10 @@ function rf19(roots, sources, ctxProto) {
   }
   if (JSON.stringify(hit.sort()) !== JSON.stringify([...T1].sort())) v.push('대상 누락 ' + JSON.stringify(hit));
   for (const [file, text] of Object.entries(sources)) {
+    // PT3-B 의도적 시험 변경(2026-12-20): 파일 끝 PT3-B 블록(관문 PT3_GATES.timeline, 기본 꺼짐)은 켤 때만 제노스 조건에 floorReach 를 넣는다 → 그 블록 줄은 허용. 꺼짐 상태의 선언 데이터 검사(대상 · 값)는 그대로.
+    const pt3L = file === 'script.js' ? text.slice(0, Math.max(0, text.indexOf('// PT3-B(2026-12-20'))).split('\n').length : Infinity, pt3On = text.includes('// PT3-B(2026-12-20');
     text.split('\n').forEach((l, i) => { if (!l.includes('floorReach')) return;
+      if (file === 'script.js' && pt3On && i + 1 >= pt3L) return;
       const okLine = file === 'script.js' && (/F1D4A N3-b/.test(l) || /^\s*\/\/ /.test(l) || /floorReachOk\(|floorCondDiag|floor_reach_cond_malformed/.test(l));
       if (!okLine) v.push(`소스 ${file}@${i + 1}`); });
   }

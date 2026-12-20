@@ -67,7 +67,9 @@ function staticCheck(roots, sources) {
       const f = text.indexOf('function recordReachFloor(', zoneA); zoneB = f < 0 ? -1 : text.indexOf('\n}\n', f) + 3;
     }
     const inZone = i => zoneA >= 0 && i >= zoneA && i < zoneB;
-    for (const m of text.matchAll(/reachFloor/g)) if (!inZone(m.index)) v.push(`S7 ${file}@${text.slice(0, m.index).split('\n').length}`);
+    // PT3-B 의도적 시험 변경(2026-12-20): 파일 끝 PT3-B 블록(관문 PT3_GATES.floors, 기본 꺼짐)은 켤 때만 깊은 층 사건 성공 결과에 reachFloor 를 넣는다 → 문자열 허용. 대입(deepestFloor =)은 여전히 금지.
+    const pt3A = file === 'script.js' ? text.indexOf('// PT3-B(2026-12-20') : -1, inPt3 = i => pt3A >= 0 && i >= pt3A;
+    for (const m of text.matchAll(/reachFloor/g)) if (!inZone(m.index) && !inPt3(m.index)) v.push(`S7 ${file}@${text.slice(0, m.index).split('\n').length}`);
     for (const m of text.matchAll(/deepestFloor\s*=(?!=)/g)) {
       const line = text.slice(0, m.index).split('\n').length, ltxt = text.split('\n')[line - 1];
       const okInit = file === 'script.js' && /^\s*S\.deepestFloor = 0;\s+\/\/ F1D4A N3-a/.test(ltxt);

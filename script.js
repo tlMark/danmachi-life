@@ -953,7 +953,7 @@ function pickFamiliaCandidate(forcedId, opts) {
     const pool = gachaData.familias.filter(f => f.id !== 'civilian' && !exclude.includes(f.id)).map(f => {
         const bias = (FAMILIA_BIAS[S.origin.id] || {})[f.id] || 1;
         const parentBias = (S.parentFamilia && S.parentFamilia.id === f.id) ? PARENT_FAMILIA_BIAS : 1;   // 부모 소속 파밀리아 추천(임의 가중치)
-        return { ...f, w: f.weight * bias * parentBias };
+        return { ...f, w: f.weight * bias * parentBias * pt3cTalentMul(f.id) };   // PT3-C talentFit: 관문 꺼짐 = 1
     });
     return forcedId ? pool.find(f => f.id === forcedId) : getRandomItemByWeight(pool, 'w');
 }
@@ -1733,7 +1733,7 @@ function startLife() {
     // v1.7.8-2i(U3): 깊이는 검사만 하고 바꾸지 않는다(모듈 로드 시 1회 0).
     if (syncDepth !== 0) syncInvariantLog.push({ kind: 'sync_depth_nonzero_at_life_start', value: syncDepth });
     const origin = b1bBirthOrigin(getRandomItemByWeight(gachaData.origins));   // PT3-A: 고른 출생지를 출생 문구 · 거주지 · 위치 · 보정 모두에 쓴다(추첨 난수 1회는 그대로, 시뮬레이터 경로는 추첨값)
-    const race = getRandomItemByWeight(gachaData.races);
+    const race = getRandomItemByWeight(gachaData.races, pt3dRaceKey(origin));   // PT3-D: 관문 꺼짐 = 'weight'(같은 목록 · 같은 호출 1회)
     const talent = getRandomItemByWeight(gachaData.talents);
     S = { age: 0, chronologicalAge: 0, physicalAge: 0, phase: 0, hp: 70, power: 0,
           potential: 0, excelia: 0, feat: 0, level: 0, hidden: 0, bond: 0, valis: 0,
@@ -4934,3 +4934,106 @@ function ptTrackShow(on) {
     const p = $('timebar-progress');
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }
+
+// PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
+// floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,
+//           층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 원작 일반 설정이나 권 · 쪽 근거 없음 → 미확인.
+// timeline: 시간 순서 모순 보정 — 골라이아스 첫 돌파는 Lv.3 이하만, 제노스는 중층(13층) 도달 · Lv.2 이상, 길드 모험자 등록은 Lv.1 동안 · 가중치 30 → 200(모험자가 된 첫해에 거의 바로).
+//           수치 · 조건은 모두 게임 고유 규칙. 원작에서 제노스와 만나는 층은 미확인.
+// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 원작 인물 이름 · 문구 추가 없음.
+const PT3_GATES = { floors: false, timeline: false };
+const PT3_DATA = Object.freeze({
+    reach: Object.freeze([['deep_floor_survey', 0, 25], ['floor_lord_hunt', 0, 30], ['expedition', 0, 37], ['legend_clash', 0, 37]]),
+    goliathMaxLevel: 3, xenosMinFloor: 13, xenosMinLevel: 2, registerMaxLevel: 1, registerWeight: 200
+});
+let pt3Applied = false;   // S 밖
+function applyPT3Gates(G = PT3_GATES) {
+    if (pt3Applied) return false;
+    pt3Applied = true;
+    const D = PT3_DATA, ev = id => { const e = EVENTS.find(x => x && x.id === id); if (!e) throw new Error('PT3: 사건 없음 ' + id); return e; };
+    if (G.floors) {
+        for (const [id, ci, floor] of D.reach) {
+            const c = ev(id).choices[ci];
+            if (!c || !c.chance || !c.chance.ok || !c.chance.ok.fx) throw new Error('PT3: 성공 결과 없음 ' + id);
+            c.chance.ok.fx.reachFloor = floor;
+        }
+    }
+    if (G.timeline) {
+        const g = ev('encounter_goliath');
+        g.cond.max = { level: D.goliathMaxLevel };
+        const x = ev('xenos');
+        x.cond.floorReach = { min: D.xenosMinFloor };
+        x.cond.min = { level: D.xenosMinLevel };
+        const r = EVENTS.find(e => e && e.id === 'w3_guild_register');
+        if (r) { r.cond.max = { level: D.registerMaxLevel }; r.w = D.registerWeight; }   // W3 길드 관문이 꺼져 있으면 사건이 없으므로 건너뛴다
+    }
+    return true;
+}
+applyPT3Gates();
+
+// PT3-C(2026-12-20, 외부 플레이 피드백 3 · 5 · 6, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
+// weights   : 생산계 파밀리아 추첨 가중치를 낮춘다(헤파이스토스 90 → 45 · 데메테르 50 → 25 · 미아흐 25 → 12). 이 셋은 입단하면 모험자가 아닌 직업이 된다(JOB_FAMILIA).
+// talentFit : 일반 지원 · 스카우트 후보 추첨(pickFamiliaCandidate 가중치 줄에서 pt3cTalentMul 을 곱함)에서 재능을 본다 — 전투 · 마법 재능은 '모험자가 되는' 파밀리아 ×1.5, 단야/조합 재능은 헤파이스토스 · 미아흐 ×2. 추첨 난수 1회 · 지점은 그대로.
+// roles     : 오라리오 항쟁 · 소동 사건에 파밀리아 역할 선택지를 더한다(가네샤 = 군중 통제 · 대피 유도, 아스트레아 = 주민 보호). 팔나 · 소속이 있을 때만 보인다.
+// 수치 · 문구는 모두 게임 고유 규칙. 가네샤의 치안 역할은 원작 일반 설정(권 · 쪽 미기재 → 미확인), 본편 시점 아스트레아 파밀리아의 존속 여부는 미확인. 원작 인물 이름 없음.
+// 관문은 모두 꺼짐. 꺼지면 사건 · 데이터 · 난수 · 상태 모두 그대로.
+const PT3C_GATES = { weights: false, talentFit: false, roles: false };
+const PT3C_DATA = Object.freeze({
+    weights: Object.freeze({ hephaestus: 45, demeter: 25, miach: 12 }),
+    combatTalents: Object.freeze(['dev_ability_hunter', 'basic_magic', 'chantless', 'rare_skill', 'liaris', 'curse']), combatMul: 1.5,
+    craftTalents: Object.freeze(['dev_ability_craft']), craftFamilias: Object.freeze(['hephaestus', 'miach']), craftMul: 2,
+    roleMinHp: 13
+});
+let pt3cApplied = false;   // S 밖
+function pt3cTalentMul(famId) {   // 읽기만. 관문 talentFit 이 꺼지면 1
+    if (!PT3C_GATES.talentFit || !S || !S.talent) return 1;
+    const D = PT3C_DATA, t = S.talent.id;
+    const adventurerFamilia = !!(MODS.familias[famId] || {}).adv && !Object.prototype.hasOwnProperty.call(JOB_FAMILIA, famId);
+    if (D.combatTalents.includes(t) && adventurerFamilia) return D.combatMul;
+    if (D.craftTalents.includes(t) && D.craftFamilias.includes(famId)) return D.craftMul;
+    return 1;
+}
+function applyPT3CGates(G = PT3C_GATES) {
+    if (pt3cApplied) return false;
+    pt3cApplied = true;
+    const D = PT3C_DATA, ev = id => EVENTS.find(x => x && x.id === id) || null;
+    if (G.weights) for (const f of gachaData.familias) if (Object.prototype.hasOwnProperty.call(D.weights, f.id)) f.weight = D.weights[f.id];
+    if (G.roles) {
+        const hp = D.roleMinHp;
+        const ganesha = { label: '가네샤 파밀리아 단원으로서 군중을 통제하고 대피로를 연다', cond: { familia: ['ganesha'], flags: ['falna'], min: { hp: hp } },
+            chance: { p: 0.7, stat: 'power', per: 0.002, ok: { text: '동료 단원들과 길을 막아서며 사람들을 안전한 곳으로 이끌었다. 질서를 지킨 일로 도시의 신뢰를 얻었다.', fx: { bond: 4 } }, fail: { text: '밀려드는 사람들 사이에서 다쳤지만 끝까지 자리를 지켰다.', fx: { hp: -12, bond: 2 } } } };
+        const astraea = { label: '정의의 파벌 단원답게 주민들 앞을 막아선다', cond: { familia: ['astraea'], flags: ['falna'], min: { hp: hp } },
+            chance: { p: 0.65, stat: 'power', per: 0.002, ok: { text: '도망치지 못한 주민들 앞에 서서 끝까지 지켜 냈다.', fx: { bond: 5 } }, fail: { text: '주민들을 지켰지만 그 대가로 상처를 입었다.', fx: { hp: -12, bond: 3 } } } };
+        for (const id of ['clash', 'city_disaster', 'b4_city_upheaval']) {
+            const e = ev(id); if (!e) continue;   // b4_city_upheaval 은 B4 canonEvents 관문이 꺼지면 없다
+            e.choices.push({ label: ganesha.label, cond: { familia: ['ganesha'], flags: ['falna'], min: { hp: hp } }, chance: { p: ganesha.chance.p, stat: 'power', per: ganesha.chance.per, ok: { text: ganesha.chance.ok.text, fx: { bond: 4 } }, fail: { text: ganesha.chance.fail.text, fx: { hp: -12, bond: 2 } } } });
+            e.choices.push({ label: astraea.label, cond: { familia: ['astraea'], flags: ['falna'], min: { hp: hp } }, chance: { p: astraea.chance.p, stat: 'power', per: astraea.chance.per, ok: { text: astraea.chance.ok.text, fx: { bond: 5 } }, fail: { text: astraea.chance.fail.text, fx: { hp: -12, bond: 3 } } } });
+        }
+    }
+    return true;
+}
+applyPT3CGates();
+
+// PT3-D(2026-12-20, 외부 플레이 피드백 3 — 출생지별 종족, 루카 결정 2026-12-20 "종족은 90%로 강하게 기울이고")
+// 엘프의 숲 출생은 엘프, 투국 텔스큐라 출생은 아마조네스가 90%. 나머지 10%는 다른 종족들이 원래 가중치 비율대로 나눈다. 다른 출신지는 지금처럼 무작위.
+// 난수: startLife 의 종족 추첨(getRandomItemByWeight 1회)은 그대로 두고, 가중치 키만 pt3dRaceKey 가 돌려준다(새 난수 지점 없음). 직접 고른 출생지에도 같은 규칙.
+// 등급: 텔스큐라 = 아마조네스의 나라 · 엘프의 숲 = 엘프의 땅은 원작 일반 설정(권 · 쪽 미기재 → 미확인). 90% 라는 값은 게임 고유 규칙.
+// 아마조네스는 여성만(W14 기존 규칙)이므로 텔스큐라 출생은 대부분 여성이 된다. 관문은 꺼짐. 꺼지면 키 'weight' 를 돌려주고 종족 객체에 아무것도 덧붙이지 않는다.
+const PT3D_GATES = { originRace: false };
+const PT3D_DATA = Object.freeze({ originRace: Object.freeze({ elven_forest: 'elf', telskyura: 'amazon' }), share: 0.9 });
+// 종족 객체는 그대로 두고(S.race 가 같은 객체를 가리킨다), 출신지별 가중치를 열거되지 않는 속성(pt3w_<출신지>)으로 덧붙인다 → JSON · 화면 불변.
+let pt3dApplied = false;   // S 밖
+function applyPT3DGates(G = PT3D_GATES) {
+    if (pt3dApplied) return false;
+    pt3dApplied = true;
+    if (!G.originRace) return true;
+    for (const [oid, forced] of Object.entries(PT3D_DATA.originRace)) {
+        const others = gachaData.races.filter(r => r.id !== forced).reduce((a, r) => a + r.weight, 0), share = PT3D_DATA.share;
+        for (const r of gachaData.races) Object.defineProperty(r, 'pt3w_' + oid, { value: r.id === forced ? others * share / (1 - share) : r.weight, enumerable: false, writable: false, configurable: false });
+    }
+    return true;
+}
+function pt3dRaceKey(origin) {   // startLife 의 종족 추첨 키. 관문 꺼짐 · 대상 아닌 출신지 = 'weight'
+    try { return (PT3D_GATES.originRace && origin && Object.prototype.hasOwnProperty.call(PT3D_DATA.originRace, origin.id)) ? 'pt3w_' + origin.id : 'weight'; } catch (_) { return 'weight'; }
+}
+applyPT3DGates();
