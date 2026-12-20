@@ -83,3 +83,15 @@ MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js <사본> <출력>
 - 자기 검토 10항목 변화: 2 경계에 flow · stay · relocate 실제 클릭 · 생애 중 속도 변경 · 지연 다른 예약 겹침 추가. 5 위조 여지: 속도 입력은 표시 전용이라 서버가 검증 못 함 — 이를 써서 얻는 것은 지연이 다른 같은 종류 토큰 사이 순서뿐이고 결과는 같음(§5.3f 동등 생애 3). 8 합성 · 실제 구분: '끈질기게' 클릭과 stayreloc 의 속도 변경은 페이지 안 합성(direct)로 표기. 나머지 같음.
 - 미실행: 실제 사람 손 조작 · p1_verify · Windows · CI · tr 3,000×2 · digest10 · 48k(게임 파일 무변경).
 - 재현: `BROWSER_LOAD=file node tests/lt_r1d_forced_paths_test.js` · `BROWSER_LOAD=inline node tests/lt_r1d_forced_paths_test.js`(동시 실행 시 각 약 10분). 디버그용 `LT_ONLY=speed`(본 실행은 비움).
+
+---
+
+# 추가 — LT-R1e(ChatGPT 재검수 2026-12-20 23:01Z LT-R1d '통과 보류' 추가 시험 1~4 반영)
+
+- 계기: 속도 입력 순서 바꿈 · 중복 · 추가 변조 / 같은 종류 · 같은 지연 순서 변경 거부 / 같은 종류 · 다른 지연 순서 변경 시 digest 보존 / 속도 변경 직전 · 직후 예약이 겹치는 경계 생애, 그리고 stayreloc 시험 장치 구분. 진행 경계 지킴(게임 파일 · Worker/D1/Wrangler · 동의 화면 · 수집 · 명예의 전당 공개 · 병합 · 배포 없음).
+- 추가: tests/lt_r1e_speed_boundary_test.js(r1d 를 바탕으로 한 새 파일) · logs/lt_r1/r1e_file.log · r1e_inline.log · 설계 r6 §5.3g. 계약 v4 무변경.
+- 결과(작성자 실행, 독립 검수 아님): **file:// 181/181 exit 0 · inline 181/181 exit 0.** v4 재연 6/6 × 2, v3 0/6 × 2. 같은 지연 순서 변경 36쌍 × 2 모두 거부. 다른 지연 36쌍 × 2: 거부 71 · 동등(digest 같음) 1 · 결과 다른 통과 0. 속도 입력 변조 결과 다른 통과 0. 경계 겹침 480/355쌍, 그중 실행 순서 뒤집힘 264/181쌍.
+- 시험 장치 표기: stayreloc 의 속도 변경 via = device, '끈질기게' 클릭 dev = 1 로 따로 기록(file · inline 각 device 1).
+- 자기 검토 10항목 변화: 2 경계에 속도 변경 전후 동시 대기 추가. 5 위조 여지: 난수 · 지문을 맞춘 속도 입력 추가까지 시험 — 받아들여진 것은 모두 결과 같음. 8 합성 · 장치 · 실제 UI 구분 표 추가(설계 r6 §5.3g). 나머지 같음.
+- 미실행: 실제 사람 손 조작 · p1_verify · Windows · CI · tr 3,000×2 · digest10 · 48k(게임 파일 무변경).
+- 재현: `BROWSER_LOAD=file node tests/lt_r1e_speed_boundary_test.js` · `BROWSER_LOAD=inline node tests/lt_r1e_speed_boundary_test.js`(동시 실행 시 각 약 10분).
