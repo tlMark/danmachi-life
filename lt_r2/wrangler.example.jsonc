@@ -1,0 +1,20 @@
+// LT-R2 예시 설정(적용 안 됨). 저장소 루트에 wrangler 설정을 두면 Cloudflare 자동 빌드가 이것을 읽으므로, 루카 승인(배포 게이트) 전에는 이 폴더에 예시로만 둔다.
+// 적용 순서와 값은 lt_r2/SETUP.md. 비밀값(TURNSTILE_SECRET · ADMIN_TOKEN)은 이 파일에 쓰지 않고 `wrangler secret put` 또는 대시보드로 넣는다.
+{
+  "name": "lifeindunmanchu",                      // 지금 배포된 Worker 이름(대시보드에서 확인 후 맞출 것)
+  "main": "lt_r2/worker/index.js",
+  "compatibility_date": "2026-12-19",
+  "assets": {
+    "directory": "./",                             // 지금처럼 저장소의 정적 파일을 그대로 서비스
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]                // /api/* 만 Worker 코드, 나머지는 정적 파일 먼저
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "lt-real", "database_id": "<D1 만든 뒤 받은 id>" }
+  ],
+  "vars": {
+    "ACCEPT_RULESETS": "602675e",
+    "ALLOWED_HOSTS": "lifeindunmanchu.augusti.workers.dev",
+    "DAILY_CAP": "5000"
+  }
+}
