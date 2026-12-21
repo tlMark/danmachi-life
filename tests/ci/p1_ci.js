@@ -168,7 +168,8 @@ function plan(selJson, maxJobs = 16) {
         const need = new Set(coreNames);
         if (coreNames.some(n => /^05/.test(n))) { need.add('02_tr_20261104'); need.add('03_tr_777'); }
         if (coreNames.some(n => /^06/.test(n))) need.add('04_digest10_vs_F1');
-        units.push({ steps: [...need], cmp: '', t: times.__core || 1500, tag: 'core' });
+        const tc = need.has('04_digest10_vs_F1') ? (times['04_digest10_vs_F1'] || 2550) : Math.max(times['02_tr_20261104'] || 950, times['03_tr_777'] || 950);
+        units.push({ steps: [...need], cmp: '', t: tc, tag: 'core' });
     }
     for (const n of steps) {
         if (/^0[2-6]/.test(n)) continue;
@@ -179,7 +180,7 @@ function plan(selJson, maxJobs = 16) {
     const solo = units.filter(u => u.tag !== 'step');
     const rest = units.filter(u => u.tag === 'step').sort((a, b) => b.t - a.t);
     const restTotal = rest.reduce((s, u) => s + u.t, 0);
-    const target = Math.max(1500, ...solo.map(u => u.t));
+    const target = 1500;   // 나머지 작업 하나의 목표 25분(설치 약 3분 별도). core(04 digest10, 약 42분)가 가장 길어 전체 시간은 core 가 정한다
     let nb = Math.max(1, Math.min(Math.max(1, maxJobs - solo.length), Math.ceil(restTotal / target)));
     if (!rest.length) nb = 0;
     const bins = Array.from({ length: nb }, () => ({ steps: [], t: 0 }));

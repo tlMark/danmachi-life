@@ -2,6 +2,7 @@
 # 기존 linux-verify.yml(한 작업에서 p1_verify 전체를 차례로 실행)은 그대로 둔다. 이 워크플로는 같은 p1_verify.sh 를 P1_ONLY 로 나눠 여러 작업에서 동시에 돌리고 결과를 합친다.
 # 실행 조건: claude/** 작업 브랜치에서 .github/p1-fast.trigger 가 바뀐 push, 또는 수동 실행.
 #   trigger 파일 안의 줄: "mode=full"(전체 220항목을 나눠 실행) · "mode=changed"(기본: 바뀐 파일과 관련된 항목만) · "base=<커밋>"(비교 시작점. 없으면 origin/main 과의 merge-base)
+#   · "files=a,b"(바뀐 파일 목록을 직접 지정 — 특정 파일 관련 시험만 돌리거나 선택 규칙을 시연할 때)
 # 판정(merge 작업): 고른 항목의 실패 목록이 현재 기준선 실패 목록(linux-verify.yml 의 BL 과 같은 파일) 중 고른 항목 부분과 같고, 빠진 결과가 없을 때만 성공.
 name: p1-fast
 on:
@@ -53,6 +54,8 @@ jobs:
           [ -n "$BASE" ] || BASE=$(git merge-base origin/main HEAD)
           echo "mode=$MODE base=$BASE head=$(git rev-parse HEAD)"
           git diff --name-only "$BASE" HEAD > changed.txt || { echo "diff 실패 → 전체"; MODE=full; }
+          FILES=$([ -f $TRG ] && sed -n 's/^files=//p' $TRG | tail -1 || true)
+          if [ "$MODE" != full ] && [ -n "$FILES" ]; then echo "trigger 의 files= 목록을 바뀐 파일로 씀(시험 · 시연용): $FILES"; printf '%s\n' ${FILES//,/ } > changed.txt; fi
           echo "===== 바뀐 파일 $(wc -l < changed.txt)개 ====="; cat changed.txt
           if [ "$MODE" = full ]; then echo script.js > sel_in.txt; else cp changed.txt sel_in.txt; fi
           node tests/ci/p1_ci.js select sel_in.txt > sel.json

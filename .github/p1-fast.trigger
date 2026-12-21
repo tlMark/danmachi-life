@@ -1,2 +1,3 @@
-mode=full
-# 2026-12-21 첫 실행: 전체를 나눠 돌려 항목별 소요 시간을 잰다
+mode=changed
+files=tests/pt2_timebar_browser_test.js,logs/baseline_main_602675e/tr_777.log
+# 2026-12-21 두 번째 실행: 선택 실행 시연(화면 시험 하나 + 기준선 로그 하나가 바뀐 경우)
