@@ -95,3 +95,11 @@ MAX_PARALLEL=2 node logs/v178_f1/tools/run48k.js <사본> <출력>
 - 자기 검토 10항목 변화: 2 경계에 속도 변경 전후 동시 대기 추가. 5 위조 여지: 난수 · 지문을 맞춘 속도 입력 추가까지 시험 — 받아들여진 것은 모두 결과 같음. 8 합성 · 장치 · 실제 UI 구분 표 추가(설계 r6 §5.3g). 나머지 같음.
 - 미실행: 실제 사람 손 조작 · p1_verify · Windows · CI · tr 3,000×2 · digest10 · 48k(게임 파일 무변경).
 - 재현: `BROWSER_LOAD=file node tests/lt_r1e_speed_boundary_test.js` · `BROWSER_LOAD=inline node tests/lt_r1e_speed_boundary_test.js`(동시 실행 시 각 약 10분).
+
+---
+
+# 추가 — LT-R1e 국소 수정(ChatGPT LT-R1e 1차 통과 · 국소 수정 1, 2026-12-21 00:08Z)
+
+- 지적: '속도 입력 두 개 순서 바꿈' 시험이 실제로는 값만 맞바꾸고 이벤트 위치는 그대로였음 → 이름을 '값 맞바꿈(위치 · r · h · sc 그대로)'로 정정하고, 이벤트 객체째 위치 교환 2종(이웃 쌍 · 첫/마지막) 추가. 계약 v4 · 게임 파일 무변경.
+- 재실행(작성자 실행): **file:// 191/191 exit 0 · inline 191/191 exit 0.** 위치 교환 file 거부 5 + 5 · inline 거부 5 + 5. 결과가 다른 채 받아들여진 속도 변조 0. 세부 설계 r6 §5.3g-1. 로그 logs/lt_r1/r1e_file.log · r1e_inline.log 는 재실행으로 덮어씀(1차 로그는 커밋 93f8c24).
+- 미실행 유지: 실제 사람 손 조작 · Windows · CI · p1_verify · tr · digest10 · 48k.

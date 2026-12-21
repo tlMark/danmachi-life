@@ -1,5 +1,5 @@
 // LT-R1e 속도 입력 변조 · 같은 종류 토큰 순서 변경 전수 대조 · 속도 변경 경계 생애(ChatGPT 재검수 2026-12-20 23:01Z LT-R1d '통과 보류' 추가 시험 1~4).
-//   1. 속도 입력 순서 바꿈 · 중복 · 추가 변조 → 거부되거나 결과 digest 같음(속도는 표시 전용 — 결과가 다른 채 받아들여지면 실패).
+//   1. 속도 입력 값 맞바꿈(위치 그대로) · 위치 교환(이벤트 객체째, 국소 수정) · 뒤로 옮김 · 중복 · 추가 변조 → 거부되거나 결과 digest 같음(속도는 표시 전용 — 결과가 다른 채 받아들여지면 실패).
 //   2. 같은 종류 · 같은 지연 두 자동 동작의 토큰 순서 변경(맞바꿈) → 생애마다 찾을 수 있는 쌍 전부(상한 6) 거부.
 //   3. 같은 종류 · 다른 지연 두 자동 동작의 토큰 순서 변경 → 생애마다 쌍 전부(상한 6) '거부 또는 digest 같음'.
 //   4. 경계 드라이버(boundary): 화면이 그려지면 속도를 느리게↔아주 빠르게 뒤집고(실제 UI) 바로 실제 마우스로 눌러, 속도 변경 직전 예약과 직후 예약이 동시에 대기하게 만든다.
@@ -466,7 +466,10 @@ const clone = L => L.map(e => Object.assign({}, e));
       // 추가 시험 1: 순서 바꿈 · 중복 · 추가. 끼워 넣는 s 는 바로 뒤 입력의 r · h · sc 를 그대로 써서 난수 · 지문 검사를 통과하게 만든다(가장 강한 위조 시도).
       const vOf = k => L[k].v;
       { const pair = sIdx.findIndex(([e], q) => q + 1 < sIdx.length && e.v !== sIdx[q + 1][0].v);
-        if (pair >= 0) { const lg = clone(L); const [, ka] = sIdx[pair], [, kb] = sIdx[pair + 1]; const va = lg[ka].v; lg[ka].v = lg[kb].v; lg[kb].v = va; await sTam('속도 입력 두 개 순서 바꿈(값 맞바꿈)', lg); }
+        if (pair >= 0) { const lg = clone(L); const [, ka] = sIdx[pair], [, kb] = sIdx[pair + 1]; const va = lg[ka].v; lg[ka].v = lg[kb].v; lg[kb].v = va; await sTam('속도 입력 두 개 값 맞바꿈(위치 · r · h · sc 그대로)', lg); }
+        // 국소 수정(ChatGPT 2026-12-21 00:08Z): 두 속도 입력 이벤트 객체 자체의 위치를 맞바꿈(각자 r · h · sc 를 들고 이동). 값이 다른 이웃 쌍 · 사이에 다른 입력이 있는 쌍 모두.
+        if (pair >= 0) { const lg = clone(L); const [, ka] = sIdx[pair], [, kb] = sIdx[pair + 1]; const ea = lg[ka]; lg[ka] = lg[kb]; lg[kb] = ea; await sTam('속도 입력 두 이벤트 위치 교환(객체째)', lg); }
+        if (sIdx.length >= 2) { const lg = clone(L); const [, ka] = sIdx[0], [, kb] = sIdx[sIdx.length - 1]; const ea = lg[ka]; lg[ka] = lg[kb]; lg[kb] = ea; await sTam('속도 입력 첫 · 마지막 이벤트 위치 교환(객체째)', lg); }
         { const lg = clone(L); const [, k1] = sIdx[0]; const [x] = lg.splice(k1, 1); const to = Math.min(lg.length - 1, k1 + 6); const nx = lg[to]; Object.assign(x, { r: nx.r, h: nx.h, sc: nx.sc }); lg.splice(to, 0, x); await sTam('첫 속도 입력을 뒤로 옮김(6칸)', lg); } }
       { const lg = clone(L); const [e1, k1] = sIdx[0]; lg.splice(k1 + 1, 0, Object.assign({}, e1)); await sTam('속도 입력 중복(같은 값 바로 뒤 한 번 더)', lg); }
       for (const frac of [0.25, 0.5, 0.75]) { const lg = clone(L); let to = Math.floor(lg.length * frac); while (to < lg.length && lg[to].t !== 'c') to++; if (to >= lg.length) continue; const nx = lg[to]; lg.splice(to, 0, { t: 's', v: frac === 0.5 ? '0.25' : '2', r: nx.r, h: nx.h, via: 'ui', sc: nx.sc }); await sTam(`속도 입력 추가(${Math.round(frac * 100)}% 지점, 값 ${frac === 0.5 ? '0.25' : '2'})`, lg); }
@@ -489,7 +492,7 @@ const clone = L => L.map(e => Object.assign({}, e));
   console.log(`토큰 순서 변경 쌍 수: ${JSON.stringify(pairTally)} · 경계 겹침 합계: ${JSON.stringify(boundTally)}`);
   const tk = k => Object.keys(tamperTally).filter(x => x.startsWith(k));
   check('시험 장치 표기: stayreloc 의 속도 변경은 device 로, 실제 UI(ui) · 직접(direct)과 따로 기록됨', (viaTally['stayreloc:s:device'] || 0) > 0 && !viaTally['stayreloc:s:direct'] && !viaTally['stayreloc:s:ui'], viaTally);
-  check('추가 시험 1: 속도 입력 순서 바꿈 · 뒤로 옮김 · 중복 · 추가 변조를 모두 실제로 수행', ['속도 입력 두 개 순서 바꿈', '첫 속도 입력을 뒤로 옮김', '속도 입력 중복', '속도 입력 추가'].every(k => tk(k).length > 0), tamperTally);
+  check('추가 시험 1: 속도 입력 값 맞바꿈 · 위치 교환(객체째) · 뒤로 옮김 · 중복 · 추가 변조를 모두 실제로 수행', ['속도 입력 두 개 값 맞바꿈', '속도 입력 두 이벤트 위치 교환', '속도 입력 첫 · 마지막 이벤트 위치 교환', '첫 속도 입력을 뒤로 옮김', '속도 입력 중복', '속도 입력 추가'].every(k => tk(k).length > 0), tamperTally);
   check('추가 시험 1: 속도 입력 변조가 결과가 다른 채 받아들여진 경우 0', !Object.keys(tamperTally).some(k => k.endsWith(':결과 다름 통과')), Object.fromEntries(Object.entries(tamperTally).filter(([k]) => k.startsWith('속도') || k.startsWith('첫 속도'))));
   check('추가 시험 2: 같은 종류 · 같은 지연 토큰 순서 변경 쌍을 1개 이상 시험하고 모두 거부', (pairTally.same || 0) > 0 && !tamperTally['같은 종류 · 같은 지연 토큰 순서 변경:통과'], pairTally);
   check('추가 시험 3: 같은 종류 · 다른 지연 토큰 순서 변경 쌍을 1개 이상 시험(개별 항목에서 거부 또는 digest 같음)', (pairTally.diff || 0) > 0, pairTally);
