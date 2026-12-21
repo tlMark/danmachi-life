@@ -27,20 +27,22 @@ const TURNSTILE_STUB = `window.turnstile = { render(el, o) { window.__tsRenders 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 
 async function hostPage(browser, W, env, opts = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
   if (opts.gpc) await ctx.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true, configurable: true }); });
-  const net = { api: [], ts: 0, other: [] };
+  const net = { api: [], ts: 0, other: [], posts: [], buildFetch: 0, buildDelay: 0 };
   await ctx.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url());
     if (url.hostname === 'challenges.cloudflare.com') { net.ts++; return route.fulfill({ status: 200, contentType: 'application/javascript', body: TURNSTILE_STUB }); }
     if (url.origin !== HOST) { net.other.push(req.url()); return route.abort(); }
     if (url.pathname.startsWith('/api/')) {
       net.api.push(url.pathname);
+      if (req.method() === 'POST') net.posts.push({ path: url.pathname, body: req.postData(), origin: req.headers().origin || null });
       if (opts.apiFail) return route.fulfill({ status: 500, contentType: 'application/json', body: '{"ok":false}' });
       const r = await W.default.fetch(new Request(req.url(), { method: req.method(), headers: req.headers(), body: req.method() === 'POST' ? req.postData() : undefined }), env);
       return route.fulfill({ status: r.status, headers: Object.fromEntries(r.headers.entries()), body: await r.text() });
     }
     const rel = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(1));
+    if (req.resourceType() === 'fetch') { net.buildFetch++; if (net.buildDelay) await new Promise(r => setTimeout(r, net.buildDelay)); }   // build 지문 계산용 게임 파일 다시 받기
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: 'nf' });
     let body = fs.readFileSync(file, 'utf8');
@@ -121,6 +123,11 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   check('E4 보내지 않기 → 요청 0 · Turnstile 0', net.api.length === 0 && net.ts === 0, net);
   await toStart(page); await playLife(page, { auto: true });
   const pre = await page.evaluate(() => ({ seed: b1bLifeSeed(), age: S.age, cause: S.cause }));
+  // E14a 보낼 내용 보기 = 실제 보낼 묶음 원문(줄이거나 가리지 않음), 칸별 전송 · 저장 설명
+  const pv = await page.evaluate(() => { const d = document.querySelector('#lt-card .lt-preview'); if (d) d.open = true; const t = document.querySelector('#lt-card .lt-pre-payload'); return { text: t ? t.textContent : null, fields: [...document.querySelectorAll('#lt-card .lt-fields li')].map(li => li.textContent) }; });
+  let pvObj = null; try { pvObj = JSON.parse(pv.text); } catch (_) {}
+  check('E14a 보낼 내용 보기: JSON 원문 · id/del 32자리 그대로 · inputs 는 배열 원문 · build null(보낼 때 채움)', !!pvObj && /^[0-9a-f]{32}$/.test(pvObj.id) && /^[0-9a-f]{32}$/.test(pvObj.del) && Array.isArray(pvObj.inputs) && pvObj.inputs.length > 0 && pvObj.inputs.every(e => typeof e === 'object' && 'r' in e) && pvObj.build === null && !('ts' in pvObj), pvObj && { id: pvObj.id, n: pvObj.inputs && pvObj.inputs.length, build: pvObj.build });
+  check('E14a 칸별 설명: del 은 SHA-256 만 저장 · ts 는 저장 안 함 · build 는 보낼 때 채움', pv.fields.some(t => /^del\b.*SHA-256 만 저장/.test(t)) && pv.fields.some(t => /^ts\b.*저장 안 함/.test(t)) && pv.fields.some(t => /^build\b.*보낼 때/.test(t)), pv.fields);
   await page.click('#lt-card button:has-text("보내기")');
   await page.waitForFunction(() => /보냈습니다/.test((document.getElementById('lt-card') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
   let sentCode = null;
@@ -129,6 +136,24 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
     const r = rs[0] || {}; const inputs = JSON.parse(r.inputs || '[]'); const settings = JSON.parse(r.settings || '{}');
     check('E4 저장 기록: 시드 · 규칙 · build 12자리 · 사망 기록 나이 · 입력 기록(재연 계약 v4 형식)', r.seed === pre.seed && r.ruleset === '602675e' && /^[0-9a-f]{12}$/.test(r.build) && r.age === pre.age && inputs.length > 0 && inputs.every(e => 'r' in e && 'sc' in e) && settings.auto === true, { seed: r.seed, pre, build: r.build, n: inputs.length });
     check('E4 저장 기록에 이름 · 성찰 문장 · 삭제 코드 원문 없음', !/player-name|reflections/.test(JSON.stringify(r)) && !(sentCode && JSON.stringify(r).includes(sentCode.split('.')[1])));
+    // E14b 보낸 내용 = 실제 POST 본문, 미리보기와 build · ts 밖에는 같은 값
+    { const post = net.posts.filter(x => x.path.endsWith('/submit')).slice(-1)[0] || {}; const shown = await page.evaluate(() => { const t = document.querySelector('#lt-card .lt-pre-sent'); return t ? t.textContent : null; });
+      let sb = null; try { sb = JSON.parse(post.body); } catch (_) {}
+      const same = !!sb && !!pvObj && Object.keys(pvObj).every(k => k === 'build' || JSON.stringify(pvObj[k]) === JSON.stringify(sb[k])) && Object.keys(sb).every(k => k in pvObj || k === 'ts');
+      check('E14b 보낸 내용 그대로 보기 = 실제 POST 본문(바이트 같음) · 미리보기와 build · ts 밖 값 같음 · build 12자리', shown === post.body && same && /^[0-9a-f]{12}$/.test(sb.build) && sb.ts === 'XXXX.DUMMY.TOKEN.XXXX', { shownEq: shown === post.body, same });
+      check('E16 브라우저가 submit POST 에 Origin(배포 주소)을 붙임 — Worker Origin 누락 거부와 맞음', post.origin === HOST, post.origin); }
+    // E14c 삭제 코드 복사 · 보존 선택 · 안내
+    { const st0 = await page.evaluate(() => ({ keep: document.getElementById('lt-keep').checked, warn: document.querySelector('#lt-card .lt-warn').hidden, ls: localStorage.getItem('danmachi.ltSent') }));
+      check('E14c 보존 기본 남김: 체크 · 목록에 이 삭제 코드 · 안내 숨김', st0.keep && st0.warn && !!sentCode && (st0.ls || '').includes(sentCode), st0);
+      await page.click('#lt-card button:has-text("삭제 코드 복사")'); await page.waitForTimeout(150);
+      const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(e => 'ERR ' + e.message);
+      check('E14c 삭제 코드 복사 → 클립보드 = 삭제 코드', clip === sentCode, clip && clip.slice(0, 20));
+      await page.click('#lt-keep');
+      const st1 = await page.evaluate(() => ({ warn: !document.querySelector('#lt-card .lt-warn').hidden, text: document.querySelector('#lt-card .lt-warn').textContent, ls: localStorage.getItem('danmachi.ltSent') }));
+      check('E14c 남기지 않음 → 목록에서 빠짐 · "잃어버리면 지울 수 없음" 안내 보임', st1.warn && /잃어버리면/.test(st1.text) && !(st1.ls || '').includes(sentCode), st1);
+      await page.click('#lt-keep');
+      const st2 = await page.evaluate(() => localStorage.getItem('danmachi.ltSent'));
+      check('E14c 다시 남김 → 목록에 돌아옴', (st2 || '').includes(sentCode)); }
     // 재연 대조(file · inline): 게임 쪽 기록기가 만든 기록이 계약 v4 재연기로 같은 생애를 만드는지
     for (const LOAD of ['file', 'inline']) {
       const lib = require('./lib/lt_replay_lib').make(ROOT, LOAD);
@@ -165,6 +190,28 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   await toStart(page); await playLife(page, { auto: true });
   { const before = net.api.length, tsb = net.ts; await page.evaluate(() => localStorage.setItem('danmachi.ltConsent', 'off')); await page.click('#lt-card button:has-text("보내기")'); await page.waitForTimeout(500);
     check('E9 카드가 뜬 뒤 끔으로 바꾸고 보내기 → 요청 0(보내기 직전 다시 읽음)', net.api.length === before && net.ts === tsb, { api: net.api.length - before, ts: net.ts - tsb }); }
+  // E15 동의 철회 경합(ChatGPT 참고 1): Turnstile 토큰을 받은 뒤 build 지문 계산(게임 파일 다시 받기) 중에 끔으로 바꿈 → submit 0
+  await page.evaluate(() => localStorage.setItem('danmachi.ltConsent', 'ask'));
+  await toStart(page); await playLife(page, { auto: true });
+  { const sub0 = net.api.filter(p => p.endsWith('/submit')).length, n0 = (await rows(env)).length, ts0 = await page.evaluate(() => window.__tsRenders || 0), bf0 = net.buildFetch;
+    net.buildDelay = 400;
+    await page.click('#lt-card button:has-text("보내기")');
+    for (let k = 0; k < 100 && net.buildFetch === bf0; k++) await page.waitForTimeout(20);
+    const tsAt = await page.evaluate(() => window.__tsRenders || 0);
+    await page.evaluate(() => localStorage.setItem('danmachi.ltConsent', 'off'));
+    await page.waitForTimeout(400 * 13 + 800); net.buildDelay = 0;
+    const sub1 = net.api.filter(p => p.endsWith('/submit')).length, n1 = (await rows(env)).length, t = await cardText(page);
+    check('E15 토큰 받은 뒤 지문 계산 중 끔 → 실제 POST 직전 다시 읽어 submit 0 · D1 그대로 · 카드 비움', net.buildFetch > bf0 && tsAt === ts0 + 1 && sub1 === sub0 && n1 === n0 && !t, { buildFetch: net.buildFetch - bf0, ts: tsAt - ts0, submit: sub1 - sub0, rows: n1 - n0, t }); }
+  // E14d 시작 화면 '이 브라우저에 남긴 기록' 목록에서 지우기
+  { await page.evaluate(() => localStorage.setItem('danmachi.ltConsent', 'ask'));
+    await toStart(page); await playLife(page, { auto: true });
+    await page.click('#lt-card button:has-text("보내기")'); await page.waitForFunction(() => /보냈습니다/.test((document.getElementById('lt-card') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
+    const code = (/삭제 코드[^:]*: ([0-9a-f]{32}\.[0-9a-f]{32})/.exec(await cardText(page) || '') || [])[1]; const n0 = (await rows(env)).length;
+    await toStart(page); await page.evaluate(() => { document.querySelector('.lt-del').open = true; });
+    const rowsShown = await page.locator('#lt-saved .lt-saved-row').count();
+    await page.locator('#lt-saved .lt-saved-row').last().locator('button:has-text("지우기")').click(); await page.waitForTimeout(400);
+    const n1 = (await rows(env)).length, ls = await page.evaluate(() => localStorage.getItem('danmachi.ltSent'));
+    check('E14d 시작 화면 남긴 기록 목록 → 지우기 한 번에 D1 에서 삭제 · 목록에서도 빠짐', !!code && rowsShown >= 1 && n1 === n0 - 1 && !(ls || '').includes(code), { rowsShown, n0, n1 }); }
   // E12 삭제 코드 입력으로 지우기
   await page.evaluate(() => localStorage.setItem('danmachi.ltConsent', 'ask'));
   await toStart(page); await playLife(page, { auto: true });

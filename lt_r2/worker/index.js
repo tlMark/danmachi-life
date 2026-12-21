@@ -71,12 +71,12 @@ async function verifyTurnstile(env, token, hostname) {
   if (!r.ok) return false;
   const v = await r.json().catch(() => null);
   if (!v || v.success !== true) return false;
-  const allowed = list(env.ALLOWED_HOSTS);
-  return !allowed.length || !v.hostname || allowed.includes(v.hostname);
+  const allowed = list(env.ALLOWED_HOSTS);   // 닫힘 방식: 허용 목록이 비었거나 hostname 이 없거나 다르면 거부
+  return allowed.length > 0 && typeof v.hostname === 'string' && allowed.includes(v.hostname);
 }
 
-function originOk(env, request) {   // 같은 사이트에서 온 요청만(브라우저가 붙이는 Origin 이 있으면 허용 목록과 대조)
-  const o = request.headers.get('origin'); if (!o) return true;
+function originOk(env, request) {   // 같은 사이트에서 온 요청만. 브라우저는 POST 에 Origin 을 늘 붙이므로 없으면 거부(닫힘 방식)
+  const o = request.headers.get('origin'); if (!o) return false;
   try { return list(env.ALLOWED_HOSTS).includes(new URL(o).hostname); } catch (_) { return false; }
 }
 
@@ -101,7 +101,7 @@ export async function handleSubmit(request, env) {
   const cnt = await env.DB.prepare('INSERT INTO daily(day, n) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1 RETURNING n').bind(day).first();
   if (cnt && cnt.n > cap) return json({ ok: false, error: 'busy' }, 429);
   const receipt = (await sha256hex('r:' + p.id)).slice(0, 12);
-  const tomb = await env.DB.prepare('SELECT 1 AS x FROM tombstones WHERE id = ?1').bind(p.id).first();
+  const tomb = await env.DB.prepare('SELECT 1 AS x FROM tombstones WHERE id_hash = ?1').bind(await sha256hex(p.id)).first();   // 묘비는 번호의 SHA-256 만(§8.3a)
   if (!tomb) {
     const d = p.death;
     await env.DB.prepare(`INSERT INTO lives (id, del_hash, day, v, build, ruleset, seed, seed_mode, settings, inputs, end_digest, full_digest, rng,
@@ -124,7 +124,7 @@ export async function handleDelete(request, env) {
   if (row && safeEqual(row.del_hash, h)) {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM lives WHERE id = ?1').bind(p.id),
-      env.DB.prepare('INSERT INTO tombstones(id, day) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(p.id, today()),
+      env.DB.prepare('INSERT INTO tombstones(id_hash, day) VALUES (?1, ?2) ON CONFLICT DO NOTHING').bind(await sha256hex(p.id), today()),
     ]);
   }
   return json({ ok: true });   // 지웠든 없든 같은 응답
@@ -135,7 +135,7 @@ export async function handleExport(request, env) {
   if (!env.ADMIN_TOKEN || !safeEqual(auth, 'Bearer ' + env.ADMIN_TOKEN)) return json({ ok: false, error: 'auth' }, 401);
   const { results } = await env.DB.prepare(`SELECT id, day, v, build, ruleset, seed, seed_mode, settings, inputs, end_digest, full_digest, rng,
       race, sex, grp, kind, cat, place, age, phase, max_level, career, deep, ev_id, verify, verified_day FROM lives ORDER BY day, id`).all();
-  const tomb = (await env.DB.prepare('SELECT id, day FROM tombstones ORDER BY day, id').all()).results;
+  const tomb = (await env.DB.prepare('SELECT id_hash, day FROM tombstones ORDER BY day, id_hash').all()).results;   // 원본 번호는 저장 · 내보내기 모두 없음
   return json({ ok: true, lives: results, tombstones: tomb });
 }
 

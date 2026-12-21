@@ -15,7 +15,7 @@
     files: Object.freeze(['index.html', 'style.css', 'data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js', 'lt_collect.js']),
     turnstileJs: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
   });
-  const CONSENT_KEY = 'danmachi.ltConsent', INTRO_KEY = 'danmachi.ltIntroSeen';
+  const CONSENT_KEY = 'danmachi.ltConsent', INTRO_KEY = 'danmachi.ltIntroSeen', SENT_KEY = 'danmachi.ltSent';   // SENT_KEY: 이 브라우저에 남긴 삭제 코드 목록(§8.3a, 보내지 않음)
   let active = false;
   try { active = typeof location !== 'undefined' && location.protocol === 'https:' && LT_CONFIG.hosts.includes(location.hostname) && !!LT_CONFIG.siteKey && typeof document !== 'undefined' && typeof b1bPrepareSeed === 'function' && typeof scheduleAuto === 'function' && typeof endLife === 'function'; } catch (_) { active = false; }
   if (typeof window !== 'undefined') window.LT_COLLECT = Object.freeze({ active, ruleset: LT_CONFIG.ruleset });
@@ -139,12 +139,31 @@
   const btn = (text, on) => { const b = el('button', 'lt-btn', text); b.type = 'button'; b.addEventListener('click', on); return b; };
   function cardBox() { let box = document.getElementById('lt-card'); if (!box) { box = el('div', 'lt-card'); box.id = 'lt-card'; const fb = document.getElementById('pt-feedback'); if (fb && fb.parentNode) fb.parentNode.insertBefore(box, fb); } return box; }
   function clearCard() { const b = document.getElementById('lt-card'); if (b) b.innerHTML = ''; }
+  // 칸마다 보내는지 · 서버에 어떻게 남는지(§3.1 원칙 4 · §8.3a). 보낼 내용은 줄이거나 가리지 않고 원문 그대로 보여 준다.
+  const FIELD_NOTES = [
+    ['id', '보냄 · 저장(원문). 무작위 전송 번호, 삭제 코드의 앞부분'],
+    ['del', '보냄 · 서버는 SHA-256 만 저장(원문 저장 안 함). 삭제 코드의 뒷부분이니 남에게 보여 주지 마세요'],
+    ['build', '보낼 때 이 주소의 게임 파일 지문(12자리)으로 채워 보냄 · 저장. 지금은 null'],
+    ['ts', '보낼 때 Turnstile 확인 토큰을 덧붙여 보냄 · 확인에만 쓰고 저장 안 함'],
+    ['그 밖의 칸', '보냄 · 저장(판 · 규칙 · 시드 · 시작 설정 · 선택 기록 · 결과 지문 · 사망 기록 · 종족 · 게임 속 성별)'],
+  ];
   function preview(p) {
-    const d = el('details', 'lt-preview'); d.appendChild(el('summary', null, '보낼 내용 보기'));
-    const shown = Object.assign({}, p, { inputs: `선택 기록 ${p.inputs.length}개(누른 순서 · 자동 결정 표시 — 글 내용 없음)`, del: '(삭제 코드 — 보낸 뒤 이 화면에만 보임)', id: '(전송 번호 — 무작위)', build: '(게임 파일 지문 — 보낼 때 계산)' });
-    d.appendChild(el('pre', 'lt-pre', JSON.stringify(shown, null, 1)));
+    const d = el('details', 'lt-preview'); d.appendChild(el('summary', null, '보낼 내용 보기(원문)'));
+    const pre = el('pre', 'lt-pre lt-pre-payload', JSON.stringify(p, null, 1)); d.appendChild(pre);
+    const ul = el('ul', 'lt-fields'); FIELD_NOTES.forEach(([k, t]) => { const li = el('li'); li.appendChild(el('code', null, k)); li.appendChild(document.createTextNode(' — ' + t)); ul.appendChild(li); }); d.appendChild(ul);
     d.appendChild(el('div', 'lt-note', '보내지 않는 것: 이름 · 성찰 카드에 쓴 말 · 설문 · 접속 주소 · 브라우저 정보 · 시각.'));
     return d;
+  }
+  // 이 브라우저에 남긴 삭제 코드 목록(localStorage 에만, 서버로 보내지 않음)
+  const sentList = () => { try { const a = JSON.parse(store.get(SENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.code === 'string') : []; } catch (_) { return []; } };
+  const setSentList = a => { store.set(SENT_KEY, a.length ? JSON.stringify(a.slice(-50)) : null); try { renderSaved(); } catch (_) {} };
+  const keepCode = (receipt, code) => setSentList(sentList().filter(x => x.code !== code).concat([{ receipt, code }]));
+  const forgetCode = code => setSentList(sentList().filter(x => x.code !== code));
+  let renderSaved = () => {};
+  async function copyText(text, msg) {
+    let ok = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) {}
+    msg.textContent = ok ? '복사했습니다.' : '복사하지 못했습니다. 위 코드를 직접 골라 적어 두세요.';
   }
   function renderCard() {
     const box = cardBox(); if (!box) return; box.innerHTML = '';
@@ -174,8 +193,17 @@
     box.appendChild(el('div', 'lt-head', '익명 통계에 보냈습니다.'));
     box.appendChild(el('div', 'lt-note', `접수 번호: ${pending.receipt}`));
     const code = `${p.id}.${p.del}`;
-    box.appendChild(el('div', 'lt-note', `삭제 코드(이 화면을 떠나면 다시 볼 수 없습니다): ${code}`));
-    box.appendChild(btn('이 기록 지우기', async () => { const ok = await removeByCode(code); box.appendChild(el('div', 'lt-note', ok ? '지웠습니다(다음 통계 갱신 때 반영).' : '지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.')); }));
+    const codeLine = el('div', 'lt-note lt-code'); codeLine.appendChild(document.createTextNode('삭제 코드: ')); codeLine.appendChild(el('code', 'lt-code-text', code)); box.appendChild(codeLine);
+    const copyMsg = el('span', 'lt-note');
+    box.appendChild(btn('삭제 코드 복사', () => copyText(code, copyMsg))); box.appendChild(copyMsg);
+    // 보존 선택(§8.3a): 기본 남김. 끄면 목록에서 빼고 잃어버리면 지울 수 없다고 알린다
+    const keepLab = el('label', 'lt-keep'); const keep = el('input'); keep.type = 'checkbox'; keep.id = 'lt-keep'; keep.checked = pending.keep !== false;
+    keepLab.appendChild(keep); keepLab.appendChild(document.createTextNode(' 이 브라우저에 삭제 코드 남기기(시작 화면 \'삭제 코드로 지우기\'에서 한 번에 지울 수 있음)')); box.appendChild(keepLab);
+    const warn = el('div', 'lt-note lt-warn', '남기지 않으면 이 화면을 떠난 뒤 코드를 다시 볼 수 없습니다. 코드를 잃어버리면 이 기록은 지울 수 없습니다. 지금 복사해 두세요.');
+    const syncKeep = () => { pending.keep = keep.checked; if (keep.checked) keepCode(pending.receipt, code); else forgetCode(code); warn.hidden = keep.checked; };
+    keep.addEventListener('change', syncKeep); box.appendChild(warn); syncKeep();
+    box.appendChild(btn('이 기록 지우기', async () => { const ok = await removeByCode(code); if (ok) forgetCode(code); box.appendChild(el('div', 'lt-note', ok ? '지웠습니다(다음 통계 갱신 때 반영).' : '지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.')); }));
+    if (pending.body) { const d = el('details', 'lt-preview'); d.appendChild(el('summary', null, '보낸 내용 그대로 보기')); d.appendChild(el('pre', 'lt-pre lt-pre-sent', pending.body)); box.appendChild(d); }
   }
   let tsLoading = null;
   function loadTurnstile() {
@@ -202,10 +230,12 @@
       const ts = await tokenFrom(box);
       if (consent() === 'off') { box.innerHTML = ''; return; }
       const p = pending.payload; if (!p.build) p.build = await buildId();
-      const r = await fetch(LT_CONFIG.api + '/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(Object.assign({}, p, { ts })) });
+      if (consent() === 'off') { box.innerHTML = ''; return; }   // 규칙 4: 지문 계산 중 철회도 실제 POST 바로 앞에서 다시 읽어 막는다
+      const body = JSON.stringify(Object.assign({}, p, { ts }));
+      const r = await fetch(LT_CONFIG.api + '/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body });
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) throw new Error('send');
-      pending.sent = true; pending.receipt = j.receipt; renderSent(box);
+      pending.sent = true; pending.receipt = j.receipt; pending.body = body; renderSent(box);
     } catch (_) {
       box.innerHTML = ''; box.appendChild(el('div', 'lt-note', '보내지 못했습니다. 게임에는 영향이 없습니다.'));
       box.appendChild(btn('다시 보내기', () => send(box)));
@@ -234,8 +264,18 @@
       const del = el('details', 'lt-del'); del.appendChild(el('summary', null, '삭제 코드로 지우기'));
       const inp = el('input'); inp.id = 'lt-del-code'; inp.type = 'text'; inp.autocomplete = 'off'; inp.placeholder = '삭제 코드'; del.appendChild(inp);
       const msg = el('div', 'lt-note');
-      del.appendChild(btn('지우기', async () => { msg.textContent = (await removeByCode(inp.value)) ? '요청했습니다(맞는 코드면 지워지고, 다음 통계 갱신 때 반영).' : '코드 형식이 맞지 않거나 연결에 실패했습니다.'; }));
-      del.appendChild(msg); row.appendChild(del);
+      del.appendChild(btn('지우기', async () => { const ok = await removeByCode(inp.value); if (ok) forgetCode(String(inp.value).trim()); msg.textContent = ok ? '요청했습니다(맞는 코드면 지워지고, 다음 통계 갱신 때 반영).' : '코드 형식이 맞지 않거나 연결에 실패했습니다.'; }));
+      del.appendChild(msg);
+      const saved = el('div', 'lt-saved'); saved.id = 'lt-saved'; del.appendChild(saved);
+      renderSaved = () => {
+        saved.innerHTML = ''; const a = sentList(); if (!a.length) return;
+        saved.appendChild(el('div', 'lt-note', '이 브라우저에 남긴 기록:'));
+        a.forEach(x => { const line = el('div', 'lt-saved-row'); line.appendChild(el('span', 'lt-note', `접수 번호 ${x.receipt || '-'} `));
+          line.appendChild(btn('지우기', async () => { const ok = await removeByCode(x.code); if (ok) forgetCode(x.code); msg.textContent = ok ? '요청했습니다(다음 통계 갱신 때 반영).' : '연결에 실패했습니다.'; }));
+          line.appendChild(btn('목록에서만 빼기', () => forgetCode(x.code))); saved.appendChild(line); });
+      };
+      renderSaved();
+      row.appendChild(del);
       row0.parentNode.insertBefore(row, row0.nextSibling);
       syncSettings = () => { sel.value = consent(); gpcNote.hidden = !(consent() === 'auto' && gpc()); };
       sel.addEventListener('change', () => {

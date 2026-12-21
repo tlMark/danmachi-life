@@ -56,3 +56,25 @@ SIM_SEED=20261104 node test_runner.js ; SIM_SEED=777 node test_runner.js   # 기
   - measure 변형 27개: 26 success, falnai0 1개 2026-12-21 03:21Z 기준 진행 중.
   - p1verify(job 156463456128): **2026-12-21 03:21Z 기준 진행 중 — 결과 미확인(대기)**. 신규 실패 수는 끝난 뒤 기입. 'p1_verify 통과'로 적지 않음.
 - Windows: 미실행.
+
+## 7. QA1 — ChatGPT LT-R2 1차 통과(2026-12-21 05:23Z, 기준 d60ff26) 수정 4 · 참고 2 반영
+- 변경 파일: `lt_r2/worker/index.js`(묘비 해시 · hostname 닫힘 · Origin 누락 거부) · `lt_r2/worker/schema.sql`(tombstones.id_hash) · `lt_collect.js`(원문 미리보기 · 칸 설명 · 보낸 내용 보기 · 삭제 코드 복사 · 보존 선택 · 남긴 기록 목록 · POST 직전 동의 재확인) · `style.css`(끝에 `.lt-*` 5줄) · 시험 2개 · 설계 r7 §13.8. script.js · data.js · events.js · core 무변경.
+- 대응표: 설계 r7 §13.8.
+
+| 시험 | 결과 | 환경 · 구분 |
+|---|---|---|
+| Worker 단위 | 47/47(40 → 47: W8b ×3 · W9b ×2 · W10b · W11b) | Node v22.23.5 · Mock D1 · siteverify 흉내 — logs/lt_r2/worker_test_qa1.log |
+| 끝-끝 Chromium | 39/39 exit 0(29 → 39: E14a ×2 · E14b · E14c ×4 · E14d · E15 · E16) | Chromium 158.0.8127.88 headless · 배포 주소 흉내 · 합성 사이트 키 — logs/lt_r2/collect_browser_test_qa1.log |
+| 변이: POST 직전 재확인 줄 제거 | E15 만 FAIL(submit 1 · D1 1), 38 PASS | logs/lt_r2/mutation_e15_no_recheck.log |
+| 변이: hostname 이전 식 · Origin 누락 허용 | W8b 1건 · W9b 2건 FAIL | 작성자 실행(로그 미보관 — 명령은 §7 아래) |
+| digest10 | §7a | |
+| tr 3,000×2 · 48k · p1_verify · Windows | 이번 수정 뒤 미실행(시뮬레이터는 lt_collect.js · style.css · lt_r2 를 읽지 않음 — test_runner.js · digest10.js 에서 grep 0건) | |
+
+- 변이 재현: `sed` 로 index.js 의 hostname 식을 `return !allowed.length || !v.hostname || allowed.includes(v.hostname);` 로, Origin 줄을 `if (!o) return true;` 로 바꾸고 `node tests/lt_r2_worker_test.js`.
+- E4 재연 대조(file · inline)는 이번 실행에서도 거부 없음 · digest 같음(39/39 안).
+
+### 7a. digest10(QA1 뒤 게임 파일 사본)
+- logs/lt_r2/digest10_qa1_run.log — **SUMMARY: 10/10 SAME vs ref**(기준선 602675e), exit=0.
+
+### 7b. CI p1verify(run 50705340245, b7efcb7)
+- 2026-12-21 06:07Z 기준 아직 진행 중(01:08Z 시작, 작업 제한 335분). 결과 미확인 — 통과로 적지 않음. 끝나면 신규 실패 수 · 원시 로그 기입.
