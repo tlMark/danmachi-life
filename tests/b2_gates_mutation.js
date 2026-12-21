@@ -25,7 +25,7 @@ const MUT = [
   ['BGM19 디스크 초점 관문 끔', 'b2_gates_test', 'script.js', "treatment: true, focus: true };", "treatment: true, focus: false };", ['B2G-1d3']],
   ['BGM20 가족 관문 하나 끔(형편)', 'b2_gates_test', 'script.js', "const B2F_GATES = { household: true,", "const B2F_GATES = { household: false,", ['B2G-1d3']],   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 디스크 기본값이 켬이 되어 변이 방향을 '켬 → 끔'으로 바꿈(같은 기대 항목)
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
 //   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
 //   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식

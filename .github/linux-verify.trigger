@@ -97,3 +97,4 @@ w15 activation sc18_act count fix 2026-12-18T07:01:17Z
 2026-12-20 PT-2 의도적 시험 변경(u4 U4-4 · w15 QA-1c/d) 뒤 재실행 2026-12-20T08:14:11Z
 2026-12-21 LT-R2 작업 브랜치 착수(lt_collect.js 꺼짐 기본 · lt_r2 Worker) 2026-12-21T01:07:25Z
 2026-12-21 LT-R2 QA1 0d70903 — p1verify · 48k
+2026-12-21 LT-R2 시험 복사 목록 수정(lt_collect.js) — p1verify · 48k 재실행

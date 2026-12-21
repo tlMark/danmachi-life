@@ -11,7 +11,7 @@ const MUT = [
   ['M6 근거 없는 마검을 대상에 추가', 'events.js', "Object.freeze(['craft_drop_weapon', 'hephaestus'])])", "Object.freeze(['craft_drop_weapon', 'hephaestus']), Object.freeze(['magic_sword_crozzo', 'hephaestus'])])"],
   ['M7 키 대신 다른 조건을 덮어씀', 'script.js', '        e.cond.atFamiliaSiteOf = fam;', '        e.cond = { atFamiliaSiteOf: fam };']
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'c8s2mut-'));

@@ -10,7 +10,7 @@ const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, 
 const ON = 'const B2_GATES = { market: false, school: false, treatment: false, focus: true };';
 function makeCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2focus-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8');
   const cur = (s.match(/const B2_GATES = \{[^}]*\};/g) || []);   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 사본으로 바꾼다

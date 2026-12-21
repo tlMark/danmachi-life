@@ -12,7 +12,7 @@ const WANT = Number(process.env.HS15B_LIVES || 2), MAXSEED = Number(process.env.
 const IDS = ['conscript', 'ares_mobilization', 'ritual', 'elf_touch', 'neglect', 'curse_awaken'];
 function copyWith(gateOn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hs15b-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   const m = s.match(/const HS15_GATES = \{[^}]*\};/g) || [];   // 디스크 켜짐 뒤에도 같은 치환(켠 사본 = 디스크) if (m.length !== 1) throw new Error('HS15 관문 줄 일치 1회 아님');

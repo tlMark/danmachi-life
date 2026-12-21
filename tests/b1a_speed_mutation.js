@@ -11,7 +11,7 @@ const MUT = [
   ['M6 잘못된 저장값을 그대로 씀', 'script.js', 'return AUTO_SPEEDS.includes(v) ? v : 1; } catch', 'return v || 1; } catch'],
   ['M7 보통이 1배가 아님', 'index.html', '<option value="1" selected>보통</option>', '<option value="0.5" selected>보통</option>']
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b1asmut-'));

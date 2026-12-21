@@ -10,7 +10,7 @@ const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 const GATE_LINE = (() => { const m = fs.readFileSync(path.join(src, 'script.js'), 'utf8').match(/const P3N1_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + m.length); return m[0]; })();
 const GATE_TO = 'const P3N1_GATES = { ' + ['regionFilter', 'localTavern', 'lostChildLocal', 'rakia', 'employEnd'].map(k => `${k}: ${k === 'rakia' || k === 'employEnd'}`).join(', ') + ' };';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'p3n1b-'));
-for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core']) fs.cpSync(path.join(src, f), path.join(root, f), { recursive: true });
+for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(src, x)))]) fs.cpSync(path.join(src, f), path.join(root, f), { recursive: true });
 { const p = path.join(root, 'script.js'), s = fs.readFileSync(p, 'utf8'); if (s.split(GATE_LINE).length !== 2) throw new Error('관문 줄 1회 일치 아님');
   fs.writeFileSync(p, s.replace(GATE_LINE, () => GATE_TO)); }
 function inlineHtml() {
