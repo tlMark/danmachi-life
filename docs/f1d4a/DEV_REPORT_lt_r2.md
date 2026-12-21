@@ -85,3 +85,10 @@ SIM_SEED=20261104 node test_runner.js ; SIM_SEED=777 node test_runner.js   # 기
 - 끝-끝 Chromium **41/41** exit 0(Chromium 158.0.8127.88, 배포 주소 흉내 · 합성 사이트 키) — logs/lt_r2/collect_browser_test_qa1b.log.
 - Worker 무변경(47/47 은 0d70903 결과, 이번 재실행 안 함). digest10 · tr 3,000×2 · 48k: 이번 수정 뒤 **미실행**(b7efcb7 · 0d70903 결과를 이 판 검증으로 쓰지 않음; 시뮬레이터는 lt_collect.js 를 읽지 않음).
 - CI: run 50705340245(b7efcb7) p1verify · run 50740456689(74baf26) p1verify · run48k — 06:32Z 모두 진행 중, 결과 미확인.
+
+## 9. CI p1verify 시간 초과 원인 · 수정(2026-12-21)
+- run 50705340245(b7efcb7) p1verify: **실패(시간 초과, exit 124, 335분)**. 'p1_verify 통과' 아님. 원인 · 근거: logs/lt_r2/ci_hang/README.md.
+- 원인: 게임 파일을 따로 복사하는 시험들이 lt_collect.js 를 복사하지 않음 → file:// 콘솔 오류 · inline ENOENT, 그중 inline 2개(p3n1_browser · b2_focus_browser)가 끝나지 않고 멈춤. U4-4 는 index.html 통째 비교.
+- 수정 653eabf(시험 쪽만, 게임 코드 무변경): tests/lib_lt_r2_approved.js · 복사 목록 33곳 · U4-4 되돌림 비교(의도적 시험 변경).
+- 로컬(작성자 실행): 수정 전 브라우저 80개 중 실패 22 · 멈춤 2 → 수정 뒤 그 23개(+ U4 inline) 모두 rc=0. 단위 · 변이 89개: 실패 4(fsr_g1 · n3a · n3b · a34_text — 이 환경 얕은 복제로 기준 커밋을 못 읽음, 수정과 무관), w3b4 변이 32/32(1,028초), p3n1 변이는 1,700초 제한에 걸려 미완(진행 중 전부 '잡힘').
+- run 50740456689(74baf26): 같은 원인으로 멈출 것이라 **취소**. 새 CI run 50754426025(653eabf) 진행 중 — 결과 기입 대기.
