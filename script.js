@@ -4389,7 +4389,7 @@ if (typeof say === 'function' && !say.__s14) {
             const c = String(cls || '');
             // 팔나 수여 줄(noteFamiliaJoined)은 입단 사건 안에서 나와 currentEventId 가 있으므로 일반 사건 분기보다 먼저 본다(S14 QA1 수정 1).
             if (/\bevent\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '팔나 수여(팔나 규칙 C-5, 항목별 등급은 고증 등록부)' });
-            else if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));
+            else if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId)); else if (/\blevelup\b/.test(c) && typeof text === 'string' && /승화/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '사건 밖 랭크업 줄(위업 → 승화, 팔나 규칙 · 항목별 등급은 고증 등록부)' });   // PT3 활성화 때 사건 밖 랭크업 줄이 꼬리표 없이 남던 것(S14-9) — 표시 전용
             else if (/\bevent\b/.test(c) && S && S.origin && typeof text === 'string' && text.indexOf('<b>' + S.origin.label + '</b>에서') === 0) {   // 출생 줄: 출신지 등급(B1b SOURCE_GRADES) + 종족은 미조사
                 const g = sourceGradeOf('origins', S.origin.id); s14Tag(s14LastEntry(), { grade: g.grade, label: g.label, basis: `출신지 ${g.basis} · 종족은 등급 미조사` });
             }

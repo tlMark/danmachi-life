@@ -19,7 +19,8 @@ const OFF = 'const W15_GATES = { record: false, narrative: false, table: false, 
 const onLine = (r, n, t, h) => `const W15_GATES = { record: ${r}, narrative: ${n}, table: ${t}, hazard: ${h} };`;
 const gate = (r, n, t, h) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const HZ = gate(false, false, false, true), ALL = gate(true, true, true, true);
-const OFFP = gate(false, false, false, false);   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
+const OFFP = gate(false, false, false, false);
+const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(PT3X);   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
 const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, hazard: true };';
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
@@ -58,12 +59,12 @@ test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = m
     check('QA-1e [정적] #14 출처 표 TEXT_SOURCE_GRADES: w15_irregular 등급 1줄을 빼면 같음(이 1줄은 화면 꼬리표 자료, 사건 목록 · 판정에 안 쓰임)', a === b && B.G("!EVENTS.some(e => e.id === 'w15_irregular')")); }
   // [실제 생애] 30시드: 결과 · 난수 호출 수
   let same = 0; const bad = [];
-  for (let k = 0; k < 30; k++) { const seed = 20261104 + k * 7919; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed, patch: OFFP }); play(a); play(b); if (KEY(a) === KEY(b) && a.calls() === b.calls()) same++; else bad.push(seed); }
+  for (let k = 0; k < 30; k++) { const seed = 20261104 + k * 7919; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed, patch: OFFC }); play(a); play(b); if (KEY(a) === KEY(b) && a.calls() === b.calls()) same++; else bad.push(seed); }
   check('QA-1f [실제 생애] 30시드 생애 결과 · 난수 호출 수 BASE 와 같음', same === 30, bad);
   // [실제 생애 + 탐침] 해마다 사건 조건 판정(match) 결과 목록과 확률 선택지의 getChoiceProbability 값을 BASE 와 비교. 탐침은 난수 0(호출 수로 확인).
   const PROBE = `(() => { const c0 = 0; const ids = EVENTS.filter(e => { try { return match(e.cond || {}, e); } catch (_) { return 'x'; } }).map(e => e.id); const ps = []; for (const e of EVENTS) for (const ch of (e.choices || [])) if (ch && ch.chance) { const s0 = S.currentEventId; S.currentEventId = e.id; ps.push(getChoiceProbability(ch.chance)); S.currentEventId = s0; } return JSON.stringify([ids, ps]); })()`;
   let steps = 0, eq = 0, rngOk = true; const where = [];
-  for (let k = 0; k < 12; k++) { const seed = 777 + k * 104729; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed, patch: OFFP }); const la = [], lb = [];
+  for (let k = 0; k < 12; k++) { const seed = 777 + k * 104729; const a = makeCtx({ root: BASE, seed }), b = makeCtx({ seed, patch: OFFC }); const la = [], lb = [];
     play(a, T => { const c = T.calls(); la.push(T.G(PROBE)); if (T.calls() !== c) rngOk = false; });
     play(b, T => { const c = T.calls(); lb.push(T.G(PROBE)); if (T.calls() !== c) rngOk = false; });
     for (let i = 0; i < Math.max(la.length, lb.length); i++) { steps++; if (la[i] === lb[i]) eq++; else if (where.length < 3) where.push({ seed, i }); } }
@@ -71,7 +72,7 @@ test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = m
   check('QA-1g [실제 생애 + 탐침] 12시드 모든 걸음에서 사건 조건 통과 목록 · 모든 확률 선택지의 성공 확률이 BASE 와 같음 · 탐침 난수 0', steps > 300 && eq === steps && rngOk, { steps, eq, rngOk, where });
   // [합성] 모든 사건 · 모든 선택지의 결과(fx · ok.fx · fail.fx)를 같은 순서로 apply → 매번 S 전체 · 난수 호출 수 비교(신참 1년 상태, 사건 문맥 = 그 사건)
   const APPLY_ALL = `(() => { const out = []; for (const e of EVENTS) for (const ch of (e.choices || [])) { const fxs = [ch && ch.fx, ch && ch.chance && ch.chance.ok && ch.chance.ok.fx, ch && ch.chance && ch.chance.fail && ch.chance.fail.fx]; for (const fx of fxs) { if (!fx || typeof fx !== 'object' || fx.die) continue; S.hp = __H; S.cause = null; S.currentEventId = e.id; try { apply(fx); } catch (err) { out.push('ERR ' + e.id); } S.currentEventId = null; out.push(Math.round(S.hp * 1000) + ':' + S.valis + ':' + S.power + ':' + S.bond); } } return JSON.stringify(out); })()`;
-  const a2 = makeCtx({ root: BASE }), b2 = makeCtx({ patch: OFFP }); a2.G('startLife()'); b2.G('startLife()'); careerSet(a2, 1); careerSet(b2, 1);
+  const a2 = makeCtx({ root: BASE }), b2 = makeCtx({ patch: OFFC }); a2.G('startLife()'); b2.G('startLife()'); careerSet(a2, 1); careerSet(b2, 1);
   const ra = a2.G(APPLY_ALL), rb = b2.G(APPLY_ALL);
   check('QA-1h [합성] 전 사건 · 전 결과 apply 순차 적용: 매 결과 뒤 체력 · 발리스 · 힘 · 인연, 마지막 S 전체, 난수 호출 수 BASE 와 같음', ra === rb && snap(a2.S()) === snap(b2.S()) && a2.calls() === b2.calls(), { n: JSON.parse(ra).length });
 });
@@ -156,8 +157,8 @@ test('QA-3 보정은 세 이레귤러 사건의 실패 결과에만', () => {
 
 test('QA-4 비모험자 · 팔나 미보유자 던전 사건 노출 없음', () => {
   // [합성] w15_irregular 사건 조건: 실제 생애에서 조건을 통과한 상태를 찾아, 그 상태에서 한 가지씩 바꿔 본다
-  const T = makeCtx({ seed: 20261104, patch: HZ }); let found = null;
-  for (let k = 0; k < 40 && !found; k++) { const U = makeCtx({ seed: 20261104 + k * 7919, patch: HZ });
+  const T = makeCtx({ seed: 20261104, patch: HZ.concat(PT3X) }); let found = null;
+  for (let k = 0; k < 40 && !found; k++) { const U = makeCtx({ seed: 20261104 + k * 7919, patch: HZ.concat(PT3X) });
     play(U, X => { if (!found && X.G("(() => { const e = EVENTS.find(x => x.id === 'w15_irregular'); return match(e.cond, e); })()")) found = X; });
     if (found) break; }
   check('QA-4a [실제 생애] 켠 사본에서 w15_irregular 조건을 통과하는 상태를 찾음', !!found);
