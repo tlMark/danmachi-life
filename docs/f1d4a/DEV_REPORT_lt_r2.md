@@ -18,7 +18,8 @@
 | 재연 대조(E4) | file · inline 모두 거부 없음 · endDigest · fullDigest · rng 같음 | 게임 쪽 기록기가 만든 실제 생애 기록(드라이버 조작) |
 | digest10 | 10/10 SAME(기준선 602675e) | 게임 파일 사본, 시뮬레이터 |
 | tr 3,000 × 2 | **20261104 · 777 모두 기준선 602675e 와 바이트 동일** | 게임 파일 사본(logs/lt_r2/tr_*.log) |
-| p1_verify · 48k | CI §6 | |
+| 48k(CI) | 32/32 같음(기준선 602675e) | GitHub Actions ubuntu-24.04 |
+| p1_verify(CI) | **대기**(03:21Z 진행 중) | |
 | Windows | 미실행 | |
 
 ## 3. 발견 사항
@@ -50,4 +51,8 @@ SIM_SEED=20261104 node test_runner.js ; SIM_SEED=777 node test_runner.js   # 기
 - tr 3,000 × 2: logs/lt_r2/tr_20261104.log · tr_777.log — `cmp` 로 logs/baseline_main_602675e 와 바이트 동일.
 - digest10: logs/lt_r2/digest10_run.log — SUMMARY 10/10 SAME.
 - 단위 · 끝-끝 원시 로그: logs/lt_r2/worker_test.log(40/40) · collect_browser_test.log(29/29, exit=0).
-- CI(linux-verify, b7efcb7): run 50705340245 — 결과 기입 대기.
+- CI(linux-verify, b7efcb7): run 50705340245
+  - run48k(job 156463455897): success — "48k: 기준선 602675e 와 32/32 같음".
+  - measure 변형 27개: 26 success, falnai0 1개 2026-12-21 03:21Z 기준 진행 중.
+  - p1verify(job 156463456128): **2026-12-21 03:21Z 기준 진행 중 — 결과 미확인(대기)**. 신규 실패 수는 끝난 뒤 기입. 'p1_verify 통과'로 적지 않음.
+- Windows: 미실행.
