@@ -124,6 +124,7 @@ PT3CFROM=$(grep -o 'const PT3C_GATES = {[^}]*};' "$COPY/script.js"); PT3CTO=${PT
 PT3DFROM=$(grep -o 'const PT3D_GATES = {[^}]*};' "$COPY/script.js"); PT3DTO=${PT3D:-'const PT3D_GATES = { originRace: false };'}
 [ -z "$PT3DFROM" ] || [ "$PT3DFROM" = "$PT3DTO" ] || node -e "$PATCH" "$COPY/script.js" "$PT3DFROM" "$PT3DTO" || exit 3
 echo "pt3c: $(grep -n 'const PT3C_GATES' "$COPY/script.js") · pt3d: $(grep -n 'const PT3D_GATES' "$COPY/script.js")"
+# 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 뒤: 디스크 기본값은 PT3 · PT3C · PT3D · PT3G 모두 켬. PT3 를 정하지 않은 변형은 끈다(= 활성화 전 측정 구성 유지). pt3allg = 새 디스크 구성(깨끗한 사본과 같아야 함, 대조).
 # 2026-12-20 PT3-G(길드 등록 시점): 디스크 기본값은 꺼짐. pt3g · pt3allg 변형만 켠다(측정 사본만).
 PT3GFROM=$(grep -o 'const PT3G_GATES = {[^}]*};' "$COPY/script.js"); PT3GTO=${PT3G:-'const PT3G_GATES = { registerOnAdventurer: false };'}
 [ -z "$PT3GFROM" ] || [ "$PT3GFROM" = "$PT3GTO" ] || node -e "$PATCH" "$COPY/script.js" "$PT3GFROM" "$PT3GTO" || exit 3
