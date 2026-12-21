@@ -4941,7 +4941,7 @@ function ptTrackShow(on) {
 // timeline: 시간 순서 모순 보정 — 골라이아스 첫 돌파는 Lv.3 이하만, 제노스는 중층(13층) 도달 · Lv.2 이상, 길드 모험자 등록은 Lv.1 동안 · 가중치 30 → 200(모험자가 된 첫해에 거의 바로).
 //           수치 · 조건은 모두 게임 고유 규칙. 원작에서 제노스와 만나는 층은 미확인.
 // 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 원작 인물 이름 · 문구 추가 없음.
-const PT3_GATES = { floors: false, timeline: false };
+const PT3_GATES = { floors: true, timeline: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
 const PT3_DATA = Object.freeze({
     reach: Object.freeze([['deep_floor_survey', 0, 25], ['floor_lord_hunt', 0, 30], ['expedition', 0, 37], ['legend_clash', 0, 37]]),
     goliathMaxLevel: 3, xenosMinFloor: 13, xenosMinLevel: 2, registerMaxLevel: 1, registerWeight: 200
@@ -4977,7 +4977,7 @@ applyPT3Gates();
 // roles     : 오라리오 항쟁 · 소동 사건에 파밀리아 역할 선택지를 더한다(가네샤 = 군중 통제 · 대피 유도, 아스트레아 = 주민 보호). 팔나 · 소속이 있을 때만 보인다.
 // 수치 · 문구는 모두 게임 고유 규칙. 가네샤의 치안 역할은 원작 일반 설정(권 · 쪽 미기재 → 미확인), 본편 시점 아스트레아 파밀리아의 존속 여부는 미확인. 원작 인물 이름 없음.
 // 관문은 모두 꺼짐. 꺼지면 사건 · 데이터 · 난수 · 상태 모두 그대로.
-const PT3C_GATES = { weights: false, talentFit: false, roles: false };
+const PT3C_GATES = { weights: true, talentFit: true, roles: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
 const PT3C_DATA = Object.freeze({
     weights: Object.freeze({ hephaestus: 45, demeter: 25, miach: 12 }),
     combatTalents: Object.freeze(['dev_ability_hunter', 'basic_magic', 'chantless', 'rare_skill', 'liaris', 'curse']), combatMul: 1.5,
@@ -5019,7 +5019,7 @@ applyPT3CGates();
 // 난수: startLife 의 종족 추첨(getRandomItemByWeight 1회)은 그대로 두고, 가중치 키만 pt3dRaceKey 가 돌려준다(새 난수 지점 없음). 직접 고른 출생지에도 같은 규칙.
 // 등급: 텔스큐라 = 아마조네스의 나라 · 엘프의 숲 = 엘프의 땅은 원작 일반 설정(권 · 쪽 미기재 → 미확인). 90% 라는 값은 게임 고유 규칙.
 // 아마조네스는 여성만(W14 기존 규칙)이므로 텔스큐라 출생은 대부분 여성이 된다. 관문은 꺼짐. 꺼지면 키 'weight' 를 돌려주고 종족 객체에 아무것도 덧붙이지 않는다.
-const PT3D_GATES = { originRace: false };
+const PT3D_GATES = { originRace: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
 const PT3D_DATA = Object.freeze({ originRace: Object.freeze({ elven_forest: 'elf', telskyura: 'amazon' }), share: 0.9 });
 // 종족 객체는 그대로 두고(S.race 가 같은 객체를 가리킨다), 출신지별 가중치를 열거되지 않는 속성(pt3w_<출신지>)으로 덧붙인다 → JSON · 화면 불변.
 let pt3dApplied = false;   // S 밖
@@ -5044,7 +5044,7 @@ applyPT3DGates();
 //   후보 조건 판정 · 스냅숏 재검사 · showEvent 는 원래 nextYear 경로 그대로(LUCK-12 · LUCK-16 · LUCK-19 유지). 고치는 것은 그해에 새로 만든 후보 레코드의 w 뿐(EVENTS · S 그대로).
 //   결과가 바뀌므로 관문 꺼짐. 꺼지면 pt3gKeep 은 언제나 true(후보 · 가중치 그대로).
 // 등급: 길드에 모험자로 등록해야 던전에 들어간다는 것은 2차 자료 N-G6 지지(미확인). '모험자가 된 뒤 첫 사건'이라는 시점은 게임 고유 규칙.
-const PT3G_GATES = { registerOnAdventurer: false };
+const PT3G_GATES = { registerOnAdventurer: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
 const PT3G_DATA = Object.freeze({ id: 'w3_guild_register', w: 1e9 });
 function pt3gKeep(rec, i, arr) {   // nextYear 후보 배열의 filter 콜백. 관문 꺼짐 · 모험자 아님 · 등록 후보 없음 = true
     if (!PT3G_GATES.registerOnAdventurer || !S || S.job !== 'adventurer' || !arr.some(r => r && r.id === PT3G_DATA.id)) return true;
