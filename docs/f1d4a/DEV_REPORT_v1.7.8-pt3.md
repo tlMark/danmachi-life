@@ -135,3 +135,10 @@ CI 48k 16구성 digest(pt3f · pt3t · pt3b · pt3c · pt3d · pt3all)는 logs/p
 
 ### 7.7 검수 상태
 - 2026-12-21 05:42Z ChatGPT 재검수 1차 통과(차단 0 · 수정 0 · 참고 4: 종족 30생애는 편향 확인용이지 90% 장기 분포 입증 아님, 첫 선택지 자동 플레이는 사람 손 조작 대체 아님, p1 보고 방식 적절). 활성화 · 값 · 기준선 · 학구 D-1~D-5 · main 병합은 루카 결정. Codex 미요청.
+
+## 8. 활성화 · 기준선 갱신(루카 결정 카드 2026-12-21 05:43Z "넷 다 켜고 기준선 갱신")
+- 9a39927: script.js PT3_GATES · PT3C_GATES · PT3D_GATES · PT3G_GATES 모두 true(관문 줄만 바뀜). 끈 사본 도구 tests/lib_pt3_gates.js(PT3_ALL_OFF · pt3OffPatch).
+- 99f5cf1 의도적 시험 변경: pt3b · pt3cd · pt3g(디스크 = 켬, 꺼짐 동작은 끈 사본) · pt3_on_browser(끈 사본도 관문 줄을 바꿔 만듦) / 이전 판 대조 a34_text · n3a · n3b(P3N1_OFF 끈 사본 사슬에 PT3_ALL_OFF 추가) · n3a RF-12b(V-가 6개 + PT3-B 4경로) · n3b RF-9d · RF-19 · RF-21(PT3_GATES 만 끈 사본 — xenos floorReach 는 pt3b 가 봄) · feat_p5 FD-1(PT3C 끈 사본 — 역할 선택지 2개) · b1b_birth B1B3-2b · 2c(PT3D 끈 사본) / lib_pt3_approved 블록 SHA 05e57110… / p1_verify 05s_pt3_byte_compare · 06s_digest10_strict_pt3 / 워크플로 기준선 경로 9a39927.
+- b7a89b3 새 기준선 logs/baseline_main_9a39927: lifeDigest 20261104 = 3233159962 · 777 = 2652638538, digest10 602675e 대비 0/10(10구성 모두 exit 0 · inv true · exc 0), 48k 16구성 exit 0 · 불변식 통과. 끈 사본(PT3_ALL_OFF) tr 2시드 = 602675e 바이트 동일. 예상 실패 38(36 + 05r · 06r).
+- 로컬 단위 · 변이 96개(p1_verify 의 10_ · 11~19 묶음, logs/pt3_feedback/act/local): 첫 실행에서 이전 판 대조 5개 실패(a34_text · b1b_birth · feat_p5 · n3a · n3b) → 위 의도적 시험 변경 뒤 재실행 모두 통과(unit_rerun_fixed.txt), 나머지 91개 통과. Chromium 켠 사본 시험 file 10/10 · inline 11/11(file ↔ inline 같음).
+- CI: 아래에 덧붙인다.
