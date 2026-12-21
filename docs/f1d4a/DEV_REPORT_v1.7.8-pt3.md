@@ -124,7 +124,9 @@ CI 48k 16구성 digest(pt3f · pt3t · pt3b · pt3c · pt3d · pt3all)는 logs/p
 
 ### 7.5 CI
 - r1 bc24964: linux-verify 50694213968 — run48k "기준선 602675e 와 32/32 같음", measure pt3g · pt3allg · pt3all · pt3b · pt3c · pt3d · pt3f · pt3t 모두 success(불변식 16/16 · 런타임 예외 0). 48k pt3g(r1): 모험자 −90 · 상인 +48 · 등록 생애 4,176 → 5,920 · hp 사망 −122 · 사건 사망 −40 · 자연사 +162. pt3allg(r1): 모험자 +597 · hp 사망 +494 · 자연사 −491 · 등록 생애 7,370. p1verify 는 r2 로 대체되어 취소. windows-verify 50694213050 failure: eventcond_test LUCK-16(§7.1 r1) → r2 에서 수정. 원시 로그 logs/pt3_feedback/qa1/ci_bc24964/.
-- r2: 아래에 덧붙인다.
+- r2 3b13b1f: linux-verify 50707493280 — run48k "기준선 602675e 와 32/32 같음", measure 8변형 모두 success(불변식 16/16 · 런타임 예외 0). windows-verify 50707491928 verify(false) · verify(true) 모두 success(exit=0 193줄 · 비영 0, B_eventcond_test exit=0). p1verify: 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0(등록 225, 기록 실패 0), 후처리 비교 통과로 CI p1verify 작업 성공. 원시 로그 logs/pt3_feedback/qa1/ci_3b13b1f/.
+  - 48k pt3g(r2, 깨끗한 사본 대비): 모험자 −47 · 상인 +23 · 등록 생애 4,176 → 6,074 · hp 사망 −13 · 사건 사망 −3 · 자연사 +16 · 소속 이력 53.45 → 52.86% → 사망 영향은 잡음 수준, r1 의 hp −122 는 r1 방식(추첨 없는 별도 표시) 때문이었음.
+  - 48k pt3allg(r2): 모험자 +664 · 상인 −152 · 등록 생애 7,495 · hp 사망 +537 · 사건 사망 +71 · 자연사 −608 · 소속 이력 53.79%. pt3all(G 없음)과 같은 방향 — 사망 증가 원인은 §7.4(PT3-C 모험자 증가 · PT3-D 엘프 장수).
 
 ### 7.6 미실행 · 남은 것
 - 미실행: 사람 손 조작, 켠 상태 Windows 실행, pt3g · pt3tg · pt3allg 의 777 시드 로컬 digest(CI 48k 로 대체).
