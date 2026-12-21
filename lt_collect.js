@@ -155,8 +155,9 @@
     return d;
   }
   // 이 브라우저에 남긴 삭제 코드 목록(localStorage 에만, 서버로 보내지 않음)
+  const MAX_SAVED = 50;   // 남긴 삭제 코드 최대 건수. 넘으면 오래된 것부터 빠진다(안내함)
   const sentList = () => { try { const a = JSON.parse(store.get(SENT_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => x && typeof x.code === 'string') : []; } catch (_) { return []; } };
-  const setSentList = a => { store.set(SENT_KEY, a.length ? JSON.stringify(a.slice(-50)) : null); try { renderSaved(); } catch (_) {} };
+  const setSentList = a => { store.set(SENT_KEY, a.length ? JSON.stringify(a.slice(-MAX_SAVED)) : null); try { renderSaved(); } catch (_) {} };
   const keepCode = (receipt, code) => setSentList(sentList().filter(x => x.code !== code).concat([{ receipt, code }]));
   const forgetCode = code => setSentList(sentList().filter(x => x.code !== code));
   let renderSaved = () => {};
@@ -197,11 +198,12 @@
     const copyMsg = el('span', 'lt-note');
     box.appendChild(btn('삭제 코드 복사', () => copyText(code, copyMsg))); box.appendChild(copyMsg);
     // 보존 선택(§8.3a): 기본 남김. 끄면 목록에서 빼고 잃어버리면 지울 수 없다고 알린다
-    const keepLab = el('label', 'lt-keep'); const keep = el('input'); keep.type = 'checkbox'; keep.id = 'lt-keep'; keep.checked = pending.keep !== false;
+    const keepLab = el('label', 'lt-keep'); const keep = el('input'); keep.type = 'checkbox'; keep.id = 'lt-keep'; keep.checked = pending.keep === true;   // ChatGPT QA1 재검수 수정 1 · 안 A: 기본 남기지 않음, 직접 체크할 때만 저장
     keepLab.appendChild(keep); keepLab.appendChild(document.createTextNode(' 이 브라우저에 삭제 코드 남기기(시작 화면 \'삭제 코드로 지우기\'에서 한 번에 지울 수 있음)')); box.appendChild(keepLab);
     const warn = el('div', 'lt-note lt-warn', '남기지 않으면 이 화면을 떠난 뒤 코드를 다시 볼 수 없습니다. 코드를 잃어버리면 이 기록은 지울 수 없습니다. 지금 복사해 두세요.');
-    const syncKeep = () => { pending.keep = keep.checked; if (keep.checked) keepCode(pending.receipt, code); else forgetCode(code); warn.hidden = keep.checked; };
-    keep.addEventListener('change', syncKeep); box.appendChild(warn); syncKeep();
+    const keepNote = el('div', 'lt-note lt-keep-note', `삭제 코드는 이 기록을 지울 수 있는 비밀값입니다. 남기면 이 브라우저를 함께 쓰는 사람도 지울 수 있으니 공용 · 남의 기기에서는 남기지 마세요. 이 브라우저에는 최대 ${MAX_SAVED}건까지 남고, 넘으면 오래된 것부터 빠집니다(빠진 코드는 따로 적어 둔 것으로만 지울 수 있음).`);
+    const syncKeep = () => { pending.keep = keep.checked; if (keep.checked) keepCode(pending.receipt, code); else forgetCode(code); warn.hidden = keep.checked; keepNote.hidden = !keep.checked; };
+    keep.addEventListener('change', syncKeep); box.appendChild(warn); box.appendChild(keepNote); syncKeep();
     box.appendChild(btn('이 기록 지우기', async () => { const ok = await removeByCode(code); if (ok) forgetCode(code); box.appendChild(el('div', 'lt-note', ok ? '지웠습니다(다음 통계 갱신 때 반영).' : '지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.')); }));
     if (pending.body) { const d = el('details', 'lt-preview'); d.appendChild(el('summary', null, '보낸 내용 그대로 보기')); d.appendChild(el('pre', 'lt-pre lt-pre-sent', pending.body)); box.appendChild(d); }
   }
@@ -269,7 +271,7 @@
       const saved = el('div', 'lt-saved'); saved.id = 'lt-saved'; del.appendChild(saved);
       renderSaved = () => {
         saved.innerHTML = ''; const a = sentList(); if (!a.length) return;
-        saved.appendChild(el('div', 'lt-note', '이 브라우저에 남긴 기록:'));
+        saved.appendChild(el('div', 'lt-note', `이 브라우저에 남긴 기록(최대 ${MAX_SAVED}건, 넘으면 오래된 것부터 빠짐 · 이 브라우저를 함께 쓰는 사람도 볼 수 있음):`));
         a.forEach(x => { const line = el('div', 'lt-saved-row'); line.appendChild(el('span', 'lt-note', `접수 번호 ${x.receipt || '-'} `));
           line.appendChild(btn('지우기', async () => { const ok = await removeByCode(x.code); if (ok) forgetCode(x.code); msg.textContent = ok ? '요청했습니다(다음 통계 갱신 때 반영).' : '연결에 실패했습니다.'; }));
           line.appendChild(btn('목록에서만 빼기', () => forgetCode(x.code))); saved.appendChild(line); });

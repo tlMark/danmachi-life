@@ -78,3 +78,10 @@ SIM_SEED=20261104 node test_runner.js ; SIM_SEED=777 node test_runner.js   # 기
 
 ### 7b. CI p1verify(run 50705340245, b7efcb7)
 - 2026-12-21 06:07Z 기준 아직 진행 중(01:08Z 시작, 작업 제한 335분). 결과 미확인 — 통과로 적지 않음. 끝나면 신규 실패 수 · 원시 로그 기입.
+
+## 8. QA1b — ChatGPT QA1 재검수 1차 통과(06:28Z) 수정 1 · 참고 반영
+- 수정 1(삭제 코드 기본 보존): 안 A 채택(기본 남기지 않음) — 비교는 설계 r7 §13.9. 바뀐 파일: lt_collect.js(기본값 · 안내 2개 · MAX_SAVED 50 상수) · 시험 1개 · 설계 r7 §13.9.
+- 참고 1(50건 안내): 체크 시 안내 · 시작 화면 목록 머리 안내, E14e 로 상한 동작 확인.
+- 끝-끝 Chromium **41/41** exit 0(Chromium 158.0.8127.88, 배포 주소 흉내 · 합성 사이트 키) — logs/lt_r2/collect_browser_test_qa1b.log.
+- Worker 무변경(47/47 은 0d70903 결과, 이번 재실행 안 함). digest10 · tr 3,000×2 · 48k: 이번 수정 뒤 **미실행**(b7efcb7 · 0d70903 결과를 이 판 검증으로 쓰지 않음; 시뮬레이터는 lt_collect.js 를 읽지 않음).
+- CI: run 50705340245(b7efcb7) p1verify · run 50740456689(74baf26) p1verify · run48k — 06:32Z 모두 진행 중, 결과 미확인.

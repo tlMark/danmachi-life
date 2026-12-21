@@ -142,18 +142,18 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
       const same = !!sb && !!pvObj && Object.keys(pvObj).every(k => k === 'build' || JSON.stringify(pvObj[k]) === JSON.stringify(sb[k])) && Object.keys(sb).every(k => k in pvObj || k === 'ts');
       check('E14b 보낸 내용 그대로 보기 = 실제 POST 본문(바이트 같음) · 미리보기와 build · ts 밖 값 같음 · build 12자리', shown === post.body && same && /^[0-9a-f]{12}$/.test(sb.build) && sb.ts === 'XXXX.DUMMY.TOKEN.XXXX', { shownEq: shown === post.body, same });
       check('E16 브라우저가 submit POST 에 Origin(배포 주소)을 붙임 — Worker Origin 누락 거부와 맞음', post.origin === HOST, post.origin); }
-    // E14c 삭제 코드 복사 · 보존 선택 · 안내
-    { const st0 = await page.evaluate(() => ({ keep: document.getElementById('lt-keep').checked, warn: document.querySelector('#lt-card .lt-warn').hidden, ls: localStorage.getItem('danmachi.ltSent') }));
-      check('E14c 보존 기본 남김: 체크 · 목록에 이 삭제 코드 · 안내 숨김', st0.keep && st0.warn && !!sentCode && (st0.ls || '').includes(sentCode), st0);
+    // E14c 삭제 코드 복사 · 보존 선택 · 안내 (QA1 재검수 수정 1 · 안 A: 기본 남기지 않음)
+    { const st0 = await page.evaluate(() => ({ keep: document.getElementById('lt-keep').checked, warn: !document.querySelector('#lt-card .lt-warn').hidden, note: !document.querySelector('#lt-card .lt-keep-note').hidden, ls: localStorage.getItem('danmachi.ltSent') }));
+      check('E14c 기본 남기지 않음: 체크 해제 · localStorage 에 삭제 코드 없음 · "잃어버리면 지울 수 없음" 안내 보임', !st0.keep && st0.warn && !st0.note && !!sentCode && !(st0.ls || '').includes(sentCode), st0);
       await page.click('#lt-card button:has-text("삭제 코드 복사")'); await page.waitForTimeout(150);
       const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(e => 'ERR ' + e.message);
       check('E14c 삭제 코드 복사 → 클립보드 = 삭제 코드', clip === sentCode, clip && clip.slice(0, 20));
       await page.click('#lt-keep');
-      const st1 = await page.evaluate(() => ({ warn: !document.querySelector('#lt-card .lt-warn').hidden, text: document.querySelector('#lt-card .lt-warn').textContent, ls: localStorage.getItem('danmachi.ltSent') }));
-      check('E14c 남기지 않음 → 목록에서 빠짐 · "잃어버리면 지울 수 없음" 안내 보임', st1.warn && /잃어버리면/.test(st1.text) && !(st1.ls || '').includes(sentCode), st1);
+      const st1 = await page.evaluate(() => ({ warn: !document.querySelector('#lt-card .lt-warn').hidden, note: !document.querySelector('#lt-card .lt-keep-note').hidden, text: document.querySelector('#lt-card .lt-keep-note').textContent, ls: localStorage.getItem('danmachi.ltSent') }));
+      check('E14c 직접 체크 → 그때만 저장 · 공용 기기 위험 · 최대 50건 안내 보임', (st1.ls || '').includes(sentCode) && !st1.warn && st1.note && /공용/.test(st1.text) && /50건/.test(st1.text), st1);
       await page.click('#lt-keep');
-      const st2 = await page.evaluate(() => localStorage.getItem('danmachi.ltSent'));
-      check('E14c 다시 남김 → 목록에 돌아옴', (st2 || '').includes(sentCode)); }
+      const st2 = await page.evaluate(() => ({ ls: localStorage.getItem('danmachi.ltSent'), warn: !document.querySelector('#lt-card .lt-warn').hidden }));
+      check('E14c 다시 해제 → 목록에서 빠짐 · 안내 다시 보임', !(st2.ls || '').includes(sentCode) && st2.warn, st2); }
     // 재연 대조(file · inline): 게임 쪽 기록기가 만든 기록이 계약 v4 재연기로 같은 생애를 만드는지
     for (const LOAD of ['file', 'inline']) {
       const lib = require('./lib/lt_replay_lib').make(ROOT, LOAD);
@@ -207,11 +207,18 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
     await toStart(page); await playLife(page, { auto: true });
     await page.click('#lt-card button:has-text("보내기")'); await page.waitForFunction(() => /보냈습니다/.test((document.getElementById('lt-card') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
     const code = (/삭제 코드[^:]*: ([0-9a-f]{32}\.[0-9a-f]{32})/.exec(await cardText(page) || '') || [])[1]; const n0 = (await rows(env)).length;
+    // 오래된 항목 49건을 미리 채운 뒤 직접 체크 → 50건 · 51번째에서 가장 오래된 것부터 빠짐
+    await page.evaluate(() => localStorage.setItem('danmachi.ltSent', JSON.stringify(Array.from({ length: 50 }, (_, k) => ({ receipt: 'old' + k, code: 'f'.repeat(32) + '.' + String(k).padStart(32, '0') })))));
+    await page.click('#lt-keep');
+    const lim = await page.evaluate(() => JSON.parse(localStorage.getItem('danmachi.ltSent') || '[]'));
+    check('E14e 50건 찬 상태에서 남김 → 50건 유지 · 가장 오래된 1건 빠짐 · 새 코드는 맨 뒤', lim.length === 50 && lim[0].receipt === 'old1' && lim[49].code === code, { n: lim.length, first: lim[0] && lim[0].receipt });
     await toStart(page); await page.evaluate(() => { document.querySelector('.lt-del').open = true; });
+    const listNote = await page.evaluate(() => (document.querySelector('#lt-saved .lt-note') || {}).textContent || '');
+    check('E14e 시작 화면 목록 안내: 최대 50건 · 오래된 것부터 빠짐 · 함께 쓰는 사람도 볼 수 있음', /50건/.test(listNote) && /오래된 것부터/.test(listNote) && /함께 쓰는/.test(listNote), listNote);
     const rowsShown = await page.locator('#lt-saved .lt-saved-row').count();
     await page.locator('#lt-saved .lt-saved-row').last().locator('button:has-text("지우기")').click(); await page.waitForTimeout(400);
     const n1 = (await rows(env)).length, ls = await page.evaluate(() => localStorage.getItem('danmachi.ltSent'));
-    check('E14d 시작 화면 남긴 기록 목록 → 지우기 한 번에 D1 에서 삭제 · 목록에서도 빠짐', !!code && rowsShown >= 1 && n1 === n0 - 1 && !(ls || '').includes(code), { rowsShown, n0, n1 }); }
+    check('E14d 시작 화면 남긴 기록 목록 → 지우기 한 번에 D1 에서 삭제 · 목록에서도 빠짐', !!code && rowsShown === 50 && n1 === n0 - 1 && !(ls || '').includes(code), { rowsShown, n0, n1 }); }
   // E12 삭제 코드 입력으로 지우기
   await page.evaluate(() => localStorage.setItem('danmachi.ltConsent', 'ask'));
   await toStart(page); await playLife(page, { auto: true });
