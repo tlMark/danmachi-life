@@ -1,3 +1,2 @@
-mode=changed
-files=tests/pt2_timebar_browser_test.js,logs/baseline_main_602675e/tr_777.log
-# 2026-12-21 두 번째 실행: 선택 실행 시연(화면 시험 하나 + 기준선 로그 하나가 바뀐 경우)
+mode=full
+# 2026-12-21 세 번째 실행: core 를 05 묶음 / 06 묶음으로 나눈 뒤 전체 시간 재측정

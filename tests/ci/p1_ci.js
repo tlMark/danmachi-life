@@ -157,19 +157,22 @@ function est(times, n) {
     return 30;
 }
 
-// 분할: 비교(40~42)는 구성 하나 = 한 작업 단위. 02 ~ 06 은 한 묶음(core). 나머지는 소요 시간 큰 것부터 가장 가벼운 작업에 넣는다.
+// 분할: 비교(40~42)는 구성 하나 = 한 작업 단위. 04 · 06 은 한 작업(core06), 02 · 03 · 05 는 한 덩어리로 다른 작업에 담는다. 나머지는 소요 시간 큰 것부터 가장 가벼운 작업에 넣는다.
 function plan(selJson, maxJobs = 16) {
     const times = loadTimes();
     const steps = selJson.steps;
     if (!steps.length) return { include: [] };
     const units = [];
-    const coreNames = steps.filter(n => /^0[2-6]/.test(n));
-    if (coreNames.length) {
-        const need = new Set(coreNames);
-        if (coreNames.some(n => /^05/.test(n))) { need.add('02_tr_20261104'); need.add('03_tr_777'); }
-        if (coreNames.some(n => /^06/.test(n))) need.add('04_digest10_vs_F1');
-        const tc = need.has('04_digest10_vs_F1') ? (times['04_digest10_vs_F1'] || 2550) : Math.max(times['02_tr_20261104'] || 950, times['03_tr_777'] || 950);
-        units.push({ steps: [...need], cmp: '', t: tc, tag: 'core' });
+    // 생애 결과 비교: 05(02·03 tr 로그 대조) 와 06(04 digest10 대조) 을 따로 나눈다. 같은 작업에 두면 test_runner 5개가 4 vCPU 를 다퉈
+    // 04 가 42분 걸렸다(첫 전체 실행). 02·03 만 따로 돌면 각 275초.
+    const n05 = steps.filter(n => /^0[235]/.test(n)), n06 = steps.filter(n => /^0[46]/.test(n));
+    if (n05.length) {
+        const need = new Set(n05); if (n05.some(n => /^05/.test(n))) { need.add('02_tr_20261104'); need.add('03_tr_777'); }
+        units.push({ steps: [...need], cmp: '', t: times.__core05 || 330, tag: 'core05' });
+    }
+    if (n06.length) {
+        const need = new Set(n06); need.add('04_digest10_vs_F1');
+        units.push({ steps: [...need], cmp: '', t: times.__core06 || 1500, tag: 'core06' });
     }
     for (const n of steps) {
         if (/^0[2-6]/.test(n)) continue;
@@ -177,16 +180,17 @@ function plan(selJson, maxJobs = 16) {
         units.push({ steps: [n], cmp: '', t: est(times, n), tag: 'step' });
     }
     // 비교 · core 는 혼자 한 작업(오래 걸림). 남은 작업 수만큼 나머지를 나눠 담는다.
-    const solo = units.filter(u => u.tag !== 'step');
+    const solo = units.filter(u => u.tag !== 'step' && u.tag !== 'core05');
+    for (const u of units) if (u.tag === 'core05') { u.tag = 'step'; }   // 05 묶음은 짧아(약 5분) 다른 항목과 같은 작업에 담는다
     const rest = units.filter(u => u.tag === 'step').sort((a, b) => b.t - a.t);
     const restTotal = rest.reduce((s, u) => s + u.t, 0);
-    const target = 1500;   // 나머지 작업 하나의 목표 25분(설치 약 3분 별도). core(04 digest10, 약 42분)가 가장 길어 전체 시간은 core 가 정한다
+    const target = 1500;   // 나머지 작업 하나의 목표 25분(설치 약 3분 별도). 가장 긴 작업은 비교 구성 하나(최대 약 27분) · core06
     let nb = Math.max(1, Math.min(Math.max(1, maxJobs - solo.length), Math.ceil(restTotal / target)));
     if (!rest.length) nb = 0;
     const bins = Array.from({ length: nb }, () => ({ steps: [], t: 0 }));
     for (const u of rest) { bins.sort((a, b) => a.t - b.t); bins[0].steps.push(...u.steps); bins[0].t += u.t; }
     const jobs = [];
-    for (const u of solo) jobs.push({ name: u.tag === 'core' ? 'core' : 'cmp-' + u.cmp.replace(/[^a-z0-9]+/gi, '_'), steps: u.steps.join(' '), cmp: u.cmp, est: Math.round(u.t) });
+    for (const u of solo) jobs.push({ name: u.tag !== 'cmp' ? u.tag : 'cmp-' + u.cmp.replace(/[^a-z0-9]+/gi, '_'), steps: u.steps.join(' '), cmp: u.cmp, est: Math.round(u.t) });
     bins.filter(b => b.steps.length).forEach((b, i) => jobs.push({ name: 'part' + (i + 1), steps: b.steps.join(' '), cmp: '', est: Math.round(b.t) }));
     return { include: jobs };
 }
