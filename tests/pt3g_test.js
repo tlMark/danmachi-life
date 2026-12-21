@@ -11,6 +11,7 @@ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const OFF = 'const PT3G_GATES = { registerOnAdventurer: false };', ON = 'const PT3G_GATES = { registerOnAdventurer: true };';
 const LINE = (JS.match(/const PT3G_GATES = \{[^}]*\};/g) || [])[0];
 const on = () => (LINE && LINE !== ON) ? [['script.js', LINE, ON]] : [];
+const off = () => (LINE && LINE !== OFF) ? [['script.js', LINE, OFF]] : [];   // 2026-12-21 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 끈 사본
 const MARK = '// PT3-G(2026-12-20';
 const BLK = (() => { const a = JS.indexOf(MARK); return a < 0 ? '' : JS.slice(a); })();
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
@@ -18,15 +19,15 @@ const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 const READY = "startLife(); S.age = 15; rollFamilia('ganesha', rollModeFor('roll')); S.age = Math.max(15, S.falnaAt); checkFalna(); S.age = 25; S.phase = 25; S.physicalAge = 25; S.chronologicalAge = 25; S.hp = GameCore.Items.hpCap(S); S.job = 'adventurer'; S.location = { regionId: 'orario', since: 0 }; S.residence = { regionId: 'orario', since: 0 }; S.done = S.done.filter(x => x !== 'w3_guild_register');";
 
 test('PT3G-0 [정적] 관문 · 연결 · 블록', () => {
-  check('PT3G-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === OFF && (JS.match(/const PT3G_GATES = /g) || []).length === 1, LINE);
+  check('PT3G-0a 디스크 관문 줄 = 켬(1회, 2026-12-21 활성화)', LINE === ON && (JS.match(/const PT3G_GATES = /g) || []).length === 1, LINE);
   check('PT3G-0b nextYear 연결은 후보 배열 줄 끝 .filter(pt3gKeep) 1곳(추첨 · 재검사 · showEvent 경로는 원래 그대로)', (JS.match(/\.filter\(pt3gKeep\)/g) || []).length === 1 && (JS.match(/function pt3gKeep\(/g) || []).length === 1 && /eventCondSnapByCand\.set\(rec, yearCondSnaps\.get\(e\)\); return rec; \}\)\.filter\(pt3gKeep\);/.test(JS) && JS.includes("const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w');"));
   check('PT3G-0c 블록이 파일 끝 · Math.random 낱말 없음 · "// ── " 머리 없음 · eventCondSnapshot · showEvent 호출 없음', BLK.length > 500 && JS.endsWith(BLK) && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK) && !/eventCondSnapshot\(|showEvent\(/.test(CODE));
   check('PT3G-0d 블록에 S 대입 · delete S. · EVENTS 수정 없음(바꾸는 것은 그해 후보 레코드의 w 뿐)', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(CODE) && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE) && !/\.push\(/.test(CODE) && !/\bEVENTS\b/.test(CODE));
 });
 
 const POOL = "[{ id: 'routine', w: 30 }, { id: 'w3_guild_register', w: 30 }, { id: 'dive1', w: 40 }]";
-test('PT3G-1 [합성] 관문 꺼짐: 후보 · 가중치 그대로', () => {
-  const T = makeCtx(); T.G(READY);
+test('PT3G-1 [합성 · 끈 사본] 관문 꺼짐: 후보 · 가중치 그대로', () => {
+  const T = makeCtx({ patch: off() }); T.G(READY);
   check('PT3G-1a 준비 상태: 모험자 · 팔나 · 던전 출입 가능 · 등록 사건 조건 충족', T.G("S.job === 'adventurer' && S.flags.includes('falna') && canEnterDungeon(S) && match(EVENTS.find(e => e.id === 'w3_guild_register').cond, EVENTS.find(e => e.id === 'w3_guild_register'))") === true);
   check('PT3G-1b pt3gKeep 은 모두 true · w 그대로', T.G(`JSON.stringify(${POOL}.filter(pt3gKeep))`) === T.G(`JSON.stringify(${POOL})`));
 });
@@ -46,10 +47,10 @@ test('PT3G-3 [흐름 · 켠 사본] nextYear: 그해 사건 = 길드 등록, 한
   check('PT3G-3a nextYear 뒤 보이는 사건 = w3_guild_register · S.done 에 기록', T.G("S.currentEventId === 'w3_guild_register' && S.done.includes('w3_guild_register')") === true, T.G('S.currentEventId'));
   T.G("choose(EVENTS.find(e => e.id === 'w3_guild_register').choices[1])");
   check('PT3G-3b 선택 뒤 다음 해 후보에 등록 없음(once)', T.G("EVENTS.filter(e => e.id === 'w3_guild_register' && !S.done.includes(e.id)).length") === 0);
-  const U = makeCtx(); U.G(READY); const u0 = U.calls(); U.G('nextYear()'); const u1 = U.calls();
+  const U = makeCtx({ patch: off() }); U.G(READY); const u0 = U.calls(); U.G('nextYear()'); const u1 = U.calls();
   check('PT3G-3c 켠 사본 · 끈 사본 그해 난수 소비 횟수 같음(추첨 1회 그대로)', (c1 - c0) === (u1 - u0), [c1 - c0, u1 - u0]);
   const seeds = [1, 2, 3, 4, 5, 6, 7, 8], onIds = [], offIds = [];
-  for (const sd of seeds) { const A = makeCtx({ patch: on(), seed: sd }); A.G(READY); A.G('nextYear()'); onIds.push(A.G('S.currentEventId')); const B = makeCtx({ seed: sd }); B.G(READY); B.G('nextYear()'); offIds.push(B.G('S.currentEventId')); }
+  for (const sd of seeds) { const A = makeCtx({ patch: on(), seed: sd }); A.G(READY); A.G('nextYear()'); onIds.push(A.G('S.currentEventId')); const B = makeCtx({ patch: off(), seed: sd }); B.G(READY); B.G('nextYear()'); offIds.push(B.G('S.currentEventId')); }
   check('PT3G-3d 시드 8개: 켠 사본은 모두 등록 · 끈 사본은 추첨이라 등록 아닌 해가 있음', onIds.every(x => x === 'w3_guild_register') && offIds.some(x => x !== 'w3_guild_register'), { onIds, offIds });
 });
 

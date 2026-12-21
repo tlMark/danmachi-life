@@ -1,6 +1,6 @@
 // PT3 관문 켠 측정 사본 — 실제 Chromium 자동 플레이(ChatGPT PT3 1차 2026-12-20 "관문 켠 상태 Chromium 자동 플레이").
 // 표기: [켠 사본] 임시 폴더에서 PT3_GATES · PT3C_GATES · PT3D_GATES · PT3G_GATES 줄만 모두 켬으로 바꾼 사본(디스크 파일은 꺼짐 그대로).
-//       [디스크] 저장소 파일 그대로(관문 모두 꺼짐). [실제 화면 조작] 태어날 곳 선택 · 시드 칸 · 환생하기 · 선택지 버튼 클릭(첫 버튼, 상태 주입 없음).
+//       [끈 사본] 관문 줄만 모두 끔으로 바꾼 사본(2026-12-21 활성화 전에는 디스크 그대로였음). [실제 화면 조작] 태어날 곳 선택 · 시드 칸 · 환생하기 · 선택지 버튼 클릭(첫 버튼, 상태 주입 없음).
 //       [관찰] 버튼을 누르기 전에 page.evaluate 로 S · 사건 id 를 읽기만 한다(쓰기 0). 사람 손 조작은 미실행.
 // 사용: node tests/pt3_on_browser_test.js — BROWSER_LOAD=file(기본) | inline. PT3ON_OUT=경로 이면 생애별 지문을 JSON 으로 쓰고,
 //       PT3ON_CMP=경로 이면 다른 적재 방식의 지문과 같아야 한다. 실패 1건 이상이면 종료 코드 1.
@@ -18,9 +18,9 @@ function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt3on-' : 'pt3off-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
-  if (on) {
+  {   // 2026-12-21 활성화 의도적 시험 변경: 디스크가 켬이 되어 '끈 사본'도 관문 줄을 바꿔 만든다(on = 켬 줄, 아니면 끔 줄)
     const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
-    for (const [re, line] of GATES) { const m = s.match(re) || []; if (m.length !== 1) throw new Error('관문 줄 일치 1회 아님 ' + re); s = s.replace(m[0], line); }
+    for (const [re, line0] of GATES) { const line = on ? line0 : line0.replace(/true/g, 'false'); const m = s.match(re) || []; if (m.length !== 1) throw new Error('관문 줄 일치 1회 아님 ' + re); s = s.replace(m[0], line); }
     fs.writeFileSync(p, s);
   }
   return dir;
@@ -86,7 +86,7 @@ const GANESHA_L = '가네샤 파밀리아 단원으로서 군중을 통제하고
       for (let i = 0; i < 30; i++) { await load(P.page, dir); await start(P.page, 5000 + i, o); const r = await P.page.evaluate(() => [S.race.id, S.origin.id]); if (r[1] !== o) got['origin≠'] = (got['origin≠'] || 0) + 1; got[r[0]] = (got[r[0]] || 0) + 1; if (r[0] === want) hit++; }
       races[o + ':' + tag] = { hit, got };
     }
-    check(`PT3ON-2 [실제 화면 조작] ${o} 고름 30생애: 켠 사본 ${want} ≥ 22 · 고른 출생지 그대로 · 디스크(꺼짐)보다 많음`, races[o + ':on'].hit >= 22 && !races[o + ':on'].got['origin≠'] && races[o + ':on'].hit > races[o + ':off'].hit, { on: races[o + ':on'], off: races[o + ':off'] });
+    check(`PT3ON-2 [실제 화면 조작] ${o} 고름 30생애: 켠 사본 ${want} ≥ 22 · 고른 출생지 그대로 · 끈 사본보다 많음`, races[o + ':on'].hit >= 22 && !races[o + ':on'].got['origin≠'] && races[o + ':on'].hit > races[o + ':off'].hit, { on: races[o + ':on'], off: races[o + ':off'] });
   }
   // ③ 켠 사본 전체 생애(오라리오 출생, 첫 버튼) — 관찰로 순서 · 노출 규칙 확인
   const SEEDS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
@@ -116,7 +116,7 @@ const GANESHA_L = '가네샤 파밀리아 단원으로서 군중을 통제하고
   check(`PT3ON-6b [관찰] 오라리오에서 모험자가 된 생애가 있고 그중 등록을 본 생애가 있음(빈 통과 아님)`, advOrario > 0 && regSeen > 0, { advOrario, regSeen });
   check(`PT3ON-7 [관찰] 항쟁 역할 선택지는 해당 파밀리아 단원에게만(보인 ${roleSeen}회)`, viol.role.length === 0, viol.role);
   console.log('INFO 켠 사본 10생애 최고 도달 층', maxDeep, '· 생애별 [시드, 클릭, 나이, 직업, 최고 Lv, 층, 소속]', JSON.stringify(lives.map(l => [l.seed, l.clicks, l.end.age, l.end.job, l.end.lv, l.end.deep, l.end.fams.join('/')])));
-  check('PT3ON-8 페이지 오류 · 콘솔 오류 0(켠 사본 · 디스크)', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).slice(0, 5));
+  check('PT3ON-8 페이지 오류 · 콘솔 오류 0(켠 사본 · 끈 사본)', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).slice(0, 5));
   // ④ 적재 방식 비교(file ↔ inline 같은 시드 같은 생애)
   const fp = lives.map(l => ({ seed: l.seed, end: l.end, ev: l.ev.join(',') }));
   if (process.env.PT3ON_OUT) fs.writeFileSync(process.env.PT3ON_OUT, JSON.stringify({ load: LOAD, fp, races }));

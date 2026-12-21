@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
 const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
 const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
 const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF).concat(require('./lib_w3b4_gates.js').W3B4_OFF).concat(require('./lib_sc18_gates.js').SC18_OFF).concat(require('./lib_w15_gates.js').W15_OFF);   /* 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: W15 관문(w15_irregular 사건 · high_excelia 문구)도 끈 사본으로 대조 */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: SC 관문도 끈 사본으로 대조 */   /* 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: W3 · B4 · B2M 도 끈 사본으로 대조 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
+const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF).concat(require('./lib_w3b4_gates.js').W3B4_OFF).concat(require('./lib_sc18_gates.js').SC18_OFF).concat(require('./lib_w15_gates.js').W15_OFF).concat(require('./lib_pt3_gates.js').PT3_ALL_OFF);   /* 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 활성화 전 기준과의 대조는 PT3 관문 4개도 끈 사본 */   /* 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: W15 관문(w15_irregular 사건 · high_excelia 문구)도 끈 사본으로 대조 */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: SC 관문도 끈 사본으로 대조 */   /* 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: W3 · B4 · B2M 도 끈 사본으로 대조 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
 //   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
 const R = makeReporter(); const { check, test } = R;
 
@@ -90,8 +90,10 @@ test('RF-12 [정적] 실제 데이터·소스: S1~S7 위반 0, reachFloor 는 �
     const br = ch.chance ? [['chance.ok.fx', ch.chance.ok], ['chance.fail.fx', ch.chance.fail]] : [['fx', ch]];
     br.forEach(([k, b]) => { if (b && b.fx && Object.prototype.hasOwnProperty.call(b.fx, 'reachFloor')) got[`${e.id}[${j}].${k}`] = b.fx.reachFloor; });
   }));
-  check('RF-12b 기록 데이터 = V-가 6개 경로·값(1·13·13·18·17·17)', JSON.stringify(Object.keys(got).sort()) === JSON.stringify(Object.keys(V_GA).sort()) && Object.keys(V_GA).every(k => got[k] === V_GA[k]), got);
-  check('RF-12c 6개 모두 일반 모험자 dungeon 사건(supporter_route 0)', Object.keys(got).every(k => DUN17.includes(k.split('[')[0]) && !k.startsWith('supporter_route')));
+  // 2026-12-21 PT3 활성화 의도적 시험 변경: 디스크에는 PT3-B floors(깊은 층 사건 성공 결과 25 · 30 · 37 · 37층, 게임 고유 규칙)가 더해진다. V-가 6개는 그대로.
+  const V_ACT = Object.assign({}, V_GA, { 'deep_floor_survey[0].chance.ok.fx': 25, 'floor_lord_hunt[0].chance.ok.fx': 30, 'expedition[0].chance.ok.fx': 37, 'legend_clash[0].chance.ok.fx': 37 });
+  check('RF-12b 기록 데이터 = V-가 6개 + PT3-B 4개 경로·값(1·13·13·18·17·17 · 25·30·37·37)', JSON.stringify(Object.keys(got).sort()) === JSON.stringify(Object.keys(V_ACT).sort()) && Object.keys(V_ACT).every(k => got[k] === V_ACT[k]), got);
+  check('RF-12c 10개 모두 일반 모험자 dungeon 사건(supporter_route 0)', Object.keys(got).every(k => DUN17.includes(k.split('[')[0]) && !k.startsWith('supporter_route')));
 });
 
 test('RF-5·RF-12 [정적] 변이: 검사기가 S1~S7 각각을 검출하고 S4(다른 갈래 die)는 허용', () => {

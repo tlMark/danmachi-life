@@ -1,4 +1,4 @@
-// PT3-B 시험 — 외부 플레이 피드백 1(원작 사건 시간 순서 모순) · 7(도달 층 18층 멈춤). 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 관문 PT3_GATES 꺼짐으로 제출.
+// PT3-B 시험 — 외부 플레이 피드백 1(원작 사건 시간 순서 모순) · 7(도달 층 18층 멈춤). 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 관문 PT3_GATES 꺼짐으로 제출, 2026-12-21 활성화(디스크 켬, 꺼짐 동작은 끈 사본).
 // 표기: [정적] 소스 검사. [합성] startLife() 뒤 상태를 맞추고 match · recordReachFloor 를 직접 부른다(Mock DOM). 켠 동작은 격리 사본(patch)에서만 본다.
 // 사용: node tests/pt3b_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
@@ -18,14 +18,15 @@ const IDS = ['deep_floor_survey', 'floor_lord_hunt', 'expedition', 'legend_clash
 const evs = T => JSON.parse(T.G(`JSON.stringify(${JSON.stringify(IDS)}.map(id => EVENTS.find(e => e && e.id === id) || null))`));
 
 test('PT3B-0 [정적] 관문 · 블록', () => {
-  check('PT3B-0a 디스크 관문 줄 = 모두 꺼짐(1회)', LINE === OFF && (JS.match(/const PT3_GATES = /g) || []).length === 1, LINE);
+  // 2026-12-21 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 디스크 관문 줄은 이제 켬. 꺼진 동작은 끈 사본(gate(false, false))에서 본다.
+  check('PT3B-0a 디스크 관문 줄 = 모두 켬(1회, 활성화)', LINE === onLine(true, true) && (JS.match(/const PT3_GATES = /g) || []).length === 1, LINE);
   check('PT3B-0b 블록이 파일 끝 · Math.random 낱말 없음 · "// ── " 머리 없음(W15 블록 끝 검사 유지)', BLK.length > 1500 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK) && !BLK.startsWith('// ── '));
   check('PT3B-0c 블록에 S 대입 · delete S. 없음', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(CODE) && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE));
   check('PT3B-0d 블록 밖 기존 코드에 PT3_ 낱말 없음', !JS.slice(0, JS.indexOf(MARK)).includes('PT3_'));
 });
 
-test('PT3B-1 [합성] 관문 꺼짐 = 사건 데이터 그대로(events.js 원래 값)', () => {
-  const T = makeCtx(), [ds, fl, ex, lc, go, xe, rg] = evs(T);
+test('PT3B-1 [합성 · 끈 사본] 관문 꺼짐 = 사건 데이터 그대로(events.js 원래 값)', () => {
+  const T = makeCtx({ patch: gate(false, false) }), [ds, fl, ex, lc, go, xe, rg] = evs(T);
   check('PT3B-1a 깊은 층 사건 성공 결과에 reachFloor 없음', [ds, fl, ex, lc].every(e => !('reachFloor' in e.choices[0].chance.ok.fx)));
   check('PT3B-1b 골라이아스 max 없음 · 제노스 floorReach · min 없음', !go.cond.max && !xe.cond.floorReach && !xe.cond.min);
   check('PT3B-1c 길드 등록 w 30 · max 없음', rg && rg.w === 30 && !rg.cond.max, rg && [rg.w, rg.cond]);

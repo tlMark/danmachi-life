@@ -12,7 +12,7 @@ const PT3_LINES = [
   // PT3-G(관문 꺼짐, 길드 등록 시점): nextYear 후보 배열 줄 끝에 같은 줄로 덧붙인 .filter(pt3gKeep)
   ["        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; }).filter(pt3gKeep);   // PT3-G: 관문 꺼짐 = 모두 남김(후보 · 가중치 그대로)\n", "        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });\n"]
 ];
-const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = 'aac1a5a0246ca559808c38336bf3130ae2ea1ab1a5053e1a9bb6d0a32f6576de'   // PT3-G 추가(2026-12-20 ChatGPT PT3 1차 뒤, 후보 좁히기 방식) 전 값 ea2b0c8a…
+const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = '05e571102ae57c3a7e6a53b660ef02f6bd7d0de581e9f7e0712bae6e7e5aa00a'   // 2026-12-21 활성화(관문 줄 켬) 값. 이전: aac1a5a0…(PT3-G r2, 꺼짐) · ea2b0c8a…(PT3-B·C·D 꺼짐)
 function pt3Block(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8'), i = src.indexOf(BLOCK_MARK);
   if (i < 0 || src.indexOf(BLOCK_MARK, i + 1) >= 0) throw new Error('lib_pt3_approved: PT3 블록 표지가 정확히 1회가 아님');

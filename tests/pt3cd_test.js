@@ -1,4 +1,4 @@
-// PT3-C · PT3-D 시험 — 외부 플레이 피드백 3(적성 · 출생지별 종족) · 5(파밀리아 역할 선택지) · 6(생산계 파밀리아 쏠림). 관문 PT3C_GATES · PT3D_GATES 꺼짐으로 제출.
+// PT3-C · PT3-D 시험 — 외부 플레이 피드백 3(적성 · 출생지별 종족) · 5(파밀리아 역할 선택지) · 6(생산계 파밀리아 쏠림). 관문 PT3C_GATES · PT3D_GATES 꺼짐으로 제출, 2026-12-21 활성화(디스크 켬, 꺼짐 동작은 끈 사본).
 // 표기: [정적] 소스 검사. [합성] startLife() 뒤 상태를 맞추고 함수를 직접 부른다(Mock DOM). 켠 동작은 격리 사본(patch)에서만 본다.
 // 사용: node tests/pt3cd_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
@@ -17,15 +17,16 @@ const blk = m => { const a = JS.indexOf(m); return a < 0 ? '' : JS.slice(a); };
 const code = b => b.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 
 test('PT3CD-0 [정적] 관문 · 블록 · 연결 줄', () => {
-  check('PT3CD-0a 관문 줄 모두 꺼짐(각 1회)', CL === C_OFF && DL === D_OFF && (JS.match(/const PT3C_GATES = /g) || []).length === 1 && (JS.match(/const PT3D_GATES = /g) || []).length === 1, [CL, DL]);
+  // 2026-12-21 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 디스크 관문 줄은 이제 모두 켬. 꺼진 동작은 끈 사본(patchC(false…) · patchD(false))에서 본다.
+  check('PT3CD-0a 디스크 관문 줄 모두 켬(각 1회, 활성화)', CL === cOn(true, true, true) && DL === 'const PT3D_GATES = { originRace: true };' && (JS.match(/const PT3C_GATES = /g) || []).length === 1 && (JS.match(/const PT3D_GATES = /g) || []).length === 1, [CL, DL]);
   check('PT3CD-0b 두 블록 Math.random 낱말 없음 · "// ── " 머리 없음', !/Math\.random/.test(blk(MC)) && !/\n\/\/ ── /.test(blk(MC)) && blk(MC).length > 1000 && blk(MD).length > 500);
   check('PT3CD-0c 두 블록 S 대입 없음', [blk(MC), blk(MD)].every(b => { const c = code(b); return !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(c) && !/\bS\s*=(?!=)/.test(c); }));
   check('PT3CD-0d 기존 코드 연결 2줄만: 후보 가중치 줄 · 종족 추첨 줄(줄 수 불변 — rng_sites 줄 번호 유지)', (JS.slice(0, JS.indexOf('// PT3-B(2026-12-20')).match(/pt3cTalentMul|pt3dRaceKey/g) || []).length === 2
     && /w: f\.weight \* bias \* parentBias \* pt3cTalentMul\(f\.id\) \};/.test(JS) && /const race = getRandomItemByWeight\(gachaData\.races, pt3dRaceKey\(origin\)\);/.test(JS));
 });
 
-test('PT3CD-1 [합성] 관문 꺼짐 = 데이터 · 판정 그대로', () => {
-  const T = makeCtx(); T.G('startLife()');
+test('PT3CD-1 [합성 · 끈 사본] 관문 꺼짐 = 데이터 · 판정 그대로', () => {
+  const T = makeCtx({ patch: patchC(false, false, false).concat(patchD(false)) }); T.G('startLife()');
   check('PT3CD-1a 생산계 가중치 90 · 50 · 25 그대로', T.G("['hephaestus','demeter','miach'].map(id => gachaData.familias.find(f => f.id === id).weight).join()") === '90,50,25');
   check('PT3CD-1b 재능 배수 1 · 종족 키 weight', T.G("pt3cTalentMul('loki')") === 1 && T.G("pt3dRaceKey({ id: 'elven_forest' })") === 'weight');
   check('PT3CD-1c 항쟁 사건 선택지 수 그대로(clash 2 · city_disaster 4)', T.G("EVENTS.find(e => e.id === 'clash').choices.length") === 2 && T.G("EVENTS.find(e => e.id === 'city_disaster').choices.length") === 4);
@@ -70,7 +71,7 @@ test('PT3CD-4 [합성 · 켠 사본] originRace: 엘프의 숲 · 텔스큐라 9
   for (let i = 0; i < 200; i++) { const U = makeCtx({ patch: patchD(true), seed: 1000 + i, timers: 'sync' }); U.el('birth-origin').value = 'elven_forest'; U.el('btn-start').click(); n++; if (U.S().race.id === 'elf') elf++; }
   check('PT3CD-4d 엘프의 숲을 고른 200생애(실제 환생하기 경로) 중 엘프 80% 이상', elf / n >= 0.8, [elf, n]);
   const P = makeCtx({ patch: patchD(true), seed: 7, timers: 'sync' }); P.el('birth-origin').value = 'orario'; P.el('life-seed').value = '9001'; P.el('btn-start').click();
-  const Q = makeCtx({ seed: 7, timers: 'sync' }); Q.el('birth-origin').value = 'orario'; Q.el('life-seed').value = '9001'; Q.el('btn-start').click();
+  const Q = makeCtx({ patch: patchD(false), seed: 7, timers: 'sync' }); Q.el('birth-origin').value = 'orario'; Q.el('life-seed').value = '9001'; Q.el('btn-start').click();
   check('PT3CD-4e 켠 사본도 대상 아닌 출신지(오라리오)는 꺼진 사본과 같은 종족 · 재능', P.S().race.id === Q.S().race.id && P.S().talent.id === Q.S().talent.id, [P.S().race.id, Q.S().race.id]);
 });
 

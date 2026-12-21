@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path');
 const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
-const startBy = (pick, seed = '9001', ctxSeed = 3) => { const T = makeCtx({ seed: ctxSeed, timers: 'sync' }); T.el('birth-origin').value = pick; T.el('life-seed').value = seed; T.el('btn-start').click(); return T; };
+const startBy = (pick, seed = '9001', ctxSeed = 3, patch = []) => { const T = makeCtx({ seed: ctxSeed, timers: 'sync', patch }); T.el('birth-origin').value = pick; T.el('life-seed').value = seed; T.el('btn-start').click(); return T; };
 
 test('B1B3-1 [정적 · 합성] 선택 칸: "운에 맡김" + 출신지 7곳', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -16,11 +16,14 @@ test('B1B3-1 [정적 · 합성] 선택 칸: "운에 맡김" + 출신지 7곳', (
 });
 
 test('B1B3-2 [합성] 고르면 그 생애 출신지 = 고른 곳, 출신지 추첨 난수는 그대로 소비(뒤 순서 유지)', () => {
-  const a = startBy(''), b = startBy('melen');
+  // 2026-12-21 PT3 활성화 의도적 시험 변경: PT3-D(엘프의 숲 · 텔스큐라 → 종족 90%)가 켜지면 추첨된 출신지에 따라 종족 추첨 가중치가 달라진다.
+  //   '출신지 추첨 난수 1회 그대로 · 뒤 순서 유지'는 PT3-D 만 끈 사본에서 본다(PT3-D 동작은 pt3cd_test · pt3_on_browser_test).
+  const OFFD = require('./lib_pt3_gates.js').pt3OffPatch(['PT3D_GATES']);
+  const a = startBy('', '9001', 3, OFFD), b = startBy('melen', '9001', 3, OFFD);
   const sa = a.S(), sb = b.S();
   check('B1B3-2a 고른 생애 출신지 멜렌', sb.origin.id === 'melen');
   check('B1B3-2b 같은 시드 · 고르지 않은 생애와 종족 · 재능 같음(출신지 뒤 추첨 순서 유지)', sa.race.id === sb.race.id && sa.talent.id === sb.talent.id, [sa.race.id, sb.race.id, sa.talent.id, sb.talent.id]);
-  const T = makeCtx({ seed: 3, timers: 'sync' }); T.el('life-seed').value = '9001'; T.el('btn-start').click();
+  const T = makeCtx({ seed: 3, timers: 'sync', patch: OFFD }); T.el('life-seed').value = '9001'; T.el('btn-start').click();   // 같은 끈 사본끼리 비교
   check('B1B3-2c "운에 맡김" = 선택 칸 없던 이전 경로와 같은 출신지', T.S().origin.id === sa.origin.id && JSON.stringify(T.S()) === JSON.stringify(sa));
   check('B1B3-2d 고른 값은 S 밖(S 에 birth 키 없음)', !/b1bBirth/.test(JSON.stringify(sb)));
 });
