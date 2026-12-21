@@ -1,0 +1,53 @@
+# 개발 보고서 — LT-R2 실제 플레이 기록 받기(작업 브랜치)
+
+- 작성: Claude · 2026-12-21 · 작업 브랜치 `claude/project-thread-h1ce2v`(기준 e400c73 → b7efcb7~)
+- 승인: 루카 카드 2026-12-21 00:29Z "LT-R2 작업 브랜치에서 착수" — **작업 브랜치 구현 · 시험까지**. Cloudflare 설정 · 사이트 키 · main 병합 · 배포는 별도 승인(설계 r7 §13.6).
+- 설계: docs/f1d4a/D-LT_REAL_PLAY_LIFE_TABLE_r7.md §13
+
+## 1. 바뀐 것
+- 새 게임 파일 `lt_collect.js` + `index.html` script 1줄 + `style.css` 끝 `.lt-*` 규칙. **사이트 키 빈 값이라 기본 꺼짐**(배포 주소에서도).
+- 새 폴더 `lt_r2/`: Worker · D1 표 · 예시 설정(적용 안 됨) · 루카용 켜기 안내.
+- 새 시험: `tests/lt_r2_worker_test.js`(40) · `tests/lt_r2_collect_browser_test.js`(29) · `tests/lib/fake_d1.js` · `tests/lib/lt_replay_lib.js`(r1e 재연기를 옮김, r1e 파일은 그대로).
+- `.github/linux-verify.trigger` 한 줄(작업 브랜치 CI 실행).
+
+## 2. 결과(작성자 실행 — 독립 검수 아님)
+| 시험 | 결과 | 환경 · 구분 |
+|---|---|---|
+| Worker 단위 | 40/40 | Node v22.23.5 · Mock D1(node:sqlite) · Turnstile siteverify 흉내 |
+| 끝-끝 Chromium | 29/29 | Chromium 158.0.8127.88 headless · 배포 주소 흉내(route) · 켠 사본 = siteKey 를 시험용 키로 바꾼 합성 · Turnstile 스크립트 흉내 |
+| 재연 대조(E4) | file · inline 모두 거부 없음 · endDigest · fullDigest · rng 같음 | 게임 쪽 기록기가 만든 실제 생애 기록(드라이버 조작) |
+| digest10 | 10/10 SAME(기준선 602675e) | 게임 파일 사본, 시뮬레이터 |
+| tr 3,000 × 2 | **20261104 · 777 모두 기준선 602675e 와 바이트 동일** | 게임 파일 사본(logs/lt_r2/tr_*.log) |
+| p1_verify · 48k | CI §6 | |
+| Windows | 미실행 | |
+
+## 3. 발견 사항
+- '같은 시드로 다시'를 누르면 탄생 화면을 거쳐 새 생애가 시작되므로, 시험이 곧바로 '환생하기'를 누르면 안 됨(시험 쪽 수정, 게임 무관).
+- Worker 원본 점검 시험이 주석의 낱말(로그 · 브라우저 정보)에도 걸려 주석 표현을 바꿈.
+- 설계 §6.3 의 'build 상수 + CI 비교' 대신, 보낼 때 같은 주소의 게임 파일을 다시 받아 해시하는 방식으로 바꿈(지킬 상수가 없음). 변조된 클라이언트는 어느 방식이든 값을 꾸밀 수 있으므로 서버 재연(LT-R3)이 최종 판정.
+
+## 4. 자기 검토 10항목
+1. 실제 게임 흐름 연결: 시작 화면 설정 줄 · 끝 화면 카드 · 실제 endLife 뒤. 단 사이트 키가 빈 값이라 배포판에서는 아직 안 보임(의도).
+2. 경계: 끔 · 안내 1회 · 묻기 · 자동(확인) · GPC · 직전 철회 · 실패 · 재전송 · 같은 번호 · 같은 시드 · 묘비 · 하루 상한 · 형식 위반 · 다른 Origin · 다른 호스트 토큰.
+3. 결과 불변: 꺼짐이면 함수 감싸기 0(E1 · E2 확인), 켜져도 S 를 쓰지 않고 난수는 호출 수만 셈 — 재연 대조로 확인. digest10 10/10.
+4. 불변식: 팔나 · 능력치 · 사망 판정 · 상태 모델 무변경. 비모험자 던전 노출 없음(문구 추가는 동의 · 접수 안내뿐).
+5. 위조: Turnstile + 형식 검사 + (ruleset, seed) 1건 + 하루 상한. 최종 거르기는 LT-R3 재연(아직 없음 → 저장 상태 pending).
+6. 개인정보: 이름 · 성찰 문장 · 시각 · 주소 · 브라우저 정보 안 보냄/안 저장(W2 · E4 확인). 삭제 코드는 해시만.
+7. Mock 과 실제 구분: Cloudflare 런타임 · D1 · Turnstile 은 모두 흉내. 실제 동작 미실행.
+8. file:// · inline 따로: E1 두 경우 모두 꺼짐, E4 재연 두 경우 모두 같음.
+9. 합성 주입: 켠 사본의 siteKey · Turnstile 스크립트 · siteverify 는 합성. 생애 자체는 실제 게임 진행(드라이버 클릭).
+10. 남은 것: G-4 문구 확정 · 배포 게이트 · 실제 Cloudflare 확인 · Windows · 실제 사람 손 조작 · LT-R3.
+
+## 5. 재현
+```
+node tests/lt_r2_worker_test.js
+node tests/lt_r2_collect_browser_test.js
+node logs/v178_f1/tools/digest10.js <게임 사본> out.json logs/baseline_main_602675e/digest10.json
+SIM_SEED=20261104 node test_runner.js ; SIM_SEED=777 node test_runner.js   # 기준선 tr 와 바이트 비교
+```
+
+## 6. CI · 3,000×2
+- tr 3,000 × 2: logs/lt_r2/tr_20261104.log · tr_777.log — `cmp` 로 logs/baseline_main_602675e 와 바이트 동일.
+- digest10: logs/lt_r2/digest10_run.log — SUMMARY 10/10 SAME.
+- 단위 · 끝-끝 원시 로그: logs/lt_r2/worker_test.log(40/40) · collect_browser_test.log(29/29, exit=0).
+- CI(linux-verify, b7efcb7): run 50705340245 — 결과 기입 대기.
