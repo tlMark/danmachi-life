@@ -112,10 +112,16 @@ jobs:
           path: ${{ runner.temp }}/wout/
           retention-days: 5
   run48k:
+    # 48k 를 모드별 4개 작업으로 나눈다(한 작업 30~45분 → 약 10분). 각 작업이 자기 8개 파일(tr 4 · life 4)을 기준선 48k_SHA256SUMS 와 바이트 대조한다.
     needs: plan
     if: needs.plan.outputs.run48k == 'yes'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [physical, calendar, off, newborn_parent_familia]
+    name: run48k (${{ matrix.mode }})
     steps:
       - uses: actions/checkout@v4
         with:
@@ -123,20 +129,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.23.4'
-      - name: clean copy 48k
+      - name: clean copy 48k (모드 하나 · 시드 4개)
+        env:
+          MODE: ${{ matrix.mode }}
         run: |
           set +e
           W=$RUNNER_TEMP/w48; mkdir -p "$W" "$RUNNER_TEMP/clean"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/clean"
           BL=$(grep -o 'logs/baseline_main_[0-9a-f]*/48k_SHA256SUMS.txt' .github/workflows/linux-verify.yml | head -1)   # 기준선은 linux-verify.yml 과 같은 파일
-          echo "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · 기준 $BL · start $(date -u +%FT%TZ)"
-          MAX_PARALLEL=$(nproc) node logs/v178_f1/tools/run48k.js "$RUNNER_TEMP/clean" "$W/48k" > "$W/48k_run.out" 2>&1; echo "run48k exit=$?"
+          CFG=$(for s in 20261104 777 314159 8675309; do printf '%s/%s,' "$MODE" "$s"; done)
+          echo "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · 기준 $BL · 구성 $CFG · start $(date -u +%FT%TZ)"
+          MAX_PARALLEL=$(nproc) node tests/ci/run48k_part.js "$RUNNER_TEMP/clean" "$W/48k" "${CFG%,}" > "$W/48k_run.out" 2>&1; echo "run48k_part exit=$?"
           (cd "$W/48k" && sha256sum life_*.json tr_*.log | sort -k2) > "$W/48k_SHA256SUMS.txt"
-          diff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | sort -k2) <(awk '{print $1, $2}' "$W/48k_SHA256SUMS.txt") > "$W/48k_vs_baseline.diff"
-          cat "$W/48k_run.out"; cat "$W/48k_vs_baseline.diff"; echo "end $(date -u +%FT%TZ)"
-          if grep -Eq 'exit=[1-9]|exit=null' "$W/48k_run.out" || [ "$(grep -c 'exit=0' "$W/48k_run.out")" != 16 ]; then echo "판정: run48k 하위 실행 실패"; exit 1; fi
-          if [ -s "$W/48k_vs_baseline.diff" ]; then echo "판정: 48k 기준선과 다름 ($(grep -c '^>' "$W/48k_vs_baseline.diff") 파일)"; exit 1; fi
-          echo "판정: 48k 기준선과 32/32 같음"
+          diff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | grep -E " (life|tr)_${MODE}_[0-9]+\.(json|log)\$" | sort -k2) <(awk '{print $1, $2}' "$W/48k_SHA256SUMS.txt") > "$W/48k_vs_baseline.diff"
+          cat "$W/48k_run.out"; cat "$W/48k_SHA256SUMS.txt"; cat "$W/48k_vs_baseline.diff"; echo "end $(date -u +%FT%TZ)"
+          if grep -Eq 'exit=[1-9]|exit=null' "$W/48k_run.out" || [ "$(grep -c 'exit=0' "$W/48k_run.out")" != 4 ]; then echo "판정: 하위 실행 실패"; exit 1; fi
+          if [ "$(wc -l < "$W/48k_SHA256SUMS.txt")" != 8 ]; then echo "판정: 파일 수가 8 이 아님"; exit 1; fi
+          if [ -s "$W/48k_vs_baseline.diff" ]; then echo "판정: 48k 기준선과 다름 ($MODE)"; exit 1; fi
+          echo "판정: 48k 기준선과 같음($MODE 8/8 파일)"
   merge:
     needs: [plan, shard]
     if: always() && needs.plan.outputs.any == 'yes'
