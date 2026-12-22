@@ -145,3 +145,25 @@ CI 48k 16구성 digest(pt3f · pt3t · pt3b · pt3c · pt3d · pt3all)는 logs/p
 - CI 2차(1d4f8cc, linux 50778929974 · Windows 50778927679): Windows 성공, run48k 32/32, p1verify 05s · 06s 통과 · 새 실패 5(#18 시드 고정 실제 플레이 시험: 83 · 84 sc18_browser SCB-4, 85 sc18_off_evidence E-3 7/16 · E-4 8/16, 90 · 91 sc18_branch SBR-1~4 · 6 · 6b). 원인: PT3 켠 뒤 같은 시드의 생애가 달라져 간부 제안 · 해당 직업 자격 단계가 없어짐, off_evidence 는 BASE 1f6c609 와의 대조에 PT3 가 켜진 채. → dfed1c2(게임 코드 무변경): off_evidence 에 PT3_ALL_OFF + 랭크업 꼬리표 되돌림, sc18_browser 시드 11 · 17 → 23 · 21(시드 1~60 실제 화면 조사), sc18_branch 시드 63 → 115 · 53 → 95 · 48 → 694(기존 탐색 도구 search · neg · neg2 재실행, logs/pt3_feedback/act/local/sc18_branch_seed_search). 판정 식 무변경. 로컬 off_evidence 5/5 · sc18_browser file · inline 13/13 · sc18_branch file · inline 47/47.
 - CI 3차(dfed1c2, linux 51025204763, 37작업 모두 success): p1verify '판정: 기준선 실패 목록과 같음(역사적 비교만 실패)' — 명령 자체는 역사적 비교 38건으로 exit 1, 실패 목록 기준선 9a39927 과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 227, 05s · 06s 통과). run48k '기준선 9a39927 와 32/32 같음'. measure pt3allg 런타임 예외 0 · 불변식 16/16. 원본 작업 로그 logs/pt3_feedback/act/ci3(p1verify · run48k · measure_pt3allg · jobs.tsv). Windows 는 1d4f8cc(50778927679) 성공이 마지막 — dfed1c2 는 시험 3개만 바뀌었고 그 셋은 Windows 미등록이라 다시 돌리지 않음.
 - 남은 것: ChatGPT 활성화 확인(1차) → main 병합은 루카에게 따로. Codex 미요청.
+
+## 9. PT3-H 레벨 상한 9 · 상층 터주급 Lv.2(외부 플레이 피드백 추가 2건, 2026-12-22)
+### 9.1 요청 · 결정
+- 피드백(루카 전달 2026-12-22 10:43Z): ① 레벨 최대치를 9로(원작 최대가 9라서) ② 높은 레벨인데 상층에 계층 터주급이 나와 파티를 모아 처치했다는 서술이 부자연스러움.
+- 확인: `events.js` `MAX_LEVEL = 12`(게임 고유). 고증 등록부 C5-15 는 '원작 알려진 최고 Lv.9'로만 적는다 → 상한 규정이 아니라 **알려진 최고 기록**. `floor_boss_upper`(상층 터주급 토벌 의뢰)는 `min.level 1` 이고 상한이 없다.
+- 루카 결정 카드(2026-12-22 11:04Z) "9로 낮춤(게임 고유 상한)": 관문 끈 채 구현 · 측정 뒤 활성화. 표기는 '원작에 알려진 최고 레벨에 맞춘 게임 고유 규칙'(원작 상한 아님).
+### 9.2 구현(2adce5d, 관문 PT3H_GATES { levelCap: false, upperBoss: false })
+- `tryLevelUp` 상한 줄만 `level >= pt3hLevelCap()` 로(관문 꺼짐 = MAX_LEVEL 12). 위업 · 능력치 조건 · 소모 · 계산은 그대로. `events.js` 무변경.
+- `applyPT3HGates`: 관문 upperBoss 가 켜지면 `floor_boss_upper.cond.max.level = 2`. 다른 조건 · 선택지 · 문구 그대로. 새 난수 지점 0, S 대입 0.
+- 블록은 파일 끝(PT3-G 뒤). "// ── " 머리 없음, Math.random 낱말 없음.
+- 의도적 시험 변경: pt3g_test 블록 경계(PT3-H 표지 앞까지) · lib_pt3_approved 블록 SHA(1ca134c4…) · 상한 줄 되돌림(되돌린 script.js = main 8d70dca 같음) · n2_link CV-7h(tryLevelUp 은 승인된 상한 줄만 되돌려 비교 — 이 시험은 p1 미등록이고 다른 5건 실패는 이전부터 같음) · lib_pt3_gates OFF_LINES 에 PT3H 추가(지금 패치 0).
+- 새 시험: tests/pt3h_test.js 21항목([정적] · [합성] 디스크/켠 사본 · [흐름] 켠 사본 6시드 180해) · tests/pt3h_browser_test.js(켠 사본 Chromium 8생애 + [합성] 상한 경계, file 6 · inline 7, file ↔ inline 지문 같음). p1_verify 10_pt3h_test · 105/106 등록.
+### 9.3 로컬 결과(작성자 실행, logs/pt3_feedback/pt3h)
+- 꺼진 디스크 tr 2시드 = 기준선 9a39927 바이트 동일(결과 불변).
+- 기존 시험: pt3g 13 · pt3b 20 · pt3cd 21 · rng_sites 140 · eventcond 65 · p8 84 · devabil 135 · n3a 92 · n3b 91 · w15_hazard_qa1(BASE c895218) 32 모두 통과.
+- 켠 사본 6,000생애(tr 2시드 × 3,000, 측정 사본 덤프만 더함): 상층 터주급 1,052 → 815회, **그해 시작 때 Lv.3 이상에서 나온 것 265 → 0**(같은 해 사건 뒤 랭크업 27건은 사건 때 Lv.2). 최고 레벨 Lv.9 0 → 1명, Lv.10+ 0. 사망 사유 hp 337 → 326 · event 150 → 136 · natural 5,513 → 5,538. 켠 사본 lifeDigest 2113000469 · 1061132150.
+### 9.4 CI(2adce5d, linux 51100746475 · Windows 51100742743)
+- Windows 성공. run48k(꺼짐) '기준선 9a39927 와 32/32 같음'.
+- 48k 켠 사본(원본 로그 logs/pt3_feedback/pt3h/ci): **pt3hc(상한만) = 깨끗한 사본 lifeDigest 16/16 같음**(48,000생애 중 Lv.10 에 닿는 생애가 없어 상한 9 는 지금 규칙에서 결과를 바꾸지 않음). pt3hb(상층만) · pt3h(둘 다) 같은 값: 종료 사유 hp 3,885 → 3,817(−68) · natural +64 · event +4, 런타임 예외 0 · 불변식 16/16.
+- p1verify(job 157794951046): '판정: 기준선 실패 목록과 같음(역사적 비교만 실패)' — 명령 자체는 역사적 비교 38건으로 exit 1, 실패 목록 기준선 9a39927 과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 230 = 227 + 10_pt3h_test · 105/106 pt3h_browser).
+### 9.5 남은 것
+- ChatGPT 1차 → 루카 활성화 · 기준선 결정(levelCap 은 48k 에서 결과 불변이라 켜도 지금 기준선 숫자는 그대로일 가능성이 크고, upperBoss 는 결과가 바뀌므로 새 기준선 필요). Codex 미요청.
