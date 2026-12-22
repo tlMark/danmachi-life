@@ -80,3 +80,32 @@ core06(04 · 06) 23~32분 · 비교 구성 10개 15~31분 · 나머지 묶음 5�
 8. 다른 스레드 영향: 새 워크플로는 이 브랜치의 trigger 파일이 바뀐 push 에서만 돈다(다른 브랜치에 파일이 없으면 안 돎).
 9. 기록: 작업 로그에 항목별 시간 · 실패 끝줄 · merge 판정 원문.
 10. 남은 위험: 문자열에 없는 동적 파일 참조, 동시 작업 한도에 따른 대기.
+
+---
+
+# r2: ChatGPT 1차(2026-12-22, 수정 후 재검수 — 차단 0 · 수정 2 · 참고 2) 반영
+
+## 수정 1 — 작업 브랜치 push 자동 실행
+- `p1-fast.yml` push 조건에서 `paths` 를 빼 `claude/**` 의 모든 push 에서 자동 실행한다.
+- 보통 push(이번 push 에서 trigger 파일이 안 바뀜): `mode=changed`, 바뀐 파일 = `github.event.before..HEAD`(이번 push 로 들어온 커밋만). before 가 없거나(새 브랜치) 조상이 아니면(강제 push) origin/main 과의 merge-base 부터.
+- trigger 파일은 그 파일이 이번 push 에서 바뀐 때만 따른다(예전 `mode=full` 이 남아 있어도 보통 push 는 changed).
+- push 마다 자기 변경만 검증하므로 앞 실행을 취소하지 않는다(`cancel-in-progress: false`, 그룹 = ref + sha).
+- 주의: main 에 병합되면 다른 스레드 작업 브랜치의 모든 push 에서도 돈다(문서만 바뀌면 plan 15초 뒤 끝).
+- 시험(실제 실행): trigger 파일을 건드리지 않고 코드 파일만 바꾼 push dde79d4 → run 51034478024 가 push 이벤트로 자동 실행. plan 로그: `event=push … pushbase=f6a9ac5 trigger 파일 따름=no` · `mode=changed` · 바뀐 파일 6개(워크플로 · tests/ci) → p1 항목 0개, `run48k_part.js` 가 바뀌어 48k 4작업 실행 → 네 모드 모두 8/8 기준선 602675e 와 SHA 같음(6~12분).
+
+## 수정 2 — run48k_part.js 프로세스 실패 구분
+- spawn `error` 처리기 추가. 실패를 `spawn_error`(종료 3) · `abnormal_exit`(종료 4, 신호 종료 포함 · tr 로그 `exit=null`) · `missing_output`(종료 5, tr 로그나 life JSON 이 없거나 빔)으로 나눠 표준 출력에 "<구성> 실패=<종류> <내용>" 줄로 남긴다. 섞이면 3 → 4 → 5 순서의 코드. 정상 구성의 출력 줄 · tr 로그 형식은 그대로.
+- 워크플로가 도우미 종료 코드도 판정에 넣는다.
+- 시험 `tests/ci/run48k_part_test.js` R1~R7(정상 · 생성 실패(PATH 비움) · 종료 코드 7 · SIGKILL · 출력 누락 · 섞임 · 인자 오류): 로컬 8/8 PASS, CI plan 작업에서도 8/8 PASS(run 51034478024).
+
+## 참고 1 — 동적 경로
+- 의존 추적 보강: 저장소 파일의 파일 이름(확장자 포함, 6자 이상)이 시험 파일에 문자열로 나오면 그 파일을 의존으로 본다 → `path.join(root, 'logs', 'baseline_lifeDigest_v174.json')` 같은 조각 경로를 잡는다(시험 S4).
+- 누락 검출 도구 `tests/ci/p1_trace_deps.js`: 항목을 실제로 돌리며 fs 읽기 · require 를 가로채(자식 node 포함) 읽은 저장소 파일이 정적 의존 ∪ 전체 대상 파일 ∪ 화면 파일 안에 있는지 대조. 대조 변이 `P1_TRACE_SELFTEST=1`(정적 의존을 비움)에서는 MISS 가 나오는 것을 확인.
+- 한계(문서 유지): Chromium 이 file:// 로 읽는 파일은 기록되지 않음(게임 · 화면 파일이라 규칙상 이미 전체 · 브라우저 전부 선택), git show 로 읽는 옛 커밋은 대상 아님, 셸 함수 항목(05 · 06 · 85 · 98 등)은 이 도구 대상 아님(정적 표로 기준선 폴더 전체를 잡음).
+- 결과: 로컬 실행(Node v22.23.5, 4 vCPU): 대상 = p1_step_times 기준 300초 이하 node 단일 명령 항목 89개. 끝까지 돈 69개 모두 놓친 파일 0(MISS 0). 15_b1_text_mutation 은 부분 기록(시험 자체 시간 제한), MISS 0. 변이 시험 19개는 이 세션 시간 제한으로 미실행(목록은 local_trace_deps.txt 끝줄). 대조 변이(P1_TRACE_SELFTEST=1) MISS 3건 · 종료 1 로 도구가 누락을 잡는 것을 확인. 원문: ci_fast_logs_r2.zip 의 local_trace_deps.txt · local_trace_selftest.txt.
+
+## 참고 2 — 48k 로그
+- 로그 묶음에 네 모드 원본 로그를 모두 넣는다(r1 묶음에 빠졌던 newborn_parent_familia 포함, run 50747179749 와 이번 run 51034478024).
+
+## CI 도구 자체 시험
+- `tests/ci/p1_ci_test.js` S1~S7(등록 220 · 선택 규칙 · 자기 시험 파일 대응 누락 0 · 조각 경로 · 계획 동반 · merge 실패 6종 구분 · 48k 재실행 대상). p1-fast plan 작업에서 매 실행 돈다. 로컬 · CI 19/19 PASS.
