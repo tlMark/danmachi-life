@@ -13,7 +13,10 @@ const LINE = (JS.match(/const PT3G_GATES = \{[^}]*\};/g) || [])[0];
 const on = () => (LINE && LINE !== ON) ? [['script.js', LINE, ON]] : [];
 const off = () => (LINE && LINE !== OFF) ? [['script.js', LINE, OFF]] : [];   // 2026-12-21 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 끈 사본
 const MARK = '// PT3-G(2026-12-20';
-const BLK = (() => { const a = JS.indexOf(MARK); return a < 0 ? '' : JS.slice(a); })();
+// 2026-12-22 PT3-H(루카 카드 '9로 낮춤') 의도적 시험 변경: PT3-G 블록 뒤에 PT3-H 블록이 붙었으므로 PT3-G 블록은 PT3-H 표지 앞까지로 자른다(PT3-H 는 pt3h_test 가 본다). 0c 의 '파일 끝'은 'BLK 뒤 = 없음 또는 PT3-H 블록'으로 본다(BLK_TAIL_OK).
+const H_MARK = '\n\n// PT3-H(2026-12-22';
+const BLK = (() => { const a = JS.indexOf(MARK); if (a < 0) return ''; const b = JS.indexOf(H_MARK, a); return b < 0 ? JS.slice(a) : JS.slice(a, b); })();
+const BLK_TAIL_OK = (() => { const a = JS.indexOf(MARK); return a >= 0 && (JS.slice(a + BLK.length) === '' || JS.slice(a + BLK.length).startsWith(H_MARK)); })();
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 // 모험자 · 팔나 · 오라리오(실제 입단 함수로 가네샤 입단, PT3B-3 과 같은 준비)
 const READY = "startLife(); S.age = 15; rollFamilia('ganesha', rollModeFor('roll')); S.age = Math.max(15, S.falnaAt); checkFalna(); S.age = 25; S.phase = 25; S.physicalAge = 25; S.chronologicalAge = 25; S.hp = GameCore.Items.hpCap(S); S.job = 'adventurer'; S.location = { regionId: 'orario', since: 0 }; S.residence = { regionId: 'orario', since: 0 }; S.done = S.done.filter(x => x !== 'w3_guild_register');";
@@ -21,7 +24,7 @@ const READY = "startLife(); S.age = 15; rollFamilia('ganesha', rollModeFor('roll
 test('PT3G-0 [정적] 관문 · 연결 · 블록', () => {
   check('PT3G-0a 디스크 관문 줄 = 켬(1회, 2026-12-21 활성화)', LINE === ON && (JS.match(/const PT3G_GATES = /g) || []).length === 1, LINE);
   check('PT3G-0b nextYear 연결은 후보 배열 줄 끝 .filter(pt3gKeep) 1곳(추첨 · 재검사 · showEvent 경로는 원래 그대로)', (JS.match(/\.filter\(pt3gKeep\)/g) || []).length === 1 && (JS.match(/function pt3gKeep\(/g) || []).length === 1 && /eventCondSnapByCand\.set\(rec, yearCondSnaps\.get\(e\)\); return rec; \}\)\.filter\(pt3gKeep\);/.test(JS) && JS.includes("const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w');"));
-  check('PT3G-0c 블록이 파일 끝 · Math.random 낱말 없음 · "// ── " 머리 없음 · eventCondSnapshot · showEvent 호출 없음', BLK.length > 500 && JS.endsWith(BLK) && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK) && !/eventCondSnapshot\(|showEvent\(/.test(CODE));
+  check('PT3G-0c 블록이 파일 끝 · Math.random 낱말 없음 · "// ── " 머리 없음 · eventCondSnapshot · showEvent 호출 없음', BLK.length > 500 && BLK_TAIL_OK && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK) && !/eventCondSnapshot\(|showEvent\(/.test(CODE));
   check('PT3G-0d 블록에 S 대입 · delete S. · EVENTS 수정 없음(바꾸는 것은 그해 후보 레코드의 w 뿐)', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(CODE) && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE) && !/\.push\(/.test(CODE) && !/\bEVENTS\b/.test(CODE));
 });
 

@@ -8,7 +8,8 @@ const OFF_LINES = {
   PT3_GATES: 'const PT3_GATES = { floors: false, timeline: false };',
   PT3C_GATES: 'const PT3C_GATES = { weights: false, talentFit: false, roles: false };',
   PT3D_GATES: 'const PT3D_GATES = { originRace: false };',
-  PT3G_GATES: 'const PT3G_GATES = { registerOnAdventurer: false };'
+  PT3G_GATES: 'const PT3G_GATES = { registerOnAdventurer: false };',
+  PT3H_GATES: 'const PT3H_GATES = { levelCap: false, upperBoss: false };'   // 2026-12-22 PT3-H(관문 꺼짐으로 추가 — 지금은 패치 0개)
 };
 function gateLine(name, root = GAME_ROOT) {   // 주석 앞까지(관문 객체 줄)만
   const m = fs.readFileSync(path.join(root, 'script.js'), 'utf8').match(new RegExp('const ' + name + ' = \\{[^}]*\\};', 'g')) || [];

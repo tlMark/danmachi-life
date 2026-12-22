@@ -13,8 +13,10 @@ const PT3_LINES = [
   ["        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; }).filter(pt3gKeep);   // PT3-G: 관문 꺼짐 = 모두 남김(후보 · 가중치 그대로)\n", "        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });\n"],
   // PT3 활성화 표시 전용 수정(2026-12-21, Windows S14-9): 사건 밖 랭크업 줄 출처 꼬리표 — 같은 줄 끝에 덧붙인 분기
   ["            else if (/\\bevent\\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId)); else if (/\\blevelup\\b/.test(c) && typeof text === 'string' && /승화/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '사건 밖 랭크업 줄(위업 → 승화, 팔나 규칙 · 항목별 등급은 고증 등록부)' });   // PT3 활성화 때 사건 밖 랭크업 줄이 꼬리표 없이 남던 것(S14-9) — 표시 전용\n", "            else if (/\\bevent\\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));\n"],
+  // PT3-H(2026-12-22, 루카 카드 '9로 낮춤(게임 고유 상한)', 관문 꺼짐): tryLevelUp 상한 줄
+  ["    if (level >= pt3hLevelCap() || feat < level) return false;   // PT3-H levelCap: 관문 꺼짐 = MAX_LEVEL(12) 그대로\n", "    if (level >= MAX_LEVEL || feat < level) return false;\n"],
 ];
-const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = '05e571102ae57c3a7e6a53b660ef02f6bd7d0de581e9f7e0712bae6e7e5aa00a'   // 2026-12-21 활성화(관문 줄 켬) 값. 이전: aac1a5a0…(PT3-G r2, 꺼짐) · ea2b0c8a…(PT3-B·C·D 꺼짐)
+const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = '1ca134c46ab62dffb0e2728e48a78043000afb6bd2a45866abe44ef7bb93d99f'   // 2026-12-22 PT3-H(관문 꺼짐) 블록 덧붙인 값. 이전: 05e57110…(2026-12-21 활성화, 관문 줄 켬) · aac1a5a0…(PT3-G r2, 꺼짐) · ea2b0c8a…(PT3-B·C·D 꺼짐)
 function pt3Block(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8'), i = src.indexOf(BLOCK_MARK);
   if (i < 0 || src.indexOf(BLOCK_MARK, i + 1) >= 0) throw new Error('lib_pt3_approved: PT3 블록 표지가 정확히 1회가 아님');

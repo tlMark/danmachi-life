@@ -1451,7 +1451,7 @@ function tryLevelUp() {
     const level = Number.isFinite(S.level) ? Math.max(1, S.level) : 1;
     const feat = Number.isFinite(S.feat) ? Math.max(0, S.feat) : 0;
     const validStats = ABIL.map(([k]) => Number.isFinite(S.abil[k]) ? Math.max(0, S.abil[k]) : 0);
-    if (level >= MAX_LEVEL || feat < level) return false;
+    if (level >= pt3hLevelCap() || feat < level) return false;   // PT3-H levelCap: 관문 꺼짐 = MAX_LEVEL(12) 그대로
     if (Math.max(...validStats) < LEVELUP_ABIL) return false;
     const sum = validStats.reduce((total, value) => total + value, 0);
     S.feat = Math.max(0, feat - level);
@@ -5051,3 +5051,26 @@ function pt3gKeep(rec, i, arr) {   // nextYear 후보 배열의 filter 콜백. �
     if (rec && rec.id === PT3G_DATA.id) { rec.w = PT3G_DATA.w; return true; }
     return false;
 }
+
+// PT3-H(2026-12-22, 외부 플레이 피드백 추가 2건, 루카 결정 카드 '9로 낮춤(게임 고유 상한)' 2026-12-22 11:04Z)
+// levelCap  : 레벨 상한 12 → 9. 레벨업 조건 줄(tryLevelUp)의 상한만 pt3hLevelCap() 으로 바꾼다. 위업 · 능력치 조건 · 계산은 그대로.
+//             등급: 원작에서 확인된 것은 '알려진 최고 레벨 Lv.9'(고증 등록부 C5-15)이고 상한 규정은 아니다 → 9 라는 상한은 '원작에 알려진 최고 레벨에 맞춘 게임 고유 규칙'.
+// upperBoss : 상층 터주급 토벌 의뢰(floor_boss_upper)는 Lv.2 까지만 후보가 된다(높은 레벨인데 상층 터주급을 파티를 모아 토벌하는 서술이 어색하다는 피드백). 값은 게임 고유 규칙.
+// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 상한 = MAX_LEVEL, 사건 데이터 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
+const PT3H_GATES = { levelCap: false, upperBoss: false };
+const PT3H_DATA = Object.freeze({ levelCap: 9, upperBossId: 'floor_boss_upper', upperBossMaxLevel: 2 });
+let pt3hApplied = false;   // S 밖
+function pt3hLevelCap() {   // 읽기만. 관문 꺼짐 = MAX_LEVEL
+    return PT3H_GATES.levelCap ? Math.min(MAX_LEVEL, PT3H_DATA.levelCap) : MAX_LEVEL;
+}
+function applyPT3HGates(G = PT3H_GATES) {
+    if (pt3hApplied) return false;
+    pt3hApplied = true;
+    if (G.upperBoss) {
+        const e = EVENTS.find(x => x && x.id === PT3H_DATA.upperBossId);
+        if (!e) throw new Error('PT3-H: 사건 없음 ' + PT3H_DATA.upperBossId);
+        e.cond.max = Object.assign({}, e.cond.max, { level: PT3H_DATA.upperBossMaxLevel });
+    }
+    return true;
+}
+applyPT3HGates();
