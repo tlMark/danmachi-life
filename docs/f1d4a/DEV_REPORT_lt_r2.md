@@ -92,3 +92,6 @@ SIM_SEED=20261104 node test_runner.js ; SIM_SEED=777 node test_runner.js   # 기
 - 수정 653eabf(시험 쪽만, 게임 코드 무변경): tests/lib_lt_r2_approved.js · 복사 목록 33곳 · U4-4 되돌림 비교(의도적 시험 변경).
 - 로컬(작성자 실행): 수정 전 브라우저 80개 중 실패 22 · 멈춤 2 → 수정 뒤 그 23개(+ U4 inline) 모두 rc=0. 단위 · 변이 89개: 실패 4(fsr_g1 · n3a · n3b · a34_text — 이 환경 얕은 복제로 기준 커밋을 못 읽음, 수정과 무관), w3b4 변이 32/32(1,028초), p3n1 변이는 1,700초 제한에 걸려 미완(진행 중 전부 '잡힘').
 - run 50740456689(74baf26): 같은 원인으로 멈출 것이라 **취소**. 새 CI run 50754426025(653eabf) 진행 중 — 결과 기입 대기.
+- 2차 CI run 50754426025(653eabf): run48k success 32/32 같음 · p1verify 4시간 32분에 끝남(멈춤 해결), 신규 실패 40/41/42(rng_sites_compare inline 조립이 추가 script 태그 거부) → eca8b94 시험 쪽 수정(승인된 lt_collect.js 태그 한 개만 받아들임, 의도적 시험 변경). 근거 logs/lt_r2/ci_hang/README.md.
+- **3차 CI run 51017738440(eca8b94)**: 작업 29개 모두 success. run48k: "48k: 기준선 602675e 와 32/32 같음". p1verify(3시간 43분): 명령 자체는 역사적 비교 36건으로 exit 1, FAILED_STEPS 36 · 등록 220 · 기록 실패 0, "판정: 기준선 실패 목록과 같음(역사적 비교만 실패)" — 신규 실패 0. 원본 작업 로그 logs/lt_r2/ci_eca8b94/p1verify_job157509695578.log.
+- 1eb0aa3 이후 게임 코드(lt_collect.js · style.css · index.html) 무변경, 이 CI 가 1eb0aa3 게임 코드 + 시험 수정에 대한 결과. Windows 미실행.
