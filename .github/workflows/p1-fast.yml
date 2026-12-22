@@ -1,8 +1,11 @@
 # p1_verify 분할 · 선택 실행(2026-12-21 루카 요청 "1시간 안으로 · 바뀐 것과 관련된 시험만"). 게임 코드를 바꾸지 않는다.
 # 기존 linux-verify.yml(한 작업에서 p1_verify 전체를 차례로 실행)은 그대로 둔다. 이 워크플로는 같은 p1_verify.sh 를 P1_ONLY 로 나눠 여러 작업에서 동시에 돌리고 결과를 합친다.
-# 실행 조건: claude/** 작업 브랜치에서 .github/p1-fast.trigger 가 바뀐 push, 또는 수동 실행.
-#   trigger 파일 안의 줄: "mode=full"(전체 220항목을 나눠 실행) · "mode=changed"(기본: 바뀐 파일과 관련된 항목만) · "base=<커밋>"(비교 시작점. 없으면 origin/main 과의 merge-base)
-#   · "files=a,b"(바뀐 파일 목록을 직접 지정 — 특정 파일 관련 시험만 돌리거나 선택 규칙을 시연할 때)
+# 실행 조건(2026-12-21 ChatGPT 1차 수정 1 반영): claude/** 작업 브랜치의 모든 push 에서 자동 실행, 또는 수동 실행.
+#   - 보통 push(trigger 파일이 안 바뀜): mode=changed, 바뀐 파일 = 이번 push 로 들어온 커밋들(github.event.before..HEAD).
+#     before 가 없거나(새 브랜치 · 강제 push) 조상이 아니면 origin/main 과의 merge-base 부터.
+#   - 이번 push 에서 .github/p1-fast.trigger 가 바뀌면 그 안의 줄을 따른다:
+#     "mode=full"(전체 220항목을 나눠 실행) · "mode=changed" · "base=<커밋>"(비교 시작점) · "files=a,b"(바뀐 파일 목록을 직접 지정 — 시연용)
+#   - push 마다 그 push 의 변경만 검증하므로 앞 실행을 취소하지 않는다(cancel-in-progress: false).
 # 판정(merge 작업): 고른 항목의 실패 목록이 현재 기준선 실패 목록(linux-verify.yml 의 BL 과 같은 파일) 중 고른 항목 부분과 같고, 빠진 결과가 없을 때만 성공.
 name: p1-fast
 on:
@@ -18,10 +21,9 @@ on:
         default: ''
   push:
     branches: ['claude/**']
-    paths: ['.github/p1-fast.trigger']
 concurrency:
-  group: p1-fast-${{ github.ref }}
-  cancel-in-progress: true
+  group: p1-fast-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -42,19 +44,32 @@ jobs:
         env:
           IN_MODE: ${{ github.event.inputs.mode }}
           IN_BASE: ${{ github.event.inputs.base }}
+          EV_NAME: ${{ github.event_name }}
+          EV_BEFORE: ${{ github.event.before }}
         run: |
           set -eu
-          node --check tests/ci/p1_ci.js
+          node --check tests/ci/p1_ci.js && node --check tests/ci/run48k_part.js
+          echo "===== CI 도구 자체 시험(tests/ci/*_test.js) ====="
+          for t in tests/ci/*_test.js; do node "$t" || { echo "CI 도구 시험 실패: $t"; exit 1; }; done
           TRG=.github/p1-fast.trigger
-          MODE=${IN_MODE:-}; BASE=${IN_BASE:-}
-          if [ -z "$MODE" ] && [ -f $TRG ]; then MODE=$(sed -n 's/^mode=//p' $TRG | tail -1); fi
-          if [ -z "$BASE" ] && [ -f $TRG ]; then BASE=$(sed -n 's/^base=//p' $TRG | tail -1); fi
-          MODE=${MODE:-changed}
           git fetch -q origin main
-          [ -n "$BASE" ] || BASE=$(git merge-base origin/main HEAD)
+          MODE=${IN_MODE:-}; BASE=${IN_BASE:-}; USE_TRG=no
+          # push 의 직전 커밋(before): 있고 HEAD 의 조상이면 이번 push 로 들어온 변경만 본다
+          PUSHBASE=""
+          if [ "$EV_NAME" = push ] && [ -n "${EV_BEFORE:-}" ] && ! [[ "$EV_BEFORE" =~ ^0+$ ]] && git cat-file -e "$EV_BEFORE^{commit}" 2>/dev/null && git merge-base --is-ancestor "$EV_BEFORE" HEAD; then PUSHBASE=$EV_BEFORE; fi
+          if [ "$EV_NAME" = push ]; then
+            if [ -n "$PUSHBASE" ] && git diff --name-only "$PUSHBASE" HEAD | grep -qx "$TRG"; then USE_TRG=yes; fi
+            if [ -z "$PUSHBASE" ] && [ -f $TRG ] && git diff --name-only "$(git merge-base origin/main HEAD)" HEAD | grep -qx "$TRG"; then USE_TRG=yes; fi
+          fi
+          echo "event=$EV_NAME before=${EV_BEFORE:-} pushbase=${PUSHBASE:-(없음)} trigger 파일 따름=$USE_TRG"
+          if [ "$USE_TRG" = yes ]; then
+            MODE=$(sed -n 's/^mode=//p' $TRG | tail -1); BASE=$(sed -n 's/^base=//p' $TRG | tail -1)
+          fi
+          MODE=${MODE:-changed}
+          [ -n "$BASE" ] || BASE=${PUSHBASE:-$(git merge-base origin/main HEAD)}
           echo "mode=$MODE base=$BASE head=$(git rev-parse HEAD)"
           git diff --name-only "$BASE" HEAD > changed.txt || { echo "diff 실패 → 전체"; MODE=full; }
-          FILES=$([ -f $TRG ] && sed -n 's/^files=//p' $TRG | tail -1 || true)
+          FILES=""; [ "$USE_TRG" = yes ] && FILES=$(sed -n 's/^files=//p' $TRG | tail -1)
           if [ "$MODE" != full ] && [ -n "$FILES" ]; then echo "trigger 의 files= 목록을 바뀐 파일로 씀(시험 · 시연용): $FILES"; printf '%s\n' ${FILES//,/ } > changed.txt; fi
           echo "===== 바뀐 파일 $(wc -l < changed.txt)개 ====="; cat changed.txt
           if [ "$MODE" = full ]; then echo script.js > sel_in.txt; else cp changed.txt sel_in.txt; fi
@@ -139,10 +154,11 @@ jobs:
           BL=$(grep -o 'logs/baseline_main_[0-9a-f]*/48k_SHA256SUMS.txt' .github/workflows/linux-verify.yml | head -1)   # 기준선은 linux-verify.yml 과 같은 파일
           CFG=$(for s in 20261104 777 314159 8675309; do printf '%s/%s,' "$MODE" "$s"; done)
           echo "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · 기준 $BL · 구성 $CFG · start $(date -u +%FT%TZ)"
-          MAX_PARALLEL=$(nproc) node tests/ci/run48k_part.js "$RUNNER_TEMP/clean" "$W/48k" "${CFG%,}" > "$W/48k_run.out" 2>&1; echo "run48k_part exit=$?"
+          MAX_PARALLEL=$(nproc) node tests/ci/run48k_part.js "$RUNNER_TEMP/clean" "$W/48k" "${CFG%,}" > "$W/48k_run.out" 2>&1; prc=$?; echo "run48k_part exit=$prc"
           (cd "$W/48k" && sha256sum life_*.json tr_*.log | sort -k2) > "$W/48k_SHA256SUMS.txt"
           diff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | grep -E " (life|tr)_${MODE}_[0-9]+\.(json|log)\$" | sort -k2) <(awk '{print $1, $2}' "$W/48k_SHA256SUMS.txt") > "$W/48k_vs_baseline.diff"
           cat "$W/48k_run.out"; cat "$W/48k_SHA256SUMS.txt"; cat "$W/48k_vs_baseline.diff"; echo "end $(date -u +%FT%TZ)"
+          if [ "$prc" != 0 ]; then echo "판정: run48k_part 실패(종료 $prc — 생성 실패 · 비정상 종료 · 출력 누락 중 하나, 위 출력 참조)"; exit 1; fi
           if grep -Eq 'exit=[1-9]|exit=null' "$W/48k_run.out" || [ "$(grep -c 'exit=0' "$W/48k_run.out")" != 4 ]; then echo "판정: 하위 실행 실패"; exit 1; fi
           if [ "$(wc -l < "$W/48k_SHA256SUMS.txt")" != 8 ]; then echo "판정: 파일 수가 8 이 아님"; exit 1; fi
           if [ -s "$W/48k_vs_baseline.diff" ]; then echo "판정: 48k 기준선과 다름 ($MODE)"; exit 1; fi

@@ -23,7 +23,7 @@ const FULL_TRIGGERS = [/^script\.js$/, /^data\.js$/, /^events\.js$/, /^core\//, 
 // 화면 파일: 브라우저 시험 · Chromium 비교(40~42) 전부 + 이 파일을 읽는 항목
 const SCREEN_FILES = [/^index\.html$/, /^style\.css$/];
 // 48k(깨끗한 사본) 를 다시 돌려야 하는 파일
-const RUN48K_TRIGGERS = [/^script\.js$/, /^data\.js$/, /^events\.js$/, /^core\//, /^test_runner\.js$/, /^logs\/v178_f1\/tools\//];
+const RUN48K_TRIGGERS = [/^script\.js$/, /^data\.js$/, /^events\.js$/, /^core\//, /^test_runner\.js$/, /^logs\/v178_f1\/tools\//, /^tests\/ci\/run48k_part\.js$/];
 
 // 의존을 따라가지 않는 파일: 등록부(p1_verify.sh 는 모든 시험 이름을 적고 있어 따라가면 전부가 됨) · 이 도구 자신
 const NO_FOLLOW = /^tests\/(p1_verify\.sh|ci\/)/;
@@ -76,8 +76,10 @@ function stepTexts(src = readP1()) {
     return { steps, texts };
 }
 
+let gitFilesMemo = null, stepDepsMemo = null;
 function gitFiles() {
-    return execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
+    if (gitFilesMemo) return gitFilesMemo;
+    return gitFilesMemo = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').filter(Boolean);
 }
 
 // 파일 f 의 텍스트가 참조하는 저장소 파일(경로 문자열 또는 tests/ · tests/lib/ 파일 이름). 과하게 잡는 쪽(안전)으로.
@@ -85,6 +87,8 @@ function makeRefFinder(files) {
     const testsJs = files.filter(f => /^tests\/(lib\/)?[^/]+\.(js|sh|json)$/.test(f));
     const byBase = new Map();
     for (const f of testsJs) { const b = path.basename(f).replace(/\.(js|sh|json)$/, ''); if (!byBase.has(b)) byBase.set(b, []); byBase.get(b).push(f); }
+    const byFileName = new Map();
+    for (const f of files) { const b = path.basename(f); if (!/\.[A-Za-z0-9]+$/.test(b) || b.length < 6) continue; if (!byFileName.has(b)) byFileName.set(b, []); byFileName.get(b).push(f); }
     const dirs = new Set(); for (const f of files) { const p = f.split('/'); for (let i = 1; i < p.length; i++) dirs.add(p.slice(0, i).join('/')); }
     const cache = new Map();
     return function refs(f) {
@@ -93,6 +97,9 @@ function makeRefFinder(files) {
         try { text = fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { cache.set(f, []); return []; }
         const out = new Set();
         for (const [b, fs2] of byBase) if (text.includes(b)) for (const x of fs2) if (x !== f) out.add(x);
+        // 2026-12-21 ChatGPT 1차 참고 1: path.join(here, 'logs', 'x.json') 처럼 조각으로 조립한 경로도 잡도록, 저장소 파일의 파일 이름(확장자 포함)이
+        // 문자열로 나오면 그 이름의 파일 전부를 의존으로 본다(넓게 잡음).
+        for (const [b, fs2] of byFileName) if (text.includes(b)) for (const x of fs2) if (x !== f) out.add(x);
         // 경로 문자열: logs/..., measure/..., docs/... 등(디렉터리 참조면 그 아래 파일 전부)
         const re = /(?:^|[^A-Za-z0-9_.\/-])((?:logs|measure|docs|archive|tests|core)\/[A-Za-z0-9_.\/-]+)/g; let m;
         while ((m = re.exec(text))) {
@@ -106,6 +113,7 @@ function makeRefFinder(files) {
 }
 
 function stepDeps() {
+    if (stepDepsMemo) return stepDepsMemo;
     const files = gitFiles();
     const refs = makeRefFinder(files);
     const { steps, texts } = stepTexts();
@@ -127,7 +135,7 @@ function stepDeps() {
         while (q.length) { const f = q.pop(); if (NO_FOLLOW.test(f)) continue; if (!/^tests\//.test(f) && !/^logs\/v178_f1\/tools\//.test(f) && !/^measure\/.*\.js$/.test(f)) continue; for (const r of refs(f)) if (!all.has(r)) { all.add(r); q.push(r); } }
         deps[n] = [...all].sort();
     }
-    return { steps, deps };
+    return stepDepsMemo = { steps, deps };
 }
 
 function select(changed) {
