@@ -9,7 +9,7 @@ const OFF_LINES = {
   PT3C_GATES: 'const PT3C_GATES = { weights: false, talentFit: false, roles: false };',
   PT3D_GATES: 'const PT3D_GATES = { originRace: false };',
   PT3G_GATES: 'const PT3G_GATES = { registerOnAdventurer: false };',
-  PT3H_GATES: 'const PT3H_GATES = { levelCap: false, upperBoss: false };'   // 2026-12-22 PT3-H(관문 꺼짐으로 추가 — 지금은 패치 0개)
+  PT3H_GATES: 'const PT3H_GATES = { levelCap: false, upperBoss: false };'   // 2026-12-22 PT3-H 추가, 2026-12-23 활성화(루카 결정 카드 "둘 다 켜고 기준선 갱신") 뒤 패치 1개
 };
 function gateLine(name, root = GAME_ROOT) {   // 주석 앞까지(관문 객체 줄)만
   const m = fs.readFileSync(path.join(root, 'script.js'), 'utf8').match(new RegExp('const ' + name + ' = \\{[^}]*\\};', 'g')) || [];
@@ -19,5 +19,6 @@ function gateLine(name, root = GAME_ROOT) {   // 주석 앞까지(관문 객체 
 function pt3OffPatch(names = Object.keys(OFF_LINES), root = GAME_ROOT) {
   return names.map(n => [n, gateLine(n, root)]).filter(([n, cur]) => cur !== OFF_LINES[n]).map(([n, cur]) => ['script.js', cur, OFF_LINES[n]]);
 }
-const PT3_ALL_OFF = pt3OffPatch();   // 끔 = 활성화 전(602675e 기준선) 구성
-module.exports = { PT3_ALL_OFF, pt3OffPatch, gateLine, OFF_LINES };
+const PT3_ALL_OFF = pt3OffPatch();   // 끔 = PT3 활성화 전(602675e 기준선) 구성
+const PT3H_OFF = pt3OffPatch(['PT3H_GATES']);   // PT3-H 만 끔 = PT3-H 활성화 전(9a39927 기준선) 구성(2026-12-23)
+module.exports = { PT3_ALL_OFF, PT3H_OFF, pt3OffPatch, gateLine, OFF_LINES };

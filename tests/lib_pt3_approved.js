@@ -19,7 +19,7 @@ const PT3_LINES = [
   ["        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'], pt3h_upper_irregular: ['original', '상층 이레귤러 해결 의뢰(PT3-H, 루카 2026-12-23 요청 · 게임 고유 규칙, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)\n", "        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)\n"],
   ["    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper', pt3h_upper_irregular: 'upper',\n", "    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper',\n"],
 ];
-const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = '2f01232363b1a64a13851b030db4dd39a368098b09f5e0faca1c5c53ce767add'   // 2026-12-23 PT3-H r2(상층 터주급 Lv.2 유지 · Lv.3 이상 상층 이레귤러 의뢰, 관문 꺼짐) 값. 이전: 1ca134c4…(2026-12-22 PT3-H r1) · 05e57110…(2026-12-21 활성화, 관문 줄 켬) · aac1a5a0…(PT3-G r2, 꺼짐) · ea2b0c8a…(PT3-B·C·D 꺼짐)
+const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = '635f294178dec8fc257cca6889aa171cc802f4370dc90d3814f7d67fbebb3e4f'   // 2026-12-23 PT3-H 활성화(관문 줄 켬, 루카 결정 카드 07:54Z) 값. 이전: 2f012323…(PT3-H r2(상층 터주급 Lv.2 유지 · Lv.3 이상 상층 이레귤러 의뢰, 관문 꺼짐)) · 1ca134c4…(2026-12-22 PT3-H r1) · 05e57110…(2026-12-21 활성화, 관문 줄 켬) · aac1a5a0…(PT3-G r2, 꺼짐) · ea2b0c8a…(PT3-B·C·D 꺼짐)
 function pt3Block(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8'), i = src.indexOf(BLOCK_MARK);
   if (i < 0 || src.indexOf(BLOCK_MARK, i + 1) >= 0) throw new Error('lib_pt3_approved: PT3 블록 표지가 정확히 1회가 아님');
