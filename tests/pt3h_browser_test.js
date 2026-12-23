@@ -1,5 +1,5 @@
 // PT3-H 관문 켠 측정 사본 — 실제 Chromium 자동 플레이(레벨 상한 9 · 상층 터주급 Lv.2 · r2 Lv.3 이상 상층 이레귤러 의뢰, 루카 결정 카드 2026-12-22 '9로 낮춤(게임 고유 상한)').
-// 표기: [켠 사본] 임시 폴더에서 PT3H_GATES 줄만 { levelCap: true, upperBoss: true } 로 바꾼 사본(디스크 파일은 꺼짐 그대로). [끈 사본] 디스크와 같은 파일.
+// 표기: [켠 사본] 디스크와 같은 파일(2026-12-23 활성화 뒤 디스크 = 켬, 관문 줄을 켬으로 맞추는 패치는 0회 적용). [끈 사본] 임시 폴더에서 PT3H_GATES 줄만 { levelCap: false, upperBoss: false } 로 바꾼 사본(의도적 시험 변경, 활성화 전 = 기준선 9a39927 구성).
 //       [실제 화면 조작] 시드 칸 · 환생하기 · 첫 선택지 버튼 클릭. [관찰] 버튼을 누르기 전에 page.evaluate 로 S · 사건 id 를 읽기만 한다(쓰기 0).
 //       [합성] 페이지 안에서 S.level · S.feat · S.abil 을 맞추고 tryLevelUp() 을 직접 부른다(실제 생애 결과 아님, 상한 경계 확인용).
 // 2026-12-23 r2 재검수 보강: ③ 실제 양성 사례(시드 19 · 105, PT3HB-8) 추가. PT3HB-2 는 [합성], PT3HB-3~5 · 8 은 [실제 화면 조작].
@@ -9,12 +9,12 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { pathToFileURL } = require('url');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
-const ON = 'const PT3H_GATES = { levelCap: true, upperBoss: true };';
+const ON = 'const PT3H_GATES = { levelCap: true, upperBoss: true };', OFFL = 'const PT3H_GATES = { levelCap: false, upperBoss: false };';
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt3hon-' : 'pt3hoff-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
-  if (on) { const p = path.join(dir, 'script.js'); const s = fs.readFileSync(p, 'utf8'); const m = s.match(/const PT3H_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('PT3H 관문 줄 1회 아님'); fs.writeFileSync(p, s.replace(m[0], ON)); }
+  { const p = path.join(dir, 'script.js'); const s = fs.readFileSync(p, 'utf8'); const m = s.match(/const PT3H_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('PT3H 관문 줄 1회 아님'); const to = on ? ON : OFFL; if (m[0] !== to) fs.writeFileSync(p, s.replace(m[0], to)); }
   return dir;
 }
 function inlineHtml(dir) {

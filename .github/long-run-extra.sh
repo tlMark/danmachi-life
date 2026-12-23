@@ -133,6 +133,7 @@ PT3GFROM=$(grep -o 'const PT3G_GATES = {[^}]*};' "$COPY/script.js"); PT3GTO=${PT
 [ -z "$PT3GFROM" ] || [ "$PT3GFROM" = "$PT3GTO" ] || node -e "$PATCH" "$COPY/script.js" "$PT3GFROM" "$PT3GTO" || exit 3
 echo "pt3g: $(grep -n 'const PT3G_GATES' "$COPY/script.js")"
 # 2026-12-22 PT3-H(레벨 상한 9 · 상층 터주급 Lv.2, 루카 카드 '9로 낮춤'): 디스크 기본값은 꺼짐. pt3h(둘 다) · pt3hc(상한만) · pt3hb(상층만) 변형만 켠다(측정 사본만).
+# 2026-12-23 PT3-H 활성화(루카 카드 "둘 다 켜고 기준선 갱신") 뒤: 디스크 기본값은 둘 다 켬. PT3H 를 정하지 않은 변형은 끈다(= 활성화 전 측정 구성 유지). pt3h 변형 = 새 디스크 구성.
 PT3HFROM=$(grep -o 'const PT3H_GATES = {[^}]*};' "$COPY/script.js"); PT3HTO=${PT3H:-'const PT3H_GATES = { levelCap: false, upperBoss: false };'}
 [ -z "$PT3HFROM" ] || [ "$PT3HFROM" = "$PT3HTO" ] || node -e "$PATCH" "$COPY/script.js" "$PT3HFROM" "$PT3HTO" || exit 3
 echo "pt3h: $(grep -n 'const PT3H_GATES' "$COPY/script.js")"

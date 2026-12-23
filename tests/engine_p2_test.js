@@ -104,7 +104,8 @@ test('E-2 match 두 번째 인자: 지금은 판정에 쓰지 않음(인자 1개
   // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신", ChatGPT W3/B4 r3 · B2M 1차 통과 뒤) 의도적 시험 변경: 사건 92 → 105(w3_ 6 · b4_ 7)
   // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신(병합은 따로)", ChatGPT SC18 QA1 1차 통과 뒤) 의도적 시험 변경: 사건 105 → 111(b4_sc_ 6)
   // 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT W15 QA1 1차 통과 뒤) 의도적 시험 변경: 사건 111 → 112(w15_irregular, EVENT_AREA 는 applyW15Hazard 가 등록)
-  check('E2-3 112개 사건 모두 같음', same && T.G('EVENTS').length === 112);
+  // 2026-12-23 PT3-H 활성화(루카 카드 "둘 다 켜고 기준선 갱신", ChatGPT PT3-H r2 보강 1차 통과 뒤) 의도적 시험 변경: 사건 112 → 113(pt3h_upper_irregular, EVENT_AREA 는 applyPT3HGates 가 등록)
+  check('E2-3 113개 사건 모두 같음', same && T.G('EVENTS').length === 113);
 });
 
 // ── E-1.1 choiceMatch · visibleChoices ─────────────────────────────────────────
@@ -163,7 +164,8 @@ test('EN-12 조건 키·값 정적 검사', () => {
     // 2026-12-11 W3 · B4 · A2 활성화 의도적 시험 변경: 던전 사건 17 → 19(w3_guild_quest · b4_companion_dive). 계약(던전 지역 사건에만 dungeonReach)은 그대로.
     // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신(병합은 따로)", ChatGPT SC18 QA1 1차 통과 뒤) 의도적 시험 변경: 던전 사건 19 → 20(b4_sc_expedition_lead). 계약은 그대로.
     // 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT W15 QA1 1차 통과 뒤) 의도적 시험 변경: 던전 사건 20 → 21(w15_irregular). 계약은 그대로.
-    check('EN-12c dungeonReach: P4 판정 키 — 던전 사건 21건(17 + W3/B4 2 + #18 1 + W15 1)에만 정확히 true, 선택지 조건 허용 목록 밖', MK.includes('dungeonReach') && DUN.length === 21
+    // 2026-12-23 PT3-H 활성화 의도적 시험 변경: 던전 사건 21 → 22(pt3h_upper_irregular). 계약은 그대로.
+    check('EN-12c dungeonReach: P4 판정 키 — 던전 사건 22건(17 + W3/B4 2 + #18 1 + W15 1 + PT3-H 1)에만 정확히 true, 선택지 조건 허용 목록 밖', MK.includes('dungeonReach') && DUN.length === 22
       && T.G('EVENTS').every(e => DUN.includes(e.id) ? (e.cond && e.cond.dungeonReach === true) : !('dungeonReach' in (e.cond || {})))
       && T.G('EVENTS').every(e => (e.choices || []).every(ch => !ch.cond || !('dungeonReach' in ch.cond))) && !T.G('CHOICE_COND_KEYS').includes('dungeonReach'), DUN.length); }
 });
@@ -578,7 +580,7 @@ test('P2 보완 4 F-14a: 실제 로드된 EVENTS(events.js) 전체 — Proxy 0 �
   // B2 4개 활성화(루카 결정 카드 2026-12-08) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment). 2026-12-09 Windows 시험에서 발견(이 시험은 로컬 실행기 · p1_verify 미등록이라 활성화 때 놓침)
   // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
   // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신(병합은 따로)", ChatGPT SC18 QA1 1차 통과 뒤) 의도적 시험 변경: 105 → 111
-  check('PF-14a 실제 EVENTS 112개(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 · B2H 활성화 1건 · W3/B4 활성화 13건 · #18 활성화 6건 · W15 활성화 1건 포함) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 112 && T.G('EVENTS.length') === 112 && r.choices > 0 && scanOk(r), r);
+  check('PF-14a 실제 EVENTS 113개(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 · B2H 활성화 1건 · W3/B4 활성화 13건 · #18 활성화 6건 · W15 활성화 1건 · PT3-H 활성화 1건 포함, 2026-12-23 의도적 시험 변경 112 → 113) · 선택지 ' + r.choices + '개 · 검사 노드 ' + r.nodes + '개, 문제 0', r.events === 113 && T.G('EVENTS.length') === 113 && r.choices > 0 && scanOk(r), r);
 });
 test('P2 보완 4 F-14b: EVENTS 안에 Proxy 가 있으면 검사 실패 · 검사 중 trap 호출 0', () => {
   const inject = [['사건 cond 에 Proxy', "EVENTS[3].cond = new Proxy({}, __rec)"], ['선택지 cond 에 Proxy', "EVENTS[5].choices[0].cond = new Proxy({}, __rec)"],

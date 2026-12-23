@@ -1,6 +1,7 @@
 // PT3-H 시험 — 레벨 상한 9 · 상층 터주급 토벌 Lv.2 까지 · Lv.3 이상 상층 이레귤러 의뢰(외부 플레이 피드백 추가 2건, 루카 결정 카드 2026-12-22 '9로 낮춤(게임 고유 상한)', r2 루카 요청 2026-12-23).
 // r2: 새 사건 pt3h_upper_irregular(PT3H-4c · 5 · 6) 추가. 상층 터주급 상한은 Lv.2 그대로(루카 2026-12-23 정정).
-// 관문 PT3H_GATES { levelCap, upperBoss } 꺼짐으로 제출. 켠 동작은 격리 사본(patch)에서만 본다. 디스크 게임 파일은 바꾸지 않는다.
+// 관문 PT3H_GATES { levelCap, upperBoss } 꺼짐으로 제출 → 2026-12-23 활성화(루카 결정 카드 "둘 다 켜고 기준선 갱신")로 디스크 = 켬.
+// 꺼짐 · 한쪽만 켬 동작은 격리 사본(patch)에서 본다(의도적 시험 변경: PT3H-0a 디스크 = 켬, PT3H-1 = 끈 사본). 디스크 게임 파일은 바꾸지 않는다.
 // 표기: [정적] 소스 검사. [합성] startLife() 뒤 상태를 맞추고 tryLevelUp · match 를 직접 부른다(Mock DOM). [흐름] nextYear() 를 실제로 여러 해 불러 본다(시드 고정).
 // 사용: node tests/pt3h_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
@@ -9,7 +10,7 @@ const { makeCtx, makeReporter } = require('./lib_f1_ctx.js');
 const R = makeReporter(); const { check, test } = R;
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
-const OFF = 'const PT3H_GATES = { levelCap: false, upperBoss: false };';
+const OFF = 'const PT3H_GATES = { levelCap: false, upperBoss: false };', ONL = 'const PT3H_GATES = { levelCap: true, upperBoss: true };';
 const LINE = (JS.match(/const PT3H_GATES = \{[^}]*\};/g) || [])[0];
 const gate = (cap, boss) => { const to = `const PT3H_GATES = { levelCap: ${cap}, upperBoss: ${boss} };`; return LINE && LINE !== to ? [['script.js', LINE, to]] : []; };
 const MARK = '\n\n// PT3-H(2026-12-22';
@@ -23,7 +24,7 @@ const LV_READY = lv => `S.level = ${lv}; S.maxLevel = ${lv}; S.feat = 99; S.abil
 const BOSS = "EVENTS.find(e => e.id === 'floor_boss_upper')";
 
 test('PT3H-0 [정적] 관문 · 연결 · 블록', () => {
-  check('PT3H-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === OFF && (JS.match(/const PT3H_GATES = /g) || []).length === 1, LINE);
+  check('PT3H-0a 디스크 관문 줄 = 켬(1회, 2026-12-23 활성화)', LINE === ONL && (JS.match(/const PT3H_GATES = /g) || []).length === 1, LINE);
   check('PT3H-0b tryLevelUp 연결은 상한 줄 1곳(pt3hLevelCap), MAX_LEVEL 을 직접 비교하는 줄 없음 · 위업/능력치 조건 그대로', JS.split(LV_LINE).length === 2 && !/level >= MAX_LEVEL/.test(JS) && (JS.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n').match(/(?<!function )pt3hLevelCap\(\)/g) || []).length === 1 && /feat < level/.test(JS));
   check('PT3H-0c 블록이 파일 끝 · Math.random 낱말 없음 · "// ── " 머리 없음 · showEvent · eventCondSnapshot 호출 없음', BLK.length > 500 && JS.endsWith(BLK) && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK) && !/showEvent\(|eventCondSnapshot\(/.test(CODE));
   check('PT3H-0d 블록에 S 대입 · delete S. 없음(바꾸는 것은 floor_boss_upper 조건의 max.level · 새 사건 추가뿐)', !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(CODE) && !/delete\s+S\./.test(CODE) && !/\bS\s*=(?!=)/.test(CODE));
@@ -32,8 +33,8 @@ test('PT3H-0 [정적] 관문 · 연결 · 블록', () => {
   check('PT3H-0f events.js MAX_LEVEL = 12 그대로(상한 변경은 관문 함수로만)', /^const MAX_LEVEL = 12;$/m.test(ev));
 });
 
-test('PT3H-1 [합성 · 디스크] 관문 꺼짐: 상한 12 · 사건 조건 그대로', () => {
-  const T = makeCtx(); T.G(READY);
+test('PT3H-1 [합성 · 끈 사본] 관문 꺼짐: 상한 12 · 사건 조건 그대로', () => {
+  const T = makeCtx({ patch: gate(false, false) }); T.G(READY);
   check('PT3H-1a pt3hLevelCap() = MAX_LEVEL = 12', T.G('pt3hLevelCap()') === 12 && T.G('MAX_LEVEL') === 12);
   T.G(LV_READY(9)); const up = T.G('tryLevelUp()'), lv = T.G('S.level');
   check('PT3H-1b Lv.9 에서 레벨업 됨(→ Lv.10)', up === true && lv === 10, { up, lv });
