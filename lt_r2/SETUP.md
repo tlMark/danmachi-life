@@ -23,7 +23,7 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 
 ## 2. D1 데이터베이스 만들기(루카)
 1. 대시보드 → Storage & Databases → D1 → Create, 이름 `lt-real`. 받은 **database_id** 를 Claude 에게 알려 준다(공개해도 되는 값).
-2. 만든 DB 의 Console 에 `lt_r2/worker/schema.sql` 내용을 붙여 실행.
+2. 만든 DB 의 Console 에 `lt_r2/worker/schema_console.sql`(주석 없는 판 — Console 에 붙이면 줄바꿈이 사라져 `--` 주석이 뒤를 삼키므로) 내용을 붙여 Execute. Tables 에 lives · tombstones · daily 세 개면 성공.
 
 ## 3. Turnstile 위젯 만들기(루카)
 1. 대시보드 → Turnstile → Add widget. 호스트 이름 `lifeindunmanchu.augusti.workers.dev`, 모드 Managed.
