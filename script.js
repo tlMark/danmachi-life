@@ -1994,20 +1994,7 @@ function showReflection(p, skipped) {
     const button = (label, kind, fn, host) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; (b.dataset || (b.dataset = {})).reflection = kind; b.onclick = fn; (host || $('choices')).appendChild(b); return b; };
     // UI-1(루카 2026-12-23): 답은 선택지로 고른다. '직접 적기'도 선택지 하나 — 누르면 바로 아래에 글 칸과 '적어 두기'가 열린다(해는 넘어가지 않음).
     const leave = raw => { const t = reflectionText(raw); if (t && reflectionResume === token) line(`남긴 말: ${t}`, 'reflect-answer'); return closeReflection(token, p, raw); };
-    ptReflectionExamples(p).forEach(t => button(t, 'answer', () => leave(t)));
-    const row = document.createElement('div'); row.className = 'reflect-write';
-    let input = null;
-    button('직접 적기', 'open', () => {
-        if (!input) {
-            input = document.createElement('input');
-            input.type = 'text'; input.maxLength = REFLECTION_TEXT_MAX; input.className = 'reflect-input'; input.placeholder = '한 줄 남기기(최대 120자)';
-            row.appendChild(input);
-            const save = button('적어 두기', 'write', () => leave(input.value), row);
-            input.onkeydown = ev => { if (ev && ev.key === 'Enter' && !ev.isComposing) save.click(); };
-        }
-        if (input.focus) input.focus();
-    });
-    $('choices').appendChild(row);
+    ptReflectionAnswers(p, button, leave);   // 답 단추들 · 직접 적기(파일 끝 쪽) — 난수 지점의 줄 번호를 옮기지 않으려고 따로 둔다
     button('마음에 담기', 'keep', () => closeReflection(token, p, null));
     if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); closeReflection(token, p, null); });
     return true;
@@ -3694,6 +3681,23 @@ function ptReflectionExamples(p) {
         }
         return ['함께한 사람들의 기억', '손에 익힌 기술', '아이들에게 들려준 이야기'];
     } catch (_) { return []; }
+}
+// 성찰 카드의 답 단추: 고를 수 있는 답 + '직접 적기'(누르면 글 칸과 '적어 두기'가 열림). showReflection 에서만 부른다.
+function ptReflectionAnswers(p, button, leave) {
+    ptReflectionExamples(p).forEach(t => button(t, 'answer', () => leave(t)));
+    const row = document.createElement('div'); row.className = 'reflect-write';
+    let input = null;
+    button('직접 적기', 'open', () => {
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'text'; input.maxLength = REFLECTION_TEXT_MAX; input.className = 'reflect-input'; input.placeholder = '한 줄 남기기(최대 120자)';
+            row.appendChild(input);
+            const save = button('적어 두기', 'write', () => leave(input.value), row);
+            input.onkeydown = ev => { if (ev && ev.key === 'Enter' && !ev.isComposing) save.click(); };
+        }
+        if (input.focus) input.focus();
+    });
+    $('choices').appendChild(row);
 }
 function ptDecorateReflection(box, before) {
     try {
