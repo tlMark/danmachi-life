@@ -51,7 +51,7 @@
 | w14_browser(junction 뒤) | exit 0 | `w14_junction.log` |
 | p1_ci_test | ALL PASS | (이 보고서 작성 중 실행) |
 | 3,000생애 × 2시드 | 완주 · digest 기준선과 같음 | `lifeDigest_2seeds.txt` |
-| GitHub linux-verify(p1_verify 전체 · 48k) f352f3b | §9 에 기록 | |
+| GitHub linux-verify(p1_verify 전체 · 48k) f352f3b | 신규 실패 0(역사적 36 · 등록 223) · 48k 32/32 | `ci/` |
 | Windows | 미실행 | |
 
 ## 6. 화면 확인
@@ -69,7 +69,9 @@
 
 ## 9. CI(GitHub)
 - e3e8851 run 51222090255: 48k 성공, p1verify 실패 — 사본 시험 11개 신규 실패(§4-3 원인) → d9e629f · 949f6e8 에서 수정.
-- f352f3b: linux-verify · p1-fast 실행 중 — 결과는 이 절에 덧붙인다.
+- f352f3b linux-verify run 51289184718(ubuntu-24.04 · Node v22.23.4): p1verify 작업 **성공** — 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선 602675e 와 동일 · 신규 실패 0(등록 223, 103~105 포함), 후처리 비교 통과. run48k **기준선 602675e 와 32/32 같음**. measure 28개 모두 success. 로그 `logs/av_2026-12-23/ci/`.
+- f352f3b p1-fast run 51289184154: 바뀐 파일로 고른 39항목(사본 시험 11개 file · inline 포함) 기준선 실패 목록과 같음.
+- Windows 워크플로: 미실행.
 
 ## 10. 자기 검토(10항목)
 1. 게임 결과를 바꾸는가 — 아니다(§3, 게임 파일 무변경 · AV-11~13 · digest).
