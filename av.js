@@ -704,7 +704,7 @@
     const css = document.createElement('style');
     css.textContent = [
       '#av-bg{position:fixed;inset:0;z-index:-1;background:#1a1a1a center/cover no-repeat;opacity:0;transition:opacity .8s ease, background-image .8s ease;pointer-events:none}',
-      '#av-bg.on{opacity:.55}',
+      '#av-bg.on{opacity:.6}',
       '#av-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,18,26,.35),rgba(16,18,26,.75))}',
       'body.av-bg-on{background-color:transparent}',
       'body.av-bg-on .game-container{background:rgba(34,34,38,.88);backdrop-filter:blur(2px)}',
@@ -715,7 +715,24 @@
       '#av-panel label{display:block;margin:6px 0}',
       '#av-panel input[type=range]{width:100%}',
       '#av-credits{white-space:pre-wrap;font-size:.85em;line-height:1.5;color:#ccc;border-top:1px solid #444;margin-top:8px;padding-top:8px;display:none}',
-      '#av-credits.open{display:block}'
+      '#av-credits.open{display:block}',
+      // ── 배경 그림에 맞춘 색(루카 2026-12-23): 남색 · 금색 · 양피지. 배경 그림 보기를 끄면 원래 색으로 돌아간다(body.av-bg-on 범위). ──
+      'body.av-bg-on{color:#ece6d6}',
+      'body.av-bg-on .game-container{background:rgba(19,24,40,.86);border:1px solid rgba(229,168,34,.18)}',
+      'body.av-bg-on #timebar{background:rgba(16,20,34,.95);border-color:#34405e}',
+      'body.av-bg-on #stats,body.av-bg-on #abil{background:#2e3854;border-color:#2e3854}',
+      'body.av-bg-on #stats div,body.av-bg-on #abil div{background:#161d31}',
+      'body.av-bg-on .entry{border-left-color:#3a4560}',
+      'body.av-bg-on #player-name,body.av-bg-on .help-row #life-seed,body.av-bg-on #auto-speed,body.av-bg-on select{background:#121828;color:#ece6d6;border-color:#4a5676}',
+      'body.av-bg-on .u2-card{background:rgba(26,33,53,.92);border-color:#34405e}',
+      'body.av-bg-on .u2-tab{background:#1a2135;border-color:#34405e}',
+      'body.av-bg-on #choices button.choice{border-color:#5a6688}',
+      'body.av-bg-on #choices button.choice:hover{border-color:#e5a822}',
+      'body.av-bg-on button.auto-pause{border-color:#5a6688}',
+      'body.av-bg-on .play-opts{border-top-color:#2e3854}',
+      'body.av-bg-on .copyright-notice{color:#cfc6b0;text-shadow:0 1px 2px #000}',
+      // 효과 꼬리표: 남색(기타)만 양피지색으로. 초록 · 주황 · 보라 · 빨강은 유지(루카 2026-12-13)
+      'body.av-bg-on #choices:not(.hints-off) button.choice[data-hint]:not([data-hint*="↑"]):not([data-hint*="↓"]):not([data-hint^="판정"]):not([data-hint*="죽음"])::after{background:#d9c9a3;border-color:#a8956a;color:#2a2010}'
     ].join('\n');
     document.head.appendChild(css);
     bgEl = document.createElement('div'); bgEl.id = 'av-bg'; bgEl.setAttribute('aria-hidden', 'true');
