@@ -112,6 +112,16 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   const env = mkEnv();
   const { ctx, page, errors, net } = await hostPage(browser, W, env);
   { const st = await page.evaluate(() => ({ active: window.LT_COLLECT.active, row: !!document.getElementById('lt-settings'), v: document.getElementById('lt-consent').value, ls: localStorage.getItem('danmachi.ltConsent') }));
+  for (const w of [1100, 390]) {   // AL-1 줄 맞추기(2026-12-23): 익명 통계 줄이 두 줄로 꺾이지 않고, 펼치면 칸 전체 폭
+    const old = page.viewportSize(); await page.setViewportSize({ width: w, height: 900 });
+    const g = await page.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), row = document.getElementById('lt-settings'), ds = [...row.querySelectorAll(':scope > details')], heavy = document.getElementById('heavy-soft').closest('.opt-row');
+      const o = { row: R(row).left - R(heavy).left, w: R(row).width - R(heavy).width, label: R(row.querySelector('label')).height, sum: ds.map(d => R(d.querySelector('summary')).height), top: R(ds[0]).top - R(ds[1]).top };
+      ds.forEach(d => { d.open = true; }); o.open = ds.map(d => R(row).width - R(d).width); ds.forEach(d => { d.open = false; }); return o;
+    });
+    check(`E1b ${w}px 익명 통계 줄 맞춤: 다른 설정 줄과 같은 자리 · 이름표와 접는 글이 각각 한 줄 · 펼치면 전체 폭`, Math.abs(g.row) <= 1 && Math.abs(g.w) <= 1 && g.label < 34 && g.sum.every(h => h < 30) && Math.abs(g.top) <= 1 && g.open.every(x => Math.abs(x) <= 1), g);
+    await page.setViewportSize(old);
+  }
     check('E3 켠 사본: active · 시작 화면 설정 줄 · 기본 끔(저장값 없음)', st.active === true && st.row && st.v === 'off' && st.ls === null, st); }
   await playLife(page, { auto: false });
   { const t = await cardText(page); check('E3 처음 끝 화면: 참여 안내 1회(기본 끔) · 요청 0', /익명 통계 참여 안내/.test(t || '') && net.api.length === 0 && net.ts === 0, { t: (t || '').slice(0, 40), net }); }

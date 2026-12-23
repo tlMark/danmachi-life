@@ -400,3 +400,56 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 .lt-keep { display: block; margin: 4px 0; font-size: .9em; }
 .lt-warn { color: #c0392b; opacity: 1; }
 .lt-saved-row { margin: 2px 0; }
+
+
+/* ── AL-1 줄 맞추기(2026-12-23, 표시 전용 · 루카 "줄 안 맞는 거 많이 불편합니다") ──────────────────────
+   시작 화면: 입력 칸과 설정 줄을 같은 폭(320px) 한 칸에 맞춘다 — 왼쪽 끝 = 이름표 · 확인란, 오른쪽 끝 = 고르기 칸 · '?'.
+   낱말 중간에서 줄이 끊기지 않게 하고(keep-all), 끝 화면은 머리글(가운데)과 어긋나던 지도 · 표를 맞춘다. 요소 순서 · id · 글은 그대로. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, .b1b-note { text-wrap: balance; }
+.lt-note { word-break: keep-all; overflow-wrap: anywhere; }
+.auto input[type="checkbox"] { margin: 0 4px 0 0; vertical-align: middle; }
+#screen-start { --al-w: min(320px, 100%); }
+#screen-start h1 { font-size: clamp(1.45rem, 7vw, 2rem); }
+#screen-start > #player-name, #screen-start > label.auto, #screen-start > .help-row, #screen-start > .opt-row { box-sizing: border-box; width: var(--al-w); margin: 0 auto 10px; }
+#screen-start > #player-name, #screen-start .help-row #life-seed { height: 34px; box-sizing: border-box; }
+#screen-start label.auto { display: flex; align-items: center; gap: 8px; min-height: 26px; text-align: left; }
+#screen-start label.auto input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 0; }
+#screen-start label.auto select { margin-left: auto; width: 92px; height: 28px; box-sizing: border-box; }
+:where(#screen-start label.auto) select, :where(#lt-del-code) { background: #222; color: #eee; border: 1px solid #555; }   /* :where = 배경 그림 색(av.js)이 덮어쓸 수 있게 */
+#screen-start > label.auto select { flex: 1; width: auto; min-width: 0; height: 34px; }
+#screen-start > .help-row { position: relative; }
+#screen-start .help-row #life-seed { flex: 1; width: 100%; margin: 0; padding: 6px 34px; }
+#screen-start .help-row .help { position: absolute; right: 8px; top: 50%; margin: -10px 0 0; }
+#screen-start > #btn-start { margin: 10px auto 18px; }
+#screen-start > .opt-row { justify-content: flex-start; gap: 8px; margin-bottom: 6px; }
+#screen-start > .opt-row > label.auto { flex: 1; min-width: 0; margin: 0; }
+#screen-start > .opt-row > .help { margin: 0 8px 0 0; }
+#screen-start > .b1b-note { max-width: 360px; margin: 14px auto; }
+/* 익명 통계 줄: 이름표 · 고르기 칸 한 줄, 그 아래 '자세히 보기' · '삭제 코드로 지우기' 한 줄. 펼치면 칸 전체 폭으로 왼쪽 맞춤 */
+#screen-start > .lt-settings { flex-wrap: wrap; gap: 2px 16px; text-align: left; }
+#screen-start > .lt-settings > label.auto { flex: 1 0 100%; box-sizing: border-box; padding-right: 36px; }
+.lt-settings > .lt-confirm, .lt-settings > .lt-note, .lt-settings > details[open] { flex: 1 0 100%; min-width: 0; }
+.lt-settings > details { font-size: .85rem; color: #bbb; }
+.lt-settings > details > summary { white-space: nowrap; cursor: pointer; line-height: 24px; }
+.lt-settings .lt-btn { padding: 5px 12px; font-size: .85rem; }
+.lt-settings #lt-del-code { display: block; width: 100%; height: 32px; box-sizing: border-box; margin: 4px 0; padding: 4px 8px; }
+/* 진행 화면: 자동 결정 줄의 '?' 와 다음 이름표가 붙던 것 · 시간 막대 '?' 의 겹친 여백 */
+.play-opts { gap: 6px 18px; }
+.play-opts .opt-row { gap: 6px; flex-wrap: wrap; }
+.play-opts .help { margin: 0 12px 0 0; }
+#timebar .help { margin-left: 0; }
+/* 끝 화면: 탭 · 인생 지도 가운데, 사망 기록 표 · 원문은 왼쪽 */
+.u4-tabs { justify-content: center; }
+.life-map-grid { justify-content: center; }
+.life-map-legend { justify-content: center; }
+#w15-death { text-align: left; }
+#w15-death .w15-title { text-align: center; }
+#w15-death .w15-row { grid-template-columns: 136px minmax(0, 1fr); }
+.lt-card .lt-btn { margin: 4px 3px; }
+.lt-card details { text-align: left; }
+.lt-card details > summary { text-align: center; cursor: pointer; }
+#pt-feedback .pt-feedback-open, #pt-feedback .pt-feedback-link { box-sizing: border-box; margin: 8px 3px; padding: 7px 14px; font-size: .9rem; line-height: 1.4; vertical-align: middle; border: 1px solid #e5a822; border-radius: 5px; }
+@media (min-width: 900px) {
+    #screen-start > #btn-start { justify-self: center; }
+}

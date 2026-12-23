@@ -47,6 +47,16 @@ const SECTIONS = ['result-content', 'life-map', 'b1b-heavy', 'b1b-seed', 'b1b-re
     await page.evaluate(() => { try { localStorage.clear(); } catch (_) {} renderB1bStart(); });
     const st0 = await page.evaluate(() => ({ disp: getComputedStyle(document.getElementById('screen-start')).display, empty: !document.getElementById('b1b-start').textContent.trim() }));
     check(`U4-5 ${tag} 시작 화면: 지난 생애가 없으면 한 열(격자 아님)`, st0.empty && st0.disp === 'block', st0);
+    // AL-1 줄 맞추기(2026-12-23): 입력 칸 · 설정 줄의 왼쪽/오른쪽 끝, 같은 줄의 이름표와 '?' 높이, 이름표 한 줄 [합성 아님 — 시작 화면 그대로]
+    const al = await page.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2, start = document.getElementById('screen-start');
+      const blocks = [document.getElementById('player-name'), document.getElementById('birth-origin').closest('label'), start.querySelector('.help-row'), ...start.querySelectorAll('.opt-row')].map(R);
+      const rows = [...start.querySelectorAll('.opt-row')].filter(r => r.querySelector('.help')).map(r => ({ dy: Math.abs(mid(R(r.querySelector('label'))) - mid(R(r.querySelector('.help')))), q: R(r.querySelector('.help')).right, h: R(r.querySelector('label')).height }));
+      return { left: blocks.map(b => Math.round(b.left)), right: blocks.map(b => Math.round(b.right)), rows, seedQ: R(start.querySelector('.help-row .help')).right, h1: R(start.querySelector('h1')).height / parseFloat(getComputedStyle(start.querySelector('h1')).fontSize), over: document.documentElement.scrollWidth - innerWidth };
+    });
+    const same = a => Math.max(...a) - Math.min(...a) <= 1;
+    check(`AL-1 ${tag} 시작 화면: 입력 칸 · 설정 줄의 왼쪽 끝 · 오른쪽 끝이 같음`, al.left.length >= 5 && same(al.left) && same(al.right), al);
+    check(`AL-2 ${tag} 시작 화면: 이름표와 '?' 의 높이가 같고(1px) '?' 는 한 세로줄, 이름표 · 제목은 한 줄, 가로 넘침 없음`, al.rows.length >= 2 && al.rows.every(r => r.dy <= 1 && r.h < 34) && same([...al.rows.map(r => r.q), al.seedQ]) && al.h1 < 2 && al.over <= 0, al);
     await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });
     const start = async () => {
       await page.fill('#player-name', '벨'); await page.fill('#life-seed', LIFE_SEED);
