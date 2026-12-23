@@ -95,3 +95,7 @@ w15 activation sc18_act count fix 2026-12-18T07:01:17Z
 2026-12-18 W15 활성화 1차 수정 1: p1verify 05r · 06r 원문 · 등록 목록을 작업 로그에 남겨 재실행
 2026-12-20 PT-2 나이 아래 막대 흐를 때만 보이기(표시 전용) 2026-12-20T02:58:42Z
 2026-12-20 PT-2 의도적 시험 변경(u4 U4-4 · w15 QA-1c/d) 뒤 재실행 2026-12-20T08:14:11Z
+2026-12-21 LT-R2 작업 브랜치 착수(lt_collect.js 꺼짐 기본 · lt_r2 Worker) 2026-12-21T01:07:25Z
+2026-12-21 LT-R2 QA1 0d70903 — p1verify · 48k
+2026-12-21 LT-R2 시험 복사 목록 수정(lt_collect.js) — p1verify · 48k 재실행
+2026-12-21 LT-R2 rng_sites_compare inline 조립에 lt_collect.js — p1verify 재실행

@@ -20,7 +20,7 @@ const MUT = [
   ['BHM16 revealedAt 을 처리 나이로', 'b2h_test', 'script.js', 'if (P.revealedAt == null) P.revealedAt = S.age - 1;', 'if (P.revealedAt == null) P.revealedAt = S.age;', ['H-7b']],   // 2026-12-09 ChatGPT B2H 1차 보완
   ['BHM14 징후 직후 공개 연결 끊김', 'b2h_test', 'script.js', 'recordTalentSign(S.age)) b2hRevealAfterSign();', 'recordTalentSign(S.age)) void 0;', ['H-0c', 'H-3a']],
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
 //   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
 //   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식

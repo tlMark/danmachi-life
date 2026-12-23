@@ -1,0 +1,45 @@
+환경: node=v22.23.5 os=linux (Mock D1 = node:sqlite, Turnstile = 시험용 흉내 — 실제 Cloudflare 아님)
+(node:1528) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS  W1 비밀 키 없으면 503 not_configured(접수 안 함)
+PASS  W2 정상 접수: 200 · ok · 접수 번호 12자리 hex  | {"ok":true,"receipt":"1286d5b4840d"}
+PASS  W2 D1 에 1건 저장 · 사망 기록 · 입력 기록 그대로
+PASS  W2 삭제 코드 원문은 어느 칸에도 없음(SHA-256 만)
+PASS  W2 표에 IP · User-Agent · 이름 · 시각 칸 없음  | ["id","del_hash","day","v","build","ruleset","seed","seed_mode","settings","inputs","end_digest","full_digest","rng","race","sex","grp","kind","cat","place","age","phase","max_level","career","deep","ev_id","verify","verified_day"]
+PASS  W2 Turnstile 검증에 remoteip 를 보내지 않음  | ["secret","response"]
+PASS  W3 같은 전송 번호 다시 → 같은 응답, 저장 1건 그대로
+PASS  W4 같은 규칙 · 같은 시드 다른 번호 → ok(형식 같음), 저장은 1건 유지
+PASS  W5 형식 거부: 모르는 최상위 키 → 400 invalid
+PASS  W5 형식 거부: 모르는 입력 키 → 400 invalid
+PASS  W5 형식 거부: 입력 종류 이상 → 400 invalid
+PASS  W5 형식 거부: 이름 칸 추가(설정) → 400 invalid
+PASS  W5 형식 거부: 전송 번호 형식 → 400 invalid
+PASS  W5 형식 거부: 시드 범위 → 400 invalid
+PASS  W5 형식 거부: 토큰 없음 → 400 invalid
+PASS  W5 형식 거부: 사망 기록 모르는 키 → 400 invalid
+PASS  W5 JSON 아님 → 400
+PASS  W5 본문 256 KiB 초과 → 413  | 413
+PASS  W6 받지 않는 ruleset → 409
+PASS  W7 Turnstile 항상 실패 키 → 403 challenge, 저장 0
+PASS  W7 Turnstile timeout-or-duplicate 키 → 403 challenge, 저장 0
+PASS  W8 Turnstile 이 다른 호스트에서 풀린 토큰 → 403
+PASS  W9 다른 사이트 Origin → 403
+PASS  W9 같은 사이트 Origin → 200
+PASS  W10 틀린 삭제 코드 → 같은 {ok:true}, 기록 그대로
+PASS  W10 맞는 삭제 코드 → {ok:true}, 기록 삭제 · 묘비 1건
+PASS  W10 지운 번호로 다시 보냄 → 같은 형식 응답, 저장 안 됨
+PASS  W10 삭제 요청 모르는 키 → 400
+PASS  W11 내보내기 토큰 없음 → 401
+PASS  W11 내보내기(토큰) → 기록 · 묘비, del_hash 칸은 내보내지 않음
+PASS  W11 틀린 토큰 → 401
+PASS  W12 하루 상한 2 → 세 번째 429  | [200,200,429]
+PASS  W14 /api 밖은 정적 파일(ASSETS)로
+PASS  W14 모르는 /api 경로 → 404
+PASS  W14 submit GET → 405
+PASS  W14 status: 받는 중 · ruleset 목록(비밀값 노출 없음)
+PASS  W16 내부 오류 → 500 server, 내용 숨김
+PASS  W15 Worker 소스에 console.* 없음(본문 로그 남기지 않음)
+PASS  W15 Worker 소스가 IP · User-Agent 헤더를 읽지 않음
+PASS  W15 시험 중 siteverify 흉내 밖으로 나가려 한 요청 0  | {"siteverify":13,"other":0}
+
+결과: 40/40 통과

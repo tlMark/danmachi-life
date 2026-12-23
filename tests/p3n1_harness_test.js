@@ -21,7 +21,7 @@ const FAIL_TXT = '격전 속에서 크게 다쳤다.';
 
 function makeCopy(patches) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p3n1h-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core']) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
   for (const f of ['tests', 'test_runner.js']) fs.cpSync(path.join(repo, f), path.join(dir, f), { recursive: true });
   for (const [file, from, to, n = 1] of patches) {
     const p = path.join(dir, file), s = fs.readFileSync(p, 'utf8'), c = s.split(from).length - 1;
