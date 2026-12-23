@@ -166,6 +166,20 @@
     try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (_) {}
     msg.textContent = ok ? '복사했습니다.' : '복사하지 못했습니다. 위 코드를 직접 골라 적어 두세요.';
   }
+  // G-4 긴 판(루카 2026-12-23 확정, 게임 고유 운영 문구 · 법률 검토 미실행) — 안내 카드 · 설정 줄의 '자세히 보기'
+  const NOTICE_LONG = [
+    ['무엇을 위해', '실제로 플레이된 생애들의 사망 나이와 사인을 모아 생명표를 만들어 공개합니다. 공개되는 것은 나이별 건수 같은 집계뿐입니다.'],
+    ['보내는 것', '사망 나이, 사인 분류와 장소, 최고 레벨, 모험 경력, 도달한 층, 종족, 게임 속 성별, 시드와 선택 순서(다시 재생해 확인하는 데 씀), 시작 설정, 결과 지문, 게임 판 번호, 무작위 전송 번호.'],
+    ['보내지 않는 것', '이름, 성찰 카드에 쓴 말, 설문, 접속 주소, 브라우저 정보, 시각. 서버에는 받은 날짜(하루 단위)만 남습니다. 전송 과정에서 Cloudflare가 접속 주소를 처리하지만 저장하지 않습니다.'],
+    ['지우기', '보낸 뒤 나오는 삭제 코드로 언제든 지울 수 있고, 지운 기록은 다음 통계 갱신 때 빠집니다. 이미 공개된 이전 집계에는 남지만, 거기서 한 생애를 가려낼 수는 없습니다. 접수 번호만으로는 아무것도 할 수 없습니다.'],
+    ['삭제 코드를 잃어버리면 그 기록은 지울 수 없습니다', '운영자도 지울 수 없습니다. 삭제 코드는 기본으로 이 브라우저에 남지 않습니다. 보낸 화면에서 복사해 두거나 \'이 브라우저에 남기기\'를 직접 고르세요. 남긴 코드는 이 브라우저를 함께 쓰는 사람도 볼 수 있습니다. 최대 50건까지 남고, 넘으면 오래된 것부터 빠집니다. 이 개수 제한은 저장 공간 제한일 뿐, 삭제 코드를 지켜 주는 장치가 아닙니다.'],
+    ['언제든 끄기', '시작 화면의 \'익명 통계 보내기\'에서 끄면 바로 적용됩니다.'],
+  ];
+  function noticeLong() {
+    const d = el('details', 'lt-notice'); d.appendChild(el('summary', null, '자세히 보기'));
+    NOTICE_LONG.forEach(([h, t]) => { const p = el('div', 'lt-note'); p.appendChild(el('b', null, h + ': ')); p.appendChild(document.createTextNode(t)); d.appendChild(p); });
+    return d;
+  }
   function renderCard() {
     const box = cardBox(); if (!box) return; box.innerHTML = '';
     if (!pending) return;
@@ -174,7 +188,8 @@
       if (store.get(INTRO_KEY)) return;   // 안내는 처음 한 번만. 끔이면 카드도 없음
       store.set(INTRO_KEY, '1');
       box.appendChild(el('div', 'lt-head', '익명 통계 참여 안내'));
-      box.appendChild(el('div', 'lt-note', '끝난 생애의 결과(나이 · 사인 분류 · 시드와 선택 순서)를 이름 없이 모아 실제 플레이 생명표를 만들려고 합니다. 기본은 참여하지 않음이며, 참여해도 생애마다 물어봅니다.'));
+      box.appendChild(el('div', 'lt-note', '원하시면 끝난 생애의 결과를 이름 없이 모아 \'실제 플레이 생명표\'를 만드는 데 보탤 수 있습니다. 기본으로 설정된 것은 \'보내지 않음\'이고, 참여해도 매 생애마다 물어봅니다.'));   // G-4 짧은 판(루카 2026-12-23 확정)
+      box.appendChild(noticeLong());
       box.appendChild(btn('매번 묻기로 참여', () => { store.set(CONSENT_KEY, 'ask'); syncSettings(); renderCard(); }));
       box.appendChild(btn('참여하지 않음', () => { store.set(CONSENT_KEY, null); syncSettings(); box.innerHTML = ''; }));
       box.appendChild(preview(pending.payload));
@@ -263,6 +278,7 @@
       confirmBox.appendChild(btn('취소', () => { confirmBox.hidden = true; syncSettings(); }));
       row.appendChild(confirmBox);
       const gpcNote = el('div', 'lt-note', '브라우저 개인정보 신호(GPC) 때문에 자동 보내기를 쓰지 않습니다.'); gpcNote.hidden = true; row.appendChild(gpcNote);
+      row.appendChild(noticeLong());
       const del = el('details', 'lt-del'); del.appendChild(el('summary', null, '삭제 코드로 지우기'));
       const inp = el('input'); inp.id = 'lt-del-code'; inp.type = 'text'; inp.autocomplete = 'off'; inp.placeholder = '삭제 코드'; del.appendChild(inp);
       const msg = el('div', 'lt-note');

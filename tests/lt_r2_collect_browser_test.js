@@ -113,6 +113,8 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
     check('E3 켠 사본: active · 시작 화면 설정 줄 · 기본 끔(저장값 없음)', st.active === true && st.row && st.v === 'off' && st.ls === null, st); }
   await playLife(page, { auto: false });
   { const t = await cardText(page); check('E3 처음 끝 화면: 참여 안내 1회(기본 끔) · 요청 0', /익명 통계 참여 안내/.test(t || '') && net.api.length === 0 && net.ts === 0, { t: (t || '').slice(0, 40), net }); }
+  { const n = await page.evaluate(() => { const c = document.getElementById('lt-card'); const d = c && c.querySelector('.lt-notice'); return { short: [...c.querySelectorAll(':scope > .lt-note')].map(x => x.textContent)[0] || '', items: d ? [...d.querySelectorAll('.lt-note b')].map(b => b.textContent) : [], set: !!document.querySelector('#lt-settings .lt-notice') }; });
+    check('E3b G-4 확정 문구: 짧은 판 그대로 · 자세히 보기 6항목(삭제 코드 분실 포함) · 설정 줄에도 자세히 보기', n.short === "원하시면 끝난 생애의 결과를 이름 없이 모아 '실제 플레이 생명표'를 만드는 데 보탤 수 있습니다. 기본으로 설정된 것은 '보내지 않음'이고, 참여해도 매 생애마다 물어봅니다." && n.items.length === 6 && n.items.some(x => /잃어버리면/.test(x)) && n.set, n); }
   await toStart(page); await playLife(page, { auto: true });
   { const t = await cardText(page); check('E3 두 번째 생애(끔 · 안내 본 뒤): 카드 없음 · 요청 0', !t && net.api.length === 0 && net.ts === 0, { t, net }); }
   // E4 매번 묻기
