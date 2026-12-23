@@ -453,3 +453,53 @@ h1, h2, .b1b-note { text-wrap: balance; }
 @media (min-width: 900px) {
     #screen-start > #btn-start { justify-self: center; }
 }
+
+/* ── UI-1(2026-12-23, 표시 전용): 시간 단추 하나 · 성찰 답 선택지 · 초점 안내 줄 ── */
+#auto-pause { display: none; }
+#timebar:not(.pt-on) .timebar-row > label.auto { display: none; }
+.entry.reflection .reflect-note { margin-top: 2px; font-size: .85em; color: #999; }
+.entry.reflection .reflect-answer { margin-top: 6px; color: #c9d4ea; }
+#choices .reflect-write:empty { display: none; }
+#choices .reflect-write { display: flex; gap: 8px; }
+#choices .reflect-write .reflect-input { flex: 1; min-width: 0; box-sizing: border-box; padding: 8px 10px; background: #222; color: #eee; border: 1px solid #666; border-radius: 5px; font: inherit; }
+#choices .reflect-write button { flex: none; }
+.u3-note { flex: 1 0 100%; font-size: .8rem; line-height: 1.5; color: #aab1c2; }
+/* 끝 화면 목록 줄 정리(b1bListEl): 이름표 | 내용 + 등급, 근거는 아래 작은 글 */
+.b1b-card, .b1b-list { font-family: inherit; }
+.b1b-list.b1b-rows { white-space: normal; padding: 4px 12px; }
+.b1b-row { display: block; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.b1b-row:first-child { border-top: 0; }
+.b1b-c-sep { display: none; }
+.b1b-c-k { color: #8d96ab; }
+.b1b-c-why { color: #9aa3b5; font-size: .88em; }
+.b1b-row-src { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; column-gap: 10px; align-items: start; }
+.b1b-row-src .b1b-c-why { grid-column: 2 / -1; }
+.b1b-c-g { padding: 0 7px; border: 1px solid currentColor; border-radius: 4px; font-size: .8em; line-height: 1.6; white-space: nowrap; color: #9fb3c8; }
+.b1b-c-g[data-g="원작 확정"] { color: #e5a822; }
+.b1b-c-g[data-g="추론"] { color: #c9a0dc; }
+.b1b-c-g[data-g="게임 고유"] { color: #9a9fa8; }
+.b1b-row-kv { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 10px; }
+.b1b-row-past > span:not(.b1b-c-sep) { display: block; }
+.b1b-c-name { font-weight: bold; color: #f0ead8; }
+@media (max-width: 560px) {
+    .b1b-row-src { grid-template-columns: 58px minmax(0, 1fr) auto; column-gap: 8px; }
+    .b1b-row-kv { grid-template-columns: 1fr; }
+}
+/* 익명 통계 카드 · 안내: 긴 글은 왼쪽 맞춤, 항목 이름을 한 줄로 떼고 항목 사이를 띄운다(문구 무변경) */
+.lt-card { text-align: left; padding: 14px 16px; }
+.lt-card details > summary { text-align: left; }
+.lt-card .lt-note { line-height: 1.55; }
+.lt-card .lt-btn { margin: 8px 8px 8px 0; padding: 7px 14px; font-size: .92rem; }
+.lt-notice[open] > .lt-note { margin: 10px 0; line-height: 1.55; }
+.lt-notice > .lt-note > b { display: block; }
+.lt-card .lt-notice, .lt-card .lt-preview { margin: 6px 0; font-size: .95rem; }
+.lt-card .lt-keep { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; line-height: 1.5; }
+.lt-card .lt-keep input { flex: none; margin: 4px 0 0; }
+.lt-code-text { padding: 1px 6px; background: rgba(0, 0, 0, .3); border-radius: 4px; }
+.lt-card .lt-warn { color: #e8796c; }
+/* 성찰 답은 두 칸씩 나란히(선택지가 많아 기록을 가리지 않게), 휴대폰에서는 화면 아래에 붙이지 않는다 */
+#choices:has(> button[data-reflection]) { flex-flow: row wrap; }
+#choices > button[data-reflection] { flex: 1 1 calc(50% - 4px); padding: 8px 14px; font-size: 1rem; }
+#choices .reflect-write { flex: 1 0 100%; }
+#choices .reflect-write button { padding: 8px 14px; font-size: 1rem; }
+@media (max-width: 899px) { #choices:has(> button[data-reflection]) { position: static; } }

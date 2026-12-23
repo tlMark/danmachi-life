@@ -47,15 +47,16 @@ const SEED = 4;
   const c5 = await untilCard(page, 6);
   const card = await page.evaluate(() => { const box = [...document.querySelectorAll('#log .entry.reflection')].pop();
     return { age: S.age, title: box && box.querySelector('.reflect-title').textContent, q: box && box.querySelector('.reflect-question').textContent, buttons: [...document.querySelectorAll('#choices button')].map(b => b.textContent), summary: box && [...box.querySelectorAll('.reflect-summary')].map(x => x.textContent), ev: S.currentEventId }; });
-  check('N4B-B2 [실제 진행] 5세 카드: 제목 · 질문 · 버튼 3개(다음 해로 없음) · 사건 표시 전', c5 && c5.card && card.age === 5 && card.title === '잠시 멈춤 — 5세' && card.q === '이 아이가 처음으로 갖고 싶었던 것은 무엇이었을까?' && card.buttons.join('|') === '적어 두기|마음에 담기|다음부터 띄우지 않기' && card.ev === null, card);
+  check('N4B-B2 [실제 진행] 5세 카드: 제목 · 질문 · 답 선택지 · 직접 적기 · 마음에 담기 · 끄기(다음 해로 없음) · 사건 표시 전', c5 && c5.card && card.age === 5 && card.title === '잠시 멈춤 — 5세' && card.q === '이 아이가 처음으로 갖고 싶었던 것은 무엇이었을까?' && card.buttons.join('|') === '친구|반짝이는 돌멩이|모험자 이야기책|따뜻한 저녁밥|직접 적기|마음에 담기|다음부터 띄우지 않기' && card.ev === null, card);
   check('N4B-B3 요약 줄(나이 · 사는 곳 · 직업 · 소속 · 레벨 · 가족)', card.summary && ['나이:', '사는 곳:', '직업:', '소속:', '레벨:', '가족:'].every((k, i) => card.summary[i] && card.summary[i].startsWith(k)), card.summary);
-  await page.fill('#log .entry.reflection:last-child .reflect-input', '<b>굵게</b> & 첫 기억');
+  await page.locator('#choices button', { hasText: '직접 적기' }).click();   // UI-1(루카 2026-12-23, 의도적 시험 변경): 성찰 답은 선택지, 직접 적기도 선택지
+  await page.fill('#choices .reflect-input', '<b>굵게</b> & 첫 기억');
   await page.locator('#choices button', { hasText: '적어 두기' }).click();
   const after = await page.evaluate(() => ({ r: S.reflections.map(x => [x.point, x.age, x.text]), bold: document.querySelectorAll('#log .entry.reflection b').length, age: S.age }));
   check('N4B-B4 입력은 글자 그대로 저장 · 연표에 <b> 요소 0', JSON.stringify(after.r) === JSON.stringify([['r5', 5, '<b>굵게</b> & 첫 기억']]) && after.bold === 0, after);
   const c15 = await untilCard(page, 16);
   const b15 = await page.evaluate(() => ({ age: S.age, buttons: [...document.querySelectorAll('#choices button')].map(b => b.textContent) }));
-  check('N4B-B5 [실제 진행] 15세 카드(두 번째 카드는 끄기 버튼 없음)', c15 && c15.card && b15.age === 15 && b15.buttons.join('|') === '적어 두기|마음에 담기', b15);
+  check('N4B-B5 [실제 진행] 15세 카드(두 번째 카드는 끄기 버튼 없음)', c15 && c15.card && b15.age === 15 && b15.buttons.slice(-2).join('|') === '직접 적기|마음에 담기' && b15.buttons.length === 6, b15);
   await page.locator('#choices button', { hasText: '마음에 담기' }).click();
   await page.check('#auto');
   { const b = page.locator('#choices button').first(); if (await b.count()) await b.click(); }
