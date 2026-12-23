@@ -74,11 +74,12 @@ async function toStart(page) {   // [실제 브라우저] 결과 화면 → 다�
   console.log('INFO 로드 직후 ' + JSON.stringify(r0));
   check(`SCA-4a [실제 브라우저 · ${LOAD}] 디스크 관문: SC 2 · W3 3 · B4 3 모두 켬`, r0.gates.sc === '{"officer":true,"branch":true}' && !/false/.test(r0.gates.w3) && !/false/.test(r0.gates.b4), r0.gates);
   // 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: 사건 111 → 112(w15_irregular, applyW15Hazard 가 1회 등록). 이전 기대값 111
-  check(`SCA-1a [실제 브라우저 · ${LOAD}] 로드 직후: 사건 ${r0.n}개 id 유일 · b4_sc_ 6개 1회씩 · W3/B4 13개 · 지역 등록 · 역할 확장 중복 없음`, okState(r0) && r0.n === 112, r0);
+  // 2026-12-23 PT3-H 활성화(루카 결정 카드 "둘 다 켜고 기준선 갱신") 의도적 시험 변경: 사건 112 → 113(pt3h_upper_irregular, applyPT3HGates 가 1회 등록). 이전 기대값: 112
+  check(`SCA-1a [실제 브라우저 · ${LOAD}] 로드 직후: 사건 ${r0.n}개 id 유일 · b4_sc_ 6개 1회씩 · W3/B4 13개 · 지역 등록 · 역할 확장 중복 없음`, okState(r0) && r0.n === 113, r0);
   if (LOAD === 'inline') await load(page); else await page.reload({ waitUntil: 'load' });
   const fresh = await page.evaluate(() => typeof __scaMark === 'undefined');   // 새로고침 전 심은 표지가 사라졌는지(새 전역인지)
   const r1 = await page.evaluate(probe);
-  check(`SCA-1b [실제 브라우저 · ${LOAD}] 새로고침 뒤(새 전역 확인): 사건 112개 · b4_sc_ 6개 정확히 1회씩(중복 등록 없음)`, fresh && okState(r1) && r1.n === 112 && JSON.stringify(r1) === JSON.stringify(r0), { fresh, r0, r1 });
+  check(`SCA-1b [실제 브라우저 · ${LOAD}] 새로고침 뒤(새 전역 확인): 사건 113개 · b4_sc_ 6개 정확히 1회씩(중복 등록 없음)`, fresh && okState(r1) && r1.n === 113 && JSON.stringify(r1) === JSON.stringify(r0), { fresh, r0, r1 });
   check(`SCA-3a [실제 브라우저 · ${LOAD}] 새로고침 뒤 wargame · neglect · supporter_route familiaRole = ${ROLE_OK}`, ROLE_IDS.every(id => r1.roles[id] === ROLE_OK), r1.roles);
   const SEEDS = (process.env.SCA_SEEDS || '17,25,11').split(',');
   let both = 0, stateBoth = 0; const after = [];
@@ -90,7 +91,7 @@ async function toStart(page) {   // [실제 브라우저] 결과 화면 → 다�
     const hasB4 = /동기: /.test(L.res), hasSc = /파밀리아 역할: |특별 진로: /.test(L.res);
     if (hasB4 && hasSc) both++; if (L.b4 && L.sc) stateBoth++;
     console.log(`INFO 생애 ${i + 1} seed=${SEEDS[i]} dead=${L.dead} clicks=${L.clicks} 끝 화면 B4 요약=${hasB4} #18 요약=${hasSc} 상태 B4=${L.b4} #18=${L.sc} 사건 ${a.n}`);
-    check(`SCA-2 [실제 브라우저 · ${LOAD}] 연속 생애 ${i + 1}/${SEEDS.length}(시드 ${SEEDS[i]}): 시작 전 · 끝 뒤 모두 사건 112개 · id 유일 · b4_sc_ 6개 · 역할 확장 중복 없음 · 생애 끝남`, okState(before) && okState(a) && before.n === 112 && a.n === 112 && L.dead, { before, a, dead: L.dead });
+    check(`SCA-2 [실제 브라우저 · ${LOAD}] 연속 생애 ${i + 1}/${SEEDS.length}(시드 ${SEEDS[i]}): 시작 전 · 끝 뒤 모두 사건 113개 · id 유일 · b4_sc_ 6개 · 역할 확장 중복 없음 · 생애 끝남`, okState(before) && okState(a) && before.n === 113 && a.n === 113 && L.dead, { before, a, dead: L.dead });
   }
   check(`SCA-3b [실제 브라우저 · ${LOAD}] 생애 ${SEEDS.length}개 뒤에도 familiaRole 확장 그대로(member · officer · captain 각 1회)`, after.every(a => ROLE_IDS.every(id => a.roles[id] === ROLE_OK) && a.roleDup.length === 0), after.map(a => a.roles));
   check(`SCA-4b [실제 브라우저 · ${LOAD}] 한 생애 안에 B4 상태 · #18 상태 함께 존재(생애 ${stateBoth}/${SEEDS.length})`, stateBoth === SEEDS.length, stateBoth);

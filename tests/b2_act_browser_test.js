@@ -31,7 +31,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
       // 2026-12-11 W3 · B4 · B2M 활성화(루카 결정 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: 사건 92 → 105(W3 6개 · B4 7개). 이전 기대값: 92
       // 2026-12-14 #18 활성화(루카 결정 카드 "켜고 기준선 갱신") 의도적 시험 변경: 사건 105 → 111(b4_sc_ 6개). 이전 기대값: 105
       // 2026-12-18 W15 활성화(루카 결정 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: 사건 111 → 112(w15_irregular). 이전 기대값: 111
-      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 112 · b2_ 사건 6개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 112 && g.ids === 'b2_borrow,b2_hidden_legacy,b2_market,b2_parent_past,b2_school,b2_treatment' && g.heal === 15, g);
+      // 2026-12-23 PT3-H 활성화(루카 결정 카드 "둘 다 켜고 기준선 갱신") 의도적 시험 변경: 사건 112 → 113(pt3h_upper_irregular, applyPT3HGates 가 1회 등록). 이전 기대값: 112
+      check(`B2A-0 [${LOAD}] 디스크 기본: B2 4개 켬 · 가족 3개 켬 · 사건 113 · b2_ 사건 6개 · 치료 +15`, g.b2 === JSON.stringify({ market: true, school: true, treatment: true, focus: true }) && g.b2f === JSON.stringify({ household: true, inheritance: true, orphan: true }) && g.n === 113 && g.ids === 'b2_borrow,b2_hidden_legacy,b2_market,b2_parent_past,b2_school,b2_treatment' && g.heal === 15, g);
     }
     await page.fill('#life-seed', seed);
     await page.click('#btn-start');   // [실제 화면 조작] 환생하기
