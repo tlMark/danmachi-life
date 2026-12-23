@@ -46,7 +46,7 @@ async function hostPage(browser, W, env, opts = {}) {
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: 'nf' });
     let body = fs.readFileSync(file, 'utf8');
-    if (rel === 'lt_collect.js' && opts.key !== false) body = body.replace("siteKey: '',", `siteKey: '${TEST_SITEKEY}',`);   // 켠 사본(합성)
+    if (rel === 'lt_collect.js') body = body.replace(/siteKey: '[^']*',/, opts.key !== false ? `siteKey: '${TEST_SITEKEY}',` : "siteKey: '',");   // 켠 사본은 시험용 키(합성), key:false 는 비운 사본(합성) — 2026-12-23 수집 켜기 뒤 저장소 값은 실제 사이트 키
     return route.fulfill({ status: 200, contentType: MIME[path.extname(rel)] || 'text/plain', body });
   });
   const page = await ctx.newPage(); const errors = [];
@@ -99,11 +99,13 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
     await ctx.close(); void lib;
   }
 
-  // E2 배포 주소인데 사이트 키가 비어 있음(저장소 그대로) → 꺼짐, 요청 0
+  // E2 배포 주소인데 사이트 키가 비어 있음(비운 사본 — 끄는 법 확인) → 꺼짐, 요청 0
+  { const src = fs.readFileSync(path.join(ROOT, 'lt_collect.js'), 'utf8'); const m = src.match(/siteKey: '([^']*)',/);
+    check('E0a 저장소 lt_collect.js 사이트 키 = 루카 승인 값(2026-12-23 "지금 켜기") · 주소 목록 그대로', !!m && m[1] === '0x4AAAAAAG9asPu63V8Y6pRO' && src.includes("hosts: Object.freeze(['lifeindunmanchu.augusti.workers.dev'])"), m && m[1]); }
   { const env = mkEnv(); const { ctx, page, errors, net } = await hostPage(browser, W, env, { key: false });
     const st = await page.evaluate(() => ({ active: window.LT_COLLECT.active, row: !!document.getElementById('lt-settings') }));
     await playLife(page, { auto: true });
-    check('E2 배포 주소 · 사이트 키 빈 값(저장소 그대로): 꺼짐 · 설정 줄 없음 · /api · Turnstile 요청 0 · 오류 0', st.active === false && !st.row && net.api.length === 0 && net.ts === 0 && errors.length === 0, { st, net, errors });
+    check('E2 배포 주소 · 사이트 키 빈 값(비운 사본): 꺼짐 · 설정 줄 없음 · /api · Turnstile 요청 0 · 오류 0', st.active === false && !st.row && net.api.length === 0 && net.ts === 0 && errors.length === 0, { st, net, errors });
     await ctx.close(); }
 
   // E3~E6 · E9 · E11 · E12: 켠 사본(합성 사이트 키)

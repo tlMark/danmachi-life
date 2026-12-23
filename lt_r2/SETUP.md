@@ -34,6 +34,9 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 - 2026-12-23 2단계 완료: D1 `lt-real` database_id `72b0ce01-35f2-4d7e-b833-e05ee33b47da`(표 lives · tombstones · daily 확인, wrangler.example.jsonc 에 기입).
 - 2026-12-23 3단계 완료: Turnstile 위젯 `lifeinorario`(Managed, 호스트 lifeindunmanchu.augusti.workers.dev). 사이트 키 `0x4AAAAAAG9asPu63V8Y6pRO`(공개값, 6단계 승인 전까지 lt_collect.js 에 넣지 않음). 위젯 생성 화면 스크린샷에 비밀 키가 보여 루카에게 비밀 키 교체(rotate)를 요청함 — 비밀 키는 저장소 · 기록 어디에도 적지 않음.
 
+- 2026-12-23 4·5단계 완료: PR 25 병합 main 844e5f1(빌드 명령 lt_collect.js 추가 · 배포 `npx wrangler deploy`). 처음 넣은 비밀값은 Build 변수 칸에 들어가 accepting:false → 코드 배포 뒤 Runtime variables and secrets 에 Secret 으로 다시 넣어 accepting:true(06:43Z). 정적 파일만 있는 Worker 는 실행 비밀값 칸이 막혀 있음(이번에 확인 — 위 '미확인'은 해소).
+- 2026-12-23 6단계: 루카 카드 "지금 켜기"(06:44Z) → lt_collect.js siteKey 입력.
+
 ## 4. Worker 코드 배포(Claude 커밋 → 루카가 빌드 설정 변경)
 - Claude: `lt_r2/wrangler.example.jsonc` 를 저장소 루트 `wrangler.jsonc` 로 만들고 `database_id` 를 채운다(assets 폴더 `./public`, `/api/*` 만 Worker 코드). **사이트 키는 아직 빈 값**.
 - 루카: Workers → lifeindunmanchu → Settings → Build 에서

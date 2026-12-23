@@ -9,7 +9,7 @@
   'use strict';
   const LT_CONFIG = Object.freeze({
     hosts: Object.freeze(['lifeindunmanchu.augusti.workers.dev']),
-    siteKey: '',   // Turnstile 사이트 키 — 비어 있으면 기능 전체가 꺼진다. 루카 승인(LT-R2 배포 게이트) 뒤 채운다.
+    siteKey: '0x4AAAAAAG9asPu63V8Y6pRO',   // Turnstile 사이트 키(공개값, 위젯 lifeinorario). 2026-12-23 루카 카드 "지금 켜기". 빈 값으로 되돌리면 기능 전체가 꺼진다.
     ruleset: '602675e',   // 현재 기준선 id(logs/baseline_main_602675e). 기준선이 바뀌면 함께 바꾼다.
     api: '/api/lt/v1',
     files: Object.freeze(['index.html', 'style.css', 'data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js', 'lt_collect.js']),
