@@ -68,7 +68,9 @@ test('RF-9b [정적] e6f8a51(N3-a) 대비: 대상 2건 사건 cond 는 floorReac
   check('RF-9b 승인된 C8 마검 문구가 정확히 승인 값', c8tEvOk(EV));
   check('RF-9b 승인된 한국어판 표기가 정확히 승인 값', koEvOk(EV));
   check('RF-9b 승인된 CANON r8 문구가 정확히 승인 값', r8EvOk(EV));
-  const EVr = revertTxtN3cA34(stripA1(stripN4C(stripP8(stripR8Ev(stripKoEv(stripC8T(stripB1(EV))))))));
+  // 2026-12-23 theology 공개 강의 문구 정정(루카 카드, 결과 불변) 의도적 시험 변경: 승인 값 확인 뒤 되돌려 비교(tests/lib_theology_text.js)
+  check('RF-9b 승인된 theology 공개 강의 문구 3값이 정확히 승인 값', require('./lib_theology_text').thOk(EV));
+  const EVr = require('./lib_theology_text').stripTh(revertTxtN3cA34(stripA1(stripN4C(stripP8(stripR8Ev(stripKoEv(stripC8T(stripB1(EV)))))))));
   check('RF-9b 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값', a1Ok(EV));
   check('RF-9b 승인된 문구 3값(N3C·A3·A4)이 정확히 새 값', txtN3cA34Ok(EV));
   const diffIds = EVr.filter((e, i) => JSON.stringify(e) !== JSON.stringify(B.E[i])).map(e => e.id);

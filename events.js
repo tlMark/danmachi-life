@@ -219,8 +219,8 @@ const EVENTS = [
     { id: 'purple_moth', w: 15, once: true, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], age: [15, 50], job: ['adventurer'] }, text: '상층에서 독가루를 뿌리는 퍼플 모스와 마주쳤다.', choices: [
         { label: '해독약을 쓰고 물러난다', text: '비용은 들었지만 안전하게 빠져나왔다.', fx: { valis: -1000 } },
         { label: '독을 무릅쓰고 맞선다', chance: { p: .55, stat: 'hp', per: .003, ok: { text: '독을 이겨 내며 몸이 독에 익숙해졌다.', fx: { power: 4, flags: ['resist'] } }, fail: { text: '독이 번져 앓아누웠다.', fx: { hp: -30, valis: -500 } } } }] },
-    { id: 'theology', w: 8, once: true, cond: { age: [16, 40], noFlags: ['scholar'] }, text: '학구에서 신성문자를 가르치는 종합신학 강의를 들어 볼 기회가 생겼다. 합격하는 사람은 열에 하나도 되지 않는다.', choices: [
-        { label: '도전한다', chance: { p: .1, stat: 'bond', per: .002, ok: { text: '높은 벽을 넘어 합격했고 신성문자를 읽을 수 있게 되었다.', fx: { flags: ['scholar'], bond: 3, valis: 2000 } }, fail: { text: '시험의 벽은 높았다.', fx: { valis: -600 } } } },
+    { id: 'theology', w: 8, once: true, cond: { age: [16, 40], noFlags: ['scholar'] }, text: '학구가 외부인에게도 여는 종합신학 공개 강의의 청강생을 뽑는다는 소식을 들었다. 신성문자를 가르치는 강의라 뽑히는 사람은 열에 하나도 되지 않는다.', choices: [
+        { label: '도전한다', chance: { p: .1, stat: 'bond', per: .002, ok: { text: '높은 벽을 넘어 청강생으로 뽑혔고 신성문자를 읽을 수 있게 되었다.', fx: { flags: ['scholar'], bond: 3, valis: 2000 } }, fail: { text: '선발 시험의 벽은 높았다.', fx: { valis: -600 } } } },
         { label: '다른 길을 택한다', text: '배움 대신 현장에서 경험을 쌓기로 했다.', fx: { power: 2 } }] },
     { id: 'hieroglyph_unlock', w: 15, once: true, cond: { age: [18, 45], flags: ['falna'] }, text: '어둠의 상인으로부터 신의 피(이코르)로 만든 금지된 해정약을 몰래 사지 않겠냐는 제안을 받았다.', choices: [
         { label: '비싼 돈을 주고 구매해 사용한다', chance: { p: .5, stat: 'valis', per: .0001, ok: { text: '숨겨져 있던 스테이터스가 해제되며 새로운 힘을 깨달았다.', fx: { valis: -1000, power: 8, flags: ['unlocked_stats'] } }, fail: { text: '길드에 발각되어 막대한 벌금을 물었다.', fx: { valis: -1500, bond: -2 } } } },

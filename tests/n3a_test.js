@@ -312,7 +312,9 @@ test('RF-17a [정적] G1 기준선(605fdf4) 대비: 사건 조건·영역·선�
   check('RF-17a 선택지 cond 전부 같음(승인된 A1 [2]·[3] 제외)', JSON.stringify(stripA1(EV).map(e => e.choices.map(c => c.cond))) === JSON.stringify(B.EVENTS.map(e => e.choices.map(c => c.cond))));
   check('RF-17a EVENT_AREA 같음', JSON.stringify(A) === JSON.stringify(B.EVENT_AREA));
   const strip = list => JSON.stringify(list, (k, v) => k === 'reachFloor' ? undefined : (k === 'floorReach' && JSON.stringify(v) === '{"min":13}') ? undefined : v);   // N3-b: 대상 조건 키도 제외(위 RF-17a 에서 위치·값 확인)
-  check('RF-17a reachFloor 와 승인된 문구 3값(N3C·A3·A4)을 뺀 EVENTS 전체 같음(확률·효과·그 밖 문구 불변)', strip(revertTxtN3cA34(stripA1(EV))) === strip(B.EVENTS));
+  // 2026-12-23 theology 공개 강의 문구 정정(루카 카드, 결과 불변) 의도적 시험 변경: 승인 값 확인 뒤 되돌려 비교(tests/lib_theology_text.js)
+  check('RF-17a 승인된 theology 공개 강의 문구 3값이 정확히 승인 값', require('./lib_theology_text').thOk(EV));
+  check('RF-17a reachFloor 와 승인된 문구 3값(N3C·A3·A4)을 뺀 EVENTS 전체 같음(확률·효과·그 밖 문구 불변)', strip(require('./lib_theology_text').stripTh(revertTxtN3cA34(stripA1(EV)))) === strip(B.EVENTS));
   check('RF-17a 승인된 문구 3값이 정확히 새 값(N3C W-가 · A3 가)', txtN3cA34Ok(EV));
   check('RF-17a free_supporter_route 는 surface · reachFloor 없음', JSON.stringify(A.free_supporter_route) === '["surface"]' && !JSON.stringify(EV.find(e => e.id === 'free_supporter_route')).includes('reachFloor'));
 });

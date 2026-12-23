@@ -67,6 +67,12 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   // 4값을 이전 문구로 되돌리면 기준과 같아야 한다
   const ev = JSON.parse(J(EV)); const d1 = ev.find(e => e.id === 'dive1'), lc = ev.find(e => e.id === 'legend_clash');
   d1.text = OLD.dive1; lc.choices[1].label = OLD.lcLabel; lc.choices[1].text = OLD.lcText;
+  // 2026-12-23 theology(학구 종합신학 강의) 문구 정정(루카 결정 카드 "문구만 공개 강의로", 결과 불변 — tr 2시드 기준선 0949957 바이트 동일) 의도적 시험 변경: 승인 값 3개를 확인하고 이전 문구로 되돌려 비교한다.
+  { const TH_NEW = { text: '학구가 외부인에게도 여는 종합신학 공개 강의의 청강생을 뽑는다는 소식을 들었다. 신성문자를 가르치는 강의라 뽑히는 사람은 열에 하나도 되지 않는다.', ok: '높은 벽을 넘어 청강생으로 뽑혔고 신성문자를 읽을 수 있게 되었다.', fail: '선발 시험의 벽은 높았다.' },
+      TH_OLD = { text: '학구에서 신성문자를 가르치는 종합신학 강의를 들어 볼 기회가 생겼다. 합격하는 사람은 열에 하나도 되지 않는다.', ok: '높은 벽을 넘어 합격했고 신성문자를 읽을 수 있게 되었다.', fail: '시험의 벽은 높았다.' };
+    const th = ev.find(e => e.id === 'theology'), ch = th && th.choices[0].chance;
+    check('A34-T2th 승인된 theology 공개 강의 문구 3값이 정확히 승인 값(비교에서 되돌림)', !!ch && th.text === TH_NEW.text && ch.ok.text === TH_NEW.ok && ch.fail.text === TH_NEW.fail, th && th.text);
+    if (ch) { th.text = TH_OLD.text; ch.ok.text = TH_OLD.ok; ch.fail.text = TH_OLD.fail; } }
   check('A34-T2w 승인된 CANON D-1 극동 설명이 정확히 승인 값(비교에서 되돌림)', d1Ok(G));
   check('A34-T2x 승인된 CANON D-2 unknown 이름 · 설명이 정확히 승인 값(비교에서 되돌림)', d2Ok(G));
   check('A34-T2y 승인된 P6 이명 데이터(aliases 문안 · aliasPools)가 정확히 승인 값(비교에서 되돌림)', p6Ok(G));
@@ -76,7 +82,7 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   check('A34-T2b gachaData: desc 1값을 되돌리면 기준과 바이트 같음', J(g) === J(B.G));
   check('A34-T2c EVENT_AREA 같음', J(A) === J(B.A));
   // 달라진 위치가 정확히 4곳(되돌림 전)
-  const diffEv = EV.map((e, i) => J(e) !== J(B.E[i]) ? e.id : null).filter(Boolean);
+  const diffEv = EV.map((e, i) => J(e) !== J(B.E[i]) ? e.id : null).filter(Boolean).filter(id => id !== 'theology');   // theology 는 위 T2th 에서 승인 값 확인 · 되돌림(2026-12-23)
   check('A34-T2d 달라진 사건 = dive1 · legend_clash', diffEv.join() === 'dive1,legend_clash', diffEv);
   const lcN = EV.find(e => e.id === 'legend_clash'), lcB = B.E.find(e => e.id === 'legend_clash');
   check('A34-T2e legend_clash[0]·사건 문구·조건 그대로', J(lcN.choices[0]) === J(lcB.choices[0]) && lcN.text === lcB.text && J(lcN.cond) === J(lcB.cond));
