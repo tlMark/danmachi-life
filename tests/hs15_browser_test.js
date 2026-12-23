@@ -13,6 +13,7 @@ const IDS = ['conscript', 'ares_mobilization', 'ritual', 'elf_touch', 'neglect',
 function copyWith(gateOn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hs15b-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'dir');   // 2026-12-23 소재 연결: 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   const m = s.match(/const HS15_GATES = \{[^}]*\};/g) || [];   // 디스크 켜짐 뒤에도 같은 치환(켠 사본 = 디스크) if (m.length !== 1) throw new Error('HS15 관문 줄 일치 1회 아님');

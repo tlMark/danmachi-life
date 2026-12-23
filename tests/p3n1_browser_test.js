@@ -11,6 +11,7 @@ const GATE_LINE = (() => { const m = fs.readFileSync(path.join(src, 'script.js')
 const GATE_TO = 'const P3N1_GATES = { ' + ['regionFilter', 'localTavern', 'lostChildLocal', 'rakia', 'employEnd'].map(k => `${k}: ${k === 'rakia' || k === 'employEnd'}`).join(', ') + ' };';
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'p3n1b-'));
 for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core']) fs.cpSync(path.join(src, f), path.join(root, f), { recursive: true });
+fs.copyFileSync(path.join(src, 'av.js'), path.join(root, 'av.js')); fs.symlinkSync(path.join(src, 'assets'), path.join(root, 'assets'), 'dir');   // 2026-12-23 소재 연결: 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
 { const p = path.join(root, 'script.js'), s = fs.readFileSync(p, 'utf8'); if (s.split(GATE_LINE).length !== 2) throw new Error('관문 줄 1회 일치 아님');
   fs.writeFileSync(p, s.replace(GATE_LINE, () => GATE_TO)); }
 function inlineHtml() {
