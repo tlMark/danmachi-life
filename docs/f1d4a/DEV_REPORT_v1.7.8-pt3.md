@@ -146,6 +146,13 @@ CI 48k 16구성 digest(pt3f · pt3t · pt3b · pt3c · pt3d · pt3all)는 logs/p
 - CI 3차(dfed1c2, linux 51025204763, 37작업 모두 success): p1verify '판정: 기준선 실패 목록과 같음(역사적 비교만 실패)' — 명령 자체는 역사적 비교 38건으로 exit 1, 실패 목록 기준선 9a39927 과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 227, 05s · 06s 통과). run48k '기준선 9a39927 와 32/32 같음'. measure pt3allg 런타임 예외 0 · 불변식 16/16. 원본 작업 로그 logs/pt3_feedback/act/ci3(p1verify · run48k · measure_pt3allg · jobs.tsv). Windows 는 1d4f8cc(50778927679) 성공이 마지막 — dfed1c2 는 시험 3개만 바뀌었고 그 셋은 Windows 미등록이라 다시 돌리지 않음.
 - 남은 것: ChatGPT 활성화 확인(1차) → main 병합은 루카에게 따로. Codex 미요청.
 
+### 8.1 제출 HEAD 8cbb175 의 검증 상태(ChatGPT 활성화 1차 수정 1, 2026-12-23 07:48Z 반영)
+- **8cbb175 자체의 CI: 미실행.** GitHub Actions 에 head_sha 8cbb175 실행 기록이 없다(2026-12-23 조회: `actions/runs?head_sha=8cbb175…` 0건). 8cbb175 에서 로컬 tr · digest10 · 48k · p1verify · Chromium 도 **미실행**.
+- 위 'CI 3차' 결과(linux 51025204763: p1verify 역사적 38 · 신규 0 · 등록 227, run48k 32/32, measure pt3allg 16/16)는 **dfed1c2 커밋 기준 검증 결과**이며 그대로 유지한다. 8cbb175 에서 직접 돌린 결과가 아니다. Windows 마지막 성공은 1d4f8cc(50778927679) 기준이다.
+- 8cbb175 의 변경 범위(`git diff --stat dfed1c2 8cbb175`, 5파일): 이 보고서 §8 기입(+4 · −1) 과 CI 3차 원본 로그 4개(logs/pt3_feedback/act/ci3/ jobs.tsv · p1verify.log · run48k.log · measure_pt3allg.log)뿐이다. `git diff dfed1c2 8cbb175 -- script.js index.html tests` 는 0줄 — **게임 실행 코드 · 시험 코드 · 기준선 폴더 변화 없음.** 따라서 dfed1c2 의 실행 결과가 8cbb175 의 게임 동작에도 그대로 해당한다고 **추론**하지만, 이것은 8cbb175 의 직접 실행 결과가 아니다.
+- 유지 사항: PT3_ALL_OFF 끈 사본 tr 2시드 = 602675e 바이트 동일(b7a89b3 · 로컬) 결과 유지 · 활성화 기준선 logs/baseline_main_9a39927 은 덮어쓰지 않음 · p1verify 는 명령 자체 exit 1(역사적 비교 38건)과 후처리 판정에 따른 CI 작업 최종 성공을 구분 · 역사적 실패 38건과 신규 실패 0건을 분리.
+- 범위: PT3-H(§9, 관문 PT3H_GATES 꺼짐)는 **별도 승인 대상**이며 이번 PT3 활성화(9a39927 · 관문 4개) 범위에 포함하지 않는다. 이후 커밋(2adce5d~)의 PT3-H CI 결과도 PT3 활성화 검증으로 쓰지 않는다.
+
 ## 9. PT3-H 레벨 상한 9 · 상층 터주급 Lv.2(외부 플레이 피드백 추가 2건, 2026-12-22)
 ### 9.1 요청 · 결정
 - 피드백(루카 전달 2026-12-22 10:43Z): ① 레벨 최대치를 9로(원작 최대가 9라서) ② 높은 레벨인데 상층에 계층 터주급이 나와 파티를 모아 처치했다는 서술이 부자연스러움.
