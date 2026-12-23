@@ -2,6 +2,7 @@
 // 표기: [켠 사본] 임시 폴더에서 PT3H_GATES 줄만 { levelCap: true, upperBoss: true } 로 바꾼 사본(디스크 파일은 꺼짐 그대로). [끈 사본] 디스크와 같은 파일.
 //       [실제 화면 조작] 시드 칸 · 환생하기 · 첫 선택지 버튼 클릭. [관찰] 버튼을 누르기 전에 page.evaluate 로 S · 사건 id 를 읽기만 한다(쓰기 0).
 //       [합성] 페이지 안에서 S.level · S.feat · S.abil 을 맞추고 tryLevelUp() 을 직접 부른다(실제 생애 결과 아님, 상한 경계 확인용).
+// 2026-12-23 r2 재검수 보강: ③ 실제 양성 사례(시드 19 · 105, PT3HB-8) 추가. PT3HB-2 는 [합성], PT3HB-3~5 · 8 은 [실제 화면 조작].
 // 사용: node tests/pt3h_browser_test.js — BROWSER_LOAD=file(기본) | inline. PT3H_OUT=경로 이면 생애 지문을 JSON 으로 쓰고, PT3H_CMP=경로 이면 다른 적재 방식과 같아야 한다.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -88,12 +89,24 @@ const SYN = () => {   // [합성] 상한 경계
   check(`PT3HB-4 [관찰] floor_boss_upper 는 Lv.2 이하에서만(Lv.1~2 표시 ${bossLow}회) · 레벨 9 초과 0 · 상층 이레귤러 의뢰는 Lv.3 이상 모험자에게만(표시 ${irrSeen}회)`, viol.boss.length === 0 && viol.over.length === 0 && viol.irr.length === 0, viol);
   check('PT3HB-5 [관찰] 던전 사건은 던전 출입 가능할 때만(비모험자 노출 0)', viol.dun.length === 0, viol.dun);
   check('PT3HB-6 페이지 오류 · 콘솔 오류 0(켠 사본 · 끈 사본)', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).slice(0, 5));
+  // ③ [실제 화면 조작 · 양성] 2026-12-23 ChatGPT PT3-H r2 재검수 참고 '실제 브라우저 양성 사례': 켠 사본 시드 1~450 탐색(logs/pt3_feedback/pt3h/freq/irr_seed_search_1_450.txt,
+  //    첫 버튼 규칙)에서 의뢰가 실제로 뜬 생애 17개 중 19 · 105 를 고정. 합성 주입 없이 환생하기 · 첫 버튼만 눌러 끝까지 간다.
+  const POS = [19, 105], pos = [];
+  for (const seed of POS) {
+    await load(A.page, onDir); await start(A.page, seed);
+    const L = await playToEnd(A.page);
+    const hits = L.steps.filter(s => s.id === 'pt3h_upper_irregular');
+    const logText = await A.page.evaluate(() => (S.logHistory || []).map(h => h.text).join('\n'));
+    pos.push({ seed, hits: hits.map(h => [h.lv, h.job, h.can]), resolved: /상층으로 내려가 이레귤러를 처리하고|처리는 했지만 하급 모험자들을 감싸다가/.test(logText), end: L.end });
+    lives.push({ seed, clicks: L.clicks, end: L.end, ev: L.steps.map(s => s.id).filter(Boolean).join(',') });
+  }
+  check('PT3HB-8 [실제 화면 조작 · 양성] 켠 사본 시드 19 · 105: 의뢰가 실제로 뜸(Lv.3 이상 · 모험자 · 던전 출입 가능) · 첫 버튼(직접 해결) 결과 문구가 기록에 남음', pos.every(p => p.hits.length >= 1 && p.hits.every(([lv, job, can]) => lv >= 3 && job === 'adventurer' && can) && p.resolved), pos);
   const fp = lives.map(l => ({ seed: l.seed, end: l.end, ev: l.ev }));
   if (process.env.PT3H_OUT) fs.writeFileSync(process.env.PT3H_OUT, JSON.stringify({ load: LOAD, fp, sa, sb }));
   if (process.env.PT3H_CMP) {
     const o = JSON.parse(fs.readFileSync(process.env.PT3H_CMP, 'utf8'));
     const same = JSON.stringify(o.fp) === JSON.stringify(fp);
-    check(`PT3HB-7 ${o.load} ↔ ${LOAD}: 8생애 지문 같음`, same, same ? undefined : fp.map((x, i) => [x.seed, JSON.stringify(x) === JSON.stringify(o.fp[i])]));
+    check(`PT3HB-7 ${o.load} ↔ ${LOAD}: 10생애(8 + 양성 2) 지문 같음`, same, same ? undefined : fp.map((x, i) => [x.seed, JSON.stringify(x) === JSON.stringify(o.fp[i])]));
   }
   console.log('INFO 생애별 [시드, 클릭, 나이, 직업, 최고 Lv]', JSON.stringify(lives.map(l => [l.seed, l.clicks, l.end.age, l.end.job, l.end.maxLv])));
   await browser.close();
