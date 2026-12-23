@@ -56,7 +56,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     const r = await page.evaluate(() => ({ ev: __ev.filter(x => /^(w3_|b4_)/.test(x.id)), dun: __ev.filter(x => /^(w3_|b4_)/.test(x.id) && (EVENT_AREA[x.id] || []).includes('dungeon') && !x.adv), log: [...document.querySelectorAll('#log .entry')].map(e => e.textContent), page: document.body.innerText, dead: !!S.cause }));
     r.ev.forEach(x => { shown[x.id] = (shown[x.id] || 0) + 1; });
     if (r.log.some(t => /동료 .+ 함께 던전|동기 .+ 한잔했다|함께 입단했던|같은 해에|소식을 들었다/.test(t))) cmpText++;
-    if (r.log.some(t => /일을 한 지 \d+년, 윗사람이 '/.test(t))) promoText++;
+    if (r.log.some(t => /일을 한 지 \d+년, .+[이가] (이제야 )?'/.test(t))) promoText++;
     if (r.dead && /직급: |동기: /.test(r.page)) summ++;
     console.log(`INFO seed=${seed} 새 사건 ${r.ev.length} dead=${r.dead} clicks=${clicks}`);
     check(`W3BB-1 [실제 화면 조작 · ${LOAD}] 시드 ${seed} 비모험자에게 던전 사건 0`, r.dun.length === 0, r.dun);
