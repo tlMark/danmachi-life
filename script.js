@@ -4351,7 +4351,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
         b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)'],
         ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)
-        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
+        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'], pt3h_upper_irregular: ['original', '상층 이레귤러 해결 의뢰(PT3-H, 루카 2026-12-23 요청 · 게임 고유 규칙, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
     }),
     endings: Object.freeze({
         minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['original', '골라이아스 · 17계층은 원작(G-07 · G-08), 도전 · 반파 · 도주 결말 줄거리는 게임 구성'],
@@ -4735,7 +4735,7 @@ function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
 // 연결: endLife 를 감싸 시작 때 S.currentEventId(사망 사건, endLife 가 지우기 전)를 읽어 두고, 결과 화면 그리기(u4RenderResult)를 감싸 기록 · 칸을 만든다. 관문이 꺼지면 아무것도 감싸지 않는다.
 const W15_GATES = { record: true, narrative: true, table: true, hazard: true };   // 2026-12-18 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT QA1 1차 통과 뒤). 이전: 2026-12-17 관문 끈 채 제출(LT-1 루카 카드 '1단계 먼저'). record · narrative · table 은 켬 · 끔 결과 동일이 목표. hazard 는 2단계(결과 변경, 사전 승인 — D-W15B r2)
 const W15_PLACE = Object.freeze({   // 사건 → 장소(게임 고유 분류. 사건 문구에 적힌 층 기준)
-    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper',
+    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper', pt3h_upper_irregular: 'upper',
     encounter_goliath: 'middle', mid_floor_expedition: 'middle', buy_elemental_cloth: 'middle',
     deep_floor_survey: 'lower', expedition: 'deep', daedalus_orb: 'knossos',
 });
@@ -5056,9 +5056,16 @@ function pt3gKeep(rec, i, arr) {   // nextYear 후보 배열의 filter 콜백. �
 // levelCap  : 레벨 상한 12 → 9. 레벨업 조건 줄(tryLevelUp)의 상한만 pt3hLevelCap() 으로 바꾼다. 위업 · 능력치 조건 · 계산은 그대로.
 //             등급: 원작에서 확인된 것은 '알려진 최고 레벨 Lv.9'(고증 등록부 C5-15)이고 상한 규정은 아니다 → 9 라는 상한은 '원작에 알려진 최고 레벨에 맞춘 게임 고유 규칙'.
 // upperBoss : 상층 터주급 토벌 의뢰(floor_boss_upper)는 Lv.2 까지만 후보가 된다(높은 레벨인데 상층 터주급을 파티를 모아 토벌하는 서술이 어색하다는 피드백). 값은 게임 고유 규칙.
+//             r2(루카 2026-12-23 요청 "최대 레벨 2로 제한, 레벨 3 이상부터는 아주 가끔 상층의 이레귤러를 해결해 달라는 의뢰"): 같은 관문으로
+//             새 던전 사건 pt3h_upper_irregular(Lv.3 이상 · 가중치 3 · 쉬는 해 8)을 더한다. 위업 · 레벨 변화 없음(보수 · 인연 · 힘만), 실패는 가벼운 부상.
+//             사건 이름 · 문구 · 수치는 모두 게임 고유 규칙(원작 인물 · 고유 명칭 없음). W15 신참 이레귤러 보정 대상(W15_IRREGULAR)이 아니다.
 // 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 상한 = MAX_LEVEL, 사건 데이터 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
 const PT3H_GATES = { levelCap: false, upperBoss: false };
 const PT3H_DATA = Object.freeze({ levelCap: 9, upperBossId: 'floor_boss_upper', upperBossMaxLevel: 2 });
+const PT3H_IRREGULAR_EVENT = { id: 'pt3h_upper_irregular', w: 3, cool: 8, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], age: [18, 80], min: { level: 3 } }, text: '상층에 그 층에 있을 리 없는 강한 몬스터가 나타나 하급 모험자들이 다치고 있다는 소식이 들어왔다. 길드가 상급 모험자인 당신에게 해결을 의뢰했다.', choices: [
+    { label: '직접 내려가 해결한다', chance: { p: 0.8, stat: 'power', per: 0.001, ok: { text: '상층으로 내려가 이레귤러를 처리하고, 몰려 있던 하급 모험자들을 지상까지 데려왔다.', fx: { valis: 3000, bond: 3, power: 2 } }, fail: { text: '처리는 했지만 하급 모험자들을 감싸다가 상처를 입었다.', fx: { hp: -15, valis: 1500, bond: 2 } } } },
+    { label: '파벌의 후배들을 이끌고 간다', text: '후배들을 앞세우고 뒤를 받쳐 주며 이레귤러를 정리했다. 후배들에게 좋은 경험이 되었다.', fx: { valis: 1500, bond: 4 } },
+    { label: '다른 일이 있어 정중히 거절한다', text: '의뢰를 사양했다. 며칠 뒤 다른 상급 모험자가 처리했다는 소식을 들었다.', fx: {} }] };
 let pt3hApplied = false;   // S 밖
 function pt3hLevelCap() {   // 읽기만. 관문 꺼짐 = MAX_LEVEL
     return PT3H_GATES.levelCap ? Math.min(MAX_LEVEL, PT3H_DATA.levelCap) : MAX_LEVEL;
@@ -5070,6 +5077,9 @@ function applyPT3HGates(G = PT3H_GATES) {
         const e = EVENTS.find(x => x && x.id === PT3H_DATA.upperBossId);
         if (!e) throw new Error('PT3-H: 사건 없음 ' + PT3H_DATA.upperBossId);
         e.cond.max = Object.assign({}, e.cond.max, { level: PT3H_DATA.upperBossMaxLevel });
+        const D = p3n1Copy(PT3H_IRREGULAR_EVENT);
+        if (EVENTS.some(x => x && x.id === D.id)) throw new Error('PT3-H: 사건 중복 ' + D.id);
+        const i = EVENTS.indexOf(e); EVENTS.splice(i + 1, 0, D); EVENT_AREA[D.id] = ['dungeon'];
     }
     return true;
 }

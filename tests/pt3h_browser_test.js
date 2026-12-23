@@ -1,4 +1,4 @@
-// PT3-H 관문 켠 측정 사본 — 실제 Chromium 자동 플레이(레벨 상한 9 · 상층 터주급 Lv.2, 루카 결정 카드 2026-12-22 '9로 낮춤(게임 고유 상한)').
+// PT3-H 관문 켠 측정 사본 — 실제 Chromium 자동 플레이(레벨 상한 9 · 상층 터주급 Lv.2 · r2 Lv.3 이상 상층 이레귤러 의뢰, 루카 결정 카드 2026-12-22 '9로 낮춤(게임 고유 상한)').
 // 표기: [켠 사본] 임시 폴더에서 PT3H_GATES 줄만 { levelCap: true, upperBoss: true } 로 바꾼 사본(디스크 파일은 꺼짐 그대로). [끈 사본] 디스크와 같은 파일.
 //       [실제 화면 조작] 시드 칸 · 환생하기 · 첫 선택지 버튼 클릭. [관찰] 버튼을 누르기 전에 page.evaluate 로 S · 사건 id 를 읽기만 한다(쓰기 0).
 //       [합성] 페이지 안에서 S.level · S.feat · S.abil 을 맞추고 tryLevelUp() 을 직접 부른다(실제 생애 결과 아님, 상한 경계 확인용).
@@ -63,28 +63,29 @@ const SYN = () => {   // [합성] 상한 경계
   console.log(`환경: ${os.type()} ${os.release()} · Node ${process.version} · Chromium ${browser.version()} · 적재 ${LOAD}`);
   const onDir = copy(true), offDir = copy(false);
   const A = await open(browser, onDir), B = await open(browser, offDir);
-  const g = [await A.page.evaluate(() => [PT3H_GATES.levelCap, PT3H_GATES.upperBoss, pt3hLevelCap(), (EVENTS.find(e => e.id === 'floor_boss_upper').cond.max || {}).level || null]),
-    await B.page.evaluate(() => [PT3H_GATES.levelCap, PT3H_GATES.upperBoss, pt3hLevelCap(), (EVENTS.find(e => e.id === 'floor_boss_upper').cond.max || {}).level || null])];
-  check('PT3HB-1 [켠 사본] 관문 켬 · 상한 9 · floor_boss_upper max.level 2 / [끈 사본] 꺼짐 · 상한 12 · max 없음', JSON.stringify(g) === '[[true,true,9,2],[false,false,12,null]]', g);
+  const g = [await A.page.evaluate(() => [PT3H_GATES.levelCap, PT3H_GATES.upperBoss, pt3hLevelCap(), (EVENTS.find(e => e.id === 'floor_boss_upper').cond.max || {}).level || null, EVENTS.filter(e => e.id === 'pt3h_upper_irregular').length]),
+    await B.page.evaluate(() => [PT3H_GATES.levelCap, PT3H_GATES.upperBoss, pt3hLevelCap(), (EVENTS.find(e => e.id === 'floor_boss_upper').cond.max || {}).level || null, EVENTS.filter(e => e.id === 'pt3h_upper_irregular').length])];
+  check('PT3HB-1 [켠 사본] 관문 켬 · 상한 9 · floor_boss_upper max.level 2 · 상층 이레귤러 의뢰 사건 1 / [끈 사본] 꺼짐 · 상한 12 · max 없음 · 사건 0', JSON.stringify(g) === '[[true,true,9,2,1],[false,false,12,null,0]]', g);
   // ① [합성] 상한 경계(켠 사본 · 끈 사본)
   await start(A.page, 1); await start(B.page, 1);
   const sa = await A.page.evaluate(SYN), sb = await B.page.evaluate(SYN);
   check('PT3HB-2 [합성] 켠 사본: Lv.8 → 9 됨, Lv.9 에서 멈춤 / 끈 사본: Lv.9 → 10', JSON.stringify(sa) === '{"lv8":[true,9],"lv9":[false,9]}' && JSON.stringify(sb) === '{"lv8":[true,9],"lv9":[true,10]}', { on: sa, off: sb });
   // ② [실제 화면 조작] 켠 사본 생애들
   const SEEDS = [21, 22, 23, 24, 25, 26, 27, 28];
-  const lives = [], viol = { boss: [], over: [], dun: [] }; let bossLow = 0;
+  const lives = [], viol = { boss: [], over: [], dun: [], irr: [] }; let bossLow = 0, irrSeen = 0;
   for (const seed of SEEDS) {
     await load(A.page, onDir); await start(A.page, seed);
     const L = await playToEnd(A.page); lives.push({ seed, clicks: L.clicks, end: L.end, ev: L.steps.map(s => s.id).filter(Boolean).join(',') });
     for (const s of L.steps) {
       if (s.id === 'floor_boss_upper') { if (s.lv >= 3) viol.boss.push([seed, s.lv]); else bossLow++; }
+      if (s.id === 'pt3h_upper_irregular') { irrSeen++; if (s.lv < 3 || s.job !== 'adventurer') viol.irr.push([seed, s.lv, s.job]); }
       if (s.lv > 9) viol.over.push([seed, s.lv]);
       if (s.dun && !s.can) viol.dun.push([seed, s.id, s.job]);
     }
     if (L.end.maxLv > 9) viol.over.push([seed, 'end', L.end.maxLv]);
   }
   check('PT3HB-3 [실제 화면 조작] 켠 사본 8생애 모두 끝까지', lives.every(l => l.end.cause && l.clicks < 2500), lives.map(l => [l.seed, l.clicks, l.end.age, l.end.job, l.end.maxLv]));
-  check(`PT3HB-4 [관찰] floor_boss_upper 는 Lv.2 이하에서만(Lv.1~2 표시 ${bossLow}회) · 레벨 9 초과 0`, viol.boss.length === 0 && viol.over.length === 0, viol);
+  check(`PT3HB-4 [관찰] floor_boss_upper 는 Lv.2 이하에서만(Lv.1~2 표시 ${bossLow}회) · 레벨 9 초과 0 · 상층 이레귤러 의뢰는 Lv.3 이상 모험자에게만(표시 ${irrSeen}회)`, viol.boss.length === 0 && viol.over.length === 0 && viol.irr.length === 0, viol);
   check('PT3HB-5 [관찰] 던전 사건은 던전 출입 가능할 때만(비모험자 노출 0)', viol.dun.length === 0, viol.dun);
   check('PT3HB-6 페이지 오류 · 콘솔 오류 0(켠 사본 · 끈 사본)', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).slice(0, 5));
   const fp = lives.map(l => ({ seed: l.seed, end: l.end, ev: l.ev }));

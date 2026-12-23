@@ -167,3 +167,12 @@ CI 48k 16구성 digest(pt3f · pt3t · pt3b · pt3c · pt3d · pt3all)는 logs/p
 - p1verify(job 157794951046): '판정: 기준선 실패 목록과 같음(역사적 비교만 실패)' — 명령 자체는 역사적 비교 38건으로 exit 1, 실패 목록 기준선 9a39927 과 동일 · 신규 실패 0, 후처리 비교 통과로 CI p1verify 작업 성공(등록 230 = 227 + 10_pt3h_test · 105/106 pt3h_browser).
 ### 9.5 남은 것
 - ChatGPT 1차 → 루카 활성화 · 기준선 결정(levelCap 은 48k 에서 결과 불변이라 켜도 지금 기준선 숫자는 그대로일 가능성이 크고, upperBoss 는 결과가 바뀌므로 새 기준선 필요). Codex 미요청.
+
+### 9.6 r2 상층 이레귤러 해결 의뢰(루카 요청 2026-12-23, ChatGPT PT3-H 1차 통과 뒤)
+- ChatGPT PT3-H 1차(2026-12-23 00:55Z 전달): **1차 통과 — 차단 0 · 수정 0 · 참고 3**(대체 상층 사건은 필수 아님 · levelCap / upperBoss 기준선 분리 · 활성화는 사용자 결정). 관문 꺼짐 유지.
+- 루카 요청(같은 메시지, 00:56Z 수정본): "상층 터주급 이벤트는 최대 레벨 2로 제한을 두고 종종 레벨 3 이상부터는 아주 가끔 상층의 이레귤러를 해결해 달라는 의뢰가 들어오는 이벤트가 있었으면 좋겠네요." → 상층 터주급 상한 Lv.2 그대로, 새 사건을 upperBoss 관문 안에 더함(관문 꺼짐 제출).
+- 새 사건 `pt3h_upper_irregular`(게임 고유 규칙, 원작 인물 · 고유 명칭 없음): 가중치 3 · 쉬는 해 8 · 던전 출입 · 팔나 · 모험자 · 나이 18~80 · **Lv.3 이상**. 선택지 3(직접 해결: 성공 80% 보수 3000 · 인연 3 · 힘 2 / 실패 hp −15 · 보수 1500 · 인연 2, 후배를 이끌고: 보수 1500 · 인연 4, 거절: 효과 없음). 위업 · 레벨 변화 없음. EVENT_AREA dungeon, W15 장소 upper, 출처 등급 original. W15 신참 이레귤러 보정 대상 아님.
+- 연결: `applyPT3HGates` 가 upperBoss 일 때 floor_boss_upper 바로 뒤에 넣는다(적재 시 1회, pt3hApplied 가드). 출처 등급 표 · W15 장소 표는 frozen 이라 기존 줄 끝에 id 를 덧붙임(S14-3 은 관문과 무관하게 소스의 사건 id 전부를 요구) → lib_pt3_approved 되돌림 줄 2개 추가(되돌린 script.js = main 8d70dca), 블록 SHA 갱신.
+- 의도적 시험 변경: eventcond LK-S8a10(applyPT3HGates 본문을 EVENTS 수정 검사에서 뺌, 정의 · 호출 1곳 · 가드 확인) · pt3h_test r2(PT3H-4c · 5a~e · 6a~b 추가, 29항목) · pt3h_browser(PT3HB-1 사건 수 · PT3HB-4 의뢰 Lv.3 이상 모험자만).
+- 로컬: 꺼진 디스크 tr 2시드 = 기준선 9a39927 바이트 동일. pt3h 29/29 · eventcond 66/66 · s14 browser 16/16 · w15 41 · w15_hazard_qa1 32 · rng_sites 140 · n3a 92 · n3b 91 · devabil 135 · pt3b 20 · pt3cd 21 · pt3g 13. Chromium 켠 사본 file 6/6 · inline 7/7(지문 같음).
+- 켠 사본 6,000생애(둘 다 켬, logs/pt3_feedback/pt3h/measure6000_r2.txt): 상층 터주급은 그해 시작 Lv.1 476 · Lv.2 309(Lv.3+ 0). 이레귤러 의뢰 75회 · 받은 생애 69명(최고 Lv.3+ 생애 408명의 약 17%) · 그해 시작 Lv.3 미만 0. 최고 Lv.9 2명 · Lv.10+ 0. 사망 사유 hp 354 · event 144 · natural 5,502(꺼짐 337 · 150 · 5,513). 켠 사본 lifeDigest 3885428781 · 301817761.

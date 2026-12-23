@@ -15,8 +15,11 @@ const PT3_LINES = [
   ["            else if (/\\bevent\\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId)); else if (/\\blevelup\\b/.test(c) && typeof text === 'string' && /승화/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '사건 밖 랭크업 줄(위업 → 승화, 팔나 규칙 · 항목별 등급은 고증 등록부)' });   // PT3 활성화 때 사건 밖 랭크업 줄이 꼬리표 없이 남던 것(S14-9) — 표시 전용\n", "            else if (/\\bevent\\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));\n"],
   // PT3-H(2026-12-22, 루카 카드 '9로 낮춤(게임 고유 상한)', 관문 꺼짐): tryLevelUp 상한 줄
   ["    if (level >= pt3hLevelCap() || feat < level) return false;   // PT3-H levelCap: 관문 꺼짐 = MAX_LEVEL(12) 그대로\n", "    if (level >= MAX_LEVEL || feat < level) return false;\n"],
+  // PT3-H r2(2026-12-23, 루카 요청 '상층 이레귤러 의뢰'): 출처 등급 표 · W15 장소 표에 새 사건 id(같은 줄 끝에 덧붙임, 관문과 무관 — S14-3 은 소스의 사건 id 전부를 요구)
+  ["        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'], pt3h_upper_irregular: ['original', '상층 이레귤러 해결 의뢰(PT3-H, 루카 2026-12-23 요청 · 게임 고유 규칙, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)\n", "        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)\n"],
+  ["    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper', pt3h_upper_irregular: 'upper',\n", "    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper',\n"],
 ];
-const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = '1ca134c46ab62dffb0e2728e48a78043000afb6bd2a45866abe44ef7bb93d99f'   // 2026-12-22 PT3-H(관문 꺼짐) 블록 덧붙인 값. 이전: 05e57110…(2026-12-21 활성화, 관문 줄 켬) · aac1a5a0…(PT3-G r2, 꺼짐) · ea2b0c8a…(PT3-B·C·D 꺼짐)
+const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = '2f01232363b1a64a13851b030db4dd39a368098b09f5e0faca1c5c53ce767add'   // 2026-12-23 PT3-H r2(상층 터주급 Lv.2 유지 · Lv.3 이상 상층 이레귤러 의뢰, 관문 꺼짐) 값. 이전: 1ca134c4…(2026-12-22 PT3-H r1) · 05e57110…(2026-12-21 활성화, 관문 줄 켬) · aac1a5a0…(PT3-G r2, 꺼짐) · ea2b0c8a…(PT3-B·C·D 꺼짐)
 function pt3Block(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8'), i = src.indexOf(BLOCK_MARK);
   if (i < 0 || src.indexOf(BLOCK_MARK, i + 1) >= 0) throw new Error('lib_pt3_approved: PT3 블록 표지가 정확히 1회가 아님');
