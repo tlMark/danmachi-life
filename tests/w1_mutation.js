@@ -33,7 +33,7 @@ const MUT = [
   ['M26 결과 접미사를 판정 없는 선택지에도 허용', 'script.js', "return !!ch && (!m[3] || !!ch.chance); });", "return !!ch; });"],
   ['M10 결과 화면 요약 누락', 'script.js', '{ const das = devAbilitySummary(S); if (das) lines.push(das); }', '']
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'w1mut-'));

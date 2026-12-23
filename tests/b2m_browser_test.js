@@ -9,7 +9,7 @@ const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 function onCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2m-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'dir');   // 2026-12-23 소재 연결: 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');

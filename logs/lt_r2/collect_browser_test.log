@@ -1,0 +1,35 @@
+(node:1542) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+환경: node=v22.23.5 chromium=158.0.8127.88 os=linux root=/home/claude/danmachi-life — 배포 주소 흉내(route) · Mock D1(node:sqlite) · Turnstile 흉내(합성)
+PASS  E1 file: 꺼짐(active false) · 설정 줄 없음 · 함수 감싸기 없음 · 끝 화면 카드 없음 · 바깥 요청 0  | {"st":{"active":false,"row":false,"wrapped":false},"card":false,"reqs":[]}
+PASS  E1 inline: 꺼짐(active false) · 설정 줄 없음 · 함수 감싸기 없음 · 끝 화면 카드 없음 · 바깥 요청 0  | {"st":{"active":false,"row":false,"wrapped":false},"card":false,"reqs":[]}
+PASS  E2 배포 주소 · 사이트 키 빈 값(저장소 그대로): 꺼짐 · 설정 줄 없음 · /api · Turnstile 요청 0 · 오류 0  | {"st":{"active":false,"row":false},"net":{"api":[],"ts":0,"other":[]},"errors":[]}
+PASS  E3 켠 사본: active · 시작 화면 설정 줄 · 기본 끔(저장값 없음)  | {"active":true,"row":true,"v":"off","ls":null}
+PASS  E3 처음 끝 화면: 참여 안내 1회(기본 끔) · 요청 0  | {"t":"익명 통계 참여 안내\n끝난 생애의 결과(나이 · 사인 분류 · 시드와 선","net":{"api":[],"ts":0,"other":[]}}
+PASS  E3 두 번째 생애(끔 · 안내 본 뒤): 카드 없음 · 요청 0  | {"t":"","net":{"api":[],"ts":0,"other":[]}}
+PASS  E4 안내에서 매번 묻기로 참여 → 저장 ask · 묻는 카드로 바뀜 · 요청 0  | {"ls":"ask","net":{"api":[],"ts":0,"other":[]}}
+PASS  E4 보내지 않기 → 요청 0 · Turnstile 0  | {"api":[],"ts":0,"other":[]}
+PASS  E4 보내기 → Turnstile 1회 · submit 1회 · 접수 번호 · 삭제 코드 표시 · D1 1건  | {"net":{"api":["/api/lt/v1/submit"],"ts":1,"other":[]},"rows":1,"t":"익명 통계에 보냈습니다.\n접수 번호: 87c4dee7e881\n삭제 코드(이 화면을 떠나면 다시 볼 수 없습니다): fe7838adae6f5404"}
+PASS  E4 저장 기록: 시드 · 규칙 · build 12자리 · 사망 기록 나이 · 입력 기록(재연 계약 v4 형식)  | {"seed":2437563199,"pre":{"seed":2437563199,"age":85,"cause":"긴 생을 마치고 조용히 눈을 감았다."},"build":"8727c44e9aa1","n":144}
+PASS  E4 저장 기록에 이름 · 성찰 문장 · 삭제 코드 원문 없음
+PASS  E4 저장 기록을 file 에서 재연 계약 v4 로 재연 → 거부 없음 · endDigest · fullDigest 가 보낸 값과 같음  | {"bad":null,"dig":{"end":"dcd0db81","full":"fb7c85ba","rng":593,"age":85,"cause":"긴 생을 마치고 조용히 눈을 감았다.","partner":false},"sent":{"end":"dcd0db81","full":"fb7c85ba","rng":593}}
+PASS  E4 저장 기록을 inline 에서 재연 계약 v4 로 재연 → 거부 없음 · endDigest · fullDigest 가 보낸 값과 같음  | {"bad":null,"dig":{"end":"dcd0db81","full":"fb7c85ba","rng":593,"age":85,"cause":"긴 생을 마치고 조용히 눈을 감았다.","partner":false},"sent":{"end":"dcd0db81","full":"fb7c85ba","rng":593}}
+PASS  E5 이 기록 지우기 → D1 0건 · 묘비 1건  | {"rows":0,"tb":1}
+PASS  E6 자동 고름 → 확인 창만 뜸 · 저장값 ask 그대로  | {"ls":"ask","v":"ask","box":true}
+PASS  E6 취소 → ask 유지  | "ask"
+PASS  E6 자동으로 보내기 확인 → auto 저장  | "auto"
+PASS  E6 자동: 누르지 않아도 1회 보냄 · D1 1건  | {"before":1,"after":2}
+PASS  E11 같은 시드로 다시 → 같은 시드로 새 생애 시작  | 424242
+PASS  E11 같은 규칙 · 같은 시드 두 번째 생애도 묻는 카드는 뜸(서버가 1건만 저장)  | "이 생애 결과를 익명 통계에 보낼까요?\n보내기보내지 않"
+PASS  E11 입력한 시드 = typed, (규칙, 시드) 1건만 저장  | ["typed"]
+PASS  E9 카드가 뜬 뒤 끔으로 바꾸고 보내기 → 요청 0(보내기 직전 다시 읽음)  | {"api":0,"ts":0}
+PASS  E12 시작 화면에서 삭제 코드 입력 → 그 기록 지워짐  | {"n0":3,"n1":2}
+PASS  E13 켠 사본 전 과정 페이지 오류 0 · 배포 주소 밖 요청 0(Turnstile 흉내 제외)  | {"errors":[],"other":[]}
+PASS  E7 GPC 켬 + 자동 저장: 설정에 GPC 안내 · 끝 화면은 묻는 카드 · 요청 0  | {"note":true,"t":"이 생애 결과를 익명 통계에 보낼까요?\n브라우저 개인정보 신호(GPC) 때문에 자동 보내기","net":{"api":[],"ts":0,"other":[]}}
+PASS  E7 GPC 에서도 직접 누른 보내기는 됨
+PASS  E8 서버 오류 → 보내지 못했습니다 · 다시 보내기 버튼 · 자동 재시도 없음  | {"t":"보내지 못했습니다. 게임에는 영향이 없습니다.\n다시 보내기","api":1}
+PASS  E8 실패 뒤에도 새 생애 정상 진행 · 페이지 오류 0  | []
+PASS  E0 Worker 가 siteverify 흉내 밖으로 나가려 한 요청 0  | {"siteverify":6,"other":0}
+
+결과: 29/29 통과
+exit=0

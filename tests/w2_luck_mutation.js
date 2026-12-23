@@ -15,7 +15,7 @@ const MUT = [
   ['WM10 미룸 표시를 지우지 않음', 'w2_luck_test', 'script.js', " delete next.deferred;", "", ["W2-3a"]],
   ['WM11 전투 사건까지 효과', 'w2_luck_test', 'script.js', "const W2_LUCK_EFFECT = Object.freeze({ gods_whim: 0,", "const W2_LUCK_EFFECT = Object.freeze({ minotaur: 0, gods_whim: 0,", ["W2-4d"]]
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
 //   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
 //   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (w2_luck_test)' 형식

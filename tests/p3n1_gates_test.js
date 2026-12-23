@@ -280,7 +280,7 @@ test('RUN [실제 진행 · 시뮬레이터 하네스] 관문 5개 켬 · test_r
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p3n1run-'));
   try {
     const repo = path.join(__dirname, '..');   // 게임 파일은 root(변이 사본일 수 있음), 하네스(tests · test_runner.js)는 이 저장소에서 가져온다
-    for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core']) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
+    for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
     for (const f of ['tests', 'test_runner.js']) fs.cpSync(path.join(repo, f), path.join(dir, f), { recursive: true });
     const sp = path.join(dir, 'script.js'), src = fs.readFileSync(sp, 'utf8');
     check('RUN-0 임시 사본의 관문 줄 1회 일치', src.split(GATE_LINE).length - 1 === 1);

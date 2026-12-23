@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS lives (id TEXT PRIMARY KEY, del_hash TEXT NOT NULL, day TEXT NOT NULL, v INTEGER NOT NULL, build TEXT NOT NULL, ruleset TEXT NOT NULL, seed INTEGER NOT NULL, seed_mode TEXT NOT NULL, settings TEXT NOT NULL, inputs TEXT NOT NULL, end_digest TEXT NOT NULL, full_digest TEXT NOT NULL, rng INTEGER NOT NULL, race TEXT, sex TEXT, grp TEXT, kind TEXT, cat TEXT, place TEXT, age INTEGER, phase INTEGER, max_level INTEGER, career INTEGER, deep INTEGER, ev_id TEXT, verify TEXT NOT NULL DEFAULT 'pending', verified_day TEXT, UNIQUE (ruleset, seed));
+CREATE TABLE IF NOT EXISTS tombstones (id_hash TEXT PRIMARY KEY, day TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS daily (day TEXT PRIMARY KEY, n INTEGER NOT NULL);

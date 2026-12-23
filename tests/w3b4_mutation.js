@@ -38,7 +38,7 @@ const MUT = [
   ['WBM32 지상 마석 환전에 dungeonReach(활성화 때 고친 것 되돌림)', 'w3b4_test', 'script.js', "cond: { canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'], locationIn: ['orario'] }", "cond: { dungeonReach: true, canEnterDungeon: true, age: [12, 65], job: ['adventurer'], flags: ['falna'] }", ['W-2i']],
   ['WBM26 B1 승진 가중치 60 그대로', 'w3b4_test', 'script.js', "id: 'b4_promotion', w: 20,", "id: 'b4_promotion', w: 60,", ['W-6j']],
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
 //   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
 //   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식

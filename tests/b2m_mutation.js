@@ -17,7 +17,7 @@ const MUT = [
   ['BMM12 두 번 발현(기록 덮어씀)', 'b2m_test', 'script.js', "if (!B2M_GATES.awaken || !S || S.talentAwaken || !b2mIsLateBloomer()) return false;", "if (!B2M_GATES.awaken || !S || !b2mIsLateBloomer()) return false; S.flags = S.flags.filter(f => f !== 'magic_user');", ['M-2f']],
   ['BMM13 요약 줄 연결 끊김', 'b2m_test', 'script.js', "${typeof b2mTalentLine === 'function' ? b2mTalentLine(S) : ''}", '', ['M-0c']],
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
 //   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
 //   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식

@@ -11,7 +11,7 @@ const MUT = [
   ['M6 북동쪽 공방 위치 근거를 지움', 'events.js', " · 「마석제품은 이곳 북동쪽 거리에서 만들어진다」", ""],
   ['M7 바벨 매장 소유 근거(4권)를 지움', 'events.js', " · 4권 「처음으로 【헤파이스토스 파밀리아】의 가게를 찾아갔던 날」", ""]
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'c8mut-'));
