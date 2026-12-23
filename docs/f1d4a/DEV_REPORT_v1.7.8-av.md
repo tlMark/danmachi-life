@@ -1,0 +1,84 @@
+# DEV_REPORT v1.7.8-av — 배경 그림 · 배경음 · 효과음 게임 연결(표시 전용 · 결과 불변)
+
+- 작성: Claude(주 개발자) · 2026-12-23
+- 브랜치: `claude/project-thread-9izlmc` (출발 main 8d70dca → main a0f892f 합침)
+- 커밋: 118a156(소재) · 7292ae9(av.js · 시험) · e3e8851(단추 겹침 수정) · 7f4c3fe(배경에 맞춘 색) · d9e629f(시험 사본 11개) · 949f6e8(main 합침) · f352f3b(junction)
+- 상태: ChatGPT 1차 **미요청**(이 보고서와 함께 요청) · Codex **미요청** · main 병합 **루카 승인 대기**
+- 분류: 결과 불변 변경(게임 파일 script.js · data.js · events.js · core/ · test_runner.js · style.css 무변경). 기준선 갱신 없음.
+
+## 1. 무엇을 했나
+
+| 항목 | 내용 |
+|---|---|
+| 소재 | 배경 그림 22장(ChatGPT 생성 → WebP q75~80, 장당 ≤400KB, 합 5.6MB) · 배경음 11곡(제미나이 Lyria 생성 → 반복 지점 처리, −15 LUFS, MP3 128k, 합 23MB) · 효과음 17개(Kenney CC0 녹음 6 + 제미나이 Web Audio 합성 코드 12 중 11 사용, 116KB) |
+| 연결 | `av.js` 1개(971줄). index.html 에는 게임 코드 뒤 인라인 불러오기 2줄만 추가(`<script src>` 가 아니라 `rng_sites_compare` 가 막지 않음) |
+| 장면 고르기 | `S` 를 읽기만 함(대입 0). 시작 → 제목 그림/곡, 생애 중 → 나이 · 직업 · 소속 · 지역 · 그해 사건(전쟁 · 던전 깊이 · 흑룡 희생 · 인연 상실)으로, 끝 화면 → 영웅 · 은퇴 · 도피 · 그 밖 |
+| 효과음 | 앞뒤 상태 비교(해 · 팔나 · 레벨업 · 능력 · 아이템 · 회복 · 부상 · 인연 · 상실 · 영웅 · 뿔피리 · 몬스터 · 위험 · 결과)와 단추 클릭. 한 번에 최대 2개 |
+| 설정 | 맨 위 한 줄 단추: 소리 켜기/끄기(**기본 꺼짐**, 첫 클릭 뒤에만 재생) · 설정(배경음 · 효과음 음량, 배경 그림 보기, 출처) — `localStorage 'danmachi.av'` |
+| 무거운 장면 빼기(#15) | 켜져 있으면 부상 · 위험 · 몬스터 · 상실 효과음과 전투 · 전쟁 · 슬픔 곡을 쓰지 않고 지역 곡으로 |
+| 색 | 배경 그림 보기가 켜졌을 때만(`body.av-bg-on`) 남색 · 금색 · 양피지. '기타' 꼬리표만 양피지로, 보라 · 빨강 · 주황 · 초록 꼬리표 유지(루카 2026-12-13 결정) |
+| 출처 | 설정 → 출처 화면: 그림(ChatGPT) · 배경음(Gemini) · 합성 효과음(Gemini 코드) · Kenney(CC0, 표기 권장) · AI 생성 고지. 저장소 `assets/ASSET_SOURCES.md` · `assets/licenses/` |
+
+## 2. 등급 표기
+- 그림 · 곡 · 효과음은 모두 **게임 고유 소재**(AI 생성 또는 CC0). 원작 그림 · 음악을 쓰지 않았다.
+- 장면 ↔ 그림 · 곡 짝은 게임 고유 규칙(루카 확인 연결표 r1). 던전 층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 그림 고르기 기준일 뿐, 원작 층 규정을 새로 확정하지 않는다. 던전 그림 묘사는 나무위키(2차 자료) 기준.
+- 약관 · AI 기본법 관련 내용은 제미나이 답변(Claude 미검증) — 출처 화면의 AI 생성 고지는 안전한 쪽으로 넣은 것.
+
+## 3. 결과 불변 근거
+- 게임 파일 무변경: `git diff origin/main HEAD -- script.js data.js events.js core test_runner.js style.css` 비어 있음.
+- av.js 는 `S` 에 대입하지 않고(AV-2 정적 검사), `Math.random` 을 쓰지 않으며(AV-1, 합성은 mulberry32 고정 씨앗), 게임 함수를 감싸지 않는다(MutationObserver 로 화면만 관찰). 전역은 `__AV` · `__AV_LOADED` 만 추가(AV-6).
+- AV-11~13: 같은 씨앗 한 생애를 av 없음 / av 있음(소리 꺼짐) / 소리 켜짐 / 소재 차단(모든 그림 · 소리 요청 실패) 네 가지로 돌려 결과 화면 글과 `S` 요약이 모두 같음(file · inline · http 각각).
+- 3,000생애 × 시드 20261104 · 777: lifeDigest 1223938537 · 632278167 = 기준선 602675e 값(작성자 실행, `logs/av_2026-12-23/lifeDigest_2seeds.txt`). main 합침 뒤에도 게임 파일이 8d70dca 와 같아 값 유지.
+
+## 4. 시험
+- 새 시험 `tests/av_browser_test.js`(AV-1~14) — p1_verify 103(file) · 104(inline) · 105(http) 등록.
+- 의도적 시험 변경
+  1. `tests/u4_screens_browser_test.js` U4-4: index.html 통째 비교에서 PT-2 · LT-R2 · 소재 2줄을 되돌려 비교(`tests/lib_av_approved.js` 승인 값이 정확히 1회 있을 때만 되돌림).
+  2. `tests/u3_log_browser_test.js` U3-11: '기타' 꼬리표 색 기대값 = 배경 보기 켜짐이면 rgb(217, 201, 163), 아니면 rgb(36, 48, 74).
+  3. 게임 사본을 만들어 여는 브라우저 시험 11개(p3n1 · b2_focus · b2h · b2m · w3b4 · sc18 · w4 · hs15 · w14 · w15 · w15_hazard): 사본에 `av.js` 와 `assets`(junction 링크)를 함께 둠. 이전에는 사본에 av.js 가 없어 콘솔 `ERR_FILE_NOT_FOUND` 로 실패(CI run 51222090255).
+  4. `tests/ci/p1_ci.js`: av.js · assets/ 를 화면 파일로(바뀌면 브라우저 · 비교 항목 전부). `p1_ci_test.js` 등록 수 220 → 223, av.js · 그림 파일 선택 확인 2건 추가.
+
+## 5. 실행 결과(작성자 실행 — 독립 검수 아님)
+환경: Linux(컨테이너) · Node v22.23.5 · Chromium 158.0.8127.88 · Playwright 사전 설치판.
+
+| 시험 | 결과 | 로그 |
+|---|---|---|
+| av_browser file / inline / http (main 합침 뒤) | 14/14 · 14/14 · 14/14 | `logs/av_2026-12-23/av_{file,inline,http}.log` |
+| u4_screens file / inline (합침 뒤) | 30/30 · 30/30 | `u4_{file,inline}.log` |
+| u3_log file / inline(색 변경 뒤) | 실패 0 | `u3c_{file,inline}.log` |
+| lt_r2_collect_browser(합침 뒤) | 43/43 | `lt_r2.log` |
+| 사본 시험 11개(수정 뒤, 합침 전) | 11개 모두 exit 0 | `*_browser_test.log` |
+| w14_browser(junction 뒤) | exit 0 | `w14_junction.log` |
+| p1_ci_test | ALL PASS | (이 보고서 작성 중 실행) |
+| 3,000생애 × 2시드 | 완주 · digest 기준선과 같음 | `lifeDigest_2seeds.txt` |
+| GitHub linux-verify(p1_verify 전체 · 48k) f352f3b | §9 에 기록 | |
+| Windows | 미실행 | |
+
+## 6. 화면 확인
+`/mnt/project-files/assets/integration/shots/` — 시작 · 생애 중 · 설정 화면 × PC · 휴대폰(Chromium 실제 화면, file://). 단추 줄이 '시간 흐르게' · '일시정지'와 겹치던 문제는 e3e8851 에서 고침.
+
+## 7. 배포 때 꼭 할 일(병합 시)
+- Cloudflare 빌드 명령에 `av.js assets` 추가: `mkdir -p public && cp -r index.html style.css data.js events.js script.js lt_collect.js core av.js assets public/`. 빠지면 소리 · 그림이 안 나오고 av.js 요청이 404(게임은 그대로 동작 — 불러오기 줄이 try 로 감싸져 있음).
+- 용량: 배포 묶음 약 +29MB(가장 큰 파일 bgm_sorrow.mp3 2.5MB — Workers 정적 파일 한도 안).
+
+## 8. 남은 위험 · 한계
+- 소리는 브라우저 자동 재생 정책상 첫 클릭 뒤에만 나온다(의도).
+- file:// 에서는 Web Audio 대신 `<audio>` 구간 되감기로 반복해 이음이 덜 매끄러울 수 있다.
+- 효과음 체감 음량은 사람 귀로만 판단 가능(측정: 몬스터 합성음이 다른 것보다 약 10dB 작음).
+- Windows · 실제 휴대폰 기기 소리 재생은 미확인.
+
+## 9. CI(GitHub)
+- e3e8851 run 51222090255: 48k 성공, p1verify 실패 — 사본 시험 11개 신규 실패(§4-3 원인) → d9e629f · 949f6e8 에서 수정.
+- f352f3b: linux-verify · p1-fast 실행 중 — 결과는 이 절에 덧붙인다.
+
+## 10. 자기 검토(10항목)
+1. 게임 결과를 바꾸는가 — 아니다(§3, 게임 파일 무변경 · AV-11~13 · digest).
+2. 불변식 · 상태 모델 · 팔나 · 레벨업 · 사망 판정 — 건드리지 않음.
+3. 비모험자에게 던전 사건 노출 — 그림 고르기는 그해 사건 영역이 dungeon 일 때만 던전 그림이고, 사건 자체는 게임이 정한 것만 따른다(새 사건 노출 없음).
+4. 원작 미확인 사항 확정 — 없음. 층 구분은 그림 고르기용 게임 고유 규칙.
+5. 기존 파일 삭제 · 축약 — 없음(시험은 줄 추가 · 기대값 분기만).
+6. 경계 조건 — 소재 차단(AV-13), localStorage 없음(inline about:blank, AV-14), 소리 꺼짐 기본, 무거운 장면 빼기 켬.
+7. 전역 오염 · 이름 충돌 — 합성 코드는 닫힌 범위, 전역 2개만(AV-6).
+8. 성능 — 그림은 장면 바뀔 때만 교체, 배경음은 같은 곡이면 이어 재생, 효과음 최대 2개 동시.
+9. 접근성 — 단추에 글자 표시('소리 꺼짐/켜짐'), 소리 없이도 모든 정보가 글로 남음.
+10. 저작권 · 출처 — 원작 그림 · 음악 미사용, 출처 화면 · ASSET_SOURCES.md · Kenney License.txt 사본.
