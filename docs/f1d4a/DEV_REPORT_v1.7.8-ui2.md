@@ -52,8 +52,13 @@ p1-fast 51605705293, mode=full: 등록 전 항목 실행, 명령 자체는 역�
 - av_rules R-40 이 처음에 두 번 실패(36/37)했다. main 0134f7f 만 놓고도 재현됐고, 시험이 소리를 켠 뒤에 무거운 장면 설정을 정해 시작 화면 배경음 기록 한 건이 먼저 남는 순서 문제였다. 시험의 두 줄 순서만 바꿨다(게임 파일 무변경, 확인 기준 그대로).
 - 합치면서 충돌한 곳은 u4_screens U4-4 한 줄이다. 소재 연결과 UI-2 승인 변경을 함께 되돌려 비교한다.
 
-### 5.3 main e0aadf2(생명표 검증 · 집계, PR 29)와 합친 판 — 전체 실행 대기 중
-충돌은 lt_collect.js 설정 한 줄(성찰 설정과 연인 성별 두 변경을 모두 남김)과 w15_hazard_qa1 되돌림 두 줄이다. 이 전체 실행이 통과하기 전에는 main 병합을 하지 않는다.
+### 5.3 main e0aadf2(생명표 검증 · 집계, PR 29)와 합친 판 (79fc5e3) — 새 실패 1건, 원인은 main 의 기존 결함
+충돌은 lt_collect.js 설정 한 줄(성찰 설정과 연인 성별 두 변경을 모두 남김)과 w15_hazard_qa1 되돌림 두 줄이다. 
+p1-fast 51639111057, mode=full: 48k 32/32 기준선과 같음. p1_verify 는 역사적 36건 밖에 **신규 실패 1건**: 49_b1b_browser_file 의 B1BB-12('같은 시드로 다시 태어나기' 결과 화면 글 같음). 로그 logs/ui2/ci_79fc5e3/.
+- 같은 시험을 작성자 환경에서 돌리면 이 판 2/2, **이 변경이 없는 main e0aadf2 도 2/2 실패**한다(logs/ui2/rn_auto/). 이번 변경이 만든 실패가 아니다.
+- 원인은 소재 연결 스레드가 찾았다: 자동 결정을 켠 채 사람이 먼저 고르면 남은 자동 예약이 다음 화면 단추를 대신 누른다. 화면이 느려지면(배경 그림) 순서가 바뀐다. 고침은 브랜치 claude/project-thread-9izlmc 66de686(RN-AUTO)에 있고 main 에는 아직 없다.
+- 그 고침만 임시로 얹은 이 판의 결과는 logs/ui2/rn_auto/with_fix_*.log 에 있다(b1b_file 17 통과 / 0 실패 · b1b_inline 16 통과 / 0 실패 · ui1_timer 59 통과 / 0 실패). 이 브랜치에는 넣지 않았다.
+- 따라서 RN-AUTO 가 main 에 들어간 뒤 다시 합쳐 전체 실행을 통과해야 병합할 수 있다.
 작성자 실행(logs/ui2/merged2/, 모두 exit 0): w15_hazard_qa1 34 · rng_sites 140 · lt_r2_collect 63 · lt_r34 file 29 / inline 29 · lt_snapshot_wf 28 · u4_screens 34 · w14_browser 16 · w14_gender 38 · b2_focus_browser 21 · p1_ci 21.
 
 ## 6. 10항목 자기 검토
