@@ -156,6 +156,9 @@ function select(changed) {
     return { mode: chosen.length === steps.length ? 'all' : chosen.length ? 'some' : 'none', steps: chosen, reasons, run48k };
 }
 
+// 뒤 항목 → 앞 항목(앞 항목의 출력 파일을 읽음). 뒤 항목만 골라도 앞 항목을 함께 돌린다.
+const PAIRS = { '104_pt3_on_browser_inline': '103_pt3_on_browser_file' };
+
 // 소요 시간(초) 표. 없거나 모르는 항목은 기본값.
 function loadTimes() { try { return JSON.parse(fs.readFileSync(TIMES, 'utf8')); } catch (e) { return {}; } }
 function est(times, n) {
@@ -185,6 +188,9 @@ function plan(selJson, maxJobs = 16) {
     for (const n of steps) {
         if (/^0[2-6]/.test(n)) continue;
         if (CMP_CONFIGS[n]) { for (const c of CMP_CONFIGS[n]) units.push({ steps: [n], cmp: c, t: times['cmp:' + c] || 1500, tag: 'cmp' }); continue; }
+        // 앞 항목이 $OUT 에 쓴 파일을 읽는 항목은 앞 항목과 같은 작업에 둔다(작업마다 폴더가 따로라 갈라지면 파일이 없다 — 2026-12-24 run 51511555925 의 104 실패 원인)
+        const first = PAIRS[n];
+        if (first) { const u = units.find(x => x.steps.includes(first)); if (u) { u.steps.push(n); u.t += est(times, n); } else units.push({ steps: [first, n], cmp: '', t: est(times, first) + est(times, n), tag: 'step' }); continue; }
         units.push({ steps: [n], cmp: '', t: est(times, n), tag: 'step' });
     }
     // 비교 · core 는 혼자 한 작업(오래 걸림). 남은 작업 수만큼 나머지를 나눠 담는다.
@@ -232,6 +238,7 @@ function merge(parent, selJson, baselineFailed) {
     for (const n of want) if (!status[n]) problems.push(`${n}: 어느 작업에도 결과 없음`);
     for (const n of Object.keys(CMP_CONFIGS)) if (want.has(n)) for (const c of CMP_CONFIGS[n]) if (!(cmpSeen[n] && cmpSeen[n].has(c))) problems.push(`${n}: 구성 ${c} 결과 없음`);
     for (const n of ['02_tr_20261104', '03_tr_777', '04_digest10_vs_F1']) if (status[n] && [...want].some(w => /^0[56]/.test(w))) want.add(n);   // 05 · 06 때문에 함께 돈 앞 단계도 판정에 넣는다
+    for (const n of Object.keys(PAIRS)) if (want.has(n)) want.add(PAIRS[n]);   // 짝 때문에 함께 돈 앞 항목도 판정에 넣는다
     for (const n of Object.keys(status)) if (!want.has(n)) problems.push(`${n}: 고르지 않은 항목이 실행됨`);
     // 실패 목록: 한 작업이라도 0 이 아니면 실패(비교 항목은 구성별 작업 중 하나라도 실패면 실패)
     const failed = Object.keys(status).filter(n => want.has(n) && status[n].some(c => c !== '0')).map(n => `${n} exit=${status[n].find(c => c !== '0')}`).sort();

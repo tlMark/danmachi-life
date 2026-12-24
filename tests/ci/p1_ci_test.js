@@ -29,7 +29,10 @@ const sel = files => ci.select(files);
   const p5 = ci.plan({ steps: ['05r_w15_byte_compare'] }).include; const s5 = p5.flatMap(j => j.steps.split(' '));
   ok(['02_tr_20261104', '03_tr_777', '05r_w15_byte_compare'].every(n => s5.includes(n)) && !s5.includes('04_digest10_vs_F1'), 'S5 05 → 02 · 03 동반(04 없음)');
   const p6 = ci.plan({ steps: ['06r_digest10_strict_w15'] }).include; const s6 = p6.flatMap(j => j.steps.split(' '));
-  ok(s6.includes('04_digest10_vs_F1') && !s6.includes('02_tr_20261104'), 'S5 06 → 04 동반(02 없음)'); }
+  ok(s6.includes('04_digest10_vs_F1') && !s6.includes('02_tr_20261104'), 'S5 06 → 04 동반(02 없음)');
+  const F = '103_pt3_on_browser_file', I = '104_pt3_on_browser_inline';   // 2026-12-24: 104 는 103 이 쓴 파일을 읽음 → 같은 작업 · 앞뒤 순서
+  const same = inc => inc.some(j => { const a = j.steps.split(' '); return a.includes(F) && a.includes(I) && a.indexOf(F) < a.indexOf(I); });
+  ok(same(all) && same(ci.plan({ steps: [I] }).include), 'S5 짝 항목(103 → 104)은 전체 · 104만 고른 계획 모두에서 같은 작업'); }
 { const base = fs.mkdtempSync(path.join(os.tmpdir(), 'p1m-')); const bl = path.join(base, 'bl.txt'); fs.writeFileSync(bl, '05_f1_byte_compare exit=1\n');
   const mk = (root, job, rows, exp, exitc, cmp) => { const d = path.join(root, job, 'p1'); fs.mkdirSync(d, { recursive: true });
     fs.writeFileSync(path.join(root, job, 'job.json'), JSON.stringify({ name: job, cmp: cmp || '' })); fs.writeFileSync(path.join(root, job, 'p1_exit.txt'), String(exitc));
