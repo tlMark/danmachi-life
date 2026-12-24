@@ -79,3 +79,7 @@
 ### 7.3 그 밖
 - 게임 파일(script.js · lt_collect.js 등) 무변경 — w15_hazard_qa1 32/32 재확인. 전체 235항목 재실행: 이 수정 뒤 미실행(4dbf4ea 전체 + 77f702c 바뀐 시험만). '전체 검증 완료'로 쓰지 않음.
 - 승인 범위 유지: LT_REAL_GATES.show=false · LT_ADMIN_TOKEN 미등록 · 워크플로 실행 0 · 예약 없음 · main 병합 미실행.
+
+## 8. 병합 전 전체 CI(c9cbdb2 = QA1 4cdc0f0 + main 0134f7f)
+- p1-fast mode=full run 51593494747 success: p1_verify 명령 자체는 역사적 비교로 exit 1 — 후처리 판정 "기준선 실패 목록과 같음" · 기준선에 없는 새 실패 0. 48k 4모드 "기준선과 같음" 32/32. 로그 logs/lt_r3/ci_c9cbdb2/.
+- 합칠 때 정리: tests/w15_hazard_qa1_test.js QA-1 B 사본 patch(UI-1 · PT-2 · LT-R4 되돌림 함께) · QA-0d(stripLtR4Script(stripUi1Script) = a0f892f SHA), .github/p1-fast.trigger.
