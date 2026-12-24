@@ -36,7 +36,13 @@
 - 실제 Cloudflare 내보내기 · 실제 받은 기록 검증: **미실행**(이 세션은 배포 주소 접속 불가 · 비밀값 없음).
 
 ## 4. CI(p1-fast mode=full, run 51507052989)
-- (대기 — 끝나면 기입)
+- 대상 4dbf4ea, 2026-12-24 04:16Z 대기열 진입 → 10:0xZ 완료(저장소 대기열 탓에 약 6시간). 작업 21개 중 20 success · merge 1 failure.
+- 48k 4모드: run48k 작업 4개 모두 "판정: 48k 기준선과 같음(모드 8/8 파일)" → 32/32.
+- p1_verify(분할 전체 실행): 명령 자체는 역사적 비교 36건 + 1건으로 exit 1. 후처리 판정 '기준선에 없는 새 실패' = **98_w15_hazard_qa1 1건**(30/32). 나머지 실패 36건은 기준선 602675e 실패 목록과 같음.
+- 원인(로컬 재현, BASE = git archive c895218): QA-1c "BASE 의 전역 함수 소스 동일" 이 showReflection(성찰 끄기 줄 수정)에서, QA-1d "새 전역 함수는 w15 접두뿐" 이 ltRealRender · ltRealTableData · ltWilson 에서 걸림. 게임 결과 차이가 아니라 '이전 판과 전역 함수를 통째로 비교'하는 시험이 승인된 표시 전용 변경을 몰라서 생긴 실패(PT-2 때와 같은 유형).
+- 수정(시험 쪽만, 의도적 시험 변경): tests/lib_lt_r4_approved.js 새로 — 성찰 끄기 줄은 승인 문자열 정확 일치 때만, 파일 끝 LT-R4 블록은 자료 한 줄을 정규화한 SHA-256(dc299ca6…) 일치 때만 떼어 되돌림. 되돌린 script.js = main a0f892f 와 바이트 동일(확인). w15_hazard_qa1 QA-1 의 B 사본 patch 에 PT2_OFF 다음으로 추가.
+- 수정 뒤 로컬: w15_hazard_qa1 32/32(logs/lt_r3/ci_4dbf4ea/local_w15_hazard_qa1_after_fix.log), p1_ci_test ALL PASS. CI 재확인은 수정 커밋의 자동 실행(바뀐 시험만) — 결과는 §4.1 에 기입.
+- 원시 로그: logs/lt_r3/ci_4dbf4ea/(merge · part3 꼬리 · run48k 판정 · jobs.tsv).
 
 ## 5. 결과 불변 근거
 - 바뀐 게임 코드: script.js 1999줄(확인란 표시만) · 파일 끝 블록(관문 꺼짐이면 함수 정의만, w15Render 감싸지 않음) · lt_collect.js(배포 주소에서만 켜짐, 기록 설정 값만).
