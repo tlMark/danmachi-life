@@ -50,6 +50,15 @@
   const cardOfRecord = r => ({ v: 1, origin: r.origin, originId: r.originId, bornChosen: !!r.bornChosen, race: r.race, raceId: r.raceId, gender: null, talent: r.talent, talentId: r.talentId, temperament: null, familia: r.familia, job: r.job, extra: [],
     maxLevel: num(r.maxLevel), levels: [], abil: null, dev: [], magic: [], skill: [], age: num(r.age), phase: num(r.age), cause: r.cause, texture: r.texture, alias: r.alias, milestones: Array.isArray(r.milestones) ? r.milestones : [], feats: null, deep: null });
   const NO_NAME = '이름 없는 모험자';
+  // HF-0 개발자 소장 기록(G-H1 루카 승인 2026-12-24 "3건 모두 공개"). 선택 기록이 없어 재연 검증을 못 한다 → 순위 · 모두의 기록 목록에 섞지 않고 따로 표시한다.
+  // 받은 기록에 있는 것만 적는다(없는 칸은 비움). 시드는 ruleset 판에서만 같은 출생이 된다
+  const houseCard = o => ({ ...cardOfRecord({ race: '', cause: null, texture: null, alias: null, ...o }), familia: o.familia, phase: NaN });
+  const HOUSE = Object.freeze([
+    { name: '고죠노 에니시', seed: null, ruleset: null, card: houseCard({ origin: '극동', originId: 'far_east', race: '파룸(소인족)', raceId: 'pallum', maxLevel: 11, age: 490, milestones: ['hero'] }) },
+    { name: '아킬레우스', seed: 2783914091, ruleset: '602675e', card: houseCard({ origin: '미궁도시 오라리오', originId: 'orario', race: '하프 엘프', raceId: 'half_elf', maxLevel: 10, age: 439 }) },
+    { name: '가츠', seed: 467642956, ruleset: '602675e', card: houseCard({ origin: '군사국가 라키아', originId: 'rakia', bornChosen: true, race: '수인', raceId: 'beastman', maxLevel: 8, age: 97, familia: '아스트레아 파밀리아', alias: '바위를 쪼개는 팔', cause: '흑룡의 브레스에 흔적도 없이 사라졌다.' }) },
+  ]);
+  const HOUSE_NOTE = '검증 안 됨 · 개발자 플레이';
   const levelText = n => num(n) >= 1 ? 'Lv.' + num(n) : '팔나 없음';
   const endingLabel = id => { const e = (gachaData.endings || []).find(x => x.id === id); return e ? e.label : String(id); };
   function levelLine(levels) {
@@ -58,7 +67,7 @@
   function cardRows(c) {
     const rows = [], add = (k, v) => { if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) rows.push([k, Array.isArray(v) ? v.join(' · ') : String(v)]); };
     add('최고 레벨', levelText(c.maxLevel));
-    add('소속', c.familia || '없음'); add('직업', c.job); add('경력', c.extra);
+    add('소속', c.familia === undefined ? null : c.familia || '없음'); add('직업', c.job); add('경력', c.extra);
     add('레벨 이력', c.levels.length ? levelLine(c.levels) : null);
     add('능력치', Array.isArray(c.abil) ? ABIL.map(([, label], i) => `${label} ${c.abil[i]}`).join(' · ') : null);
     add('발전 어빌리티', c.dev); add('마법', c.magic); add('스킬', c.skill);
@@ -69,14 +78,14 @@
   }
   const cardSub = c => `${c.gender ? c.gender + ' · ' : ''}${c.origin} 출신 ${c.race}${c.bornChosen ? '(출신지 직접 고름)' : ''} · 향년 ${c.age}세${c.phase + 2 <= c.age ? `(몸의 나이 ${c.phase}세)` : ''}`;
   function cardText(c, name, seed) {
-    return ['[던만추 환생 시뮬레이터] ' + (name || NO_NAME), ...(c.alias ? [`이명 『${c.alias}』`] : []), cardSub(c), `사인: ${heavyCause(c.cause)}`, ...cardRows(c).map(([k, v]) => `${k}: ${v}`), ...(seed != null ? [`시드: ${seed}`] : [])].join('\n');
+    return ['[던만추 환생 시뮬레이터] ' + (name || NO_NAME), ...(c.alias ? [`이명 『${c.alias}』`] : []), cardSub(c), ...(c.cause ? [`사인: ${heavyCause(c.cause)}`] : []), ...cardRows(c).map(([k, v]) => `${k}: ${v}`), ...(seed != null ? [`시드: ${seed}`] : [])].join('\n');
   }
   function cardView(c, name) {
     const box = el('section', 'hall-card');
     box.appendChild(el('div', 'hall-card-name', name || NO_NAME));
     if (c.alias) box.appendChild(el('div', 'hall-card-alias', `『${c.alias}』`));
     box.appendChild(el('div', 'hall-card-sub', cardSub(c)));
-    box.appendChild(el('div', 'hall-card-cause', heavyCause(c.cause)));
+    if (c.cause) box.appendChild(el('div', 'hall-card-cause', heavyCause(c.cause)));
     const dl = el('dl', 'hall-card-rows'); cardRows(c).forEach(([k, v]) => { dl.appendChild(el('dt', null, k)); dl.appendChild(el('dd', null, v)); }); box.appendChild(dl);
     return box;
   }
@@ -95,7 +104,7 @@
     const center = (text, px, color, w, gap) => { for (const t of wrap(text, px, w, inner)) { y += px; items.push([t, W / 2, y, font(px, w), color, 'center']); y += px * 0.4; } y += gap || 0; };
     center(name || NO_NAME, 62, '#f0ead8', 800, 0);
     if (c.alias) center(`『${c.alias}』`, 36, '#e5a822', 600, 4);
-    center(cardSub(c), 31, '#aab1c2', 400, 6); center(heavyCause(c.cause), 31, '#d6d0bf', 400, 0);
+    center(cardSub(c), 31, '#aab1c2', 400, 6); if (c.cause) center(heavyCause(c.cause), 31, '#d6d0bf', 400, 0);
     y += 30; const ruleY = y; y += 26;
     for (const [k, v] of cardRows(c)) { const top = y; for (const t of wrap(v, 30, 400, inner - 230)) { y += 30; items.push([t, pad + 230, y, font(30), '#eef0f5', 'left']); y += 14; } items.push([k, pad, top + 30, font(28), '#8d96ab', 'left']); y += 12; }
     y += 34; items.push([`던만추 환생 시뮬레이터 · 비공식 팬 게임${seed != null ? ' · 시드 ' + seed : ''}`, W / 2, y, font(24), '#8d96ab', 'center']); y += 56;
@@ -182,7 +191,7 @@
   // 카드 창: 내 기록 · 모두의 기록이 함께 쓴다. src = { card, name, seed, ruleset, load(): 재연 묶음, pid }
   function openCard(src) {
     const { body } = dialog('기록 카드');
-    body.appendChild(cardView(src.card, src.name));
+    body.appendChild(cardView(src.card, src.name)); if (src.note) body.appendChild(el('p', 'hall-note', src.note));
     const row = el('div', 'hall-actions'), msg = el('p', 'hall-note'); msg.setAttribute('role', 'status');
     if (src.load && canReplay(src.ruleset)) row.appendChild(btn('이 생애 다시 보기', () => openReplay(src)));
     if (src.seed != null && src.ruleset === lt().ruleset) row.appendChild(btn('같은 시드로 태어나기', () => bornSame(src.seed, src.card)));
@@ -365,7 +374,7 @@
   function lifeRow(title, card, seedNote) {
     const li = el('li', 'hall-item'), t = el('div', 'hall-item-text');
     t.appendChild(el('div', 'hall-item-name', title)); t.appendChild(el('div', 'hall-item-sub', `${card.origin} ${card.race} · 향년 ${card.age}세 · ${levelText(card.maxLevel)}${card.texture ? ' · ' + card.texture : ''}`));
-    t.appendChild(el('div', 'hall-item-cause', heavyCause(card.cause))); if (seedNote) t.appendChild(el('div', 'hall-item-note', seedNote));
+    if (card.cause) t.appendChild(el('div', 'hall-item-cause', heavyCause(card.cause))); if (seedNote) t.appendChild(el('div', 'hall-item-note', seedNote));
     const a = el('div', 'hall-item-actions'); li.appendChild(t); li.appendChild(a); return { li, a };
   }
   function renderMine(box) {
@@ -397,7 +406,18 @@
         const st = b1bStore(); try { if (st) [PAST_LIVES_KEY, COLLECTION_KEY, REPLAY_KEY].forEach(x => st.removeItem(x)); } catch (_) {} renderPast();
       }, 'hall-btn'); box.appendChild(del);
     }
-    if (online()) box.appendChild(deleteBox());
+    if (online()) box.appendChild(deleteBox()); else box.appendChild(houseBox());
+  }
+  function houseBox() {   // 펼칠 때 채운다
+    const d = el('details', 'hall-more hall-house'); d.appendChild(el('summary', null, `개발자 소장 기록 ${HOUSE.length}건`));
+    d.addEventListener('toggle', () => {
+      if (!d.open || d.querySelector('ul')) return;
+      d.appendChild(el('p', 'hall-note', '개발자가 플레이한 생애입니다. 선택 순서가 남아 있지 않아 다시 재생해 확인하지 못했고, 순위에 넣지 않습니다.'));
+      const ul = el('ul', 'hall-list');
+      HOUSE.forEach(h => { const { li, a } = lifeRow(h.name, h.card, HOUSE_NOTE); a.appendChild(btn('카드 보기', () => openCard({ ...h, note: HOUSE_NOTE + '. 남아 있는 항목만 적었습니다.' }))); ul.appendChild(li); });
+      d.appendChild(ul);
+    });
+    return d;
   }
   function deleteBox() {
     const d = el('details', 'hall-more'); d.appendChild(el('summary', null, '삭제 코드로 올린 기록 내리기'));
@@ -410,7 +430,7 @@
     const pick = (label, opts, cur, on) => { const l = el('label', 'hall-check', label + ' '), s = el('select'); opts.forEach(([v, t]) => { const o = el('option', null, t); o.value = v; s.appendChild(o); }); s.value = cur; s.addEventListener('change', () => on(s.value)); l.appendChild(s); return l; };
     const top = el('div', 'hall-filter'); top.appendChild(pick('분야', BOARDS, board, v => { board = v; renderPast(); })); top.appendChild(pick('게임판', [['now', '지금 판'], ['old', '이전 판']], era, v => { era = v; renderPast(); })); box.appendChild(top);
     const ol = el('ol', 'hall-list'), msg = el('p', 'hall-note', '불러오는 중…'), more = btn('더 보기', () => load()); msg.setAttribute('role', 'status'); more.hidden = true;
-    box.appendChild(ol); box.appendChild(msg); box.appendChild(more); box.appendChild(el('p', 'hall-note', '다시 재생해 같은 결과가 나온 기록만 보입니다.')); box.appendChild(deleteBox());
+    box.appendChild(ol); box.appendChild(msg); box.appendChild(more); box.appendChild(el('p', 'hall-note', '다시 재생해 같은 결과가 나온 기록만 보입니다.')); box.appendChild(houseBox()); box.appendChild(deleteBox());
     let at = 0; const q = `board=${board}&era=${era}`;
     async function load() {
       more.hidden = true; let j = null; try { const r = await fetch(`${HALL_CONFIG.api}/list?${q}&at=${at}`, { credentials: 'same-origin' }); j = await r.json(); } catch (_) {}
