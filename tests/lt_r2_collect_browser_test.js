@@ -256,7 +256,9 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   // E17 UI-1(2026-12-23): 성찰 답 선택지 · 직접 적기 · 시간 단추 하나 — 답 글은 기록에 없고, 기록은 계약 v4 로 그대로 재연된다
   for (const seed of [7, 31337, 2026]) { const env4 = mkEnv(); const h = await hostPage(browser, W, env4); const q = h.page;
     await q.evaluate(() => { localStorage.setItem('danmachi.ltConsent', 'ask'); localStorage.setItem('danmachi.ltIntroSeen', '1'); });
-    await q.fill('#life-seed', String(seed)); await q.evaluate(() => { const r = document.getElementById('reflect-show'); if (!r.checked) r.click(); setAutoSpeed(0.25); const sp = document.getElementById('auto-speed'); sp.value = '0.25'; }); await q.click('#btn-start');
+    await q.fill('#life-seed', String(seed)); await q.evaluate(() => { const r = document.getElementById('reflect-show'); if (!r.checked) r.click(); setAutoSpeed(0.25); const sp = document.getElementById('auto-speed'); sp.value = '0.25'; });
+    const w14 = { 7: 'same', 31337: 'any', 2026: 'opposite' }[seed]; if (w14 !== 'opposite') await q.evaluate(v => { w14SetPref(v); }, w14);   // 2026-12-24 연인 성별 고정: 7 · 31337 은 고정 전 기록처럼 옛 값으로 만들어, 새 판에서도 그 값대로 재연되는지 본다
+    await q.click('#btn-start');
     const secret = '비밀글 가나다 ' + seed, answers = []; let nCard = 0, did = 0;
     const st = () => q.evaluate(() => ({ end: !!(S && S.cause), age: S ? S.age : 0, open: !!document.querySelector('#choices [data-reflection="open"]'), n: document.querySelectorAll('#choices button').length }));
     for (let g = 0; g < 6000; g++) {
@@ -279,10 +281,11 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
       await q.evaluate(() => { const b = document.querySelector('#choices button:not([data-reflection])'); if (b) b.click(); });
     }
     await q.waitForSelector('#screen-result.active'); await q.waitForTimeout(150);
-    const texts = await q.evaluate(() => S.reflections.map(r => r.text));
+    const texts = await q.evaluate(() => S.reflections.map(r => r.text)), love = await q.evaluate(() => [S.gender, ...S.relations.filter(r => r.subType === 'romance_candidate').map(r => r.gender)]);
     await q.click('#lt-card button:has-text("보내기")'); await q.waitForFunction(() => /보냈습니다/.test((document.getElementById('lt-card') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
     const r = (await rows(env4))[0] || {}, inputs = JSON.parse(r.inputs || '[]'), body = (h.net.posts.find(x => x.path.endsWith('/submit')) || {}).body || '';
     check(`E17 시드 ${seed} 성찰 답이 화면에는 남고 보낸 본문에는 없음(쓴 글 · 고른 답 · '직접 적기')`, texts.includes(secret) && !!body && ![secret, '직접 적기', '적어 두기', ...answers].some(t => body.includes(t)), { texts, answers, nCard, hit: [secret, '직접 적기', '적어 두기', ...answers].filter(t => body.includes(t)) });
+    check(`E17 시드 ${seed} 기록의 연인 성별 설정 = ${w14}`, JSON.parse(r.settings || '{}').w14 === w14); console.log(`INFO E17 시드 ${seed} 주인공 · 연인 성별 ${JSON.stringify(love)}`);
     for (const LOAD of ['file', 'inline']) { const rr = await require('./lib/lt_replay_lib').make(ROOT, LOAD).replay(browser, r.seed, JSON.parse(r.settings || '{}'), inputs);
       check(`E17 시드 ${seed} ${LOAD} 재연: 거부 없음 · endDigest · fullDigest 같음(시간 단추 입력 ${inputs.filter(e => 'pza'.includes(e.t)).map(e => e.t + (e.v ? 1 : 0)).join(' ')})`, !rr.bad && rr.dig && rr.dig.end === r.end_digest && rr.dig.full === r.full_digest, { bad: rr.bad, at: rr.bad && inputs.slice(Math.max(0, rr.bad.at - 2), rr.bad.at + 1) }); }
     check(`E17 시드 ${seed} 페이지 오류 0`, h.errors.length === 0, h.errors.slice(0, 2));
