@@ -48,7 +48,9 @@ test('FX2-1 [합성] 휴식: 모든 직업에서 쉬어 가는 사건 ×1.5 · �
 
 test('FX2-2 [합성] 일: 직업 없는 유년기만 바뀜', () => {
   const T = ctx(false, true, { age: 14, job: 'child', focus: 'work' }), w = weights(T), L = T.G('[...FX2_DATA.childWork]');
-  check('FX2-2a child: 목록만 ×1.5, 나머지 ×1', Object.keys(w).every(id => near(w[id], L.includes(id) ? 1.5 : 1)));
+const old = weights(ctx(false, false, { age: 14, job: 'child', focus: 'work' }));
+  check('FX2-2a child: 목록만 ×1.5, 나머지는 원래 함수 값 그대로(2026-12-24 ChatGPT 1차 뒤: 유년기에 자격이 없는 직업 사건의 옛 표지 ×1.5 도 원래 값 유지)', Object.keys(w).every(id => near(w[id], L.includes(id) ? 1.5 : old[id])) && L.every(id => old[id] === 1));
+  check('FX2-2d 옛 일 표지가 있는 사건은 모두 유년기에 자격이 없음(그래서 위 차이는 추첨에 나타나지 않음)', T.G("EVENTS.filter(e => b2FocusCat.get(e.id) && b2FocusCat.get(e.id).has('work')).every(e => e.cond && Array.isArray(e.cond.job) && !e.cond.job.includes('child'))"));
   for (const job of JOBS.filter(j => j !== 'child' && j !== 'adventurer')) {
     const a = weights(ctx(false, true, { age: 30, job, focus: 'work' })), b = weights(ctx(false, false, { age: 30, job, focus: 'work' }));
     check(`FX2-2b ${job}: '일' 배율이 관문 끔과 같음`, J(a) === J(b) && Object.values(a).some(x => x === 1.5));
@@ -83,14 +85,27 @@ test('FX2-4 [실제 추첨] 후보 목록 · 난수 소비 같음, 가중치만 
 });
 
 test('FX2-5 [실제 생애] 초점을 고르지 않으면 켠 사본 = 끈 사본 / 해마다 고르면 비모험자에게 던전 사건 0', () => {
-  const play = (T, focus) => { T.G('startLife()'); const seen = []; for (let i = 0; i < 1500 && !T.G('S.cause'); i++) { const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) { const id = T.G('S.currentEventId'); if (id) seen.push([id, T.G("(EVENT_AREA[S.currentEventId] || []).includes('dungeon')"), T.G('S.job')]); bs[0].click(); } else { if (focus) T.G(`if (b2FocusAllowed().includes('${focus}')) { b2FocusUi = '${focus}'; b2FocusAge = S.age; }`); T.G('nextYear()'); } } return seen; };
+  // 2026-12-24 바로잡음: '다음 해로'도 버튼이라 예전 판은 초점을 한 번도 고르지 못했다(빈 통과). 이제 누르기 직전에 고르고, 그 초점으로 실제 뽑은 추첨 수를 센다
+  const play = (T, focus) => {
+    T.G('startLife()'); const seen = []; if (focus) { T.G(SPY); }
+    for (let i = 0; i < 1500 && !T.G('S.cause'); i++) {
+      if (focus) T.G(`if (b2FocusUi === 'auto' && S.age >= 11 && b2FocusAllowed().includes('${focus}')) { b2FocusUi = '${focus}'; b2FocusAge = S.age; }`);
+      const bs = T.buttons().filter(b => typeof b.onclick === 'function'), id = T.G('S.currentEventId');
+      if (bs.length && id) seen.push([id, T.G("(EVENT_AREA[S.currentEventId] || []).includes('dungeon')"), T.G('S.job')]);
+      if (bs.length) bs[0].click(); else T.G('nextYear()');
+    }
+    if (focus) applied[focus] += T.G(`__log.filter(x => x.now === '${focus}').length`);
+    return seen;
+  };
+  const applied = { rest: 0, work: 0 };
   let same = 0, dun = 0, n = 0;
   for (let s = 1; s <= 12; s++) {
     const A = ctx(true, true, { seed: s }), B = ctx(false, false, { seed: s }); play(A); play(B); if (A.G('JSON.stringify(S)') === B.G('JSON.stringify(S)') && A.calls() === B.calls()) same++;
     for (const f of ['rest', 'work']) { const T = ctx(true, true, { seed: s }), seen = play(T, f); n += seen.length; dun += seen.filter(x => x[1] && !['adventurer', 'supporter'].includes(x[2])).length; }
   }
   check('FX2-5a 자동 생애 12개: S 전체 · 난수 호출 수 같음', same === 12, same);
-  check('FX2-5b 해마다 휴식 · 일을 고른 생애 24개: 모험자 · 서포터가 아닌 사람에게 던전 사건 0', dun === 0 && n > 100, { dun, n });
+  check('FX2-5b 해마다 휴식 · 일을 고른 생애 24개: 모험자 · 서포터가 아닌 사람에게 던전 사건 0', dun === 0 && n > 100 && applied.rest > 200 && applied.work > 50, { dun, n, applied });
+  console.log('INFO FX2-5b 고른 초점으로 뽑은 추첨 수 ' + J(applied));
 });
 
 test('FX2-6 [합성] 안내 문구가 실제 배율과 맞음', () => {
@@ -101,4 +116,56 @@ test('FX2-6 [합성] 안내 문구가 실제 배율과 맞음', () => {
   check('FX2-6d 꺼짐이면 예전 문구', /달라지는 것이 없습니다/.test(note(false, false, 13, 'child', 'work')) && /달라지는 것이 없습니다/.test(note(false, false, 30, 'farmer', 'rest')));
   check('FX2-6e 다른 초점 · 못 고르는 때의 문구는 그대로', ['auto', 'training', 'family', 'dungeon'].every(v => note(true, true, 30, 'farmer', v) === note(false, false, 30, 'farmer', v)) && ctx(true, true, { age: 5, job: 'child' }).G("u3FocusNote({ value: 'rest', disabled: true })").includes('12세부터'));
 });
+
+// ── FX2-7 ChatGPT FX2 1차(2026-12-24) 수정 요청 1: 기존 가중치 함수 보존 ──
+// 원래 함수(weight0) = 관문 끈 사본의 b2FocusWeight. 공통 가중치 = 초점 자동일 때의 값(신이 거둔 아이 → 입단 사건 ×1.5 등).
+const GOD = "S.household = { guardian: 'god' }";
+const mult = (T, focus, job) => T.G(`Object.fromEntries(EVENTS.map(e => [e.id, ${focus === 'rest' ? "FX2_DATA.calm.includes(e.id) ? 1.5 : fx2Risky(e) ? 0.7 : null" : `'${job}' === 'child' && FX2_DATA.childWork.includes(e.id) ? 1.5 : null`}]))`);   // null = 새 배율 없음(원래 함수 값 그대로)
+const table = [];
+test('FX2-7A [합성] 보호자 가중치는 정확히 한 번', () => {
+  for (const [focus, job] of [['rest', 'child'], ['work', 'child'], ['rest', 'farmer'], ['rest', 'adventurer'], ['work', 'farmer']]) {
+    const o = { age: 14, job, focus }, mk = (on, f, god) => { const T = ctx(on, on, { ...o, focus: f }); if (god) T.G(GOD); return T; };
+    const W = mk(true, focus, true), w = weights(W), w0 = weights(mk(true, focus, false)), old = weights(mk(false, focus, true)), com = weights(mk(false, null, true)), m = mult(W, focus, job), rec = W.G('[...b2fRecruitIds]');
+    const ids = Object.keys(w), bad = ids.filter(id => !near(w[id] / w0[id], rec.includes(id) ? 1.5 : 1));
+    check(`FX2-7A1 ${focus}/${job}: 보호자 있음 ÷ 없음 = 입단 사건 ${rec.length}개는 1.5, 나머지는 1(두 번이면 2.25)`, rec.length === 4 && bad.length === 0, bad);
+    const bad2 = ids.filter(id => w[id] !== (m[id] === null ? old[id] : m[id] * com[id]));
+    check(`FX2-7A2 ${focus}/${job}: 켠 값 = 새 배율 × 공통 가중치(대상) · 원래 함수 값(비대상), ${ids.length}개 정확히 같음`, bad2.length === 0, bad2);
+    for (const id of ['career_choice', 'join', 'old_friend', 'clash', 'dive1', 'market', 'lost_child']) table.push([focus + '/' + job, id, old[id], com[id], m[id] === null ? '없음' : m[id], m[id] === null ? old[id] : m[id] * com[id], w[id]]);
+  }
+  { const T = ctx(true, true, { age: 14, job: 'child', focus: 'work' }); T.G(GOD); check('FX2-7A3 대상이면서 입단 사건(career_choice, 유년기 일) = 1.5 × 1.5 = 2.25 · 대상 아닌 입단 사건(join) = 1.5 · 입단 아닌 대상(market) = 1.5', J(T.G("['career_choice', 'join', 'market'].map(i => b2FocusWeight(EVENTS.find(e => e.id === i)))")) === '[2.25,1.5,1.5]'); }
+});
+test('FX2-7B [합성] 휴식 · 일 이외에서는 원래 함수와 완전히 같음', () => {
+  const diff = []; let n = 0;
+  for (const god of [false, true]) for (const job of JOBS) for (const age of [11, 14, 30, 70]) for (const f of [null, 'training', 'family', 'dungeon']) {
+    const [A, B] = [true, false].map(on => { const T = ctx(on, on, { age, job, focus: f }); if (god) T.G(GOD); return weights(T); }); n++;
+    if (J(A) !== J(B)) diff.push([god, job, age, f]);
+  }
+  check(`FX2-7B1 보호자 유무 × 직업 11 × 나이 4 × 초점 4 = ${n}조합, 사건 전체 값이 정확히 같음`, n === 352 && diff.length === 0, diff);
+  const T = ctx(true, true, { age: 30, job: 'farmer', focus: 'rest' });
+  check('FX2-7B2 사건이 없거나(null) 분류표에 없는 사건이어도 원래 함수와 같은 값', T.G('b2FocusWeight(null)') === ctx(false, false, { age: 30, job: 'farmer', focus: 'rest' }).G('b2FocusWeight(null)') && T.G("b2FocusWeight({ id: '__none' })") === 1);
+});
+test('FX2-7C [합성 · 격리 사본 치환] 원래 함수에 공통 가중치가 늘어도 빠지지 않음', () => {
+  // 시험용 치환: 격리 사본에서만 FX2 블록 앞에 공통 항을 더한 원래 함수를 끼운다(디스크의 게임 코드는 그대로)
+  const EXTRA = "{ const w00 = b2FocusWeight; b2FocusWeight = function (e) { return w00(e) * (e && ['career_choice', 'old_friend', 'clash', 'lost_child', 'join'].includes(e.id) ? 1.25 : 1); }; }\n";
+  for (const [focus, job] of [['rest', 'child'], ['rest', 'farmer'], ['work', 'child'], ['training', 'farmer'], [null, 'farmer']]) {
+    const run = extra => { const T = makeCtx({ patch: [['script.js', LINE, (extra ? EXTRA : '') + line(true, true)]] }); T.G('startLife()'); setAge(T.S(), 14); T.G(`S.job = ${J(job)}; S.hp = 90; ${GOD}`); if (focus) T.G(`b2FocusUi = ${J(focus)}; b2FocusAge = S.age`); return weights(T); };
+    const a = run(true), b = run(false), hit = ['career_choice', 'old_friend', 'clash', 'lost_child', 'join'];
+    const bad = Object.keys(a).filter(id => !near(a[id], b[id] * (hit.includes(id) ? 1.25 : 1)));
+    check(`FX2-7C ${focus}/${job}: 더한 공통 항 ×1.25 가 대상 · 비대상 사건 모두에 정확히 한 번`, bad.length === 0, bad.map(i => [i, a[i], b[i]]));
+  }
+});
+test('FX2-7D 상태 · 난수 · 후보 · 초점 초기화', () => {
+  for (const [job, age, focus] of [['child', 14, 'rest'], ['child', 14, 'work'], ['farmer', 30, 'rest'], ['adventurer', 25, 'rest']]) {
+    const mk = on => { const T = ctx(on, on, { age, job, focus }); T.G(GOD); return T; };
+    const T = mk(true), s0 = T.G('JSON.stringify(S)'), c0 = T.calls(), f0 = T.G('JSON.stringify([b2FocusUi, b2FocusAge])'); weights(T); weights(T);
+    check(`FX2-7D1 [합성] ${focus}/${job}: 전체 사건 2번 계산 전후 S 전체 · 난수 호출 수 · 고른 초점 같음`, T.G('JSON.stringify(S)') === s0 && T.calls() === c0 && T.G('JSON.stringify([b2FocusUi, b2FocusAge])') === f0);
+    const B = mk(false); T.G(SPY); B.G(SPY); T.G('nextYear()'); B.G('nextYear()');
+    const a = T.G('__log')[0], b = B.G('__log')[0];
+    check(`FX2-7D2 [실제 추첨] ${focus}/${job}: 후보 목록 · 순서가 관문 끔과 같고, 추첨 뒤 초점 자동`, a.w.length > 0 && J(a.w.map(x => x[0])) === J(b.w.map(x => x[0])) && a.now === focus && T.G('b2FocusUi') === 'auto' && T.G('b2FocusAge') === null);
+  }
+  { const T = makeCtx({ patch: [['script.js', LINE, "{ const w00 = b2FocusWeight; b2FocusWeight = function (e) { if (!globalThis.__arm) return w00(e); globalThis.__ui = b2FocusUi; throw new Error('weight0'); }; }\n" + line(true, true)]] }); T.G('startLife()'); setAge(T.S(), 30);
+    const r = T.G("(() => { globalThis.__arm = true; S.job = 'farmer'; b2FocusUi = 'rest'; b2FocusAge = S.age; let m = ''; try { b2FocusWeight(EVENTS.find(e => e.id === 'old_friend')); } catch (e) { m = e.message; } return [m, __ui, b2FocusUi]; })()");
+    check('FX2-7D3 [합성 · 격리 사본 치환] 원래 함수가 계산 중 예외를 내도 잠시 바꾼 초점은 원래대로(finally)', J(r) === '["weight0","auto","rest"]', r); }
+});
+console.log('표: 초점/직업 | 사건 | 원래 함수(끔) | 공통 가중치 | FX2 배율 | 예상 | 실제(켬) — 신이 거둔 아이 14세 조건\n' + table.map(r => r.map(x => typeof x === 'number' ? +x.toFixed(6) : x).join(' | ')).join('\n'));
 R.finish('fx2_test');

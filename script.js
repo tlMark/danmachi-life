@@ -5039,12 +5039,17 @@ function applyFx2Gates(G = FX2_GATES) {
     fx2Applied = true;
     if (!B2_GATES.focus || !(G.rest || G.work)) return false;
     const weight0 = b2FocusWeight, note0 = u3FocusNote;
-    b2FocusWeight = function (e) {
-        try {
-            const f = b2FocusNow();
-            if (e && G.rest && f === 'rest') return (FX2_DATA.calm.includes(e.id) ? B2_DATA.focusMul : fx2Risky(e) ? B2_DATA.focusRestDungeon : 1) * b2fGuardianWeight(e);
-            if (e && G.work && f === 'work' && S.job === 'child') return (FX2_DATA.childWork.includes(e.id) ? B2_DATA.focusMul : 1) * b2fGuardianWeight(e);
-        } catch (_) { return 1; }
+    const common = e => {   // 초점과 무관한 공통 가중치(보호자 등) = 초점을 잠시 자동으로 두고 원래 함수를 부른 값. 원래 함수에 공통 항이 늘어도 빠지지 않는다(ChatGPT FX2 1차 2026-12-24)
+        const ui = b2FocusUi; b2FocusUi = 'auto';
+        try { return weight0(e); } finally { b2FocusUi = ui; }
+    };
+    b2FocusWeight = function (e) {   // 새 배율 대상만 배율 × 공통 가중치. 나머지는 모두 원래 함수의 값 그대로
+        const f = e ? b2FocusNow() : null;
+        if (G.rest && f === 'rest') {
+            if (FX2_DATA.calm.includes(e.id)) return B2_DATA.focusMul * common(e);
+            if (fx2Risky(e)) return B2_DATA.focusRestDungeon * common(e);
+        }
+        if (G.work && f === 'work' && S.job === 'child' && FX2_DATA.childWork.includes(e.id)) return B2_DATA.focusMul * common(e);
         return weight0(e);
     };
     u3FocusNote = function (sel) {
