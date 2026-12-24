@@ -4,5 +4,6 @@
 // - stripLtIndex: index.html 을 이전 판과 통째로 비교하는 시험(u4_screens U4-4)이 LT-R2 script 한 줄만 되돌려 비교(의도적 시험 변경). 승인 값이 정확히 1회 있을 때만 되돌린다.
 const LT_INDEX = ['    <script src="script.js"></script>\n    <script src="lt_collect.js"></script>\n', '    <script src="script.js"></script>\n'];
 const LT_FILES = ['lt_collect.js'];
-function stripLtIndex(html) { const [a, b] = LT_INDEX; return html.split(a).length === 2 ? html.replace(a, () => b) : html; }
-module.exports = { LT_INDEX, LT_FILES, stripLtIndex };
+const HALL_INDEX = '    <script src="core/hall.js"></script>\n';   // 명예의 전당(2026-12-24) script 한 줄도 같은 방식으로 되돌림(core 폴더째 복사하는 시험은 목록 추가 불필요)
+function stripLtIndex(html) { if (html.split(HALL_INDEX).length === 2) html = html.replace(HALL_INDEX, ''); const [a, b] = LT_INDEX; return html.split(a).length === 2 ? html.replace(a, () => b) : html; }
+module.exports = { HALL_INDEX, LT_INDEX, LT_FILES, stripLtIndex };

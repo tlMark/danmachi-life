@@ -180,8 +180,9 @@ async function replay(browser, seed, start, log, opts = {}) {
     if (!ok) bad = { why: 'not_ended', at: log.length };
   }
   const sch = await page.evaluate(() => window.__lt.sch.map(t => ({ id: t.id, kind: t.kind, dl: t.dl, used: t.used, disc: t.disc })));
+  const probe = opts.probe && !bad ? await page.evaluate(opts.probe) : undefined;   // 재연이 끝난 화면에서 읽을 값(명예의 전당 카드 대조 등)
   await ctx.close();
-  return { bad, dig, errors, sch };
+  return { bad, dig, errors, sch, probe };
 }
 
   return { INSTALL, newPage, applySettings, replay };
