@@ -74,3 +74,4 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 5. (운영) 새로 올라온 기록은 확인 전까지 공개되지 않는다. `node lt_r2/hall_verify.js`(사용법은 파일 머리)로 재연 확인 → 직접 쓴 이름은 `decide` 의 name_ok · name_no 로 사람이 정한다. 자동 실행은 아직 없다.
 - 끄는 법: `HALL_ENABLED` 를 지우면 서버가 즉시 닫히고, `upload: false` 면 화면에서 사라진다.
 - 기준선(규칙 id)이 바뀌면: `ACCEPT_RULESETS` · `LT_CONFIG.ruleset` 과 함께, 바뀌기 전 판에서 `node lt_r2/hall_archive.js` 를 한 번 실행하고 `HALL_CONFIG.archive` 에 등록해야 옛 기록을 다시 볼 수 있다.
+- 신고: 3건이 모이면 자동으로 숨는다. 신고자 정보를 저장하지 않으므로 **서로 다른 3명이라는 뜻이 아니다**(한 사람이 여러 번 신고했을 수 있음). 숨은 기록은 운영자가 보고 `decide` 의 show · remove 로 정한다.
