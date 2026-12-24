@@ -74,7 +74,9 @@ test('EL-8 [합성] 처지에 맞는 글(클로에 생애 의견)', () => {
   T.G(at('orario', 'orario')); r = show(T, 'sick'); check('EL-8f 어른 · 돈 넉넉: 원래 글', r.labels[0] === '약을 사 먹는다' && r.pay === '−400 발리스', r);
   const jobs = j => `S.logHistory = ${JSON.stringify(j.map(x => ({ age: 20, type: 'job', text: `직업이 ${x}(으)로 바뀌었다.` })))}; S.job = 'retired'; S.age = 53; S.phase = 53;`;
   T.G(at('elven_forest', 'melen', jobs(['은퇴자']))); r = show(T, 'retired_days'); check('EL-8g 위험한 일을 한 적 없는 은퇴자', !/위험한 현장|후배|가족/.test([r.text, ...r.labels, r.result].join()), r);
-  T.G(at('elven_forest', 'melen', jobs(['농부', '은퇴자']))); r = show(T, 'retired_days'); check('EL-8h 농부였던 은퇴자도 같음', !/위험한 현장/.test(r.text), r);
+  const said = new Set(); for (const j of ['농부', '대장장이', '상인', '치유사', '길드 직원', '종업원']) { T.G(at('orario', 'orario', jobs([j, '은퇴자']))); r = show(T, 'retired_days'); said.add(r.text); check(`EL-8h ${j}였던 은퇴자: 하던 일에 맞는 글`, !/위험한 현장|나이가 드니/.test(r.text) && /후배/.test(r.labels[0]), r); }
+  check('EL-8h2 직업마다 다른 글 6가지', said.size === 6, [...said]);
+  T.G(at('orario', 'orario', jobs(['상인', '모험자', '상인', '은퇴자']))); r = show(T, 'retired_days'); check('EL-8h3 모험자였다가 상인으로 은퇴: 원래 글', /위험한 현장/.test(r.text), r);
   for (const j of ['모험자', '서포터', '병사']) { T.G(at('orario', 'orario', jobs([j, '은퇴자']))); r = show(T, 'retired_days'); check(`EL-8i ${j}였던 은퇴자: 원래 글`, /위험한 현장/.test(r.text) && /후배/.test(r.labels[0]), r); }
   T.G(at('orario', 'orario', "S.logHistory = []; S.job = 'child'; S.age = 46;")); r = show(T, 'retire'); check('EL-8j 직업이 없던 사람의 은퇴: 후배 없음 · 결과 그대로', !/후배/.test(r.labels.join() + r.result) && T.G('S.job') === 'retired', r);
   T.G(at('orario', 'orario', "S.logHistory = []; S.job = 'child'; S.age = 43;")); r = show(T, 'career_pivot', 2); check('EL-8k 직업이 없던 사람의 진로 고민', !/후배|직업|해 온 일|현역/.test([r.text, ...r.labels, r.result].join()), r);

@@ -5018,6 +5018,7 @@ let w15HazardApplied = false;
 //   글은 모두 게임 고유(원작 문구 아님). 도시로 보는 곳: 오라리오 · 라키아 · 멜렌 · 텔스큐라 = 원래 글 그대로 / 숲: 엘프의 숲 / 마을: 극동 · 용의 계곡 부근(게임 고유 분류).
 //   열쇠는 events.js 의 원래 글(정확히 같은 글자)이고, 다르면 원래 글을 그대로 쓴다. 열쇠가 실제 사건 글과 맞는지는 tests/el_text_test.js 가 본다.
 const EL_PLACE_OF = Object.freeze({ elven_forest: 'forest', far_east: 'village', unknown: 'village' });
+const EL_RETIRED = '위험한 현장을 떠난 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.';
 const EL_PLACE = Object.freeze({
     forest: Object.freeze({
         market: { '시장 골목에서 모험자들의 무용담을 엿들었다.': '숲 어귀에 들른 행상에게서 모험자들의 무용담을 엿들었다.' },
@@ -5064,12 +5065,13 @@ const EL_PLACE = Object.freeze({
     sickGuardian: Object.freeze({ sick: { '약을 사 먹는다': '돌봐 주는 어른이 구해 온 약을 먹는다', '돈은 들었지만 금방 나았다.': '돌봐 주는 어른이 구해 온 약을 먹고 금방 나았다.' } }),
     sickNone: Object.freeze({ sick: { '약을 사 먹는다': '주변 사람에게 약을 얻어 먹는다', '돈은 들었지만 금방 나았다.': '주변 사람이 나눠 준 약 덕분에 금방 나았다.' } }),
     sickShort: Object.freeze({ sick: { '약을 사 먹는다': '가진 돈을 다 털어 약을 산다', '돈은 들었지만 금방 나았다.': '가진 돈은 다 나갔지만 금방 나았다.' } }),
-    // 위험한 일(모험자 · 서포터 · 병사)을 한 적이 없는 사람의 은퇴
-    safeLife: Object.freeze({
-        retired_days: { '위험한 현장을 떠난 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.': '일손을 놓은 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.', '후배와 가족을 돌본다': '가까운 사람들을 돌본다', '쌓아 온 경험을 나누며 주변 사람들과 평온한 시간을 보냈다.': '살아온 이야기를 나누며 주변 사람들과 평온한 시간을 보냈다.' }
-    }),
+    // 은퇴한 뒤의 나날은 마지막으로 하던 일에 맞춘다. 위험한 일(모험자 · 서포터 · 병사)을 한 적이 있으면 원래 글.
+    ...Object.fromEntries(Object.entries({ 대장장이: '망치를 내려놓은', 상인: '장사를 접은', 농부: '밭일을 놓은', 치유사: '환자를 돌보는 일을 놓은', '길드 직원': '길드 일을 그만둔', 종업원: '가게 일을 그만둔' }).map(([job, how]) => ['retired:' + job, Object.freeze({
+        retired_days: { [EL_RETIRED]: `${how} 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.`, '후배와 가족을 돌본다': '일을 배우려는 후배와 가까운 사람들을 돌본다' }
+    })])),
     // 직업을 가진 적이 없는 사람
     noJob: Object.freeze({
+        retired_days: { [EL_RETIRED]: '나이가 드니 하루가 전보다 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.', '후배와 가족을 돌본다': '가까운 사람들을 돌본다', '쌓아 온 경험을 나누며 주변 사람들과 평온한 시간을 보냈다.': '살아온 이야기를 나누며 주변 사람들과 평온한 시간을 보냈다.', '작은 일을 찾아 다시 사회에 보탠다': '작은 일거리를 찾아 이웃을 돕는다' },
         retire: { '후배를 가르친다': '이웃 아이들을 가르친다', '후배들이 따르는 사람이 되었다.': '아이들이 따르는 사람이 되었다.' },
         career_pivot: { '지금까지 해 온 일을 계속할지, 새로운 길을 찾아볼지 고민하게 되었다. 익숙한 삶을 바꾸는 데에는 용기가 필요하다.': '지금처럼 지낼지, 새로운 길을 찾아볼지 고민하게 되었다. 익숙한 삶을 바꾸는 데에는 용기가 필요하다.', '현재 직업을 유지한다': '지금처럼 지낸다', '지금까지 쌓아 온 경험을 더 깊게 다지기로 했다.': '익숙한 하루를 더 소중히 여기기로 했다.', '안전한 생업으로 전환한다': '안정된 생업을 찾는다', '위험을 줄이고 꾸준히 살아갈 수 있는 일을 택했다.': '꾸준히 살아갈 수 있는 일을 택했다.', '은퇴하고 후배를 돕는다': '욕심을 내려놓고 이웃을 돕는다', '현역에서 물러나 경험을 전하는 삶을 시작했다.': '한발 물러나 이웃을 돕는 삶을 시작했다.' }
     }),
@@ -5077,9 +5079,9 @@ const EL_PLACE = Object.freeze({
         have_child: { '은퇴하고 아이에게 전념한다': '일을 내려놓고 아이에게 전념한다', '위험한 일을 내려놓고 부모로서의 삶을 시작했다.': '하던 일을 내려놓고 부모로서의 삶을 시작했다.', '모험을 계속하며 아이를 키운다': '지금 생활을 이어 가며 아이를 키운다' }
     })
 });
-function elEverJob(re) {   // 읽기만. 지금 직업이나 연표의 직업 변화 줄에 re 에 맞는 직업이 있었는지
-    if (re.test(JOB_LABELS[S.job] || '')) return true;
-    return (Array.isArray(S.logHistory) ? S.logHistory : []).some(h => { const m = h && h.type === 'job' && /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(h.text || ''); return !!m && re.test(m[1]); });
+function elJobs() {   // 읽기만. 지금까지 가진 직업 이름(오래된 것부터, 유년기 · 은퇴자 제외). 연표의 직업 변화 줄 + 지금 직업
+    const past = (Array.isArray(S.logHistory) ? S.logHistory : []).map(h => { const m = h && h.type === 'job' && /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(h.text || ''); return m ? m[1] : ''; });
+    return [...past, JOB_LABELS[S.job] || ''].filter(j => j && j !== JOB_LABELS.child && j !== JOB_LABELS.retired);
 }
 function elCarer() {   // 고향에 사는 18세 전 아이를 돌보는 어른: 'sickParent' | 'sickGuardian' | null
     if (!(S.age < B2F_DATA.adultAge) || !S.location || !S.origin || S.location.regionId !== S.origin.id) return null;
@@ -5087,8 +5089,8 @@ function elCarer() {   // 고향에 사는 18세 전 아이를 돌보는 어른:
 }
 function elState(id, away) {   // 처지에 맞는 표 이름(없으면 null)
     if (id === 'sick') { const k = elCarer(), have = Number(S.valis) || 0; return k || (have <= 0 ? 'sickNone' : (have < Math.abs(b2fChildShare('valis', -400)) ? 'sickShort' : null)); }
-    if (id === 'retired_days') return elEverJob(/^(모험자|서포터|병사)$/) ? null : 'safeLife';
-    if (id === 'retire' || id === 'career_pivot') return elEverJob(/^(?!유년기$|은퇴자$)/) ? null : 'noJob';
+    if (id === 'retired_days') { const jobs = elJobs(); return !jobs.length ? 'noJob' : (jobs.some(j => [JOB_LABELS.adventurer, JOB_LABELS.supporter, JOB_LABELS.soldier].includes(j)) ? null : 'retired:' + jobs[jobs.length - 1]); }
+    if (id === 'retire' || id === 'career_pivot') return elJobs().length ? null : 'noJob';
     if (id === 'have_child') return S.job === 'adventurer' ? null : 'notAdventurer';
     if (id === 'sibling_visit') return !away && S.age < B2F_DATA.adultAge ? 'nearChild' : null;
     return null;
