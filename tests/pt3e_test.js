@@ -156,4 +156,70 @@ test('PT3E-7 [합성] 활성화 전에 바꿀 수 있는 값', () => {
   check('PT3E-7c 스카우트 확률 = 기본 + 가산(0.8 · 0.45), 가산 0 이면 0.7 · 0.35', p(P([])) === '0.8,0.45' && p(P([opt('    alumniBonus: 0.10 ', '    alumniBonus: 0 ')])) === '0.7,0.35', p(P([])));
 });
 
+// 2026-12-24 ChatGPT 1차 검수 반영(차단 1 · 수정 1)
+const teacherSeed = T => seedFor(T, 'commerce', true);
+const asRole = (T, role, age) => { if (role === 'student') { enroll(T, { seed: 7 }); toAge(T, age || 15); } else { enroll(T, { seed: teacherSeed(T) }); graduate(T, '교사가 된다', 0.5); toAge(T, age || 30); } T.G('S.valis = 1000; S.bond = 20; S.hp = 90;'); };
+const KEEP = `JSON.stringify([S.level, S.abil, S.hidden, S.feat, S.residence, S.location, S.relations, S.employer, S.items, S.milestones, S.falnaHistory, S.parentFamilia, S.lineageSeed])`;
+const END = { student: 'child', teacher: 'retired' };
+const noAcademyEvents = T => { T.G("S.location = { regionId: 'melen', since: 0 }"); for (const age of [15, 18, 30]) { toAge(T, age); if (T.G("EVENTS.filter(e => /^pt3e_/.test(e.id) && match(e.cond, e)).length") !== 0) return false; } return true; };
+
+test('PT3E-9 [합성 · 켠 사본] 다른 사건으로 클래스 소속이 끝날 때(송환 · 탈퇴) — 실제 apply 경로', () => {
+  const T = makeCtx({ patch: ON() });
+  for (const role of ['student', 'teacher']) {
+    // A. 송환 · 봉인
+    asRole(T, role); let S = T.S(), before = T.G(KEEP), path0 = S.academy.path, age = S.age, cls = S.familia.id, hist = JSON.stringify(S.falnaHistory);
+    T.G("apply({ godReturn: 'seal' })"); S = T.S();
+    check(`PT3E-9A1 ${role} 송환(seal): 직업 ${END[role]} · 무소속 · sealed · 떠난 나이 기록 · 진로 값 그대로(졸업 처리 아님)`, S.job === END[role] && !S.familia && S.falnaState === 'sealed' && S.falnaHolder === null && S.academy.leftAt === age && S.academy.path === path0, [S.job, S.falnaState, S.academy]);
+    check(`PT3E-9A2 ${role} 송환: 전이 grant → god_returned, 소속 이력 1건 닫힘(god_returned), 팔나 이력 · 레벨 · 능력치 · 거주 · 위치 · 가족 · 고용처 그대로`, S.falnaTransitions.map(t => t.cause).join() === 'grant,god_returned' && S.falnaTransitions[1].from === 'active' && S.falnaTransitions[1].to === 'sealed' && S.familiaHistory.length === 1 && S.familiaHistory[0].familiaId === cls && S.familiaHistory[0].kind === 'academy' && S.familiaHistory[0].leftAt === age && S.familiaHistory[0].leftReason === 'god_returned' && JSON.stringify(S.falnaHistory) === hist && T.G(KEEP) === before, [S.falnaTransitions, S.familiaHistory]);
+    check(`PT3E-9A3 ${role} 송환: 컨버전 대기 이유 god_returned · 학구 표지(pt3e_) 0 · 불변식 기록 0`, S.conversionPending.reason === 'god_returned' && !S.flags.some(f => /^pt3e_/.test(f)) && T.G('syncInvariantLog.length') === 0);
+    // C. 다시 불러도 그대로
+    const snap = T.G('JSON.stringify(S)'); T.G('pt3eReconcile(); pt3eReconcile();'); check(`PT3E-9C1 ${role} 정리를 다시 불러도 S 전체가 그대로`, T.G('JSON.stringify(S)') === snap);
+    T.G("setJob('merchant'); apply({ bond: 1 })"); check(`PT3E-9C2 ${role} 뒤에 얻은 다른 직업(상인)을 덮어쓰지 않음`, T.S().job === 'merchant' && T.S().academy.leftAt === age);
+    check(`PT3E-9C3 ${role} 떠난 뒤 학구 사건 대상 아님(15 · 18 · 30세)`, noAcademyEvents(T));
+    // A. 송환 · 재수여
+    asRole(T, role); age = T.S().age; T.G("apply({ godReturn: 'regrant' })"); S = T.S();
+    check(`PT3E-9A4 ${role} 송환(regrant): 새 파밀리아(클래스 아님) · active · 직업 ${END[role]} · 전이 grant → god_returned → regrant · 이력 2건`, S.familia && S.familia.kind !== 'academy' && S.falnaState === 'active' && S.job === END[role] && S.academy.leftAt === age && S.academy.path === path0 && S.falnaTransitions.map(t => t.cause).join() === 'grant,god_returned,regrant' && S.familiaHistory.length === 2 && S.familiaHistory[1].leftAt === null && T.G('syncInvariantLog.length') === 0, [S.job, S.familia && S.familia.id, S.falnaTransitions.map(t => t.cause)]);
+    // B. 탈퇴
+    asRole(T, role); before = T.G(KEEP); age = T.S().age; T.G('apply({ dropFamilia: true })'); S = T.S();
+    check(`PT3E-9B1 ${role} dropFamilia: 직업 ${END[role]} · 무소속 · unbound · 떠난 나이 기록 · 진로 값 그대로`, S.job === END[role] && !S.familia && S.falnaState === 'unbound' && S.flags.includes('falna') && S.academy.leftAt === age && S.academy.path === path0 && S.conversionPending.reason === 'left', [S.job, S.falnaState, S.academy, S.conversionPending]);
+    check(`PT3E-9B2 ${role} dropFamilia: 소속 이력 1건 닫힘(left) · 마지막 전이 active → unbound · 나머지 상태 그대로 · 불변식 기록 0`, S.familiaHistory.length === 1 && S.familiaHistory[0].leftReason === 'left' && S.familiaHistory[0].leftAt === age && S.falnaTransitions.length === 2 && S.falnaTransitions[1].from === 'active' && S.falnaTransitions[1].to === 'unbound' && T.G(KEEP) === before && T.G('syncInvariantLog.length') === 0, S.falnaTransitions);
+    // C. 직업이 먼저 바뀐 뒤 소속이 끝나는 경우 · 같은 효과가 직업도 정하는 경우
+    asRole(T, role); T.G("setJob('merchant')"); age = T.S().age; T.G('apply({ dropFamilia: true })'); S = T.S();
+    check(`PT3E-9C4 ${role} 직업이 이미 상인이면 직업은 그대로, 떠난 나이는 기록(수정 전에는 빠짐)`, S.job === 'merchant' && S.academy.leftAt === age && !S.flags.some(f => /^pt3e_/.test(f)), [S.job, S.academy]);
+    asRole(T, role); T.G("apply({ godReturn: 'seal', job: 'farmer' })"); S = T.S(); check(`PT3E-9C5 ${role} 같은 효과가 직업을 정하면 그 직업이 남음`, S.job === 'farmer' && S.academy.leftAt === S.age);
+    asRole(T, role); const j0 = T.S().job; T.G('apply({ bond: 1, valis: 5 })'); S = T.S(); check(`PT3E-9C6 ${role} 소속이 그대로면 아무것도 정리하지 않음`, S.job === j0 && S.academy.leftAt === null && S.familia.kind === 'academy');
+  }
+  asRole(T, 'teacher'); T.G('apply({ dropFamilia: true })'); check('PT3E-9C7 요약: 교사로 지내다 떠남 · 졸업으로 적지 않음', T.G('b4SummaryLines(S)').some(l => /교사로 지내다 30세에 떠남/.test(l)));
+  asRole(T, 'student'); T.G('apply({ dropFamilia: true })'); check('PT3E-9C8 요약: 학생이 떠나면 "15세에 떠남"(졸업 아님)', T.G('b4SummaryLines(S)').some(l => /15세에 떠남/.test(l) && !/졸업/.test(l)));
+});
+
+test('PT3E-9R [합성 · 켠 사본] 실제 사건 버튼(송환 · 은퇴 육아)으로 끝나는 경우', () => {
+  const T = makeCtx({ patch: ON() });
+  const ids = T.G("EVENTS.filter(e => b2EventFx(e).some(fx => fx.godReturn || fx.dropFamilia)).map(e => e.id)"); console.log('INFO PT3E-9R 클래스 소속을 끝낼 수 있는 사건 ' + ids.join(', '));
+  let n = 0, bad = [];
+  for (const role of ['student', 'teacher']) for (const id of ids) for (const roll of [0, 0.999]) {
+    const len = T.G(`${EV(id)}.choices.length`);
+    for (let c = 0; c < len; c++) { asRole(T, role); T.G(`Math.random = () => ${roll === 0 ? 0.0001 : roll}`); T.G(`document.getElementById('choices').innerHTML = ''; showEvent(${EV(id)})`); const b = T.buttons()[c]; if (!b) continue; b.onclick(); const S = T.S(); if (S.familia && S.familia.kind === 'academy') continue; n++; if (S.job === 'student' || S.job === 'academy_teacher' || S.academy.leftAt === null || S.falnaState === 'none' || T.G('syncInvariantLog.length')) bad.push([role, id, c, S.job, S.academy.leftAt]); }
+  }
+  check('PT3E-9R 소속이 끝난 모든 결과에서 학생 · 교사 직업이 남지 않고 떠난 나이가 있음', n >= 6 && bad.length === 0, { n, bad: bad.slice(0, 5) });
+  const src = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  check('PT3E-9S [정적] 소속을 끝내는 자리(closeMembership 뒤 S.familia = null)는 leaveFamilia · sealByGodReturn · applyEffects(dropFamilia) 3곳뿐', (src.match(/closeMembership\('[a-z_]+'\); S\.familia = null/g) || []).length === 3 && (src.match(/S\.familia = null/g) || []).length === 3, src.match(/S\.familia = null/g));
+});
+
+test('PT3E-10 [합성 · 켠 사본] 학생 사건 차단: 중첩 효과 · 나중에 더한 사건 · 허용 사건', () => {
+  const T = makeCtx({ patch: ON() }); asRole(T, 'student'); const D = e => T.G(`pt3eDeniedForStudent(${e})`);
+  const bads = { job: "'merchant'", organization: "'guild'", dropFamilia: 'true', godReturn: "'seal'", clearFlags: "['x']", familia: "'roll'", recruit: '{}', residence: "'orario'", location: "'orario'", service: '{}', leaveEmployer: 'true' };
+  const shapes = { 'choice.fx': f => `{ id: 'x', choices: [{ fx: {} }, { fx: ${f} }] }`, 'chance.ok': f => `{ id: 'x', choices: [{ chance: { p: 1, ok: { fx: ${f} }, fail: { fx: {} } } }] }`, 'chance.fail': f => `{ id: 'x', choices: [{ chance: { p: 1, ok: { fx: {} }, fail: { fx: ${f} } } }] }`, '더 깊은 구조': f => `{ id: 'x', choices: [{ chance: { p: 1, ok: { fx: {}, next: { chance: { fail: { fx: ${f} } } } } } }] }` };
+  const miss = []; for (const [n, mk] of Object.entries(shapes)) { for (const [k, v] of Object.entries(bads)) if (D(mk(`{ ${k}: ${v} }`)) !== true) miss.push(n + ':' + k); for (const f of ['supporter', 'soldier']) if (D(mk(`{ flags: ['y', '${f}'] }`)) !== true) miss.push(n + ':flags ' + f); if (D(mk("{ bond: 1, hp: -2, flags: ['y'] }")) !== false) miss.push(n + ':허용인데 막음'); }
+  check('PT3E-10a 막는 효과 11종 · 표지 2종 × 자리 4곳(선택지 · 성공 · 실패 · 더 깊은 구조) 모두 차단, 해 없는 효과는 허용', miss.length === 0, miss);
+  check('PT3E-10b 조건부 선택지 여럿: 하나라도 막는 효과면 사건 전체 차단, 모두 해 없으면 허용', D("{ id: 'x', choices: [{ cond: { flags: ['a'] }, fx: { bond: 1 } }, { cond: { noFlags: ['a'] }, fx: { job: 'merchant' } }, { fx: {} }] }") === true && D("{ id: 'x', choices: [{ cond: { flags: ['a'] }, fx: { bond: 1 } }, { cond: { job: ['merchant'] }, fx: { hp: 1 } }] }") === false);
+  T.G("pt3eDeniedForStudent(EVENTS[0]); EVENTS.push({ id: 'pt3e_t_late', w: 1, cond: {}, text: 't', choices: [{ chance: { p: 1, ok: { fx: {} }, fail: { fx: { job: 'merchant' } } } }] })");
+  check('PT3E-10c 한 번 판단한 뒤에 더한 사건도 차단(수정 전에는 빠짐)', D("EVENTS.find(e => e.id === 'pt3e_t_late')") === true); T.G('EVENTS.pop()');
+  check('PT3E-10d 학생 전용 사건 4종(강의 · 외출 · 설명회 · 졸업)은 차단되지 않음, 실습을 켠 사본에서는 실습도', ['pt3e_lecture', 'pt3e_port', 'pt3e_recruit', 'pt3e_graduate'].every(id => D(EV(id)) === false) && (() => { const P = makeCtx({ patch: gate(true, true) }); return P.G(`pt3eDeniedForStudent(${EV('pt3e_practice')})`) === false; })());
+  const cover = T.G(`(() => { const extra = []; for (const e of EVENTS) { const a = new Set(b2EventFx(e)); for (const f of pt3eAllFx(e)) if (!a.has(f)) extra.push(e.id); } return extra; })()`);
+  check('PT3E-10e 실제 사건 전체: b2EventFx 가 모은 효과 = 깊이 훑은 효과(놓친 자리 0) → 수정 전후 차단 목록 같음', cover.length === 0, cover);
+  const list = T.G("EVENTS.filter(e => pt3eDeniedForStudent(e)).map(e => e.id)"); console.log('INFO PT3E-10 차단 ' + list.length + '종: ' + list.join(' '));
+  const keep = T.G(`(() => { const r = EVENTS.map(e => ({ ...e })); return r.filter(pt3gKeep).filter(e => pt3eDeniedForStudent(e)).length; })()`); check('PT3E-10f 실제 후보 거르기(pt3gKeep)를 지나면 차단 사건 0', keep === 0, keep);
+});
+
 R.finish('pt3e_test');

@@ -3,7 +3,7 @@
 // 블록의 SHA-256 이 아래 값과 다르면 예외 → 비교 실패(몰래 바뀐 블록을 되돌리지 않는다).
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const HEAD = '\n\n// PT3-E(2026-12-24', TAIL = '\n// PT3-E 끝', SHA256 = '5f1c94bbc4178f0627c690982df448c646e748246b6fb78c2635e029dbfeab0e';
+const HEAD = '\n\n// PT3-E(2026-12-24', TAIL = '\n// PT3-E 끝', SHA256 = '1fa98b22339b03c1cd7fe5fdf092e5cdaa0ce6df92947f24058e0bf4a1debed4';
 const GRADE_LINE = ["        ...scGradeEntries(), ...pt3eGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유) · PT3-E 학구 사건 6개\n", "        ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)\n"];
 function pt3eBlock(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8');

@@ -5079,16 +5079,21 @@ function pt3eStep(fx) {
     if (fx.academy === 'teach') return pt3eTeach();
     return pt3eReject('academy_unknown_step');
 }
-function pt3eReconcile() {   // 다른 사건으로 클래스 소속이 끝나면 학생 · 교사 직업도 끝난다
-    if ((S.job !== 'student' && S.job !== 'academy_teacher') || pt3eIsClass(S.familia)) return;
-    if (S.academy && S.academy.leftAt == null) S.academy.leftAt = S.age;
+function pt3eReconcile() {   // applyEffects 의 끝마다 부른다. 송환(godReturn) · 탈퇴(dropFamilia) 등 다른 사건으로 클래스 소속이 끝났으면 떠난 나이를 적고, 아직 학생 · 교사이면 그 직업도 끝낸다
+    if (!S.academy || pt3eIsClass(S.familia)) return;
+    if (S.academy.leftAt == null) { S.academy.leftAt = S.age; S.flags = S.flags.filter(f => !f.startsWith('pt3e_')); }   // path 는 그대로: 졸업으로 적지 않는다
+    if (S.job !== 'student' && S.job !== 'academy_teacher') return;   // 같은 효과나 앞선 사건이 정한 다른 직업은 덮어쓰지 않는다
     setJob(S.job === 'student' ? 'child' : 'retired');
+    renderStats();
 }
-let pt3eDenied = null;   // S 밖. 학생에게 내지 않는 사건 id(모든 관문이 적용된 뒤 처음 쓸 때 만든다)
-function pt3eDeniedForStudent(e) {
-    if (!pt3eDenied) pt3eDenied = new Set(EVENTS.filter(x => !(x.cond && Array.isArray(x.cond.job) && x.cond.job.includes('student')) && (PT3E_DATA.studentDeny.includes(x.id) ||
-        b2EventFx(x).some(fx => PT3E_DATA.denyFx.some(k => fx[k] !== undefined) || (fx.flags || []).some(f => PT3E_DATA.denyFlags.includes(f))))).map(x => x.id));
-    return pt3eDenied.has(e.id);
+function pt3eAllFx(e) {   // 사건 안의 모든 효과 묶음(선택지 · 성공 · 실패 · 더 깊은 구조). 조건(cond)은 읽지 않는다
+    const out = [], seen = new Set();
+    const walk = o => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); for (const k of Object.keys(o)) { if (k === 'cond') continue; if (k === 'fx' && o.fx && typeof o.fx === 'object') out.push(o.fx); walk(o[k]); } };
+    walk(e); return out;
+}
+function pt3eDeniedForStudent(e) {   // 학생에게 내지 않는 사건. 목록을 저장해 두지 않고 볼 때마다 판단하므로 나중에 더한 사건도 걸린다. 선택지 하나라도 걸리면(조건부 선택지 포함) 사건 전체를 내지 않는다
+    if (e.cond && Array.isArray(e.cond.job) && e.cond.job.includes('student')) return false;
+    return PT3E_DATA.studentDeny.includes(e.id) || pt3eAllFx(e).some(fx => PT3E_DATA.denyFx.some(k => fx[k] !== undefined) || (Array.isArray(fx.flags) ? fx.flags : []).some(f => PT3E_DATA.denyFlags.includes(f)));
 }
 function pt3eKeep(rec, arr) {   // nextYear 후보 거르기. 난수 0
     if (S.job === 'student') {
@@ -5104,7 +5109,7 @@ function pt3eEventText(e) {   // 읽기만
 }
 function pt3eSummaryLines(s) {
     const a = s && s.academy; if (!a) return [];
-    const cls = PT3E_DATA.classes.find(c => c.id === a.classId), how = a.path === 'teacher' ? '교사로 남음' : a.leftAt == null ? '재학' : a.path ? `${a.leftAt}세 졸업` : `${a.leftAt}세에 떠남`;
+    const cls = PT3E_DATA.classes.find(c => c.id === a.classId), how = a.path === 'teacher' ? (a.leftAt == null ? '교사로 남음' : `교사로 지내다 ${a.leftAt}세에 떠남`) : a.leftAt == null ? '재학' : a.path ? `${a.leftAt}세 졸업` : `${a.leftAt}세에 떠남`;
     return [`학구: ${cls ? cls.label : a.classId} · ${PT3E_DATA.depts[a.dept]}(${a.enrolledAt}세 입학, ${how})`];
 }
 let pt3eApplied = false;   // S 밖
