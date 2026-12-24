@@ -72,7 +72,7 @@ const SHOW = age => {   // [합성] 직업 없는 인물에게 사건을 띄운�
     const v = await A.page.evaluate(SHOW, age);
     const box = await A.page.evaluate(() => [...document.querySelectorAll('#choices button')].every(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && b.scrollWidth <= b.clientWidth + 1; }));
     check(`JB1B-2 [합성 · 켠 사본] ${age}세: 버튼 ${n}개 · 입단 선택지 ${age <= 35 ? '있음' : '없음'} · 글자 넘침 없음`, v.length === n && v.includes('다시 파밀리아의 문을 두드린다') === (age <= 35) && box, v);
-    if (SHOT) await A.page.screenshot({ path: path.join(SHOT, `age${age}_${LOAD}.png`) });
+    if (SHOT) await A.page.locator('#choices').screenshot({ path: path.join(SHOT, `age${age}_${LOAD}.png`) });
   }
   await A.page.evaluate(SHOW, 20); await A.page.locator('#choices button', { hasText: '상점에서 장사를 배운다' }).click();
   check('JB1B-3 [합성 · 켠 사본] 버튼을 누르면 직업이 상인으로 바뀌고 다음 해로 이어짐', await A.page.evaluate(() => S.job === 'merchant' && [...document.querySelectorAll('#choices button')].some(b => b.textContent === '다음 해로')));
