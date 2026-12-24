@@ -37,7 +37,7 @@ const buttons = () => [...document.querySelectorAll('#choices button')].map(b =>
   await page.locator('#choices button').first().click();
   await page.waitForFunction(() => [...document.querySelectorAll('#choices button')].some(b => b.textContent === '다음 해로'));
   check('PT2-3 꺼짐 · "다음 해로" 대기 중: 막대 숨김(손으로 누르는 동안엔 보일 이유 없음)', !(await page.evaluate(shown)));
-  await page.selectOption('#auto-speed', '2');   // 느리게(약 3초) — 보이는 동안 확인할 시간
+  await page.evaluate(() => setAutoSpeed(2));   // 느리게 — 보이는 동안 확인할 시간(UI-1: 속도 칸은 켰을 때만 보임, 의도적 시험 변경)
   await page.click('#time-flow');
   await page.waitForTimeout(300);
   const mid = await page.evaluate(() => ({ shown: (() => { const t = document.getElementById('timebar-track'); return getComputedStyle(t).visibility === 'visible' && t.classList.contains('counting'); })(), w: parseFloat(getComputedStyle(document.getElementById('timebar-progress')).width), full: document.getElementById('timebar-track').getBoundingClientRect().width, age: S.age }));
@@ -47,7 +47,7 @@ const buttons = () => [...document.querySelectorAll('#choices button')].map(b =>
   const a0 = await page.evaluate(() => S.age); await page.waitForTimeout(3500); const a1 = await page.evaluate(() => S.age);
   check('PT2-6 끈 뒤에는 해가 저절로 넘어가지 않음(기존 동작 유지)', a0 === a1, { a0, a1 });
   // 다시 켜고 아주 빠르게: 해가 넘어가는 사이, 선택지가 뜬 사건 화면에서는 막대가 숨어야 한다
-  await page.selectOption('#auto-speed', '0.25'); await page.click('#time-flow');
+  await page.evaluate(() => setAutoSpeed(0.25)); await page.click('#time-flow');
   let sawChoiceHidden = null, sawChoice = 0, sawWaitShown = 0, sawWait = 0;
   for (let i = 0; i < 600 && sawChoice < 3; i++) {
     const st = await page.evaluate(() => ({ bs: [...document.querySelectorAll('#choices button')].map(b => b.textContent), end: document.getElementById('screen-result').classList.contains('active'), shown: (() => { const t = document.getElementById('timebar-track'); return getComputedStyle(t).visibility === 'visible' && t.classList.contains('counting'); })() }));
