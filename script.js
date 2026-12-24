@@ -4427,7 +4427,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         buy_dual_potion: ['unverified', '미아흐 파밀리아 · 푸른 약포 · 듀얼 포션 판매 · 신상품은 원작 1 · 4 · 8권(사용자 제시), \'체력과 마인드를 동시에 회복\'은 근거 미기록, 가격 G-24 게임 고유'], find_grimoire: ['unverified', '그리므와르(마도 · 신비 보유자만 작성 — 사용자 제시), 가격 G-23 게임 고유'],
         daedalus_orb: ['unverified', '다이달로스의 눈 · D 기호는 일치(G-10 · G-11), 붉은 눈알은 추론(G-12), 이블스 잔당 토벌 중 주움은 게임 고유(G-13) — 섞여 있어 보수적으로 미확인'],
         career_choice: ['original', '진로 결정(게임 구성)'], guild_counter: ['unverified', '길드 창구(G-21 · G-22, 2차 자료 지지)'], merchant_trade: ['original', '직업 장면'], farm_season: ['original', '직업 장면'], healer_shift: ['original', '직업 장면'],
-        retired_days: ['original', '일상 장면'], career_pivot: ['original', '진로 장면'], family_gathering: ['original', '가족 장면'], city_disaster: ['original', '도시 화재(게임 구성)'], old_friend: ['original', '관계 장면'], mentor: ['original', '관계 장면'],
+        retired_days: ['original', '일상 장면'], career_pivot: ['original', '진로 장면'], jb1_work_again: ['original', '진로 장면(JB1, 게임 고유)'], family_gathering: ['original', '가족 장면'], city_disaster: ['original', '도시 화재(게임 구성)'], old_friend: ['original', '관계 장면'], mentor: ['original', '관계 장면'],
         supporter_route: ['unverified', '팔나를 받은 서포터(원작 일반 설정, 권 · 쪽 미기재)'], free_supporter_route: ['original', '직업 장면'], blacksmith_order: ['original', '직업 장면'], waitstaff_shift: ['unverified', '풍요의 여주인(G-20, 2차 자료 강한 지지)'],
         soldier_patrol: ['original', '직업 장면'], neighborhood_help: ['original', '일상 장면'], street_performance: ['original', '일상 장면'], seasonal_fair: ['original', '일상 장면'], unexpected_rain: ['original', '일상 장면'], lost_child: ['original', '일상 장면'],
         small_injury: ['original', '일상 장면'], book_discovery: ['original', '일상 장면'], charity_work: ['original', '일상 장면'], travel_offer: ['original', '일상 장면'], community_role: ['original', '일상 장면'],
@@ -5025,3 +5025,48 @@ function ptTrackShow(on) {
     const p = $('timebar-progress');
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }
+
+// JB1(2026-12-24, 루카 플레이 피드백 — "직업이나 진로 선택지가 한 번 뜨고 이후에 안 떠서 … 그냥 플레이 했습니다"): 직업을 정하지 못한 채 유년기로 남은 인물에게 일을 고를 기회를 다시 준다.
+//   원인: career_choice(13 ~ 19세, once)에서 입단에 떨어지면 그 사건은 소진되고, join · join_hard(once)도 '얼마 전 거절당한 기억' 때문에 지원조차 못 한 채 소진된다. 그 뒤 직업을 얻을 길은 25세부터의 career_pivot 뿐이었다.
+// again : 직업이 없는 동안(job child) jb1_work_again 이 되풀이해 나온다. 일자리 효과는 career_choice 와 같은 값. 입단은 latejoin 과 같은 35세까지, 떨어지면 기존 후속 선택(서포터 / 지금 생활)이 이어진다.
+//         직업이 없는 인물에게는 '현재 직업을 유지한다'가 있는 career_pivot 을 내지 않는다.
+// wait  : 입단 거절 뒤 쉬는 기간(RECRUIT_TUNING.rejectCooldownYears)에는 입단을 고를 수 있는 사건(join · join_hard · career_choice · 다시 고르기)을 미룬다. 기간이 끝나도 그 사건의 나이 범위 안일 때만 미루므로 기회가 사라지지 않는다.
+// 결과가 바뀌므로 관문 꺼짐. 꺼지면 사건 데이터 · 판정 · 난수 모두 그대로. 나이 · 가중치 · 간격 · 횟수 · 문구는 모두 게임 고유 규칙(원작 근거 아님).
+const JB1_GATES = { again: false, wait: false };
+const JB1_DATA = Object.freeze({
+    after: 'career_choice', pivotId: 'career_pivot', waitIds: Object.freeze(['join', 'join_hard', 'career_choice', 'jb1_work_again']),
+    event: { id: 'jb1_work_again', w: 60, cool: 3, maxTimes: 14, cond: { cage: [16, 400], age: [0, 60], job: ['child'] }, text: '주변 사람들은 저마다 제 일을 찾았는데, 아직 정해 둔 일이 없다. 더 늦기 전에 마땅한 일자리를 알아보기로 했다.', choices: [
+        { label: '길드의 견습 직원 자리에 지원한다', cond: { inRecruitAreaOf: 'guild' }, text: '늦깎이 견습으로 들어가 모험자 등록과 의뢰 접수부터 차근차근 배웠다.', fx: { job: 'guild_staff', organization: 'guild', valis: 500, bond: 2 } },
+        { label: '주점 ‘풍요의 여주인’에 일자리를 묻는다', cond: { inRecruitAreaOf: 'hostess' }, text: '마침 일손이 모자라다기에 그날부터 앞치마를 두르고 홀 일을 배웠다.', fx: { job: 'waitstaff', organization: 'hostess' } },
+        { label: '상점에서 장사를 배운다', text: '가게 청소부터 시작해 물건의 값과 흥정하는 법을 익혔다.', fx: { job: 'merchant', valis: 900 } },
+        { label: '농장에 일손으로 들어간다', text: '계절에 맞춰 씨를 뿌리고 거두는 삶을 시작했다.', fx: { job: 'farmer', hp: 5, valis: 400 } },
+        { label: '치유사의 조수가 된다', text: '약초와 치료 도구를 다루며 다친 이들을 돌보는 일을 배웠다.', fx: { job: 'healer', bond: 3, valis: 300 } },
+        { label: '대장간에서 기술을 배운다', text: '풀무질부터 시작해 쇠를 두드리고 무기를 수리하는 법을 익혔다.', fx: { job: 'blacksmith', valis: 500 } },
+        { label: '다시 파밀리아의 문을 두드린다', cond: { cage: [16, 35], hasFamilia: false }, text: '마음을 다잡고 다시 파밀리아를 찾아갔다.', fx: { recruit: { route: 'self_apply', okText: '이번에는 받아 주는 신을 만났다.', failText: '받아 주는 파밀리아를 찾지 못했다.', followup: 'recruit_after_fail' } } },
+        { label: '서포터로 일한다', text: '모험자들의 짐을 나르고 전리품을 정리하는 일을 시작했다.', fx: { job: 'supporter', valis: 600 } },
+        { label: '아직은 지금처럼 지낸다', text: '급히 정하지 않고, 이런저런 일을 거들며 조금 더 지내 보기로 했다.', fx: {} }
+    ] }
+});
+function jb1WaitCage(id) { const e = EVENTS.find(x => x && x.id === id); return e && e.cond && Array.isArray(e.cond.cage) ? e.cond.cage : null; }
+function jb1Hold(e) {   // 이번 해 후보에서 뺄 사건인가. 읽기만(S 쓰기 0 · 난수 0)
+    if (!e || !S) return false;
+    if (JB1_GATES.again && e.id === JB1_DATA.pivotId && S.job === 'child') return true;
+    if (!JB1_GATES.wait || !S.application || !JB1_DATA.waitIds.includes(e.id) || recruitBlockReason() !== 'cooldown') return false;
+    const last = S.application.history.filter(h => !h.direct && h.outcome === 'rejected').pop(), cage = jb1WaitCage(e.id);
+    return !!cage && last.at + GameCore.Recruit.RECRUIT_TUNING.rejectCooldownYears <= cage[1];
+}
+let jb1Applied = false;   // S 밖
+function applyJB1Gates(G = JB1_GATES) {
+    if (jb1Applied) return false;
+    jb1Applied = true;
+    if (!G.again && !G.wait) return true;
+    if (G.again) {
+        const D = p3n1Copy(JB1_DATA.event), i = EVENTS.findIndex(x => x && x.id === JB1_DATA.after);
+        if (i < 0 || EVENTS.some(x => x && x.id === D.id)) throw new Error('JB1: 사건 구조가 다름');
+        EVENTS.splice(i + 1, 0, D); EVENT_AREA[D.id] = ['surface'];
+    }
+    const m0 = match;
+    match = function (c, event) { return !jb1Hold(event) && m0.apply(this, arguments); };
+    return true;
+}
+applyJB1Gates();
