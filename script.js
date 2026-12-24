@@ -5125,6 +5125,7 @@ function applyPT3DGates(G = PT3D_GATES) {
     return true;
 }
 function pt3dRaceKey(origin) {   // startLife 의 종족 추첨 키. 관문 꺼짐 · 대상 아닌 출신지 = 'weight'
+    try { const rn = rnRaceKey(origin); if (rn) return rn; } catch (_) {}   // RN-1(극동 르나르): 관문 꺼짐 · 극동 아님 = null → 아래 PT3-D 규칙 그대로
     try { return (PT3D_GATES.originRace && origin && Object.prototype.hasOwnProperty.call(PT3D_DATA.originRace, origin.id)) ? 'pt3w_' + origin.id : 'weight'; } catch (_) { return 'weight'; }
 }
 applyPT3DGates();
@@ -5175,3 +5176,25 @@ function applyPT3HGates(G = PT3H_GATES) {
     return true;
 }
 applyPT3HGates();
+
+// RN-1(2026-12-24, 루카 요청 "극동에서 르나르가 더 자주 태어나게" — 안을 만들고 생애 결과 차이를 재기)
+// 극동 출생만 르나르 비율을 RN_DATA.share 로 올린다. 나머지 종족은 원래 가중치 비율대로 남은 몫을 나눈다. 다른 출신지는 그대로.
+// 난수: PT3-D 와 같다. startLife 의 종족 추첨(getRandomItemByWeight 1회)은 그대로 두고 가중치 키만 바꾼다(새 난수 지점 없음). 직접 고른 출생지에도 같은 규칙.
+// 등급: 비율(극동 5% · 그 밖 0.4%)은 게임 고유 규칙. 원작에서 확인되는 것은 르나르인 산죠노 하루히메가 극동 귀족 출신이라는 사례(2차 자료: 일본어 위키백과)까지이고,
+//       '르나르는 극동 출신이 많다 · 희귀하다'는 종족 전체의 서술은 권 · 쪽을 찾지 못해 미확인이다(data.js 종족 설명 문구는 그대로 둔다).
+// 관문은 꺼짐으로 제출(켠 사본에서만 측정). 꺼지면 rnRaceKey 는 null 이고 종족 객체에 아무것도 덧붙이지 않는다.
+const RN_GATES = { farEast: false };
+const RN_DATA = Object.freeze({ originId: 'far_east', raceId: 'renard', share: 0.05 });
+let rnApplied = false;   // S 밖
+function applyRNGates(G = RN_GATES) {
+    if (rnApplied) return false;
+    rnApplied = true;
+    if (!G.farEast) return true;
+    const share = RN_DATA.share, others = gachaData.races.filter(r => r.id !== RN_DATA.raceId).reduce((a, r) => a + r.weight, 0);
+    for (const r of gachaData.races) Object.defineProperty(r, 'rnw_' + RN_DATA.originId, { value: r.id === RN_DATA.raceId ? others * share / (1 - share) : r.weight, enumerable: false, writable: false, configurable: false });
+    return true;
+}
+function rnRaceKey(origin) {   // 관문 꺼짐 · 극동 아님 = null
+    return (RN_GATES.farEast && origin && origin.id === RN_DATA.originId) ? 'rnw_' + RN_DATA.originId : null;
+}
+applyRNGates();
