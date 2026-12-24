@@ -1,0 +1,189 @@
+﻿2026-12-24T17:35:28.6278387Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {808f5420-305f-4012-9674-ab1558bceb60}
+Region: eastus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+Packages: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+Complete job name: merge
+##[group]Run actions/checkout@v4
+with:
+  repository: tlMark/danmachi-life
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: tlMark/danmachi-life
+##[group]Getting Git version info
+Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/fe82bccb-6321-4bd4-b468-f4e64b31144a' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+[command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +d4db046abf81200c7ffde03d640b978a16fd8e55:refs/remotes/origin/claude/project-thread-jw8n6u
+From https://github.com/tlMark/danmachi-life
+ * [new ref]         d4db046abf81200c7ffde03d640b978a16fd8e55 -> origin/claude/project-thread-jw8n6u
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B claude/project-thread-jw8n6u refs/remotes/origin/claude/project-thread-jw8n6u
+Switched to a new branch 'claude/project-thread-jw8n6u'
+branch 'claude/project-thread-jw8n6u' set up to track 'origin/claude/project-thread-jw8n6u'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+d4db046abf81200c7ffde03d640b978a16fd8e55
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 22.23.4
+  always-auth: false
+  check-latest: false
+  token: ***
+##[endgroup]
+Attempting to download 22.23.4...
+(node:2285) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/57aac04a-6193-4c5b-8738-7dd2be9bf885 -f /home/runner/work/_temp/66dcf936-d843-44f9-bc96-4333f4c26c29
+Adding to the cache ...
+##[group]Environment details
+node: v22.23.4
+npm: 10.9.9
+yarn: 1.22.22
+##[endgroup]
+##[group]Run actions/download-artifact@v4
+with:
+  pattern: p1fast-*
+  path: /home/runner/work/_temp/parts
+  merge-multiple: false
+  repository: tlMark/danmachi-life
+  run-id: 51605715235
+##[endgroup]
+(node:2321) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Found 1 artifact(s)
+Filtering artifacts by pattern 'p1fast-*'
+Preparing to download the following artifacts:
+- p1fast-part1 (ID: 17787094662, Size: 8539, Expected Digest: sha256:ce9c78f6d12ce8b6da4b5b68f054876d471f6c90bb8f812f1f6c9b3795b77b24)
+Redirecting to blob download url: https://productionresultssa10.blob.core.windows.net/actions-results/27159ec6-5d96-8c6c-9cda-c85b4d0bfed1/workflow-job-run-32ca87aa-7175-58fb-ab26-95a7ff4ec7f4/artifacts/6906f121636f9dd3cf97ff4501ddd203cee2854a7ffb5e3a747cb861d11a7c71.zip
+Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-part1
+(node:2321) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+SHA256 digest of downloaded artifact is ce9c78f6d12ce8b6da4b5b68f054876d471f6c90bb8f812f1f6c9b3795b77b24
+Artifact download completed successfully.
+Total of 1 artifact(s) downloaded
+Download artifact has finished successfully
+##[group]Run printf '%s' "$SEL" > "$RUNNER_TEMP/sel.json"
+[36;1mprintf '%s' "$SEL" > "$RUNNER_TEMP/sel.json"[0m
+[36;1mBL=$(grep -o 'logs/baseline_main_[0-9a-f]*/verify_after_creation/failed_steps.txt' .github/workflows/linux-verify.yml | head -1)[0m
+[36;1mecho "기준선 실패 목록: $BL"[0m
+[36;1mnode tests/ci/p1_ci.js merge "$RUNNER_TEMP/parts" "$RUNNER_TEMP/sel.json" "$BL"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  SEL: {"mode":"some","steps":["01_syntax","130_jb1_browser_file","131_jb1_browser_inline"],"reasons":[".github/jb1-measure.trigger: 읽는 항목 없음",".github/workflows/jb1-measure.yml: 읽는 항목 없음","logs/jb1/measure/offnew_20261104.log: 읽는 항목 없음","logs/jb1/measure/on_20261104.log: 읽는 항목 없음","logs/jb1/measure/on_777.log: 읽는 항목 없음","logs/jb1/shots/age20_file.png: 읽는 항목 없음","logs/jb1/shots/age40_file.png: 읽는 항목 없음","logs/jb1/tools/jb1_48k.js: 읽는 항목 없음","tests/jb1_browser_test.js: 3개 항목(01_syntax 130_jb1_browser_file 131_jb1_browser_inline)"],"run48k":false}
+##[endgroup]
+기준선 실패 목록: logs/baseline_main_602675e/verify_after_creation/failed_steps.txt
+고른 항목 3 · 실행된 항목 3
+===== 실패 항목(이번) =====
+===== 기준선 실패 목록 중 고른 항목 =====
+===== 기준선에 없는 새 실패 =====
+===== 기준선에는 실패인데 이번엔 통과 =====
+===== bg · 기타 실패 줄 =====
+===== 문제(빠진 결과 · 준비 실패) =====
+===== 항목별 소요 시간(작업 이름 · 항목 · 시작 · 끝 · 초 · 종료 코드) =====
+p1fast-part1 01_syntax 1798132923 1798132928 5 exit=0
+p1fast-part1 130_jb1_browser_file 1798132928 1798132938 10 exit=0
+p1fast-part1 131_jb1_browser_inline 1798132938 1798132948 10 exit=0
+판정: 기준선 실패 목록과 같음(고른 항목 안에서 역사적 비교만 실패)
+Post job cleanup.
+(node:2344) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/1dac5af8-432a-4b01-97c3-689cc3271fd6' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

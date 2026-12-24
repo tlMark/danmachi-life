@@ -1,0 +1,212 @@
+﻿2026-12-24T14:52:53.6969054Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {cebdef99-9981-4650-8154-2c59f93b9864}
+Region: westus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+Packages: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Complete job name: run48k (off)
+##[group]Run actions/checkout@v4
+with:
+  fetch-depth: 0
+  repository: tlMark/danmachi-life
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: tlMark/danmachi-life
+##[group]Getting Git version info
+Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/90a2e868-a28f-4811-b1d7-d9c6cad9cc99' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+[command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+From https://github.com/tlMark/danmachi-life
+ * [new branch]      claude/affectionate-allen-za239g -> origin/claude/affectionate-allen-za239g
+ * [new branch]      claude/project-thread-0jthwi -> origin/claude/project-thread-0jthwi
+ * [new branch]      claude/project-thread-14jhlr -> origin/claude/project-thread-14jhlr
+ * [new branch]      claude/project-thread-2z4gxa -> origin/claude/project-thread-2z4gxa
+ * [new branch]      claude/project-thread-3cjxqw -> origin/claude/project-thread-3cjxqw
+ * [new branch]      claude/project-thread-4ray1u -> origin/claude/project-thread-4ray1u
+ * [new branch]      claude/project-thread-9izlmc -> origin/claude/project-thread-9izlmc
+ * [new branch]      claude/project-thread-9wo6d2 -> origin/claude/project-thread-9wo6d2
+ * [new branch]      claude/project-thread-e8c4ey -> origin/claude/project-thread-e8c4ey
+ * [new branch]      claude/project-thread-eg5bnz -> origin/claude/project-thread-eg5bnz
+ * [new branch]      claude/project-thread-fdccka -> origin/claude/project-thread-fdccka
+ * [new branch]      claude/project-thread-h1ce2v -> origin/claude/project-thread-h1ce2v
+ * [new branch]      claude/project-thread-jw8n6u -> origin/claude/project-thread-jw8n6u
+ * [new branch]      claude/project-thread-k0k6i0 -> origin/claude/project-thread-k0k6i0
+ * [new branch]      claude/project-thread-m6w6j8 -> origin/claude/project-thread-m6w6j8
+ * [new branch]      claude/project-thread-n6jenn -> origin/claude/project-thread-n6jenn
+ * [new branch]      claude/project-thread-o4ojy3 -> origin/claude/project-thread-o4ojy3
+ * [new branch]      claude/project-thread-ojb508 -> origin/claude/project-thread-ojb508
+ * [new branch]      claude/project-thread-ribd8w -> origin/claude/project-thread-ribd8w
+ * [new branch]      claude/project-thread-tpjne1 -> origin/claude/project-thread-tpjne1
+ * [new branch]      claude/project-thread-wqe6pr -> origin/claude/project-thread-wqe6pr
+ * [new branch]      claude/project-thread-xby395 -> origin/claude/project-thread-xby395
+ * [new branch]      claude/project-thread-xff2vv -> origin/claude/project-thread-xff2vv
+ * [new branch]      claude/project-thread-yi9cth -> origin/claude/project-thread-yi9cth
+ * [new branch]      main       -> origin/main
+[command]/usr/bin/git branch --list --remote origin/claude/project-thread-jw8n6u
+  origin/claude/project-thread-jw8n6u
+[command]/usr/bin/git rev-parse refs/remotes/origin/claude/project-thread-jw8n6u
+d4db046abf81200c7ffde03d640b978a16fd8e55
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +fd232c60a5852f4f2e50327ffbf0f2c98791966e:refs/remotes/origin/claude/project-thread-jw8n6u
+From https://github.com/tlMark/danmachi-life
+ + d4db046...fd232c6 fd232c60a5852f4f2e50327ffbf0f2c98791966e -> origin/claude/project-thread-jw8n6u  (forced update)
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B claude/project-thread-jw8n6u refs/remotes/origin/claude/project-thread-jw8n6u
+Switched to a new branch 'claude/project-thread-jw8n6u'
+branch 'claude/project-thread-jw8n6u' set up to track 'origin/claude/project-thread-jw8n6u'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+fd232c60a5852f4f2e50327ffbf0f2c98791966e
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 22.23.4
+  always-auth: false
+  check-latest: false
+  token: ***
+##[endgroup]
+Attempting to download 22.23.4...
+(node:2329) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/7329bee6-beae-4608-bf70-7bf3daae74b5 -f /home/runner/work/_temp/edb92355-66a2-4231-82d5-5a3c9fb8547c
+Adding to the cache ...
+##[group]Environment details
+node: v22.23.4
+npm: 10.9.9
+yarn: 1.22.22
+##[endgroup]
+##[group]Run set +e
+[36;1mset +e[0m
+[36;1mW=$RUNNER_TEMP/w48; mkdir -p "$W" "$RUNNER_TEMP/clean"[0m
+[36;1mgit archive HEAD | tar -x -C "$RUNNER_TEMP/clean"[0m
+[36;1mBL=$(grep -o 'logs/baseline_main_[0-9a-f]*/48k_SHA256SUMS.txt' .github/workflows/linux-verify.yml | head -1)   # 기준선은 linux-verify.yml 과 같은 파일[0m
+[36;1mCFG=$(for s in 20261104 777 314159 8675309; do printf '%s/%s,' "$MODE" "$s"; done)[0m
+[36;1mecho "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · 기준 $BL · 구성 $CFG · start $(date -u +%FT%TZ)"[0m
+[36;1mMAX_PARALLEL=$(nproc) node tests/ci/run48k_part.js "$RUNNER_TEMP/clean" "$W/48k" "${CFG%,}" > "$W/48k_run.out" 2>&1; prc=$?; echo "run48k_part exit=$prc"[0m
+[36;1m(cd "$W/48k" && sha256sum life_*.json tr_*.log | sort -k2) > "$W/48k_SHA256SUMS.txt"[0m
+[36;1mdiff <(grep -E '^[0-9a-f]{64} ' "$BL" | awk '{print $1, $2}' | grep -E " (life|tr)_${MODE}_[0-9]+\.(json|log)\$" | sort -k2) <(awk '{print $1, $2}' "$W/48k_SHA256SUMS.txt") > "$W/48k_vs_baseline.diff"[0m
+[36;1mcat "$W/48k_run.out"; cat "$W/48k_SHA256SUMS.txt"; cat "$W/48k_vs_baseline.diff"; echo "end $(date -u +%FT%TZ)"[0m
+[36;1mif [ "$prc" != 0 ]; then echo "판정: run48k_part 실패(종료 $prc — 생성 실패 · 비정상 종료 · 출력 누락 중 하나, 위 출력 참조)"; exit 1; fi[0m
+[36;1mif grep -Eq 'exit=[1-9]|exit=null' "$W/48k_run.out" || [ "$(grep -c 'exit=0' "$W/48k_run.out")" != 4 ]; then echo "판정: 하위 실행 실패"; exit 1; fi[0m
+[36;1mif [ "$(wc -l < "$W/48k_SHA256SUMS.txt")" != 8 ]; then echo "판정: 파일 수가 8 이 아님"; exit 1; fi[0m
+[36;1mif [ -s "$W/48k_vs_baseline.diff" ]; then echo "판정: 48k 기준선과 다름 ($MODE)"; exit 1; fi[0m
+[36;1mecho "판정: 48k 기준선과 같음($MODE 8/8 파일)"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  MODE: off
+##[endgroup]
+node v22.23.4 · 4 vCPU · fd232c60a5852f4f2e50327ffbf0f2c98791966e · 기준 logs/baseline_main_602675e/48k_SHA256SUMS.txt · 구성 off/20261104,off/777,off/314159,off/8675309, · start 2026-12-24T14:53:04Z
+run48k_part exit=0
+off/777 exit=0
+off/20261104 exit=0
+off/314159 exit=0
+off/8675309 exit=0
+cb1433bc13932e492a6b4f57f6c4dd739988ccd4aee4e86a70545b446414dbdf  life_off_20261104.json
+985dfec6928166b9e5794a9fc4ea98183bde1b1e92bfc87791fb8f31b97d08ad  life_off_314159.json
+be3c602cb636d671d2c87b9d813dd9304db230679954b8fc984f464902eaaedb  life_off_777.json
+d598509067555449675a6fa5791a188f4f9b888c8cbba4d5f5219ccaa158b94b  life_off_8675309.json
+39eb3fc02df588dd48d2211076a1077c34e873499c11d8bb8247db28f7d0638a  tr_off_20261104.log
+832794f29c791000421f68a6baf6d3bf6aeb2f7c43f802f141212301e7809d1c  tr_off_314159.log
+39e15effe9c05bc421c21cd902408ebbe0ddee810340edb1056b56326e92fe29  tr_off_777.log
+9bb2064767a64323d1f37fecc057a0d0a5a89bc37141e89dd1a4af960ee8e354  tr_off_8675309.log
+end 2026-12-24T15:05:01Z
+판정: 48k 기준선과 같음(off 8/8 파일)
+Post job cleanup.
+(node:2583) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/76706cec-de75-4e77-a2ae-892b0d7bde1d' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
