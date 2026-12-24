@@ -1,4 +1,4 @@
-// PT4 시험 — 상단 동행(travel_offer) 주신 허락(루카 플레이 피드백 2026-12-23). 관문 PT4_GATES { travelPermit } 꺼짐 제출, 켠 동작은 격리 사본(patch)에서만 본다.
+// PT4 시험 — 상단 동행(travel_offer) 주신 허락(루카 플레이 피드백 2026-12-23). 관문 PT4_GATES 꺼짐 제출 → 2026-12-24 활성화(루카 결정 카드 '둘 다 켜기')로 디스크 = 켬. 꺼짐 · 한쪽만 켬은 격리 사본(patch)에서 본다(의도적 시험 변경: PT4-0a).
 // 표기: [정적] 소스 · 데이터 검사. [합성] startLife() 뒤 소속 · 레벨을 맞추고 match · showEvent · choose 를 직접 부른다(Mock DOM). 실제 생애 결과가 아니다.
 // 사용: node tests/pt4_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
@@ -21,7 +21,7 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 const EXPECT = { hermes: 0.9, soma: 0.9, demeter: 0.7, miach: 0.7, takemikazuchi: 0.7, astraea: 0.7, hestia: 0.7, loki: 0.5, hephaestus: 0.5, ganesha: 0.5, freya: 0.25, ares: 0.25, kali: 0.25 };
 
 test('PT4-0 [정적] 관문 · 블록', () => {
-  check('PT4-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === 'const PT4_GATES = { travelPermit: false, promoTiming: false };' && JS.split('const PT4_GATES = ').length === 2, LINE);
+  check('PT4-0a 디스크 관문 줄 = 켬(1회, 2026-12-24 활성화)', LINE === 'const PT4_GATES = { travelPermit: true, promoTiming: true };' && JS.split('const PT4_GATES = ').length === 2, LINE);
   check('PT4-0b 블록에 Math.random · S 대입 없음', BLK.length > 500 && !/Math\.random/.test(BLK) && !/\bS(\.[\w$]+)*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(CODE));
   const texts = JSON.stringify(makeCtx().G('JSON.parse(JSON.stringify(PT4_DATA.tiers.map(t => [t.label, t.fail])))'));
   check('PT4-0c 문구에 파밀리아 주신 이름 없음', !/로키|프레[이]?야|헤스티아|가네샤|헤파이스토스|헤르메스|소마|데메테르|미아흐|타케미카즈치|아스트레아|아레스|칼리/.test(texts), texts);

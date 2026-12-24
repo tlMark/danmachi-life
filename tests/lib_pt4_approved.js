@@ -3,7 +3,7 @@
 // SHA-256 이 승인 값과 다르면 예외 → 비교 실패(몰래 바뀐 블록을 되돌리지 않는다).
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const HEAD = '\n\n// PT4(2026-12-23', TAIL = '\n\n// PT3-B(2026-12-20', SHA256 = '6a1f34201c7aa910dbb3e4dc71350ed3eb94e07fd09e63c11640a1e369683c38';
+const HEAD = '\n\n// PT4(2026-12-23', TAIL = '\n\n// PT3-B(2026-12-20', SHA256 = '96513c4bd7f0e57a83d3e6fb69289d95708a6af4dcdb69561d37829671ebd513';
 function pt4Block(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8');
   if (src.split(HEAD).length !== 2 || src.split(TAIL).length !== 2 || src.indexOf(HEAD) > src.indexOf(TAIL)) throw new Error('lib_pt4_approved: PT4 블록 표지가 정확히 1회가 아님');
