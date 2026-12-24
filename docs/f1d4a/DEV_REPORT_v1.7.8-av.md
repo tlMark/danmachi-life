@@ -120,3 +120,11 @@
 | `AV_LIFE_SEED=23 node tests/av_browser_test.js` | 0 | 18/18 |
 | `node tests/ci/p1_ci_test.js` | 0 | ALL PASS(등록 225) |
 pageerror · console.error: 모든 실행 0(R-15 · R-20 · R-33 · R-40 · AV-11). 로그 `logs/av_2026-12-24_qa1/`. p1_verify 106(file) · 107(inline) 등록. GitHub 실행은 §11.5.
+
+### 11.5 GitHub 실행(0c7cd4d)
+- linux-verify run 51502532520 (https://github.com/tlMark/danmachi-life/actions/runs/51502532520), ubuntu-24.04 · Node v22.23.4. Chromium 판은 작업 로그에 찍히지 않음(각 시험 로그는 결과물 ZIP 안, 이 세션에서 내려받기 막힘).
+  - p1verify 작업 **성공**: 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선 602675e 와 동일 · 신규 실패 0, 등록 225(106 · 107 포함 — 둘 다 실패 목록에 없음).
+  - run48k 작업 성공: 기준선 602675e 와 32/32 같음(결과가 바뀌는 변경 아님 → 48k 차이 분석 해당 없음).
+  - measure 작업: 이 보고서 작성 때 일부 실행 중(판정에 쓰지 않음).
+- p1-fast run 51502532548(0c7cd4d) · 51502623274(3ace9e5, 문서만) 성공.
+- Windows: 미실행. Codex: 미요청.
