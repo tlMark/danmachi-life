@@ -4350,7 +4350,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         w3_denatus_news: ['unverified', '신회 · 이명(C5-16 미확인, 4권 2차 인용)'],
         b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
         b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)'],
-        ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)
+        ...scGradeEntries(), ...pt3eGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유) · PT3-E 학구 사건 6개
         w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'], pt3h_upper_irregular: ['original', '상층 이레귤러 해결 의뢰(PT3-H, 루카 2026-12-23 요청 · 게임 고유 규칙, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
     }),
     endings: Object.freeze({
@@ -4934,6 +4934,213 @@ function ptTrackShow(on) {
     const p = $('timebar-progress');
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }
+
+// PT3-E(2026-12-24, 외부 플레이 피드백 4 — 학구 진로, 설계 docs/f1d4a/D-PT3E_ACADEMY_r1.md 권장안. 루카 2026-12-24 "지금 설계만 있고 구현 전인 것들 전부 구현해 주세요")
+// academy  : 학구 진로 전체. 12세 진학 카드(b2_school)로 입학 → 클래스 소속 + 바로 팔나 → 재학 6년 → 18세 졸업(길드 직원 / 스카우트 / 학과 직업 / 교사).
+//            입학 = none → active(checkFalna), 졸업 = active → unbound(leaveFamilia), 스카우트 = 이어서 unbound → active(completeConversion). 새 전이 종류는 없다.
+//            직업 값 student · academy_teacher, 소속 이력 표지 kind 'academy', 기록 S.academy 를 더한다(상태 모델 변경 = 사전 승인 항목). 능력치 5종 · 레벨업 공식 · 위업 구조 · 사망 판정은 그대로.
+//            클래스는 gachaData.familias 에 넣지 않는다 → 입단 후보 · 부모 소속 추첨은 켜도 그대로다.
+// practice : 재학 중 던전 실습(결정 D-2). '비모험자에게 던전 사건을 노출하지 않는다'는 불변식의 예외라 관문을 따로 둔다. academy 가 꺼져 있으면 켜도 아무 일도 없다.
+// 등급: 원작 확정(한국어판 19권, 쪽 번호 없음) — 학구는 아카데미계 파밀리아의 집합, 입학 조건은 배우려는 뜻, 교사 · 학생은 예외 없이 팔나, 클래스 = 파밀리아(발두르 · 이둔 · 브라기 이름 확인), 졸업생은 다른 파벌이나 길드로, 파벌 설명 자리.
+//       2차 자료 — 학과 이름, 멜렌 계류, 졸업 뒤 컨버전 대기. 게임 고유 규칙 — 입학 · 졸업 나이, 배정 방식, 모든 확률 · 수치 · 문구. 신이나 원작 인물은 나오지 않는다(클래스 이름만).
+// 난수: 클래스 · 학과 · 스카우트 파벌 · 교사 제안은 생애 시드의 해시로 정한다(게임 난수 0). 관문이 꺼지면 사건 · 표 · 함수 · 난수 · 상태 모두 그대로.
+const PT3E_GATES = { academy: false, practice: false };
+// 활성화 전에 바꿀 수 있는 값(결정 D-1 · D-3 · D-4 · D-5 의 권장안). academy 가 켜져야 쓰인다.
+const PT3E_OPTIONS = Object.freeze({
+    melen: true,            // D-1 멜렌에 있는 아이도 진학 카드를 받는다
+    teacher: true,          // D-3 교사로 남는 갈래
+    teacherPercent: 12,     // D-3 교사 제안을 받는 학생 비율(%)
+    scoutCombat: 0.70,      // D-4 스카우트 기본 확률 · 전투기술학과
+    scoutOther: 0.35,       // D-4 스카우트 기본 확률 · 그 밖의 학과
+    alumniBonus: 0.10       // D-5 학구 출신 가산(0 = 올리지 않음)
+});
+const PT3E_DATA = Object.freeze({
+    graduateAge: 18, port: 'melen', guildHome: 'orario', scoutPer: 0.002,
+    classes: Object.freeze([
+        Object.freeze({ id: 'academy_balder', label: '발두르 클래스', kind: 'academy', official: true, desc: '학구의 여러 클래스 가운데 하나. 대표를 맡은 클래스지만 다른 클래스와 대등하다.' }),
+        Object.freeze({ id: 'academy_idun', label: '이둔 클래스', kind: 'academy', official: true, desc: '학구의 여러 클래스 가운데 하나.' }),
+        Object.freeze({ id: 'academy_bragi', label: '브라기 클래스', kind: 'academy', official: true, desc: '학구의 여러 클래스 가운데 하나.' })
+    ]),
+    depts: Object.freeze({ combat: '전투기술학과', commerce: '상업학과', craft: '공예학과', alchemy: '연금술학과' }),
+    deptWeights: Object.freeze({   // 재능 묶음 → 학과 가중치
+        combat: Object.freeze({ combat: 70, commerce: 10, craft: 10, alchemy: 10 }),
+        craft: Object.freeze({ combat: 10, commerce: 10, craft: 40, alchemy: 40 }),
+        none: Object.freeze({ combat: 20, commerce: 50, craft: 15, alchemy: 15 })
+    }),
+    scoutClassBias: Object.freeze({ academy_balder: Object.freeze({ loki: 3 }) }),   // 루카 예시(발두르 클래스 → 로키 파밀리아)
+    jobs: Object.freeze({ student: '학구 학생', academy_teacher: '학구 교사' }),
+    jobClass: Object.freeze({ student: 'none', academy_teacher: 'noncombat' }),
+    activity: Object.freeze({ student: Object.freeze({ exp: Object.freeze([0.4, 1]), levelScale: 0.05 }), academy_teacher: Object.freeze({ exp: Object.freeze([0.3, 0.8]), levelScale: 0.05 }) }),
+    // 학생에게 어울리지 않는 사건: 바다에 나가는 일 · 상단 동행 · 외부인 공개 강의 · 동기의 '일자리' 소식
+    studentDeny: Object.freeze(['sea', 'travel_offer', 'theology', 'b4_companion_news']),
+    denyFx: Object.freeze(['job', 'organization', 'godReturn', 'dropFamilia', 'familia', 'recruit', 'clearFlags', 'leaveEmployer', 'service', 'residence', 'location']),
+    denyFlags: Object.freeze(['supporter', 'soldier']),
+    enrollText: '학구의 배에 올랐다. 배우려는 뜻만 있으면 종족도 형편도 묻지 않는 곳이었다.'
+});
+const PT3E_EVENTS = Object.freeze({
+    lecture: { id: 'pt3e_lecture', w: 30, cool: 2, maxTimes: 3, cond: { cage: [13, 17], job: ['student'] }, text: '학구의 강의가 한창이다. 이번 학기에는 무엇에 힘을 쏟을까?', choices: [
+        { label: '전투 훈련에 매달린다', cond: { flags: ['pt3e_combat'] }, text: '교관에게 몇 번이고 넘어지며 자세를 고쳤다.', fx: { power: 3, hp: -2 } },
+        { label: '셈과 장부 쓰는 법을 익힌다', cond: { flags: ['pt3e_commerce'] }, text: '모의 장터에서 작은 이문을 남겼다.', fx: { valis: 300, bond: 1 } },
+        { label: '공방에서 손을 놀린다', cond: { flags: ['pt3e_craft'] }, text: '처음으로 쓸 만한 물건을 만들어 냈다.', fx: { power: 1, valis: 200 } },
+        { label: '약초와 시약을 다룬다', cond: { flags: ['pt3e_alchemy'] }, text: '쓴 약을 직접 맛보며 배합을 외웠다.', fx: { power: 1, hp: 3 } },
+        { label: '동기들과 함께 공부한다', text: '서로 모르는 것을 가르쳐 주다 보니 밤이 깊었다.', fx: { bond: 2 } }] },
+    port: { id: 'pt3e_port', w: 20, cool: 3, maxTimes: 2, cond: { cage: [13, 17], job: ['student'] }, text: '학구의 배가 항구에 머무는 동안 하루 외출을 허락받았다.', choices: [
+        { label: '동기들과 거리를 구경한다', text: '낯선 음식을 나눠 먹으며 해 질 때까지 돌아다녔다.', fx: { valis: -100, bond: 2 } },
+        { label: '배에 남아 책을 읽는다', text: '조용한 교실에서 밀린 책을 끝까지 읽었다.', fx: { power: 1 } }] },
+    recruit: { id: 'pt3e_recruit', w: 120, once: true, cond: { cage: [16, 17], job: ['student'] }, text: '오라리오의 여러 파벌이 학생들에게 자기 파벌을 알리는 자리가 열렸다.', choices: [
+        { label: '모험자 파벌의 설명을 듣는다', text: '던전 이야기에 귀를 기울이며 필요한 것을 받아 적었다.', fx: { power: 2 } },
+        { label: '길드 직원의 이야기를 듣는다', text: '모험자를 뒤에서 돕는 일이 어떤 것인지 알게 되었다.', fx: { bond: 1, valis: 100 } },
+        { label: '교사에게 진로를 상담한다', text: '서두르지 않아도 된다는 말에 마음이 놓였다.', fx: { bond: 2 } }] },
+    practice: { id: 'pt3e_practice', w: 40, cool: 2, maxTimes: 2, cond: { canEnterDungeon: true, cage: [14, 17], job: ['student'], flags: ['falna', 'pt3e_combat'], min: { hp: 30 } }, text: '교사의 인솔을 받아 오라리오 던전 상층에서 하루 실습을 하게 되었다.', choices: [
+        { label: '교사의 지시를 그대로 따른다', text: '대열을 지키며 약한 몬스터를 상대하고 모두 함께 돌아왔다.', fx: { power: 3 } },
+        { label: '앞에 나서서 싸워 본다', chance: { p: 0.65, stat: 'power', per: 0.004, ok: { text: '배운 대로 몸이 움직였다. 교사가 고개를 끄덕였다.', fx: { power: 6, bond: 1 } }, fail: { text: '다쳤지만 교사가 곧바로 막아 주었다.', fx: { hp: -10, power: 2 } } } }] },
+    graduate: { id: 'pt3e_graduate', w: 1000, once: true, cond: { cage: [18, 400], job: ['student'] }, text: '학구를 졸업할 때가 되었다. 이제 어디로 나아갈까?', choices: [
+        { label: '오라리오 길드의 직원이 된다', text: '학구에서 배운 것을 살려 길드 창구 안쪽에 자리를 얻었다.', fx: { academy: 'leave', job: 'guild_staff', residence: 'orario', residenceReason: 'relocation', location: 'orario', locationReason: 'relocation', organization: 'guild' } },
+        { label: '모험자 파벌의 제안을 받아들인다', cond: { flags: ['pt3e_combat'] }, chance: { p: 'scoutCombat', stat: 'power', per: 0.002, ok: { text: '입단 시험을 마치자 단원이 손을 내밀었다. 클래스를 떠나 새 파벌의 문을 넘었다.', fx: { academy: 'scouted' } }, fail: { text: '마지막 시험에서 제안이 거두어졌다. 짐꾼 일부터 시작하기로 했다.', fx: { academy: 'leave', job: 'supporter' } } } },
+        { label: '모험자 파벌의 입단 시험을 본다', cond: { noFlags: ['pt3e_combat'] }, chance: { p: 'scoutOther', stat: 'power', per: 0.002, ok: { text: '전투를 배운 학생은 아니었지만 가능성을 인정받았다. 클래스를 떠나 새 파벌의 문을 넘었다.', fx: { academy: 'scouted' } }, fail: { text: '시험의 벽은 높았다. 짐꾼 일부터 시작하기로 했다.', fx: { academy: 'leave', job: 'supporter' } } } },
+        { label: '배운 것을 살려 상인이 된다', cond: { flags: ['pt3e_commerce'] }, text: '학구에서 익힌 셈과 인맥을 밑천으로 장사를 시작했다.', fx: { academy: 'leave', job: 'merchant', valis: 500 } },
+        { label: '배운 것을 살려 대장장이가 된다', cond: { flags: ['pt3e_craft'] }, text: '학구 공방에서 익힌 솜씨로 일자리를 얻었다.', fx: { academy: 'leave', job: 'blacksmith', valis: 300 } },
+        { label: '배운 것을 살려 치유사가 된다', cond: { flags: ['pt3e_alchemy'] }, text: '약을 다루는 솜씨를 인정받아 치료소에 들어갔다.', fx: { academy: 'leave', job: 'healer', valis: 300 } },
+        { label: '학구에 남아 교사가 된다', cond: { flags: ['pt3e_teach'] }, text: '가르쳐 준 이들 곁에 남아 다음 학생들을 맞기로 했다.', fx: { academy: 'teach', bond: 3 } }] },
+    teaching: { id: 'pt3e_teaching', w: 16, cool: 3, maxTimes: 4, cond: { age: [18, 80], job: ['academy_teacher'] }, text: '새 학기가 시작되어 신입생들이 교실을 채웠다.', choices: [
+        { label: '뒤처지는 학생을 따로 봐 준다', text: '늦은 밤까지 남아 준 보람이 있었다.', fx: { bond: 3, hp: -2 } },
+        { label: '새 교재를 쓴다', text: '여러 해의 강의를 한 권으로 묶어 사례를 받았다.', fx: { valis: 700 } }] }
+});
+function pt3eGradeEntries() {   // 문구별 출처 표(TEXT_SOURCE_GRADES.events)에 더할 줄. 사건 id 는 관문과 무관하게 모두 적는다(S14-3). 표시는 사건이 나올 때만
+    return {
+        pt3e_lecture: ['unverified', '학구의 강의(교육기관은 원작 19권, 학과 구분은 2차 자료) · 장면은 게임 구성'], pt3e_port: ['unverified', '학구의 배와 항구 정박(2차 자료) · 장면은 게임 구성'],
+        pt3e_recruit: ['unverified', '오라리오 파벌이 학생에게 자기 파벌을 알리는 자리(원작 19권, 쪽 미기재) · 선택지는 게임 구성'], pt3e_practice: ['original', '던전 실습(게임 고유 규칙)'],
+        pt3e_graduate: ['unverified', '졸업생이 다른 파벌이나 길드로 가는 것은 원작 19권(쪽 미기재) · 나이와 확률은 게임 고유'], pt3e_teaching: ['original', '교사 생활(게임 구성)']
+    };
+}
+function pt3eHash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['pt3e', tag, S.lineageSeed])) >>> 0; }
+function pt3ePick(entries, tag) {   // [값, 가중치] 목록에서 해시로 하나(난수 0)
+    const total = entries.reduce((a, [, w]) => a + w, 0); let r = pt3eHash(tag) / 4294967296 * total;
+    for (const [v, w] of entries) { if (r < w) return v; r -= w; }
+    return entries[entries.length - 1][0];
+}
+function pt3eIsClass(f) { return !!f && f.kind === 'academy'; }
+function pt3eTalentGroup() {
+    const t = S.talent ? S.talent.id : 'none';
+    return PT3C_DATA.combatTalents.includes(t) ? 'combat' : PT3C_DATA.craftTalents.includes(t) ? 'craft' : 'none';
+}
+function pt3eScoutFor(classId) {   // 오라리오에 본거지를 둔, 단원이 모험자가 되는 파밀리아 가운데 하나
+    const bias = PT3E_DATA.scoutClassBias[classId] || {};
+    const pool = gachaData.familias.filter(f => FAMILIA_HOME[f.id] === PT3E_DATA.guildHome && (MODS.familias[f.id] || {}).adv && !Object.prototype.hasOwnProperty.call(JOB_FAMILIA, f.id));
+    return pt3ePick(pool.map(f => [f.id, f.weight * (bias[f.id] || 1)]), 'scout');
+}
+function pt3eScoutLabel() { const f = S.academy && gachaData.familias.find(x => x.id === S.academy.scout); return f ? f.label : '오라리오 파밀리아'; }
+function pt3eReject(kind) { syncInvariantLog.push({ kind, at: S.age, eventId: S.currentEventId ?? null }); return false; }
+function pt3eEnroll() {
+    if (S.familia || deriveFalnaState() !== 'none') return pt3eReject('academy_enroll_precondition');
+    const cls = PT3E_DATA.classes[pt3eHash('class') % PT3E_DATA.classes.length];
+    const dept = pt3ePick(Object.entries(PT3E_DATA.deptWeights[pt3eTalentGroup()]), 'dept');
+    S.academy = { classId: cls.id, dept, enrolledAt: S.age, leftAt: null, path: null, scout: pt3eScoutFor(cls.id) };
+    S.flags.push('pt3e_' + dept);
+    if (PT3E_OPTIONS.teacher && pt3eHash('teacher') % 100 < PT3E_OPTIONS.teacherPercent) S.flags.push('pt3e_teach');
+    moveLocation(PT3E_DATA.port, 'academy');   // 학구의 배에서 지낸다. 거주지는 집 그대로
+    setJob('student');
+    S.familia = cls; S.familiaAt = S.age; S.falnaAt = S.age;
+    openMembership();
+    const mem = openMembershipOf(); mem.role = 'member'; mem.kind = 'academy';
+    say(`${cls.label} · ${PT3E_DATA.depts[dept]}에 배정되었다. 학구의 학생은 누구나 클래스의 주신에게 팔나를 받는다.`, 'result');
+    checkFalna();
+    return true;
+}
+function pt3eLeave(path) {   // 졸업: 클래스를 떠난다(active → unbound). 배에서 내려 집이 있는 곳으로 돌아간다
+    if (!pt3eIsClass(S.familia) || !leaveFamilia()) return pt3eReject('academy_leave_precondition');
+    rebaseSyncAfterTransition();
+    S.academy.leftAt = S.age; S.academy.path = path;
+    S.flags = S.flags.filter(f => !f.startsWith('pt3e_'));
+    moveLocation(S.residence.regionId, 'academy_graduate');
+    return true;
+}
+function pt3eScouted() {
+    const id = S.academy && S.academy.scout;
+    if (!pt3eLeave('scouted')) return false;
+    setJob('adventurer');
+    if (!completeConversion(id, 'academy_graduate')) return pt3eReject('academy_conversion_failed');
+    rebaseSyncAfterTransition();
+    say(`소속이 정해졌다: ${S.familia.label} — ${S.familia.desc}`, 'result');
+    apply((MODS.familias[id] || {}).fx);   // 입단 보정은 다른 입단 경로와 같다
+    return true;
+}
+function pt3eTeach() {
+    if (!pt3eIsClass(S.familia)) return pt3eReject('academy_teach_precondition');
+    S.academy.path = 'teacher';
+    S.flags = S.flags.filter(f => !f.startsWith('pt3e_'));
+    setJob('academy_teacher');
+    return true;
+}
+function pt3eStep(fx) {
+    if (fx.academy === 'enroll') return pt3eEnroll();
+    if (fx.academy === 'leave') return pt3eLeave(fx.job);
+    if (fx.academy === 'scouted') return pt3eScouted();
+    if (fx.academy === 'teach') return pt3eTeach();
+    return pt3eReject('academy_unknown_step');
+}
+function pt3eReconcile() {   // 다른 사건으로 클래스 소속이 끝나면 학생 · 교사 직업도 끝난다
+    if ((S.job !== 'student' && S.job !== 'academy_teacher') || pt3eIsClass(S.familia)) return;
+    if (S.academy && S.academy.leftAt == null) S.academy.leftAt = S.age;
+    setJob(S.job === 'student' ? 'child' : 'retired');
+}
+let pt3eDenied = null;   // S 밖. 학생에게 내지 않는 사건 id(모든 관문이 적용된 뒤 처음 쓸 때 만든다)
+function pt3eDeniedForStudent(e) {
+    if (!pt3eDenied) pt3eDenied = new Set(EVENTS.filter(x => !(x.cond && Array.isArray(x.cond.job) && x.cond.job.includes('student')) && (PT3E_DATA.studentDeny.includes(x.id) ||
+        b2EventFx(x).some(fx => PT3E_DATA.denyFx.some(k => fx[k] !== undefined) || (fx.flags || []).some(f => PT3E_DATA.denyFlags.includes(f))))).map(x => x.id));
+    return pt3eDenied.has(e.id);
+}
+function pt3eKeep(rec, arr) {   // nextYear 후보 거르기. 난수 0
+    if (S.job === 'student') {
+        if (arr.some(r => r.id === 'pt3e_graduate')) { if (rec.id !== 'pt3e_graduate') return false; rec.w = PT3G_DATA.w; return true; }   // 졸업하는 해에는 졸업이 그해 사건이 된다(PT3-G 와 같은 방식)
+        if (pt3eDeniedForStudent(rec)) return false;
+    }
+    return !(pt3eIsClass(S.familia) && rec.cond && rec.cond.hasFamilia === true);   // 파밀리아 일(전쟁유희 · 신회 등)은 클래스에 해당하지 않는다
+}
+function pt3eEventText(e) {   // 읽기만
+    if (e.id === 'pt3e_recruit') return `오라리오의 여러 파벌이 학생들에게 자기 파벌을 알리는 자리가 열렸다. ${pt3eScoutLabel()}의 단원이 앞에 서서 이야기를 시작했다.`;
+    if (e.id === 'pt3e_graduate') return `학구에서 ${S.age - S.academy.enrolledAt}년을 보내고 졸업할 때가 되었다. ${pt3eScoutLabel()}의 단원도 졸업생들을 만나러 왔다. 이제 어디로 나아갈까?`;
+    return null;
+}
+function pt3eSummaryLines(s) {
+    const a = s && s.academy; if (!a) return [];
+    const cls = PT3E_DATA.classes.find(c => c.id === a.classId), how = a.path === 'teacher' ? '교사로 남음' : a.leftAt == null ? '재학' : a.path ? `${a.leftAt}세 졸업` : `${a.leftAt}세에 떠남`;
+    return [`학구: ${cls ? cls.label : a.classId} · ${PT3E_DATA.depts[a.dept]}(${a.enrolledAt}세 입학, ${how})`];
+}
+let pt3eApplied = false;   // S 밖
+function applyPT3EGates(G = PT3E_GATES, O = PT3E_OPTIONS) {
+    if (pt3eApplied) return false;
+    pt3eApplied = true;
+    for (const k of Object.keys(G)) if (!['academy', 'practice'].includes(k) || typeof G[k] !== 'boolean') throw new Error('PT3-E: 관문 키 · 값 오류 ' + k);
+    if (!G.academy) return true;
+    const school = EVENTS.find(e => e && e.id === 'b2_school');
+    if (!school) throw new Error('PT3-E: 진학 카드(b2_school)가 없음');
+    school.cond.hasFamilia = false; school.cond.noFlags = ['falna'];
+    if (O.melen) school.cond.locationIn = ['orario', PT3E_DATA.port];
+    school.choices[0].text = PT3E_DATA.enrollText; school.choices[0].fx.academy = 'enroll';
+    for (const [key, src] of Object.entries(PT3E_EVENTS)) {
+        if ((key === 'practice' && !G.practice) || (key === 'teaching' && !O.teacher)) continue;
+        const D = p3n1Copy(src);
+        if (EVENTS.some(x => x && x.id === D.id)) throw new Error('PT3-E: 사건 중복 ' + D.id);
+        for (const ch of D.choices) if (ch.chance && typeof ch.chance.p === 'string') ch.chance.p = Math.min(0.95, O[ch.chance.p] + O.alumniBonus);
+        EVENTS.push(D); EVENT_AREA[D.id] = [key === 'practice' ? 'dungeon' : 'surface'];
+    }
+    Object.assign(JOB_LABELS, PT3E_DATA.jobs); Object.assign(JOB_ROLE_CLASS, PT3E_DATA.jobClass); Object.assign(ANNUAL_ACTIVITY, p3n1Copy(PT3E_DATA.activity));
+    const fx0 = applyEffects, keep0 = pt3gKeep, text0 = ptEventText, sum0 = b4SummaryLines, grade0 = sourceGradeOf;
+    applyEffects = function (fx, token) {   // 학구 단계는 효과 묶음의 맨 앞(같은 동기화 범위 안)에서 처리한다
+        if (fx.academy) pt3eStep(fx);
+        const r = fx0(fx, token);
+        if (!fx.academy) pt3eReconcile();
+        return r;
+    };
+    pt3gKeep = function (rec, i, arr) { return keep0(rec, i, arr) && pt3eKeep(rec, arr); };
+    ptEventText = function (e) { return (e && S && S.academy && pt3eEventText(e)) || text0(e); };
+    b4SummaryLines = function (s) { return sum0(s).concat(pt3eSummaryLines(s)); };
+    sourceGradeOf = function (kind, id) { return kind === 'familias' && PT3E_DATA.classes.some(c => c.id === id) ? { grade: 'canon', label: SOURCE_GRADE_LABELS.canon, basis: '학구의 클래스 이름, 한국어판 19권(쪽 미기재)' } : grade0(kind, id); };
+    return true;
+}
+applyPT3EGates();
+// PT3-E 끝
 
 // PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
 // floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,

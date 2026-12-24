@@ -5,3 +5,4 @@ run 5: 2026-11-29T12:34:24Z — 비교 기준선을 logs/baseline_main_2a11d7f(N
 run 6: 2026-11-30T09:21:43Z — 비교 대상을 같은 커밋 f316550 의 Linux node v22 결과(logs/v178_n4c/linux_ref_f316550)로, 단위 시험에 a34·a1·p8·n4c 추가. 게임·시험 코드 불변
 run 7: 2026-12-01 — 커밋 63215f8(N4B) 기준. 비교 대상을 현재 기준선 logs/baseline_main_8f94cc0 으로, 단위 시험에 n4b_test 추가. 게임·시험 코드 불변
 run 8: 2026-12-01 — D-2 · D-2b · D-6 main 병합 뒤. 비교 대상을 새 기준선 logs/baseline_main_40a7c7a 로, 단위 시험에 canon_d1 · canon_d2 · origin_bias 추가, Chromium origin_bias file · inline 추가. 요약 문구의 비교 대상 표기를 변수($BL)로 고침. 게임·시험 코드 불변
+PT3-E 2026-12-24T04:05:21Z
