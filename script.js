@@ -5207,6 +5207,32 @@ if (PT5_GATES.easyFeat) {
     };
 }
 
+// PT6(2026-12-24, 루카 플레이 피드백 — "발리스가 0인데 약을 사먹는다는 선택지는 좀 그런 거 아닐까요?", 결정 카드 '못 고르게 한다' 14:37Z)
+// needMoney : 고르면 바로 돈이 나가는 선택지(fx.valis < 0)와 값을 치르는 거래 판정(PT6_DATA.deals)은 가진 돈이 그 값보다 적으면 보이지 않는다.
+//   값은 실제로 내는 돈이다(18세 전 집안 분담 뒤). 고향에서 어른과 함께 사는 18세 전 아이는 모자란 돈을 집에서 내 주므로 막지 않는다.
+//   남는 선택지가 하나도 없으면(모임 · 부모님 안부) 기존 규칙(E-1.2 ⑩)대로 그해 후보에서 빠진다.
+//   예외: 감기(sick)의 약은 막지 않는다 — 돈이 없으면 얻어 먹는 것으로 글을 바꿨다(EL). 판정에 실패해 잃는 돈(벌금 · 손해)은 값이 아니므로 대상이 아니다.
+// 등급: 게임 고유 규칙. 관문 꺼짐: 켜는 것은 측정 뒤 루카 결정. 꺼지면 함수를 감싸지 않으므로 사건 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
+const PT6_GATES = { needMoney: false };
+const PT6_DATA = Object.freeze({ exempt: Object.freeze(['sick']), deals: Object.freeze(['hieroglyph_unlock', 'craft_drop_weapon']) });
+function pt6Cost(ch, e) {   // 읽기만. 고르려면 있어야 하는 돈(없으면 0)
+    if (!e || PT6_DATA.exempt.includes(e.id)) return 0;
+    const deal = PT6_DATA.deals.includes(e.id) && ch.chance && ch.chance.ok && ch.chance.ok.fx, v = Number((deal || ch.fx || {}).valis);
+    return v < 0 ? Math.abs(b2fChildShare('valis', v)) : 0;
+}
+function pt6HomePays(s) {   // 고향에서 부모나 돌봐 주는 어른과 사는 18세 전 아이
+    return s.age < B2F_DATA.adultAge && !!s.location && !!s.origin && s.location.regionId === s.origin.id && (b2fLivingParents().length > 0 || !!(s.household && s.household.guardian));
+}
+if (PT6_GATES.needMoney) {
+    const v0 = choiceVerdict;
+    choiceVerdict = function (ch, e) {
+        const r = v0.apply(this, arguments);
+        if (!r.ok || !S) return r;
+        const need = pt6Cost(ch, e);
+        return need > Math.max(0, Number(S.valis) || 0) && !pt6HomePays(S) ? { ok: false, reason: 'money_short' } : r;
+    };
+}
+
 // PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
 // floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,
 //           층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 원작 일반 설정이나 권 · 쪽 근거 없음 → 미확인.

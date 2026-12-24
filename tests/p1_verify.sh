@@ -123,7 +123,7 @@ P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_co
     82_s14_browser_inline 83_sc18_browser_file 84_sc18_browser_inline 85_sc18_off_evidence 86_sc18_act_browser_file 87_sc18_act_browser_inline 10_w4_magic_test 88_w4_browser_file \
     89_w4_browser_inline 90_sc18_branch_browser_file 91_sc18_branch_browser_inline 10_hs15_skip_test 10_w14_gender_test 92_hs15_browser_file 93_hs15_browser_inline 94_w14_browser_file \
     95_w14_browser_inline 10_w15_test 96_w15_browser_file 97_w15_browser_inline 98_w15_hazard_qa1 99_w15_hazard_browser_file 100_w15_hazard_browser_inline 101_pt2_timebar_browser_file \
-    102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 10_pt5_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
+    102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 10_pt5_test 10_pt6_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
     107_ui1_timer_browser_file 108_ui1_timer_browser_inline 103_av_browser_file 104_av_browser_inline 105_av_browser_http 109_av_rules_browser_file 110_av_rules_browser_inline \
     10_el_text_test 111_el_browser_file 112_el_browser_inline)
 # 2026-12-21 선택 실행(CI 분할용, 루카 요청 "바뀐 것과 관련된 시험만 · 1시간 안"). P1_ONLY 가 비어 있으면 아래는 아무것도 바꾸지 않는다(기존 전체 실행 그대로).
@@ -540,6 +540,7 @@ run 10_pt3cd_test node tests/pt3cd_test.js   # 2026-12-20 PT3-C · D 외부 플�
 run 10_pt3g_test node tests/pt3g_test.js   # 2026-12-20 PT3-G 길드 등록 시점(ChatGPT PT3 1차 "별도 의도적 변경", 관문 PT3G_GATES 꺼짐, 켠 동작은 격리 사본)
 run 10_pt3h_test node tests/pt3h_test.js   # 2026-12-22 PT3-H 레벨 상한 9 · 상층 터주급 Lv.2(루카 카드 '9로 낮춤(게임 고유 상한)', 관문 PT3H_GATES 꺼짐, 켠 동작은 격리 사본)
 run 10_pt5_test node tests/pt5_test.js   # 2026-12-24 PT5 Lv.4 이상은 상층 · 중층 사건 위업 제외(루카 결정 카드, 관문 꺼짐)
+run 10_pt6_test node tests/pt6_test.js   # 2026-12-24 PT6 돈이 모자라면 돈 드는 선택지를 보이지 않음(루카 결정 카드, 관문 꺼짐)
 run 103_pt3_on_browser_file env PT3ON_OUT="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js   # 2026-12-20 PT3 관문 4줄 켠 측정 사본 실제 Chromium 자동 플레이(ChatGPT PT3 1차)
 run 104_pt3_on_browser_inline env BROWSER_LOAD=inline PT3ON_CMP="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js
 run 105_pt3h_browser_file node tests/pt3h_browser_test.js   # 2026-12-22 PT3-H 켠 사본 Chromium(레벨 상한 9 · 상층 터주급 Lv.2, 관문 꺼짐 제출)
