@@ -5,6 +5,37 @@
 const L = lines => lines.map(l => l + '\n').join('');
 const UI2_SCRIPT = [
   [L([
+    "        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // FK-1: 초점은 플레이어가 바꿀 때까지 유지, 여기서는 화면 칸만 맞춘다(S · 난수 0)"
+  ]), L([
+    "        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // B2 QA1b: 초점은 그해 추첨 1번에만 쓰고 자동으로 돌린다(S · 난수 0)"
+  ])],
+  [L([
+    "// FK-1(루카 2026-12-24 \"플레이어가 바꾸기 전까지 내비두는 게 맞는 것 같아요\"): 고른 초점은 플레이어가 바꿀 때까지 해마다 쓴다(예전: 추첨 1번 뒤 자동으로 돌림). 직업이 바뀌어 고를 수 없게 되면 자동으로."
+  ]), L([
+    "// 화면에서 고른 초점은 '다음 추첨 1번(= 다가오는 그해)'에만 쓰고, 추첨 직후 자동으로 돌린다. 나이가 고른 때 + 1 을 넘으면(사건 없이 해가 지난 경우 포함) 쓰지 않는다."
+  ])],
+  [L([
+    "    return b2FocusAllowed().includes(b2FocusUi);   // FK-1: 나이 제한 없음(바꿀 때까지 유지)",
+    "}",
+    "function b2FocusReset() { b2FocusUi = 'auto'; b2FocusAge = null; if (b2FocusSelect) { try { b2FocusSelect.value = 'auto'; } catch (_) {} } }",
+    "function b2FocusAfterDraw() { b2FocusRefresh(); }   // FK-1: 추첨 뒤에도 초점을 지우지 않는다"
+  ]), L([
+    "    return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);",
+    "}",
+    "function b2FocusReset() { b2FocusUi = 'auto'; b2FocusAge = null; if (b2FocusSelect) { try { b2FocusSelect.value = 'auto'; } catch (_) {} } }",
+    "function b2FocusAfterDraw() { if (b2FocusUi !== 'auto' || b2FocusAge !== null) b2FocusReset(); b2FocusRefresh(); }"
+  ])],
+  [L([
+    "        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지).\\n게임은 이번 생애의 시드 · 요약 · 화면 설정 · 브라우저 종류만 미리 채우며, 플레이어 이름과 성찰 글은 넣지 않습니다.'; box.appendChild(note);"
+  ]), L([
+    "        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지). 게임은 이번 생애의 시드 · 요약 · 화면 설정 · 브라우저 종류만 미리 채우며, 플레이어 이름과 성찰 글은 넣지 않습니다.'; box.appendChild(note);"
+  ])],
+  [L([
+    "    const D = B2_DATA, once = ' 바꾸기 전까지 해마다 계속 적용됩니다.';"
+  ]), L([
+    "    const D = B2_DATA, once = ' 다음에 나올 사건을 한 번 고를 때만 쓰이고, 그 뒤 자동으로 돌아갑니다.';"
+  ])],
+  [L([
     "//   연인 성별: 언제나 이성(2026-12-24 루카 요청 — 시작 화면의 고르는 칸을 없앰). 주인공에게 성별이 없는 제노스만 파생 시드 50 : 50. 자녀 성별: 파생 시드 50 : 50.",
     "//     '상관없음 · 동성'은 그 전에 모은 플레이 기록을 원래 값대로 재연할 때만 쓴다(w14SetPref, 화면에서는 부르지 않음)."
   ]), L([

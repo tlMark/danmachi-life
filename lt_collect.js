@@ -193,7 +193,7 @@
       if (store.get(INTRO_KEY)) return;   // 안내는 처음 한 번만. 끔이면 카드도 없음
       store.set(INTRO_KEY, '1');
       box.appendChild(el('div', 'lt-head', '익명 통계 참여 안내'));
-      box.appendChild(el('div', 'lt-note', '원하시면 끝난 생애의 결과를 이름 없이 모아 \'실제 플레이 생명표\'를 만드는 데 보탤 수 있습니다. 기본으로 설정된 것은 \'보내지 않음\'이고, 참여해도 매 생애마다 물어봅니다.'));   // G-4 짧은 판(루카 2026-12-23 확정)
+      box.appendChild(el('div', 'lt-note', '원하시면 끝난 생애의 결과를 이름 없이 모아 \'실제 플레이 생명표\'를 만드는 데 보탤 수 있습니다.\n기본으로 설정된 것은 \'보내지 않음\'이고, 참여해도 매 생애마다 물어봅니다.'));   // G-4 짧은 판(루카 2026-12-23 확정)
       box.appendChild(noticeLong());
       box.appendChild(btn('매번 묻기로 참여', () => { store.set(CONSENT_KEY, 'ask'); syncSettings(); renderCard(); }));
       box.appendChild(btn('참여하지 않음', () => { store.set(CONSENT_KEY, null); syncSettings(); box.innerHTML = ''; }));

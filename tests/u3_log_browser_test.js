@@ -83,8 +83,8 @@ async function playTo(page, target, onTurn) {
       return {
         allEntry: kids.every(e => e.classList.contains('entry')), n: kids.length, nHist: (S.logHistory || []).length,
         ageGutter: withAge.length > 0 && withAge.every(e => { const a = e.querySelector('.age'); return r(a).right <= r(e).left + 1; }),
-        alignLeft: (() => { const ls = kids.filter(e => !e.classList.contains('result') && !e.classList.contains('reflection')).map(e => Math.round(r(e).left)); return new Set(ls).size === 1; })(),
-        resIndent: res.length > 0 && res.every(e => r(e).left > r(withAge[0]).left + 8 && getComputedStyle(e, '::before').content === '"→"'),
+        alignLeft: (() => { const ls = kids.map(e => Math.round(r(e).left)), as = kids.map(e => e.querySelector(':scope > .age')).filter(Boolean).map(a => Math.round(r(a).left)); return new Set(ls).size === 1 && new Set(as).size <= 1; })(),
+        resIndent: res.length > 0 && res.every(e => parseFloat(getComputedStyle(e).paddingLeft) > parseFloat(getComputedStyle(withAge.find(x => !x.classList.contains('result'))).paddingLeft) + 8 && getComputedStyle(e, '::before').content === '"→"'),
         resText: res.every(e => !e.textContent.includes('→') || false),
         sep: withAge.slice(1).filter(e => !e.classList.contains('u3-same')).every(e => getComputedStyle(e).marginTop === '14px'),
         same: (() => { let prev = null, bad = 0, n = 0; for (const e of withAge) { const t = e.querySelector(':scope > .age').textContent, s = e.classList.contains('u3-same'); if (s) n++; if (s !== (t === prev)) bad++; if (s && getComputedStyle(e.querySelector(':scope > .age')).visibility !== 'hidden') bad++; prev = t; } return { n, bad }; })(),
@@ -165,7 +165,7 @@ async function playTo(page, target, onTurn) {
       if (k < PLAN_AGES.length && age >= PLAN_AGES[k] && !(age in done)) {
         const st = await page.evaluate(() => { const s = document.getElementById('b2-focus'); return s ? { dis: s.disabled, val: s.value, opts: [...s.options].map(o => o.value) } : null; });
         offered[age] = st;
-        const used = Object.values(done), cand = PREF.filter(v => v !== st.val && st && st.opts.includes(v));   // 해마다 초점은 자동으로 돌아오므로, 앞에서 고르지 않은 값을 먼저
+        const used = Object.values(done), cand = PREF.filter(v => v !== st.val && st && st.opts.includes(v));   // 앞에서 고르지 않은 값을 먼저(FK-1 뒤로 초점은 바꿀 때까지 유지된다)
         const pick = st && !st.dis ? (cand.find(v => !used.includes(v)) || cand[0] || null) : null;
         done[age] = pick;
         if (pick && how !== 'none') { if (how === 'chip') await page.click(`#u3-bar .u3-chip[data-focus="${pick}"]`); else await page.selectOption('#b2-focus', pick); }
