@@ -52,6 +52,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   // B1a-2 #7: 속도 · 일시정지(실제 타이머)
   const sp = await page.evaluate(() => ({ sel: document.getElementById('auto-speed').value, btn: document.getElementById('auto-pause').textContent }));
   check('B1B-10 속도 선택 기본 "1"(보통) · 버튼 "일시정지"', sp.sel === '1' && sp.btn === '일시정지', sp);
+  await page.evaluate(() => ptSetTimeFlow(true));   // UI-1(2026-12-23, 의도적 시험 변경): 속도 칸은 저절로 넘기기 · 자동 결정을 켰을 때만 보인다
   await page.selectOption('#auto-speed', '0.25');
   check('B1B-11 아주 빠르게 선택 → autoDelay(800) = 200', await page.evaluate(() => autoDelay(800)) === 200);
   const paused = await page.evaluate(async () => {
@@ -65,6 +66,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   });
   check('B1B-12 일시정지 중 본문 미실행(대기 1) → 계속 누르면 1회 실행', paused.during === 0 && paused.q === 1 && paused.btn === '계속' && paused.after === 1 && paused.btn2 === '일시정지', paused);
   await page.selectOption('#auto-speed', '1');
+  await page.evaluate(() => ptSetTimeFlow(false));
   // B1a-3 #25 · #13 · #31: 이름 · 삶의 결 · 인생 지도(실제 화면)
   const life = await page.evaluate(() => {
     document.getElementById('player-name').value = ' 류 ';
