@@ -5049,21 +5049,68 @@ const EL_PLACE = Object.freeze({
     away: Object.freeze({
         parent_wellbeing: { '직접 찾아뵙고 곁에서 돌본다': '고향에 다녀오며 곁에서 돌본다', '오랜만에 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.': '고향에 다녀왔다. 오랜만에 함께 식탁에 앉으니, 말수는 적어도 마음이 오갔다.' },
         family_empty_home: { '고향 집을 지나다가, 이제 돌아갈 가족이 곁에 남아 있지 않다는 사실을 새삼 느꼈다.': '고향 소식을 전해 듣다가, 이제 돌아갈 가족이 곁에 남아 있지 않다는 사실을 새삼 느꼈다.', '오래도록 집 앞에 서 있다 돌아선다': '오래도록 고향 쪽 하늘을 바라본다' }
+    }),
+    // 아래는 '클로에' 생애 의견(2026-12-24): 사는 곳이 아니라 처지(나이 · 가족 · 가진 돈 · 해 온 일)에 맞춘 글. 선택지 · 효과는 그대로.
+    // 고향에 그대로 사는 사람: 부모와 떨어져 있지 않으므로 소식 · 편지 · 찾아뵙기가 아니다.
+    near: Object.freeze({
+        parent_wellbeing: { '부모님에게서 소식이 전해졌다. 요즘 몸이 예전 같지 않다고 한다.': '부모님의 몸이 요즘 예전 같지 않아 보인다.', '직접 찾아뵙고 곁에서 돌본다': '일을 덜어 드리고 곁에서 돌본다', '오랜만에 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.': '하루 일을 덜어 드리고 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.', '편지와 약간의 생활비를 보낸다': '몸에 좋은 것을 사시라고 돈을 조금 드린다', '짧은 답장이 돌아왔다. 걱정하지 말라는 말이 먼저였다.': '괜찮다며 손을 내저으셨다. 걱정하지 말라는 말이 먼저였다.' },
+        parent_worry: { '부모님이 모험자의 길을 걱정하는 편지를 보냈다. 던전에서 돌아오지 못한 이웃의 이야기가 적혀 있었다.': '부모님이 모험자의 길을 걱정했다. 던전에서 돌아오지 못한 이웃의 이야기를 꺼냈다.', '답장에는 한참 만에 짧은 응원이 적혀 있었다.': '한참 말이 없다가, 짧은 응원이 돌아왔다.' }
+    }),
+    nearChild: Object.freeze({
+        sibling_visit: { '형제자매가 일 때문에 근처를 지나다 안부를 물으러 들렀다.': '형제자매와 모처럼 둘이 이야기할 틈이 생겼다.', '바쁜 와중에도 서로의 안부를 확인했다.': '짧은 이야기였지만 서로의 하루를 알게 되었다.' }
+    }),
+    // 약값: 어린아이의 약은 어른이 마련하고, 돈이 없는 어른은 얻어 먹는다(줄어드는 돈은 원래 규칙 그대로 가진 만큼).
+    sickParent: Object.freeze({ sick: { '약을 사 먹는다': '부모님이 구해 온 약을 먹는다', '돈은 들었지만 금방 나았다.': '부모님이 구해 온 약을 먹고 금방 나았다.' } }),
+    sickGuardian: Object.freeze({ sick: { '약을 사 먹는다': '돌봐 주는 어른이 구해 온 약을 먹는다', '돈은 들었지만 금방 나았다.': '돌봐 주는 어른이 구해 온 약을 먹고 금방 나았다.' } }),
+    sickNone: Object.freeze({ sick: { '약을 사 먹는다': '주변 사람에게 약을 얻어 먹는다', '돈은 들었지만 금방 나았다.': '주변 사람이 나눠 준 약 덕분에 금방 나았다.' } }),
+    sickShort: Object.freeze({ sick: { '약을 사 먹는다': '가진 돈을 다 털어 약을 산다', '돈은 들었지만 금방 나았다.': '가진 돈은 다 나갔지만 금방 나았다.' } }),
+    // 위험한 일(모험자 · 서포터 · 병사)을 한 적이 없는 사람의 은퇴
+    safeLife: Object.freeze({
+        retired_days: { '위험한 현장을 떠난 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.': '일손을 놓은 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.', '후배와 가족을 돌본다': '가까운 사람들을 돌본다', '쌓아 온 경험을 나누며 주변 사람들과 평온한 시간을 보냈다.': '살아온 이야기를 나누며 주변 사람들과 평온한 시간을 보냈다.' }
+    }),
+    // 직업을 가진 적이 없는 사람
+    noJob: Object.freeze({
+        retire: { '후배를 가르친다': '이웃 아이들을 가르친다', '후배들이 따르는 사람이 되었다.': '아이들이 따르는 사람이 되었다.' },
+        career_pivot: { '지금까지 해 온 일을 계속할지, 새로운 길을 찾아볼지 고민하게 되었다. 익숙한 삶을 바꾸는 데에는 용기가 필요하다.': '지금처럼 지낼지, 새로운 길을 찾아볼지 고민하게 되었다. 익숙한 삶을 바꾸는 데에는 용기가 필요하다.', '현재 직업을 유지한다': '지금처럼 지낸다', '지금까지 쌓아 온 경험을 더 깊게 다지기로 했다.': '익숙한 하루를 더 소중히 여기기로 했다.', '안전한 생업으로 전환한다': '안정된 생업을 찾는다', '위험을 줄이고 꾸준히 살아갈 수 있는 일을 택했다.': '꾸준히 살아갈 수 있는 일을 택했다.', '은퇴하고 후배를 돕는다': '욕심을 내려놓고 이웃을 돕는다', '현역에서 물러나 경험을 전하는 삶을 시작했다.': '한발 물러나 이웃을 돕는 삶을 시작했다.' }
+    }),
+    notAdventurer: Object.freeze({
+        have_child: { '은퇴하고 아이에게 전념한다': '일을 내려놓고 아이에게 전념한다', '위험한 일을 내려놓고 부모로서의 삶을 시작했다.': '하던 일을 내려놓고 부모로서의 삶을 시작했다.', '모험을 계속하며 아이를 키운다': '지금 생활을 이어 가며 아이를 키운다' }
     })
 });
+function elEverJob(re) {   // 읽기만. 지금 직업이나 연표의 직업 변화 줄에 re 에 맞는 직업이 있었는지
+    if (re.test(JOB_LABELS[S.job] || '')) return true;
+    return (Array.isArray(S.logHistory) ? S.logHistory : []).some(h => { const m = h && h.type === 'job' && /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(h.text || ''); return !!m && re.test(m[1]); });
+}
+function elCarer() {   // 고향에 사는 18세 전 아이를 돌보는 어른: 'sickParent' | 'sickGuardian' | null
+    if (!(S.age < B2F_DATA.adultAge) || !S.location || !S.origin || S.location.regionId !== S.origin.id) return null;
+    return b2fLivingParents().length ? 'sickParent' : (S.household && S.household.guardian ? 'sickGuardian' : null);
+}
+function elState(id, away) {   // 처지에 맞는 표 이름(없으면 null)
+    if (id === 'sick') { const k = elCarer(), have = Number(S.valis) || 0; return k || (have <= 0 ? 'sickNone' : (have < Math.abs(b2fChildShare('valis', -400)) ? 'sickShort' : null)); }
+    if (id === 'retired_days') return elEverJob(/^(모험자|서포터|병사)$/) ? null : 'safeLife';
+    if (id === 'retire' || id === 'career_pivot') return elEverJob(/^(?!유년기$|은퇴자$)/) ? null : 'noJob';
+    if (id === 'have_child') return S.job === 'adventurer' ? null : 'notAdventurer';
+    if (id === 'sibling_visit') return !away && S.age < B2F_DATA.adultAge ? 'nearChild' : null;
+    return null;
+}
 function elText(id, text) {   // 읽기만. 지금 위치 · 고향 · 소속에 맞는 글(없으면 원래 글)
     try {
         const here = S && S.location && S.location.regionId; if (!here || typeof text !== 'string') return text;
-        const home = S.origin && S.origin.id, away = !!home && home !== here, layers = [EL_PLACE_OF[here], here !== 'orario' ? 'outside' : null, away && S.familia ? 'awayMember' : null, away ? 'away' : null];
+        const home = S.origin && S.origin.id, away = !!home && home !== here, layers = [EL_PLACE_OF[here], here !== 'orario' ? 'outside' : null, away && S.familia ? 'awayMember' : null, home ? (away ? 'away' : 'near') : null, elState(id, away)];
         for (const k of layers) { const t = k && EL_PLACE[k][id]; if (t && Object.prototype.hasOwnProperty.call(t, text)) return t[text]; }
     } catch (_) {}
     return text;
 }
 // 쓴 돈: 고른 결과가 발리스를 줄이면 실제로 얼마가 줄었는지 결과 줄 옆에 보인다. 18세 전에는 집안 형편에 따라 집에서 내 주고(B2 가족), 가진 돈이 모자라면 있는 만큼만 줄어든다 — 둘 다 기존 규칙이고 여기서는 알려 주기만 한다.
-function elPayNote(v) {   // v = 결과의 발리스 변화(음수). 효과를 적용하기 전에 부른다
-    const full = Math.abs(v), due = Math.abs(b2fChildShare('valis', v)), have = Math.max(0, Number(S.valis) || 0), paid = Math.min(have, due), home = full - due;
-    const why = [home > 0 ? `${home}은 집에서 냄` : '', paid < due ? (have > 0 ? `가진 돈이 모자람 · 원래 ${due}` : `가진 돈 없음 · 원래 ${due}`) : ''].filter(Boolean).join(' · ');
-    return (paid > 0 ? `−${paid} 발리스` : '발리스 그대로') + (why ? ` (${why})` : '');
+//   고향에 사는 18세 전 아이가 가진 돈이 모자라면 모자란 만큼은 집에서 낸 것으로 적는다(줄어드는 돈은 원래 규칙 그대로).
+function elPay(v) {   // v = 결과의 발리스 변화(음수). 효과를 적용하기 전에 부른다
+    const full = Math.abs(v), due = Math.abs(b2fChildShare('valis', v)), have = Math.max(0, Number(S.valis) || 0), paid = Math.min(have, due);
+    return { paid, have, due, home: elCarer() ? full - paid : full - due, short: paid < due && !elCarer() };
+}
+function elPayNote(v) {
+    const p = elPay(v), free = p.have <= 0 && S.currentEventId === 'sick';
+    const why = [p.home > 0 ? `${p.home}은 집에서 냄` : '', p.short && !free ? (p.have > 0 ? `가진 돈이 모자람 · 원래 ${p.due}` : `가진 돈 없음 · 원래 ${p.due}`) : ''].filter(Boolean).join(' · ');
+    return (p.paid > 0 ? `−${p.paid} 발리스` : '발리스 그대로') + (why ? ` (${why})` : '');
 }
 function elResultFx(text) {   // 지금 사건의 선택지 결과 가운데 글이 같은 것의 효과
     const e = S && S.currentEventId && EVENTS.find(x => x && x.id === S.currentEventId); if (!e) return null;
@@ -5095,7 +5142,7 @@ function elCompanionLines(s) {   // 칸에 보일 동기: 지금 곁에 있는 �
         const r = h0.apply(this, arguments);
         try {
             const l = elText(S && S.currentEventId, ch.label); if (l !== ch.label) b.textContent = l;
-            const v = ch.fx && Number(ch.fx.valis); if (v < 0 && b.dataset.hint && b2fChildShare('valis', v) === 0) b.dataset.hint = b.dataset.hint.replace('돈↓', '돈은 집에서');
+            const v = ch.fx && Number(ch.fx.valis); if (v < 0 && b.dataset.hint) { const p = elPay(v); if (p.paid === 0) b.dataset.hint = b.dataset.hint.replace('돈↓', p.home > 0 ? '돈은 집에서' : (S.currentEventId === 'sick' ? '돈 안 듦' : '돈 없음')); }
         } catch (_) {}
         return r;
     };

@@ -3,7 +3,7 @@
 // SHA-256 이 승인 값과 다르면 예외 → 비교 실패(몰래 바뀐 블록을 되돌리지 않는다). 블록을 고치면 이 값도 함께 고친다.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const HEAD = '\n// EL(2026-12-24', TAIL = "\n// PT-2(2026-12-20, 표시 전용)", SHA256 = '8dac3ed631762eef6dc376b835ec46097518ad050e63987349a070d3a6c5d83e';
+const HEAD = '\n// EL(2026-12-24', TAIL = "\n// PT-2(2026-12-20, 표시 전용)", SHA256 = '6816caa5cd5ba5d69fe4abceef3a739b71211da9233e1716af43ee8a7a864625';
 function elBlock(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8');
   if (src.split(HEAD).length !== 2 || src.split(TAIL).length !== 2 || src.indexOf(HEAD) > src.indexOf(TAIL)) throw new Error('lib_el_approved: EL 블록 표지가 정확히 1회가 아님');

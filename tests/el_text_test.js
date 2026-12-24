@@ -48,7 +48,7 @@ test('EL-3 [합성] 부모님 찾아뵙기', () => {
   T.G(at('elven_forest', 'orario', fam)); let r = show(T, 'parent_wellbeing');
   check('EL-3a 고향을 떠난 단원: 주신 허락', /주신에게 허락/.test(r.labels[0]) && /주신의 허락을 얻어/.test(r.result) && r.spent === 300, r);
   T.G(at('elven_forest', 'orario')); r = show(T, 'parent_wellbeing'); check('EL-3b 고향을 떠난 무소속: 허락 문구 없음', /고향에 다녀오며/.test(r.labels[0]) && !/주신/.test(r.labels[0] + r.result), r);
-  T.G(at('orario', 'orario', fam)); r = show(T, 'parent_wellbeing'); check('EL-3c 고향에 사는 단원: 원래 글', r.labels[0] === '직접 찾아뵙고 곁에서 돌본다', r);
+  T.G(at('orario', 'orario', fam)); r = show(T, 'parent_wellbeing'); check('EL-3c 고향에 그대로 사는 사람: 소식 · 편지 · 찾아뵙기 글 없음', !/소식|편지|찾아뵙/.test([r.text, ...r.labels, r.result].join()) && r.spent === 300, r);
 });
 test('EL-4 [합성] 쓴 돈 표시 = 실제로 줄어든 돈', () => {
   const T = makeCtx(), kid = (tier, v) => at('orario', 'orario', `S.age = 10; S.phase = 10; S.valis = ${v}; S.household = { ...S.household, tier: '${tier}' };`);
@@ -63,6 +63,25 @@ test('EL-5 [합성] 소식 속 동기', () => {
   const t = news("'freya'", true, 'injured'); check('EL-5a 다친 소식에 관계 · 종족', t === '함께 입단한 엘프 동기 펠라가 던전에서 크게 다쳐 한동안 쉬게 되었다는 소식을 들었다.', t);
   check('EL-5b 무소속 모험자 · 일꾼', /^같은 해에 모험을 시작한 엘프 동기 펠라/.test(news('null', true, 'level')) && /^같은 해에 일을 시작한 엘프 동기 펠라/.test(news('null', false, 'moved')));
   check('EL-5c 사망 소식은 원래 글', /^함께 입단했던 펠라가/.test(news("'freya'", true, 'dead')));
+});
+test('EL-8 [합성] 처지에 맞는 글(클로에 생애 의견)', () => {
+  const T = makeCtx(), par = "S.relations = [{ id: 1, isFamily: true, subType: 'parent', alive: true }];", kid = (v, tier = 'normal', x = par) => at('elven_forest', 'elven_forest', `S.age = 3; S.phase = 3; S.valis = ${v}; S.household = { ...S.household, tier: '${tier}', guardian: null }; ${x}`);
+  T.G(kid(0)); let r = show(T, 'sick'); check('EL-8a 3세 · 돈 0: 부모님이 구해 온 약 · 전부 집에서 냄 · 힌트', r.labels[0] === '부모님이 구해 온 약을 먹는다' && /부모님/.test(r.result) && r.pay === '발리스 그대로 (400은 집에서 냄)' && /돈은 집에서/.test(r.hints[0]) && r.spent === 0, r);
+  T.G(kid(50)); r = show(T, 'sick'); check('EL-8b 아이 · 돈이 모자람: 나머지는 집에서', r.pay === '−50 발리스 (350은 집에서 냄)' && r.spent === 50, r);
+  T.G(kid(0, 'poor', "S.relations = []; S.household.guardian = 'facility';")); r = show(T, 'sick'); check('EL-8c 부모 없는 아이: 돌봐 주는 어른', /돌봐 주는 어른/.test(r.labels[0]) && !/부모/.test(r.labels[0] + r.result), r);
+  T.G(at('orario', 'orario', 'S.valis = 0; ' + par)); r = show(T, 'sick'); check('EL-8d 어른 · 돈 0: 얻어 먹음 · "사 먹는다" 없음', /얻어 먹는다/.test(r.labels[0]) && !/사 먹|돈은 들었/.test(r.labels[0] + r.result) && r.pay === '발리스 그대로' && r.spent === 0, r);
+  T.G(at('orario', 'orario', 'S.valis = 150;')); r = show(T, 'sick'); check('EL-8e 어른 · 돈 모자람', /다 털어/.test(r.labels[0]) && r.spent === 150, r);
+  T.G(at('orario', 'orario')); r = show(T, 'sick'); check('EL-8f 어른 · 돈 넉넉: 원래 글', r.labels[0] === '약을 사 먹는다' && r.pay === '−400 발리스', r);
+  const jobs = j => `S.logHistory = ${JSON.stringify(j.map(x => ({ age: 20, type: 'job', text: `직업이 ${x}(으)로 바뀌었다.` })))}; S.job = 'retired'; S.age = 53; S.phase = 53;`;
+  T.G(at('elven_forest', 'melen', jobs(['은퇴자']))); r = show(T, 'retired_days'); check('EL-8g 위험한 일을 한 적 없는 은퇴자', !/위험한 현장|후배|가족/.test([r.text, ...r.labels, r.result].join()), r);
+  T.G(at('elven_forest', 'melen', jobs(['농부', '은퇴자']))); r = show(T, 'retired_days'); check('EL-8h 농부였던 은퇴자도 같음', !/위험한 현장/.test(r.text), r);
+  for (const j of ['모험자', '서포터', '병사']) { T.G(at('orario', 'orario', jobs([j, '은퇴자']))); r = show(T, 'retired_days'); check(`EL-8i ${j}였던 은퇴자: 원래 글`, /위험한 현장/.test(r.text) && /후배/.test(r.labels[0]), r); }
+  T.G(at('orario', 'orario', "S.logHistory = []; S.job = 'child'; S.age = 46;")); r = show(T, 'retire'); check('EL-8j 직업이 없던 사람의 은퇴: 후배 없음 · 결과 그대로', !/후배/.test(r.labels.join() + r.result) && T.G('S.job') === 'retired', r);
+  T.G(at('orario', 'orario', "S.logHistory = []; S.job = 'child'; S.age = 43;")); r = show(T, 'career_pivot', 2); check('EL-8k 직업이 없던 사람의 진로 고민', !/후배|직업|해 온 일|현역/.test([r.text, ...r.labels, r.result].join()), r);
+  T.G(at('orario', 'orario', "S.job = 'farmer'; S.age = 46;")); r = show(T, 'retire'); check('EL-8l 농부의 은퇴: 원래 글', /후배/.test(r.labels[0]), r);
+  T.G(at('orario', 'orario', "S.job = 'merchant';")); r = show(T, 'have_child', 1); check('EL-8m 모험자가 아닌 부모: 모험 · 위험한 일 없음', !/모험|위험한/.test([r.text, ...r.labels, r.result].join()), r);
+  T.G(kid(0) + 'S.age = 12;'); r = show(T, 'sibling_visit'); check('EL-8n 함께 사는 아이의 형제자매: 들르지 않음', !/들렀다/.test(r.text), r);
+  T.G(at('orario', 'orario', "S.job = 'adventurer';")); r = show(T, 'parent_worry', 1); check('EL-8o 고향에 사는 모험자: 편지 없음', !/편지|답장/.test([r.text, ...r.labels, r.result].join()), r);
 });
 test('EL-7 [합성] 동기를 처음 알게 된 줄', () => {
   const T = makeCtx(); T.G(at('orario', 'orario', "S.familia = gachaData.familias.find(f => f.id === 'freya'); S.familiaAt = 30; S.job = 'adventurer'; S.b4Companions = undefined; S.logHistory = []; S.currentEventId = null;"));
