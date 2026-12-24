@@ -5076,6 +5076,17 @@ function elCompanionNews(text) {
     const who = c.familia ? '함께 입단한' : (c.adventurer ? '같은 해에 모험을 시작한' : '같은 해에 일을 시작한');
     return `${who} ${c.race ? b4RaceLabel(c.race) + ' ' : ''}동기 ${text}`;
 }
+// 동기가 보이게(루카 2026-12-24 "관계도에도 안 보여서 친구가 없는 줄 알았어요. 이력에도 없었고요."): 처음 알게 된 해에 기록 한 줄, '가족 · 관계' 칸에 이름. 상태 모델(S.relations · S.b4Companions)은 그대로 읽기만 한다.
+function elCompanionMeet(before) {   // 새로 생긴 동기(목록의 before 번째부터)를 알리는 줄. 연표에도 남는다
+    const list = S.b4Companions.list.slice(before); if (!list.length) return;
+    const c = list[0], how = c.familia ? '함께 파밀리아에 들어온' : (c.adventurer ? '같은 해에 모험을 시작한' : '같은 해에 일을 시작한');
+    say(`${how} 동기를 알게 되었다: ${list.map(x => `${x.trait} ${x.race ? b4RaceLabel(x.race) + ' ' : ''}${x.name}`).join(', ')}.`, 'event', S.age);
+    s14Tag(s14LastEntry(), { grade: 'original', label: SOURCE_GRADE_LABELS.original, basis: '동기 · 동료(원작 인물 아님)' });
+}
+function elCompanionLines(s) {   // 칸에 보일 동기: 지금 곁에 있는 사람과 은퇴 · 이직한 사람(죽음 · 헤어짐은 끝 화면 '동기' 줄에만)
+    const C = s && s.b4Companions, word = { active: '', retired: ' · 은퇴', moved: ' · 이직' };
+    return (C ? C.list : []).filter(c => Object.prototype.hasOwnProperty.call(word, c.status)).map(c => `동기 ${c.name}(${[c.race ? b4RaceLabel(c.race) : '', c.adventurer ? 'Lv.' + c.level : ''].filter(Boolean).join(', ')})${word[c.status]}${c.status === 'active' && c.injured != null ? ' · 부상' : ''}`);
+}
 {   // 기존 화면 함수 감싸기(파일 중간 줄 · 난수 지점의 줄 번호를 바꾸지 않기 위해). 실패하면 원래대로.
     const t0 = ptEventText, c0 = b4EventText, h0 = applyChoiceHint, s0 = say;
     ptEventText = function (e) { const t = t0.apply(this, arguments); return e ? elText(e.id, t) : t; };
@@ -5096,6 +5107,20 @@ function elCompanionNews(text) {
         return r;
     };
     say.__s14 = s0.__s14;
+    const i0 = b4CompanionsInit, u0 = u2RenderPanel;
+    b4CompanionsInit = function () {
+        const n = S && S.b4Companions ? S.b4Companions.list.length : 0, r = i0.apply(this, arguments);
+        try { if (r) elCompanionMeet(n); } catch (_) {}
+        return r;
+    };
+    u2RenderPanel = function () {
+        const r = u0.apply(this, arguments);
+        try {
+            const lines = elCompanionLines(S), card = lines.length && [...document.querySelectorAll('#u2-panel .u2-card')].find(c => /^가족 · 관계/.test(c.textContent));
+            if (card) { const none = card.querySelector('.u2-none'), box = (card.querySelector('.u2-rel') || none).parentNode; if (none && !card.querySelector('.u2-rel')) none.remove(); lines.forEach(t => box.appendChild(u2El('div', 'el-cmp', t))); }
+        } catch (_) {}
+        return r;
+    };
 }
 // PT-2(2026-12-20, 표시 전용): 나이 아래 막대는 '다음 해로'가 저절로 눌리기를 기다리는 동안만 보인다.
 // 다 차면(해가 넘어가면) 숨기고, 다음 '다음 해로'가 다시 예약될 때 나타난다. 선택지 · 성찰 카드 · 멈춤 상태에서는 숨김.

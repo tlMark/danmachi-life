@@ -20,30 +20,32 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     page.on('pageerror', e => errors.push('pageerror: ' + e.message)); page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' }); else await page.goto('file://' + root + '/index.html'); };
   const SEEDS = ['3660874837', '4', '36', '67'];
-  let seen = 0, joins = 0, pays = 0; const city = [], payBad = [], joinBad = [];
+  let cmp = 0, meet = 0; const cmpBad = []; let seen = 0, joins = 0, pays = 0; const city = [], payBad = [], joinBad = [];
   for (const seed of SEEDS) {
     await open();
     await page.fill('#life-seed', seed); await page.evaluate(() => { const t = document.getElementById('reflect-show'); if (t.checked) t.click(); });
     await page.click('#btn-start'); await page.waitForSelector('#screen-play.active');
     const r = await page.evaluate(() => {
-      const out = { seen: 0, city: [], joins: [], pays: [], home: S.origin.id };
+      const out = { cmp: 0, meet: 0, cmpBad: [], seen: 0, city: [], joins: [], pays: [], home: S.origin.id };
       for (let i = 0; i < 160 && !S.cause && S.age < 40; i++) {
         const bs = [...document.querySelectorAll('#choices button')]; if (!bs.length) break;
         const id = S.currentEventId, text = id ? [...document.querySelectorAll('#log .entry.event')].pop().textContent : '';
         if (id && S.location.regionId === 'elven_forest') { out.seen++; const all = [text, ...bs.map(b => b.textContent)].join(' / '); if (/폭우가 도시를|배수로|도시 외곽|도시 빈민가|시장 골목|시장 한복판|거리마다/.test(all)) out.city.push(all); if (id === 'join' || id === 'join_hard') out.joins.push(all); }
         const v = S.valis, n = document.querySelectorAll('#log .entry').length; bs[0].click();
+        if (S && !S.cause) { const want = elCompanionLines(S), got = [...document.querySelectorAll('#u2-panel .el-cmp')].map(e => e.textContent); if (id === null && want.length) { out.cmp++; if (want.join() !== got.join()) out.cmpBad.push([S.age, want, got]); } }
         const p = [...document.querySelectorAll('#log .entry')].slice(n).map(e => e.dataset.pay).filter(Boolean)[0];
         if (p) out.pays.push([p, v - (S ? S.valis : v)]);
       }
-      return out;
+      out.meet = [...document.querySelectorAll('#log .entry.event')].filter(e => /동기를 알게 되었다/.test(e.textContent)).length; return out;
     });
     if (r.home !== 'elven_forest') errors.push('출생지 ' + r.home);
-    seen += r.seen; city.push(...r.city); joins += r.joins.length; joinBad.push(...r.joins.filter(t => !/오라리오까지 찾아가/.test(t))); pays += r.pays.length;
+    cmp += r.cmp; meet += r.meet; cmpBad.push(...r.cmpBad); seen += r.seen; city.push(...r.city); joins += r.joins.length; joinBad.push(...r.joins.filter(t => !/오라리오까지 찾아가/.test(t))); pays += r.pays.length;
     for (const [p, d] of r.pays) { const m = /^−(\d+) 발리스/.exec(p); if ((m ? Number(m[1]) : 0) !== d) payBad.push([seed, p, d]); }
   }
   check(`EL-B1 [실제 진행] 엘프의 숲에서 뜬 사건 ${seen}건의 본문 · 선택지에 도시 글 없음`, seen > 0 && city.length === 0, city);
   check(`EL-B2 [실제 진행] 숲에서 뜬 입단 사건 ${joins}건 모두 '오라리오까지 찾아가'`, joins > 0 && joinBad.length === 0, joinBad);
   check(`EL-B3 [실제 진행] 쓴 돈 표시 ${pays}건 = 실제로 줄어든 발리스`, pays > 0 && payBad.length === 0, payBad);
+  check(`EL-B7 [실제 진행] 동기 처음 알게 된 줄 ${meet}건 · '가족 · 관계' 칸에 동기 이름(${cmp}번 확인)`, meet > 0 && cmp > 0 && cmpBad.length === 0, cmpBad);
   const syn = async (id, set) => page.evaluate(([id, set]) => { S.cause = ''; S.pendingFollowup = null; (0, eval)(set); document.getElementById('choices').innerHTML = ''; showEvent(EVENTS.find(e => e.id === id)); return [...document.querySelectorAll('#choices button')].map(b => b.textContent); }, [id, set]);
   if (await page.evaluate(() => !document.getElementById('screen-play').classList.contains('active'))) await page.evaluate(() => switchScreen('screen-play'));
   const l1 = await syn('unexpected_rain', "S.location = { ...S.location, regionId: 'elven_forest' }; S.age = 20; S.phase = 20; S.valis = 1950; S.hp = 80");

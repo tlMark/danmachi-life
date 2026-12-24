@@ -64,6 +64,13 @@ test('EL-5 [합성] 소식 속 동기', () => {
   check('EL-5b 무소속 모험자 · 일꾼', /^같은 해에 모험을 시작한 엘프 동기 펠라/.test(news('null', true, 'level')) && /^같은 해에 일을 시작한 엘프 동기 펠라/.test(news('null', false, 'moved')));
   check('EL-5c 사망 소식은 원래 글', /^함께 입단했던 펠라가/.test(news("'freya'", true, 'dead')));
 });
+test('EL-7 [합성] 동기를 처음 알게 된 줄', () => {
+  const T = makeCtx(); T.G(at('orario', 'orario', "S.familia = gachaData.familias.find(f => f.id === 'freya'); S.familiaAt = 30; S.job = 'adventurer'; S.b4Companions = undefined; S.logHistory = []; S.currentEventId = null;"));
+  const c0 = T.calls(); T.G('b4CompanionsYearly()'); const h = T.G("JSON.parse(JSON.stringify(S.logHistory))"), names = T.G('S.b4Companions.list.map(c => c.name)');
+  check('EL-7a 연표에 한 줄 · 이름 모두 · 난수 0', h.length === 1 && h[0].type === 'event' && /^함께 파밀리아에 들어온 동기를 알게 되었다/.test(h[0].text) && names.every(n => h[0].text.includes(n)) && T.calls() === c0, h);
+  T.G('b4CompanionsYearly()'); check('EL-7b 같은 소속이면 다시 나오지 않음', T.G("S.logHistory.filter(x => /알게 되었다/.test(x.text)).length") === 1);
+  check('EL-7c 칸에 보일 줄: 곁에 있는 · 은퇴 · 부상만(죽음 · 헤어짐 제외)', T.G("elCompanionLines({ b4Companions: { list: [{ name: '가', race: 'elf', adventurer: true, level: 2, status: 'active', injured: 3 }, { name: '나', race: 'human', status: 'retired', level: 1, adventurer: true, injured: null }, { name: '다', status: 'dead' }, { name: '라', status: 'apart' }] } }).join('|')") === '동기 가(엘프, Lv.2) · 부상|동기 나(휴먼, Lv.1) · 은퇴');
+});
 test('EL-6 [실제 생애] 블록을 뺀 사본과 결과 · 난수가 같음', () => {
   let same = 0, pays = 0, forest = 0; const N = 24, wrong = [];
   for (let seed = 1; seed <= N; seed++) {
