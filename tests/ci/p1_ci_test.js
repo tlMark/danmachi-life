@@ -1,5 +1,5 @@
 // tests/ci/p1_ci.js 시험(2026-12-21 ChatGPT 1차 반영 r2). 게임을 돌리지 않는 빠른 시험이라 p1-fast plan 작업에서 매번 돈다.
-//   S1 등록 222항목 · 이름 중복 없음
+//   S1 등록 227항목(2026-12-23 소재 연결 103~105 추가로 220 → 223, 2026-12-24 106 · 107 추가로 227, 의도적 시험 변경) · 이름 중복 없음
 //   S2 게임 · 검증 틀 파일 → 전체 · 48k, 화면 파일 → 브라우저 · 비교 항목 전부, 문서 → 없음
 //   S3 항목마다 자기 시험 파일(node tests/X.js)이 바뀌면 그 항목이 골라진다(직접 대응 누락 없음)
 //   S4 조각 경로(path.join(root, 'logs', 'baseline_lifeDigest_v174.json')) 를 의존으로 잡는다(참고 1)
@@ -11,12 +11,13 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const ci = require('./p1_ci.js');
 let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const steps = ci.allSteps();
-ok(steps.length === 222 && new Set(steps).size === 222, `S1 등록 ${steps.length}항목 · 중복 없음`);
+ok(steps.length === 227 && new Set(steps).size === 227, `S1 등록 ${steps.length}항목 · 중복 없음`);
 const sel = files => ci.select(files);
-{ const a = sel(['script.js']); ok(a.mode === 'all' && a.steps.length === 222 && a.run48k, 'S2 script.js → 전체 · 48k');
+{ const a = sel(['script.js']); ok(a.mode === 'all' && a.steps.length === 227 && a.run48k, 'S2 script.js → 전체 · 48k');
   const b = sel(['core/aging.js']); ok(b.mode === 'all', 'S2 core/ → 전체');
   const v = sel(['tests/lib/verify_run.sh']); ok(v.mode === 'all' && !v.run48k, 'S2 검증 틀 → 전체(48k 는 안 함)');
   const c = sel(['style.css']); const br = steps.filter(n => /browser|^4[012]_cmp_/.test(n)); ok(br.every(n => c.steps.includes(n)) && !c.run48k, `S2 style.css → 브라우저 · 비교 ${br.length}개 전부 포함`);
+  for (const f of ['av.js', 'assets/bg/bg_title.webp']) { const e = sel([f]); ok(br.every(n => e.steps.includes(n)) && !e.run48k, `S2 ${f} → 브라우저 · 비교 ${br.length}개 전부 포함(2026-12-23 소재 연결)`); }
   const d = sel(['docs/f1d4a/COMBINED_RATE_r5.md']); ok(d.mode === 'none' && d.steps.length === 0, 'S2 문서 → 없음'); }
 { const { texts } = ci.stepTexts(); const miss = [];
   for (const n of steps) { const m = (texts[n] || '').match(/node (tests\/[A-Za-z0-9_]+\.js)/); if (!m) continue; if (!sel([m[1]]).steps.includes(n)) miss.push(n + '←' + m[1]); }

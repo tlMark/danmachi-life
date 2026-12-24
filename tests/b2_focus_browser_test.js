@@ -11,6 +11,7 @@ const ON = 'const B2_GATES = { market: false, school: false, treatment: false, f
 function makeCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2focus-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction');   // 2026-12-23 소재 연결(junction: Windows 관리자 권한 없이도 됨, Linux 는 무시): 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8');
   const cur = (s.match(/const B2_GATES = \{[^}]*\};/g) || []);   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 사본으로 바꾼다

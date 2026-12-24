@@ -67,10 +67,10 @@ async function playTo(page, target, onTurn) {
     const { ctx, page, errors } = await openLife(browser, w, h);
     let tagSeen = { up: 0, down: 0, judge: 0, plain: 0 }, tagBad = [];
     const age = await playTo(page, 22, async () => {
-      const r = await page.evaluate(() => [...document.querySelectorAll('#choices button.choice[data-hint]')].map(b => ({ h: b.dataset.hint, bg: getComputedStyle(b, '::after').backgroundColor, c: getComputedStyle(b, '::after').content })));
+      const r = await page.evaluate(() => [...document.querySelectorAll('#choices button.choice[data-hint]')].map(b => ({ h: b.dataset.hint, bg: getComputedStyle(b, '::after').backgroundColor, c: getComputedStyle(b, '::after').content, av: document.body.classList.contains('av-bg-on') })));
       for (const x of r) {
         const k = x.h.startsWith('판정') ? (/죽음/.test(x.h) ? 'death' : 'judge') : /죽음/.test(x.h) ? 'death' : /↓/.test(x.h) ? 'down' : /↑/.test(x.h) ? 'up' : 'plain';
-        const want = { up: 'rgb(31, 58, 44)', down: 'rgb(58, 42, 26)', judge: 'rgb(46, 37, 64)', death: 'rgb(67, 29, 29)', plain: 'rgb(36, 48, 74)' }[k];
+        const want = { up: 'rgb(31, 58, 44)', down: 'rgb(58, 42, 26)', judge: 'rgb(46, 37, 64)', death: 'rgb(67, 29, 29)', plain: x.av ? 'rgb(217, 201, 163)' : 'rgb(36, 48, 74)' }[k];   // 2026-12-23 소재 연결 색 맞춤(루카): 배경 그림 켜짐(av-bg-on)이면 '기타' 꼬리표만 양피지색(의도적 시험 변경, 나머지 4색 유지)
         tagSeen[k] = (tagSeen[k] || 0) + 1; if (x.bg !== want || x.c !== `"${x.h}"`) tagBad.push({ ...x, k, want });
       }
     });
