@@ -1,0 +1,30 @@
+PASS  U2-1 [정적] U2 묶음이 파일 끝에 있음 · 난수 낱말 없음
+PASS  U2-2 [정적] U2 묶음은 S 에 대입하지 않음(S.x = · S.x += · delete S.)
+PASS  U2-3 [정적] 호출은 renderStats 끝줄(ptRenderTimebar 와 같은 줄) 1곳뿐
+ENV  chromium=159.0.8154.112 node=v22.24.0 load=inline
+PASS  U2-4 1280px 0세: 팔나 전 빈 스테이터스 시트 · 안내 문구
+PASS  U2-5 1280px 22세까지 실제 진행 · 팔나 · 시트 Lv = levelLabel()
+PASS  U2-6 1280px 능력치 5줄: 이름 · 랭크 · 숫자가 S.abil · rankOf 와 같음
+PASS  U2-7 1280px 인물 이름 = 플레이어 이름 · 체력 '현재 / 상한' · 인연 · 발리스 = S
+PASS  U2-8 1280px 가족 목록 줄 수 = 살아 있는 인연(최대 8)
+PASS  U2-9 1280px 기존 글은 그대로 채워짐(종족: · 가족·관계: · 소지품: · 발리스<b>)
+PASS  U2-10 1280px 패널이 있으면 기존 4칸은 화면에서만 숨김
+PASS  U2-11 1280px 가로 넘침 없음
+PASS  U2-12 1280px [합성 호출] u2RenderPanel 두 번 → S · 기록 불변
+PASS  U2-13 1280px 넓은 화면: 탭 숨김 · 패널 보임
+PASS  U2-16 1280px 페이지 오류 · 콘솔 오류 0
+PASS  U2-4 390px 0세: 팔나 전 빈 스테이터스 시트 · 안내 문구
+PASS  U2-5 390px 22세까지 실제 진행 · 팔나 · 시트 Lv = levelLabel()
+PASS  U2-6 390px 능력치 5줄: 이름 · 랭크 · 숫자가 S.abil · rankOf 와 같음
+PASS  U2-7 390px 인물 이름 = 플레이어 이름 · 체력 '현재 / 상한' · 인연 · 발리스 = S
+PASS  U2-8 390px 가족 목록 줄 수 = 살아 있는 인연(최대 8)
+PASS  U2-9 390px 기존 글은 그대로 채워짐(종족: · 가족·관계: · 소지품: · 발리스<b>)
+PASS  U2-10 390px 패널이 있으면 기존 4칸은 화면에서만 숨김
+PASS  U2-11 390px 가로 넘침 없음
+PASS  U2-12 390px [합성 호출] u2RenderPanel 두 번 → S · 기록 불변
+PASS  U2-13 390px 휴대폰 '스테이터스 · 인물' 탭: 패널 보임 · 기록 숨김 · 선택지는 보임
+PASS  U2-14 390px '기록' 탭: 패널 숨김 · 기록 보임
+PASS  U2-15 390px 스테이터스 탭에서도 선택지 클릭 가능 · 탭 유지
+PASS  U2-16 390px 페이지 오류 · 콘솔 오류 0
+RESULT: PASS 27/27 (u2_panel_browser_test inline)
+exit=0
