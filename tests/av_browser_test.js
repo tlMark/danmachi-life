@@ -50,18 +50,42 @@ function fileNoAv() { const p = path.join(root, '.av_test_noav.html'); fs.writeF
     await page.fill('#player-name', '벨'); await page.fill('#life-seed', SEED);
     await page.click('#btn-start');
     await page.waitForFunction(() => !document.getElementById('screen-play').classList.contains('hidden'), null, { timeout: 10000 });
-    const bgs = new Set(), bgms = new Set();
+    const bgs = new Set(), bgms = new Set(), choicePath = [];
     for (let i = 0; i < 4000; i++) {
       if (!(await page.evaluate(() => document.getElementById('screen-result').classList.contains('hidden')))) break;
       const n = await page.locator('#choices button').count();
       if (!n) { await page.waitForTimeout(20); continue; }
       if (opts.av) { const s = await page.evaluate(() => window.__AV.state()); bgs.add(s.bg); bgms.add(s.bgm); }
+      choicePath.push(await page.evaluate(() => S.age + ':' + (document.querySelector('#choices button') || {}).textContent));
       await page.locator('#choices button').first().click();
     }
     await page.waitForTimeout(300);
+    // 2026-12-24 ChatGPT 1차 수정 1: S 전체 비교. 직렬화 = 키를 정렬한 JSON(함수 → '[fn]', undefined → '[undef]', Map · Set → 배열, NaN · ±Infinity → 문자열), 순환 참조는 '[cycle]'.
+    const full = await page.evaluate(() => {
+      const seen = new WeakSet();
+      const norm = v => {
+        if (v === undefined) return '[undef]';
+        if (typeof v === 'function') return '[fn]';
+        if (typeof v === 'number' && !Number.isFinite(v)) return String(v);
+        if (v === null || typeof v !== 'object') return v;
+        if (seen.has(v)) return '[cycle]'; seen.add(v);
+        let out;
+        if (v instanceof Map) out = { '[Map]': [...v.entries()].map(norm) };
+        else if (v instanceof Set) out = { '[Set]': [...v].map(norm) };
+        else if (Array.isArray(v)) out = v.map(norm);
+        else { out = {}; for (const k of Object.keys(v).sort()) out[k] = norm(v[k]); }
+        seen.delete(v); return out;
+      };
+      const txt = JSON.stringify(norm(S));
+      return { txt, keys: Object.keys(S).length };
+    });
+    const crypto = require('crypto');
+    const fullS = { sha: crypto.createHash('sha256').update(full.txt).digest('hex'), len: full.txt.length, keys: full.keys, txt: full.txt };
+    const pathSha = crypto.createHash('sha256').update(choicePath.join('\n')).digest('hex');
     const end = await page.evaluate(() => ({ result: document.getElementById('result-content').innerText, digest: JSON.stringify({ age: S.age, hp: S.hp, level: S.level, maxLevel: S.maxLevel, abil: S.abil, valis: S.valis, bond: S.bond, job: S.job, items: S.items, cause: S.cause, loc: S.location, milestones: S.milestones, flags: S.flags, rel: (S.relations || []).length }), av: window.__AV ? window.__AV.state() : null }));
     await ctx.close();
-    return { startInfo, globals, end, errors, bgs: [...bgs], bgms: [...bgms] };
+    console.log(`INFO  생애 av=${!!opts.av} 소리=${!!opts.sound} 소재막힘=${!!opts.blockAssets} 씨앗=${SEED} 선택 ${choicePath.length}회 경로 sha256=${pathSha.slice(0, 16)} S 전체 sha256=${fullS.sha.slice(0, 16)} 길이=${fullS.len} 최상위 키 ${fullS.keys}개`);
+    return { startInfo, globals, end, errors, bgs: [...bgs], bgms: [...bgms], fullS, pathSha, steps: choicePath.length };
   }
 
   const base = await runLife({ av: false });
@@ -75,6 +99,11 @@ function fileNoAv() { const p = path.join(root, '.av_test_noav.html'); fs.writeF
   check('AV-8 결과 불변: av.js 있음 = 없음(결과 화면 글 · 상태 요약)', base.end.result === withAv.end.result && base.end.digest === withAv.end.digest, { base: base.end.digest.slice(0, 200), av: withAv.end.digest.slice(0, 200) });
   check('AV-9 결과 불변: 소리 켬 = 없음', base.end.result === withSound.end.result && base.end.digest === withSound.end.digest);
   check('AV-10 결과 불변: 소재 파일 전부 막힘(소리 켬) = 없음 · 오류 없음', base.end.result === blocked.end.result && base.end.digest === blocked.end.digest && blocked.errors.length === 0, blocked.errors);
+  const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return i >= a.length && a.length === b.length ? null : { at: i, a: a.slice(Math.max(0, i - 80), i + 80), b: b.slice(Math.max(0, i - 80), i + 80) }; };
+  check('AV-15 같은 씨앗 · 같은 선택 경로: 네 실행(av 없음 · 있음 · 소리 켬 · 소재 막힘)의 선택 순서(나이:선택지 글) 같음', [withAv, withSound, blocked].every(r => r.pathSha === base.pathSha && r.steps === base.steps), [base, withAv, withSound, blocked].map(r => [r.steps, r.pathSha.slice(0, 16)]));
+  check('AV-16 결과 불변(S 전체): av.js 있음 = 없음', withAv.fullS.txt === base.fullS.txt, firstDiff(base.fullS.txt, withAv.fullS.txt));
+  check('AV-17 결과 불변(S 전체): 소리 켬 = 없음', withSound.fullS.txt === base.fullS.txt, firstDiff(base.fullS.txt, withSound.fullS.txt));
+  check('AV-18 결과 불변(S 전체): 소재 파일 전부 막힘(소리 켬) = 없음', blocked.fullS.txt === base.fullS.txt, firstDiff(base.fullS.txt, blocked.fullS.txt));
   check('AV-11 페이지 오류 없음(av 있음 · 소리 켬)', withAv.errors.length === 0 && withSound.errors.length === 0, [withAv.errors, withSound.errors]);
   check('AV-12 생애 중 배경이 bg_title 이 아닌 그림으로 바뀜', withAv.bgs.some(b => b && b !== 'bg_title'), withAv.bgs);
   check('AV-13 결과 화면 배경 = 결말 그림(bg_end_*)', /^bg_end_/.test(withAv.end.av.bg || ''), withAv.end.av);

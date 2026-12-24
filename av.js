@@ -695,6 +695,10 @@
   function st() { try { return (typeof S !== 'undefined' && S && typeof S === 'object') ? S : null; } catch (_) { return null; } }
   function area(id) { try { return (typeof EVENT_AREA !== 'undefined' && EVENT_AREA[id]) ? EVENT_AREA[id][0] : null; } catch (_) { return null; } }
   function heavy() { try { return typeof heavySoftOn === 'function' && heavySoftOn(); } catch (_) { return false; } }
+  // 던전 그림 · 곡 · 몬스터 소리 방어(2026-12-24 ChatGPT 1차 차단 1): 그해 게임이 실제로 보인 던전 사건이 있고, 게임 자신의 던전 입장 판정(canEnterDungeon, 읽기만)이
+  // 참일 때만 던전 소재를 고른다. 판정 함수가 없으면 팔나 사용 가능(active · unbound)으로 대신한다. 소재 쪽에서 던전 노출을 새로 만들지 않기 위한 겹 방어(게임 규칙 무변경).
+  function canDungeon(s) { try { if (!s) return false; if (typeof canEnterDungeon === 'function') return !!canEnterDungeon(s); return s.falnaState === 'active' || s.falnaState === 'unbound'; } catch (_) { return false; } }
+  function dungeonYear(s, evs) { return canDungeon(s) && Array.isArray(evs) && evs.some(id => area(id) === 'dungeon'); }
   function activeScreen() { const a = document.querySelector('.screen.active'); return a ? a.id : ''; }
 
   // ── 그림 층 ──
@@ -776,9 +780,14 @@
 
   // 배경음: http(s) 는 Web Audio 버퍼(반복 구간 정확), file:// 는 <audio> 로 대신(반복 지점 근처에서 되감기).
   let bgmName = '', bgmSrc = null, bgmEnv = null, htmlBgm = null, htmlTimer = null, firstPlay = true;
+  // 최종 선택 기록(시험 · 점검용, 재생 요청 직전 값). 최근 400건만, 화면 · 결과에 쓰지 않는다.
+  const trace = []; let traceN = 0;
+  function rec(e) { e.n = ++traceN; trace.push(e); if (trace.length > 400) trace.shift(); }
   function playBgm(name) {
+    const req = name;
     if (!cfg.sound || !unlocked || heavyBlocked(name)) name = cfg.sound && unlocked ? fallbackBgm(name) : '';
     if (name === bgmName) return;
+    if (name) rec({ k: 'bgm', req, fin: name, heavy: heavy(), region: regionBgm });
     bgmName = name;
     stopBgm();
     if (!name || !TRACKS[name]) return;
@@ -818,8 +827,9 @@
   // 효과음: 한 번에 최대 2개. 무거운 장면 요약 켜짐이면 부상·위험·몬스터·이별 소리를 뺀다.
   function sfx(list) {
     if (!cfg.sound || !unlocked || !audioCtx()) return;
-    const uniq = []; for (const n of list) if (n && !uniq.includes(n) && !(heavy() && HEAVY_SFX.includes(n))) uniq.push(n);
-    uniq.slice(-2).forEach(playOne);
+    const fin = finalSfx(list);
+    if (fin.length) rec({ k: 'sfx', req: list.filter(Boolean), fin, heavy: heavy() });
+    fin.forEach(playOne);
   }
   function playOne(n) {
     try {
@@ -833,6 +843,7 @@
       synth('sfx_' + n);
     } catch (_) {}
   }
+  function finalSfx(list) { const uniq = []; for (const n of list) if (n && !uniq.includes(n) && !(heavy() && HEAVY_SFX.includes(n))) uniq.push(n); return uniq.slice(-2); }
   function synth(fn) { if (SYNTH[fn] && ctx) SYNTH[fn](ctx, sfxGain, 1.0); }
 
   // ── 상황 판단(S 읽기만) ──
@@ -843,19 +854,19 @@
     return { age: s.age, hp: Number(s.hp) || 0, level: Number(s.level) || 0, falna: s.falnaState || 'none', items: Array.isArray(s.items) ? s.items.length : 0,
       lost: rel.filter(r => r && r.alive === false).length, bond: Number(s.bond) || 0, valis: Number(s.valis) || 0, abil };
   }
-  function chooseScene(s, scr) {
-    if (scr === 'screen-start' || scr === 'screen-loading' || !s) return ['bg_title', 'title'];
+  function chooseScene(s, scr) { const r = pick(s, scr, yearEvents, prev); if (r.region) regionBgm = r.region; return [r.bg, r.bgm]; }
+  // 순수 고르기: 상태 s · 화면 scr · 그해 보인 사건 evs · 앞 스냅샷 pv → { bg, bgm, region }. 내부 상태를 바꾸지 않는다(시험에서 합성 상태로도 부른다).
+  function pick(s, scr, evs, pv) {
+    if (scr === 'screen-start' || scr === 'screen-loading' || !s) return { bg: 'bg_title', bgm: 'title', region: '' };
     if (scr === 'screen-result') {
       const hero = Array.isArray(s.milestones) && s.milestones.some(m => m && m.id === 'hero');
       const fled = Array.isArray(s.residenceHistory) && s.residenceHistory.some(h => h && h.reason === 'fled');
-      if (hero) return ['bg_end_hero', 'ending'];
-      if (s.job === 'retired') return ['bg_end_retire', 'ending'];
-      if (fled) return ['bg_end_fled', 'ending'];
-      return ['bg_end_rest', 'ending'];
+      const bg = hero ? 'bg_end_hero' : s.job === 'retired' ? 'bg_end_retire' : fled ? 'bg_end_fled' : 'bg_end_rest';
+      return { bg, bgm: 'ending', region: '' };
     }
-    const region = s.location && s.location.regionId;
+    const regionId = s.location && s.location.regionId;
     let bg, bgm;
-    if (region === 'orario' || !region) {
+    if (regionId === 'orario' || !regionId) {
       bgm = 'town';
       if ((Number(s.age) || 0) <= 12) { bg = 'bg_home'; bgm = 'hometown'; }
       else if (s.job === 'guild_staff' || s.job === 'guild') bg = 'bg_guild';
@@ -863,18 +874,18 @@
       else if (s.employer || s.job === 'waitstaff') bg = 'bg_tavern';
       else if (s.job && s.job !== 'child' && s.job !== 'retired' && s.job !== 'adventurer' && s.job !== 'supporter') bg = 'bg_market';
       else bg = 'bg_orario';
-    } else { const r = REGION_SCENE[region] || ['bg_home', 'hometown']; bg = r[0]; bgm = r[1]; }
-    regionBgm = bgm;
-    const evs = yearEvents;
+    } else { const r = REGION_SCENE[regionId] || ['bg_home', 'hometown']; bg = r[0]; bgm = r[1]; }
+    const region = bgm;
+    evs = Array.isArray(evs) ? evs : [];
     if (evs.includes('hero_sacrifice')) { bg = 'bg_dragon_valley'; bgm = 'battle'; }
     else if (evs.some(id => WAR_EVENTS.includes(id))) { bg = 'bg_war'; bgm = 'war'; }
-    else if (evs.some(id => area(id) === 'dungeon')) {
+    else if (dungeonYear(s, evs)) {
       const f = Number(s.deepestFloor) || 1;
       bg = f >= 37 ? 'bg_dungeon_deep' : f >= 25 ? 'bg_dungeon_lower' : f >= 13 ? 'bg_dungeon_middle' : 'bg_dungeon_upper';
-      bgm = (prev && prev.hp - (Number(s.hp) || 0) >= 20) ? 'battle' : 'dungeon';
+      bgm = (pv && pv.hp - (Number(s.hp) || 0) >= 20) ? 'battle' : 'dungeon';
     }
-    if (prev && snap(s).lost > prev.lost) bgm = 'sorrow';
-    return [bg, bgm];
+    if (pv && snap(s).lost > pv.lost) bgm = 'sorrow';
+    return { bg, bgm, region };
   }
 
   function tick() {
@@ -886,7 +897,7 @@
       if (id && !yearEvents.includes(id)) {
         yearEvents.push(id);
         if (WAR_EVENTS.includes(id)) sounds.push('horn');
-        else if (area(id) === 'dungeon') sounds.push('monster');
+        else if (dungeonYear(s, [id])) sounds.push('monster');
         if (DANGER_EVENTS.includes(id)) sounds.push('danger');
       }
       const now = snap(s);
@@ -967,5 +978,5 @@
     schedule();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-  window.__AV = { cfg, chooseScene: (scr) => chooseScene(st(), scr || activeScreen()), state: () => ({ bg: bgCur, bgm: bgmName, unlocked, yearEvents: yearEvents.slice() }), synthNames: Object.keys(SYNTH) };
+  window.__AV = { cfg, chooseScene: (scr) => { const r = pick(st(), scr || activeScreen(), yearEvents, prev); return [r.bg, r.bgm]; }, pick, canDungeon, finalSfx, finalBgm: (n) => (heavyBlocked(n) ? regionBgm : n), trace: () => trace.slice(), snap, state: () => ({ bg: bgCur, bgm: bgmName, unlocked, yearEvents: yearEvents.slice() }), synthNames: Object.keys(SYNTH) };
 })();
