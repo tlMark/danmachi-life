@@ -44,7 +44,7 @@
     if (t.includes('gen === lifeGen')) return 'resume'; if (t.includes('relocateButtons')) return 'relocate'; if (t.includes('stayButton')) return 'stay';
     if (t.includes('ptTimeFlow')) return 'flow'; if (t.includes("querySelectorAll('button')")) return 'event'; if (t.includes('isConnected && b.click')) return 'nextyear'; return 'other'; };
   const settings = () => { const val = id => { const e = document.getElementById(id); return !e ? null : e.type === 'checkbox' ? !!e.checked : e.value; };
-    return { reflect: val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: typeof w14StoredPref === 'function' ? w14StoredPref() : val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null }; };
+    return { reflect: typeof reflectionOff === 'function' ? !reflectionOff() : val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: typeof w14StoredPref === 'function' ? w14StoredPref() : val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null }; };
 
   const prep0 = b1bPrepareSeed;
   b1bPrepareSeed = function () {

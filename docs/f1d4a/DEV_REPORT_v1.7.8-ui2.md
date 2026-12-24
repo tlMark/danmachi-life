@@ -46,11 +46,15 @@ p1-fast 51586015067, mode=full, ubuntu-24.04 · Node v22.23.4. 모든 작업을 
 - 48,000생애: 4모드 × 8파일 = 32/32 기준선과 같음.
 - 원시 로그: logs/ui2/ci_677c017/
 
-### 5.2 main 0134f7f(소재 연결, PR 28)와 합친 판 (622d966) — 전체 실행 대기 중
-p1-fast 51605705293. 이 결과가 통과하기 전에는 main 병합을 하지 않는다.
+### 5.2 main 0134f7f(소재 연결, PR 28)와 합친 판 (622d966) — 완료
+p1-fast 51605705293, mode=full: 등록 전 항목 실행, 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선 602675e 와 동일 · 신규 실패 0, 48k 32/32. 로그 logs/ui2/ci_622d966/.
 작성자 실행(합친 판, logs/ui2/merged/): u4_screens file 34 / inline 34 · av_browser file 18 / inline 18 · av_rules file 37 / inline 37 · u1 65 · u3 40 · b2_focus_browser 21 · w14_browser 16 · pt1 30 · w15_hazard_qa1 34 · rng_sites 140 · p1_ci 21 · lt_r2_collect 63, 최종 모두 exit 0.
 - av_rules R-40 이 처음에 두 번 실패(36/37)했다. main 0134f7f 만 놓고도 재현됐고, 시험이 소리를 켠 뒤에 무거운 장면 설정을 정해 시작 화면 배경음 기록 한 건이 먼저 남는 순서 문제였다. 시험의 두 줄 순서만 바꿨다(게임 파일 무변경, 확인 기준 그대로).
 - 합치면서 충돌한 곳은 u4_screens U4-4 한 줄이다. 소재 연결과 UI-2 승인 변경을 함께 되돌려 비교한다.
+
+### 5.3 main e0aadf2(생명표 검증 · 집계, PR 29)와 합친 판 — 전체 실행 대기 중
+충돌은 lt_collect.js 설정 한 줄(성찰 설정과 연인 성별 두 변경을 모두 남김)과 w15_hazard_qa1 되돌림 두 줄이다. 이 전체 실행이 통과하기 전에는 main 병합을 하지 않는다.
+작성자 실행(logs/ui2/merged2/, 모두 exit 0): w15_hazard_qa1 34 · rng_sites 140 · lt_r2_collect 63 · lt_r34 file 29 / inline 29 · lt_snapshot_wf 28 · u4_screens 34 · w14_browser 16 · w14_gender 38 · b2_focus_browser 21 · p1_ci 21.
 
 ## 6. 10항목 자기 검토
 1. 요청 반영: 두 줄 · 이성 고정 모두 반영.
