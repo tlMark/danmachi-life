@@ -44,10 +44,12 @@
 | 실제 Cloudflare · 실제 휴대폰 기기 · Windows | | **미실행** |
 
 ## 6. GitHub 전체 실행
-CI_PENDING
+p1-fast 전체 실행 51556934180(c4204af, Node v22.23.4 · Chrome for Testing 153.0.8010.12): 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록이 기준선 602675e 와 동일 · **신규 실패 0**, 후처리 비교 통과로 CI 작업 성공. 48,000생애 비교는 네 모드 각 8/8 = **32/32** 기준선과 같음. 원시 로그 `logs/hall/ci_c4204af/`. lifeDigest 10구성 · 시드 20261104 · 777 × 3,000생애는 이 실행 안의 등록 항목이다.
+
+앞선 실행 51504438371(e2e33a0) · 51538095498(a725ce8)은 새 판으로 바뀌어 취소했다(판정 없음).
 
 ## 7. 합칠 때
-UI-1(n6jenn)과는 `style.css` 끝(둘 다 남기면 됨) · `lt_r2_collect_browser_test.js` 한 줄(UI-1 쪽 채택) · `p1-fast.trigger` 가 겹친다. hall 시험은 `p1_verify.sh` 에 등록하지 않았다(LT-R2 시험과 같은 취급).
+UI-1(n6jenn)과는 `style.css` 끝(둘 다 남기면 됨) · `lt_r2_collect_browser_test.js` 한 줄(UI-1 쪽 채택) · `p1-fast.trigger` 가 겹친다. UI-1 의 c310d89 는 시작 화면의 연인 성별 칸을 없앤다 → 합칠 때 `core/hall.js` 재연 창의 `setSel('w14-partner', …)` 를 칸이 없으면 `w14SetPref(…)` 로 바꿔야 한다(안 바꾸면 예전 '상관없음 · 동성' 기록의 재연이 어긋남). 이 브랜치만으로는 칸이 있어 문제없다. hall 시험은 `p1_verify.sh` 에 등록하지 않았다(LT-R2 시험과 같은 취급).
 
 ## 8. 켜는 순서
 `lt_r2/SETUP.md` 끝 '명예의 전당 켜기 순서'. 빌드 명령은 바꿀 필요 없음.
