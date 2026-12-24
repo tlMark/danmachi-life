@@ -13,7 +13,7 @@ const NAMES = { female: ['리나', '에르나', '세라', '미라', '아냐', '�
 const LABEL = { female: '여성', male: '남성' }, CHILD = { female: '딸', male: '아들' };
 function copyWith(gateOn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'w14b-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   const m = s.match(/const W14_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('W14 관문 줄 일치 1회 아님');

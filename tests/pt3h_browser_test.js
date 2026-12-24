@@ -12,7 +12,7 @@ const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 const ON = 'const PT3H_GATES = { levelCap: true, upperBoss: true };', OFFL = 'const PT3H_GATES = { levelCap: false, upperBoss: false };';
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt3hon-' : 'pt3hoff-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));   // LT-R2 병합 뒤 lt_collect.js 도 복사
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   { const p = path.join(dir, 'script.js'); const s = fs.readFileSync(p, 'utf8'); const m = s.match(/const PT3H_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('PT3H 관문 줄 1회 아님'); const to = on ? ON : OFFL; if (m[0] !== to) fs.writeFileSync(p, s.replace(m[0], to)); }
   return dir;

@@ -21,7 +21,7 @@ const MUT = [
   ['M14 200세 초과 생략 표시 없음', 'script.js', "head.textContent = over > 0 ? `인생 지도 (200세까지 · 이후 ${over}년 생략)` : '인생 지도';", "head.textContent = '인생 지도';"],
   ['M8 이름 없을 때도 이름 줄', 'script.js', "        ...(playerName ? [`${playerName}의 일생`] : []),", "        ...[`${playerName || '이름 없는 자'}의 일생`],"]
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b1almut-'));

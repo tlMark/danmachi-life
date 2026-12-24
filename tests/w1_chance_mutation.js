@@ -11,7 +11,7 @@ const MUT = [
   ['CM6 팔나 막힘 무시(습득 단계)', 'script.js', "if (!canUseFalna() || (derived !== 'active' && derived !== 'unbound')) {", "if (false) {"],
   ['CM7 같은 레벨 재판정 때 문턱이 시도마다 커짐(누적)', 'script.js', "    return h % 1000 < p;\n}", "    globalThis.__cm7 = (globalThis.__cm7 || 0) + 1; return h % 1000 < p + globalThis.__cm7;\n}"]
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to, also] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'w1chmut-'));

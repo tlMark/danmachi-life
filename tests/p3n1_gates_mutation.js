@@ -23,7 +23,7 @@ const MUT = [
   ['M11 관문 기본값 하나 꺼짐(regionFilter)', 'script.js', "const P3N1_GATES = { regionFilter: true,", "const P3N1_GATES = { regionFilter: false,"],
   ['M17 관문 기본값 하나 꺼짐(employEnd)', 'script.js', "employEnd: true };", "employEnd: false };"]
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'p3n1mut-'));

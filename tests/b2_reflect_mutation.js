@@ -12,7 +12,7 @@ const MUT = [
   ['BRM7 연결 줄 빠짐', 'b2_reflect_test', 'script.js', " else b2AutoReflectionMark();", "", ['B2R-1a', 'B2R-2b', 'B2R-3a']],
   ['BRM8 표시 판정이 난수 사용', 'b2_reflect_test', 'script.js', "        const p = reflectionPointAt(S.age);\n        if (!p) return null;\n        if (b2AutoReflectSeen", "        const p = Math.random() < 2 ? reflectionPointAt(S.age) : null;\n        if (!p) return null;\n        if (b2AutoReflectSeen", ['B2R-1b', 'B2R-3a', 'B2R-4d']],
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
 //   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
 //   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식
