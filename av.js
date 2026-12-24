@@ -711,7 +711,7 @@
       '#av-bg.on{opacity:.6}',
       '#av-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(16,18,26,.35),rgba(16,18,26,.75))}',
       'body.av-bg-on{background-color:transparent}',
-      'body.av-bg-on .game-container{background:rgba(34,34,38,.88);backdrop-filter:blur(2px)}',
+      'body.av-bg-on .game-container{background:rgba(34,34,38,.88)}   /* 2026-12-24 backdrop-filter 뺌: 글이 바뀔 때마다 큰 영역을 다시 흐리게 그려 느려짐(UI-1 타이머 시험에서 드러남) */',
       '#av-ctl{position:static;display:flex;gap:6px;align-items:center;justify-content:flex-end;font-size:.85em;width:calc(100% - 32px);max-width:1180px;margin:8px auto 0;box-sizing:border-box}',   // 맨 위 한 줄(고정 아님): 시간 막대 단추와 겹치지 않게
       '#av-ctl button{width:auto;margin:0;padding:4px 10px;font-size:.9em;background:rgba(27,27,27,.9);color:#e5a822;border:1px solid #e5a822;border-radius:4px;cursor:pointer}',
       '#av-panel{position:fixed;top:44px;right:8px;z-index:31;width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px;background:rgba(27,27,27,.97);border:1px solid #555;border-radius:8px;text-align:left;font-size:.9em;display:none}',

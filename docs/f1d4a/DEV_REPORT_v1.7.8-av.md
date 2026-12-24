@@ -135,3 +135,9 @@ pageerror · console.error: 모든 실행 0(R-15 · R-20 · R-33 · R-40 · AV-1
 - 참고: Windows · 실제 휴대폰 기기 소리 재생 미실행. 배포 때 Cloudflare 빌드 명령에 `av.js assets` 포함, 배포 뒤 정적 파일(그림 · 곡 · av.js) 불러오기 따로 확인.
 - 표현 유지: p1verify 는 "명령 자체는 역사적 비교 36건으로 exit 1, 신규 실패 0"(전체 exit 0 이 아님).
 - 상태: ChatGPT 1차 통과 · Codex 미요청 · main 병합 · 배포 루카 승인 대기.
+
+## 12. main 병합 준비(루카 카드 "지금 병합(빌드 명령도 바꿈)", 2026-12-24 11:17Z)
+- main 2c5aae8(UI-1 · AL-1, PR 27) 합침 147d7e5: 충돌 p1_verify 등록 줄 · p1_ci_test 등록 수. 소재 규칙 시험 번호를 106 · 107 → **109 · 110**(UI-1 의 107 · 108 과 겹치지 않게), 등록 227.
+- 합친 뒤 UI-1 타이머 시험(`ui1_auto_toggle_timer_browser_test`, file)이 **av 가 있을 때만** 실패(57/59: A 7/10 · G 9/10, 옛 예약이 취소 전에 울림). main 만으로는 59/59, av 기본값에서 배경 그림을 끄면 59/59 → 원인: `body.av-bg-on .game-container` 의 `backdrop-filter: blur(2px)` 가 글이 바뀔 때마다 큰 영역을 다시 그려 페이지 조작이 느려짐(시험의 600ms 예약 창 안에 동작이 못 끝남).
+- 조치: backdrop-filter 한 줄만 뺌(배경은 거의 불투명이라 보이는 차이 작음). 결과 불변 · 게임 파일 무변경.
+- 재실행(작성자, Linux · Node v22.23.5 · Chromium 158.0.8127.88): ui1 타이머 file 59/59 × 3(한 번은 다른 시험과 동시) · inline 59/59, av_browser file · inline · http 18/18, av_rules file · inline 37/37(흐림 빼기 전), u3 file · inline 40/40, u4 file 34/34. 로그 `logs/av_2026-12-24_merge/`.

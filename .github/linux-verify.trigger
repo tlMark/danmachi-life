@@ -105,3 +105,4 @@ w15 activation sc18_act count fix 2026-12-18T07:01:17Z
 2026-12-23 시험 사본 11개에 av.js · assets 포함 + main(LT-R2 · p1-fast) 합침 · p1_ci 화면 파일에 av.js · assets 2026-12-23T08:40:02Z
 2026-12-23 소재 링크 junction(Windows 호환) 2026-12-23T08:41:27Z
 2026-12-24 소재 연결 ChatGPT 1차 대응(던전 겹 방어 · S 전체 비교 · #15 최종 선택 · 106 · 107) 2026-12-24T03:41:09Z
+2026-12-24 main(UI-1) 합침 · 소재 규칙 109 · 110 · backdrop-filter 뺌 2026-12-24T11:33:42Z
