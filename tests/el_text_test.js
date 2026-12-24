@@ -1,0 +1,80 @@
+// EL 시험 — 사는 곳과 맞지 않는 사건 글 · 쓴 돈 표시 · 소식 속 동기(루카 플레이 피드백 2026-12-24, 표시 전용).
+// 표기: [정적] 소스 · 데이터 검사. [합성] startLife() 뒤 상태를 맞추고 화면 함수를 직접 부른다(Mock DOM). [실제 생애] 버튼 click · nextYear 로 끝까지(Mock DOM, 시드 고정, 주입 없음).
+// 사용: node tests/el_text_test.js — 실패 1건 이상이면 종료 코드 1.
+'use strict';
+const { makeCtx, makeReporter, snap } = require('./lib_f1_ctx.js');
+const { elBlock, elOff } = require('./lib_el_approved.js');
+const R = makeReporter(); const { check, test } = R;
+const at = (origin, here, extra = '') => `startLife(); S.origin = gachaData.origins.find(o => o.id === '${origin}'); S.location = { ...S.location, regionId: '${here}' }; S.familia = null; S.age = 30; S.phase = 30; S.valis = 5000; S.hp = 80; S.flags = []; ${extra}`;
+// 사건을 띄우고 n 번째 버튼을 눌러 화면에 보인 글을 모은다
+function show(T, id, n = 0) {
+  T.G(`S.pendingFollowup = null; document.getElementById('choices').innerHTML = ''; document.getElementById('log').innerHTML = ''; showEvent(EVENTS.find(e => e.id === '${id}'))`);
+  const labels = T.buttons().map(b => b.textContent), hints = T.buttons().map(b => b.dataset.hint || ''), log = () => T.el('log').kids;
+  const text = log()[0].html.replace(/<[^>]*>/g, '');
+  const valis = T.G('S.valis'); T.buttons()[n].click();
+  const res = log()[1]; return { text, labels, hints, result: res ? res.html : '', pay: res ? res.dataset.pay : undefined, spent: valis - T.G('S.valis') };
+}
+const cityWord = /도시|배수로|시장|거리마다|광장|상인/;
+
+test('EL-0 [정적] 표시 전용 · 글 열쇠', () => {
+  const code = elBlock().split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  check('EL-0a 블록에 난수 · S 대입 없음', !/Math\.random/.test(code) && !/\bS(\.[\w$]+)+\s*(=(?!=)|\+=|-=|\+\+|--)/.test(code) && !/S\.\w+\.(push|splice|pop)/.test(code));
+  const bad = makeCtx().G(`JSON.stringify((() => { const out = []; for (const [k, P] of Object.entries(EL_PLACE)) for (const [id, m] of Object.entries(P)) { const e = EVENTS.find(x => x.id === id); const all = e ? [e.text, ...e.choices.flatMap(c => [c.label, c.text, c.chance && c.chance.ok.text, c.chance && c.chance.fail.text])] : []; for (const t of Object.keys(m)) if (!all.includes(t)) out.push([k, id, t]); } return out; })())`);
+  check('EL-0b 모든 열쇠가 실제 사건 글과 글자까지 같음', bad === '[]', bad);
+});
+test('EL-1 [합성] 숲 · 마을 · 도시', () => {
+  const T = makeCtx();
+  for (const id of ['market', 'seasonal_fair', 'street_performance', 'unexpected_rain', 'city_disaster', 'charity_work', 'lost_child']) {
+    T.G(at('elven_forest', 'elven_forest')); const r = show(T, id);
+    check(`EL-1a 엘프의 숲 ${id}: 본문 · 선택지에 도시 문구 없음`, !cityWord.test([r.text, ...r.labels].join()), r);
+  }
+  T.G(at('elven_forest', 'elven_forest')); let r = show(T, 'unexpected_rain');
+  check('EL-1b 숲 폭우: 결과 줄도 숲 글 · 효과 그대로', r.result === '집들이 물에 잠기는 것을 막는 데 보탬이 되었다.' && T.G('S.bond') >= 3, r);
+  T.G(at('far_east', 'far_east')); r = show(T, 'unexpected_rain'); check('EL-1c 극동 폭우: 마을 글', /마을을 덮쳤다/.test(r.text) && /도랑/.test(r.labels[0]), r);
+  for (const c of ['orario', 'rakia', 'melen', 'telskyura']) { T.G(at(c, c)); r = show(T, 'unexpected_rain'); check(`EL-1d ${c}: 원래 글`, /도시를 덮쳤다/.test(r.text) && /배수로/.test(r.labels[0]), r); }
+  T.G(at('elven_forest', 'orario')); r = show(T, 'unexpected_rain'); check('EL-1e 숲 출신이라도 오라리오에 살면 원래 글', /도시를 덮쳤다/.test(r.text), r);
+});
+test('EL-2 [합성] 오라리오 밖 입단', () => {
+  const T = makeCtx();
+  for (const id of ['join', 'join_hard']) {
+    T.G(at('elven_forest', 'elven_forest')); let r = show(T, id);
+    check(`EL-2a 숲 ${id}: 오라리오까지 찾아간다고 적음(본문 · 선택지 · 결과)`, [r.text, r.labels[0], r.result].every(t => /오라리오/.test(t)), r);
+    T.G(at('orario', 'orario')); r = show(T, id);
+    check(`EL-2b 오라리오 ${id}: 원래 글`, !/오라리오/.test([r.text, ...r.labels, r.result].join()), r);
+  }
+});
+test('EL-3 [합성] 부모님 찾아뵙기', () => {
+  const T = makeCtx(), fam = "S.familia = gachaData.familias.find(f => f.id === 'freya');";
+  T.G(at('elven_forest', 'orario', fam)); let r = show(T, 'parent_wellbeing');
+  check('EL-3a 고향을 떠난 단원: 주신 허락', /주신에게 허락/.test(r.labels[0]) && /주신의 허락을 얻어/.test(r.result) && r.spent === 300, r);
+  T.G(at('elven_forest', 'orario')); r = show(T, 'parent_wellbeing'); check('EL-3b 고향을 떠난 무소속: 허락 문구 없음', /고향에 다녀오며/.test(r.labels[0]) && !/주신/.test(r.labels[0] + r.result), r);
+  T.G(at('orario', 'orario', fam)); r = show(T, 'parent_wellbeing'); check('EL-3c 고향에 사는 단원: 원래 글', r.labels[0] === '직접 찾아뵙고 곁에서 돌본다', r);
+});
+test('EL-4 [합성] 쓴 돈 표시 = 실제로 줄어든 돈', () => {
+  const T = makeCtx(), kid = (tier, v) => at('orario', 'orario', `S.age = 10; S.phase = 10; S.valis = ${v}; S.household = { ...S.household, tier: '${tier}' };`);
+  const cases = [['성인', at('orario', 'orario'), '−200 발리스', 200], ['성인 돈 모자람', at('orario', 'orario', 'S.valis = 50;'), '−50 발리스 (가진 돈이 모자람 · 원래 200)', 50], ['성인 돈 없음', at('orario', 'orario', 'S.valis = 0;'), '발리스 그대로 (가진 돈 없음 · 원래 200)', 0],
+    ['아이 넉넉', kid('rich', 500), '발리스 그대로 (200은 집에서 냄)', 0], ['아이 보통', kid('normal', 500), '−100 발리스 (100은 집에서 냄)', 100], ['아이 어려움', kid('poor', 500), '−200 발리스', 200]];
+  for (const [name, set, pay, spent] of cases) { T.G(set); const r = show(T, 'seasonal_fair'); check(`EL-4a ${name}: 표시 · 실제 차감`, r.pay === pay && r.spent === spent, r); if (name === '아이 넉넉') check('EL-4b 넉넉한 집 아이: 선택지에 "돈은 집에서"', /돈은 집에서/.test(r.hints[0]) && !/돈↓/.test(r.hints[0]), r.hints); }
+  T.G(at('orario', 'orario')); const r = show(T, 'seasonal_fair', 1); check('EL-4c 버는 결과에는 표시 없음', r.pay === undefined && r.spent < 0, r);
+});
+test('EL-5 [합성] 소식 속 동기', () => {
+  const T = makeCtx();
+  const news = (familia, adventurer, kind) => { T.G(at('orario', 'orario', `S.b4Companions = { key: 'x', list: [{ name: '펠라', race: 'elf', familia: ${familia}, adventurer: ${adventurer}, status: 'active', level: 2 }], news: { i: 0, kind: '${kind}', age: 30 } };`)); return T.G("b4EventText(EVENTS.find(e => e.id === 'b4_companion_news'))"); };
+  const t = news("'freya'", true, 'injured'); check('EL-5a 다친 소식에 관계 · 종족', t === '함께 입단한 엘프 동기 펠라가 던전에서 크게 다쳐 한동안 쉬게 되었다는 소식을 들었다.', t);
+  check('EL-5b 무소속 모험자 · 일꾼', /^같은 해에 모험을 시작한 엘프 동기 펠라/.test(news('null', true, 'level')) && /^같은 해에 일을 시작한 엘프 동기 펠라/.test(news('null', false, 'moved')));
+  check('EL-5c 사망 소식은 원래 글', /^함께 입단했던 펠라가/.test(news("'freya'", true, 'dead')));
+});
+test('EL-6 [실제 생애] 블록을 뺀 사본과 결과 · 난수가 같음', () => {
+  let same = 0, pays = 0, forest = 0; const N = 24, wrong = [];
+  for (let seed = 1; seed <= N; seed++) {
+    const run = (patch, watch) => { const T = makeCtx({ seed, patch }); T.G('startLife()');
+      for (let i = 0; i < 1500 && !T.G('S.cause'); i++) {
+        const bs = T.buttons().filter(b => typeof b.onclick === 'function');
+        if (watch && T.G("S.currentEventId && EL_PLACE_OF[S.location.regionId] === 'forest'")) { forest++; const t = T.G("S.logHistory.filter(h => h.type === 'event').pop().text"); if (/폭우가 도시를|도시 외곽에서|도시 빈민가|시장 골목|시장 한복판|거리마다/.test(t)) wrong.push([seed, t]); }
+        if (bs.length) bs[i % bs.length].click(); else T.G('nextYear()'); }
+      return { key: snap(T.S(), ['logHistory']) + T.calls(), pay: T.el('log').kids.filter(k => k.dataset && k.dataset.pay).length }; };
+    const a = run([], true), b = run(elOff(), false); if (a.key === b.key) same++; pays += a.pay;
+  }
+  check(`EL-6a ${N}시드 상태(연표 글 제외) · 난수 호출 수 같음`, same === N, same); check('EL-6b 실제 생애에서 쓴 돈 표시가 나옴', pays > 0, pays); check(`EL-6c 엘프의 숲에 있을 때 뜬 사건 ${forest}건에 도시 글 없음`, forest > 0 && wrong.length === 0, wrong);
+});
+R.finish('el_text_test');
