@@ -1,5 +1,5 @@
 // tests/ci/p1_ci.js 시험(2026-12-21 ChatGPT 1차 반영 r2). 게임을 돌리지 않는 빠른 시험이라 p1-fast plan 작업에서 매번 돈다.
-//   S1 등록 232항목(2026-12-24 PT3 · PT3-H 12항목 합침 — 의도적 시험 변경, 이전 220) · 이름 중복 없음
+//   S1 등록 239항목(2026-12-24 main 의 소재 연결 7항목(220 → 227) + PT3 · PT3-H 12항목 합침, 의도적 시험 변경) · 이름 중복 없음
 //   S2 게임 · 검증 틀 파일 → 전체 · 48k, 화면 파일 → 브라우저 · 비교 항목 전부, 문서 → 없음
 //   S3 항목마다 자기 시험 파일(node tests/X.js)이 바뀌면 그 항목이 골라진다(직접 대응 누락 없음)
 //   S4 조각 경로(path.join(root, 'logs', 'baseline_lifeDigest_v174.json')) 를 의존으로 잡는다(참고 1)
@@ -11,12 +11,13 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const ci = require('./p1_ci.js');
 let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 const steps = ci.allSteps();
-ok(steps.length === 232 && new Set(steps).size === 232, `S1 등록 ${steps.length}항목 · 중복 없음`);
+ok(steps.length === 239 && new Set(steps).size === 239, `S1 등록 ${steps.length}항목 · 중복 없음`);
 const sel = files => ci.select(files);
-{ const a = sel(['script.js']); ok(a.mode === 'all' && a.steps.length === 232 && a.run48k, 'S2 script.js → 전체 · 48k');
+{ const a = sel(['script.js']); ok(a.mode === 'all' && a.steps.length === 239 && a.run48k, 'S2 script.js → 전체 · 48k');
   const b = sel(['core/aging.js']); ok(b.mode === 'all', 'S2 core/ → 전체');
   const v = sel(['tests/lib/verify_run.sh']); ok(v.mode === 'all' && !v.run48k, 'S2 검증 틀 → 전체(48k 는 안 함)');
   const c = sel(['style.css']); const br = steps.filter(n => /browser|^4[012]_cmp_/.test(n)); ok(br.every(n => c.steps.includes(n)) && !c.run48k, `S2 style.css → 브라우저 · 비교 ${br.length}개 전부 포함`);
+  for (const f of ['av.js', 'assets/bg/bg_title.webp']) { const e = sel([f]); ok(br.every(n => e.steps.includes(n)) && !e.run48k, `S2 ${f} → 브라우저 · 비교 ${br.length}개 전부 포함(2026-12-23 소재 연결)`); }
   const d = sel(['docs/f1d4a/COMBINED_RATE_r5.md']); ok(d.mode === 'none' && d.steps.length === 0, 'S2 문서 → 없음'); }
 { const { texts } = ci.stepTexts(); const miss = [];
   for (const n of steps) { const m = (texts[n] || '').match(/node (tests\/[A-Za-z0-9_]+\.js)/); if (!m) continue; if (!sel([m[1]]).steps.includes(n)) miss.push(n + '←' + m[1]); }
@@ -25,7 +26,7 @@ const sel = files => ci.select(files);
   ok(refs('tests/regression_digest.js').includes('logs/baseline_lifeDigest_v174.json'), 'S4 조각 경로(path.join 의 문자열 조각) → 그 파일을 의존으로 잡음'); }
 { const all = ci.plan({ steps }, 16).include; const seen = {}; for (const j of all) for (const n of j.steps.split(' ')) seen[n] = (seen[n] || 0) + 1;
   const cmpJobs = all.filter(j => j.cmp); const nonCmpDup = Object.keys(seen).filter(n => !/^4[012]_cmp_/.test(n) && seen[n] !== 1);
-  ok(steps.every(n => seen[n]) && nonCmpDup.length === 0 && cmpJobs.length === 10, `S5 전체 계획: 232항목 모두 · 비교 외 중복 0 · 비교 구성 작업 ${cmpJobs.length}개`);
+  ok(steps.every(n => seen[n]) && nonCmpDup.length === 0 && cmpJobs.length === 10, `S5 전체 계획: 239항목 모두 · 비교 외 중복 0 · 비교 구성 작업 ${cmpJobs.length}개`);
   const p5 = ci.plan({ steps: ['05r_w15_byte_compare'] }).include; const s5 = p5.flatMap(j => j.steps.split(' '));
   ok(['02_tr_20261104', '03_tr_777', '05r_w15_byte_compare'].every(n => s5.includes(n)) && !s5.includes('04_digest10_vs_F1'), 'S5 05 → 02 · 03 동반(04 없음)');
   const p6 = ci.plan({ steps: ['06r_digest10_strict_w15'] }).include; const s6 = p6.flatMap(j => j.steps.split(' '));

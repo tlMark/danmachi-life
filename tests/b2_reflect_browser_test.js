@@ -28,8 +28,8 @@ const SEED = 4;
   await page.click('#btn-start');
   // 게임 화면이 뜨고 첫 선택지가 나오면 자동 결정을 켠다(사람과 같은 순서). 속도는 가장 빠르게(화면 기능, 결과 불변). 첫 선택지는 직접 한 번 누른다
   await page.waitForFunction(() => document.querySelectorAll('#choices button').length > 0, null, { timeout: 60000 });
+  await page.check('#auto');   // UI-1(2026-12-23, 의도적 시험 변경): 속도 칸은 자동 결정 · 저절로 넘기기를 켠 뒤에 보인다
   { const v = await page.evaluate(() => [...document.querySelectorAll('#auto-speed option')].map(o => o.value).sort((a, b) => a - b)[0]); await page.selectOption('#auto-speed', v); }
-  await page.check('#auto');
   await page.locator('#choices button').first().click();
   await page.waitForFunction(() => document.getElementById('screen-result').classList.contains('active'), null, { timeout: 600000, polling: 200 });
   const r = await page.evaluate(() => ({
