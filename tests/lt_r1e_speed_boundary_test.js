@@ -267,7 +267,7 @@ async function record(browser, seed, st, rnd, mode) {
   }
   await page.waitForFunction(() => S && S.cause && document.getElementById('screen-result').classList.contains('active'), null, { timeout: 30000 });
   await page.waitForTimeout(400);
-  const out = await page.evaluate(() => ({ log: window.__lt.log, start: window.__lt.start, dig: window.__lt.digest(), cb: window.__lt.cb, sid: window.__lt.sid, persist: window.__lt.persist || 0, sT: window.__lt.sT || [] }));
+  const out = await page.evaluate(() => ({ log: window.__lt.log, start: window.__lt.start, dig: window.__lt.digest(), cb: window.__lt.cb, sid: window.__lt.sid, persist: window.__lt.persist || 0, race: S.race && S.race.id, sT: window.__lt.sT || [] }));
   out.errors = errors; out.stats = stats; stats.persist = out.persist;
   await ctx.close();
   return out;
@@ -361,7 +361,7 @@ const clone = L => L.map(e => Object.assign({}, e));
   const ONLY = process.env.LT_ONLY || '';   // 디버그용: 한 드라이버만(시드 순서는 그대로 — 건너뛴 생애도 시드를 뽑는다). 본 실행은 비워 둔다
   const runLife = async (mode, st, label) => {
     const i = lifeNo++;
-    const seed = (Math.floor(rnd() * 0xFFFFFFFF) >>> 0) || 1;
+    const seed = st.fixedSeed || (Math.floor(rnd() * 0xFFFFFFFF) >>> 0) || 1;
     if (ONLY && ONLY !== mode) return null;
     const rec = await record(browser, seed, st, rnd, mode);
     const L = rec.log, autos = L.filter(e => (e.t === 'c' && e.a) || e.t === 'd');
@@ -477,8 +477,13 @@ const clone = L => L.map(e => Object.assign({}, e));
     return { rec, ok0, ok3 };
   };
   // ① 시험 장치 표기 확인: stayreloc(페이지 안 '끈질기게' 클릭 · 속도 변경 = device) — '끈질기게'가 나온 생애 1개까지, 상한 4
-  let devSeen = 0;
-  for (let q = 0; q < 4 && !devSeen; q++) { const r = await runLife('stayreloc', { reflect: false, heavySoft: false, heavySkip: false, w14: 'any', originAway: true, auto: true, hint: true, speed: '0.5', flow: false }, `장치 ${q + 1}`); if (r && r.rec.persist) devSeen++; }
+  let devSeen = 0, devMissed = 0, notReached = 0;
+  const DEV = (process.env.LT_DEV_FIXED || '').split(':');   // LT_DEV_FIXED=시드:출생지 — 정책 생애를 건너뛰고 고정 생애만 본다(고정 시드 확인 · NOT_REACHED 갈래 확인용). 보통 실행은 비워 둔다
+  for (let q = 0; q < 4 && !devSeen && !DEV[0]; q++) { const r = await runLife('stayreloc', { reflect: false, heavySoft: false, heavySkip: false, w14: 'any', originAway: true, auto: true, hint: true, speed: '0.5', flow: false }, `장치 ${q + 1}`); if (r && r.rec.persist) devSeen++;
+    else if (r) { devMissed++; console.log(`NOT_REACHED  장치 ${q + 1}: '끈질기게 문을 두드린다'가 나오지 않은 생애(종족 ${r.rec.race}${['human', 'pallum'].includes(r.rec.race) ? '' : ' — 이 사건은 휴먼 · 파룸에게만 나와 도달 불가'})`); } }
+  // 2026-12-24 의도적 시험 변경(ChatGPT PT4 활성화 QA1 수정 1-B): 정책 시드의 생애가 모두 목표에 닿지 못하면, 목표 조건(휴먼 · 파룸, 12~22세, 소속 없음)을 채우는 것을 확인해 둔 고정 생애로 본다.
+  //   고른 까닭은 목표 선택지를 만나기 때문이다(탐색 기록 logs/pt4/qa1/r1e_scan.txt). 경계 조건(시작 속도 0.5 · 자동 결정 켬 · 오라리오 밖 출생 · 관찰자가 누르며 같은 순간 속도 0.25)은 정책 생애와 같다.
+  if (!devSeen) { const r = await runLife('stayreloc', { reflect: false, heavySoft: false, heavySkip: false, w14: 'any', origin: DEV[1] || 'far_east', fixedSeed: Number(DEV[0]) || 4, auto: true, hint: true, speed: '0.5', flow: false }, `장치 고정 시드 ${Number(DEV[0]) || 4}`); if (r && r.rec.persist) devSeen++; else if (r) devMissed++; }
   // ② 생애 중 속도 변경 2생애(r1d 와 같은 드라이버)
   for (const sp of ['2', '0.25']) await runLife('speed', { reflect: false, heavySoft: false, heavySkip: false, w14: 'any', auto: true, hint: true, speed: sp, flow: false }, '시작 ' + sp);
   // ③ 경계 3생애(속도 변경 직전 · 직후 예약 겹침)
@@ -491,7 +496,8 @@ const clone = L => L.map(e => Object.assign({}, e));
   console.log(`강제 경로 사용 토큰(재연 사용 · 기록 click): ${JSON.stringify(got)}`);
   console.log(`토큰 순서 변경 쌍 수: ${JSON.stringify(pairTally)} · 경계 겹침 합계: ${JSON.stringify(boundTally)}`);
   const tk = k => Object.keys(tamperTally).filter(x => x.startsWith(k));
-  check('시험 장치 표기: stayreloc 의 속도 변경은 device 로, 실제 UI(ui) · 직접(direct)과 따로 기록됨', (viaTally['stayreloc:s:device'] || 0) > 0 && !viaTally['stayreloc:s:direct'] && !viaTally['stayreloc:s:ui'], viaTally);
+  if (!devSeen && !ONLY) { notReached++; console.log(`NOT_REACHED  시험 장치 표기: 목표 선택지를 만난 생애 0(${devMissed}생애) — 통과도 실패도 아님, 고정 시드를 다시 찾아야 함`); }
+  else check('시험 장치 표기: stayreloc 의 속도 변경은 device 로, 실제 UI(ui) · 직접(direct)과 따로 기록됨', (viaTally['stayreloc:s:device'] || 0) > 0 && !viaTally['stayreloc:s:direct'] && !viaTally['stayreloc:s:ui'], viaTally);
   check('추가 시험 1: 속도 입력 값 맞바꿈 · 위치 교환(객체째) · 뒤로 옮김 · 중복 · 추가 변조를 모두 실제로 수행', ['속도 입력 두 개 값 맞바꿈', '속도 입력 두 이벤트 위치 교환', '속도 입력 첫 · 마지막 이벤트 위치 교환', '첫 속도 입력을 뒤로 옮김', '속도 입력 중복', '속도 입력 추가'].every(k => tk(k).length > 0), tamperTally);
   check('추가 시험 1: 속도 입력 변조가 결과가 다른 채 받아들여진 경우 0', !Object.keys(tamperTally).some(k => k.endsWith(':결과 다름 통과')), Object.fromEntries(Object.entries(tamperTally).filter(([k]) => k.startsWith('속도') || k.startsWith('첫 속도'))));
   check('추가 시험 2: 같은 종류 · 같은 지연 토큰 순서 변경 쌍을 1개 이상 시험하고 모두 거부', (pairTally.same || 0) > 0 && !tamperTally['같은 종류 · 같은 지연 토큰 순서 변경:통과'], pairTally);
@@ -499,6 +505,6 @@ const clone = L => L.map(e => Object.assign({}, e));
   check('추가 시험 4: 경계 생애에서 속도 변경을 사이에 둔 같은 종류 동시 대기(지연 다름)가 생기고, 뒤 예약이 먼저 울린 쌍이 있음', (boundTally['boundary:겹침(지연 다름)'] || 0) > 0 && (boundTally['boundary:뒤에 잡힌 예약이 먼저 울림'] || 0) > 0, boundTally);
   check('경계 · 속도 생애 모두 v4 재연 일치', ['boundary', 'speed'].every(m => modeRes[m] && modeRes[m].ok === modeRes[m].n), modeRes);
   await browser.close();
-  console.log(`\n결과: ${total - fail}/${total} 통과 (LOAD=${LOAD})`);
-  process.exit(fail ? 1 : 0);
+  console.log(`\n결과: ${total - fail}/${total} 통과 · NOT_REACHED ${notReached} (LOAD=${LOAD})`);
+  process.exit(fail ? 1 : notReached ? 3 : 0);   // 3 = 목표에 닿지 못함(NOT_REACHED, 통과 아님)
 })().catch(e => { console.error(e); process.exit(2); });

@@ -183,14 +183,16 @@ async function replay(browser, seed, start, log, opts = {}) {
   await page.fill('#life-seed', String(seed));
   await page.click('#btn-start');
   await page.waitForFunction(() => typeof S !== 'undefined' && S && (S.cause || document.querySelectorAll('#choices button').length > 0), null, { timeout: 30000 });
-  let bad = null;
+  let bad = null, injected = null;
   for (let k = 0; k < log.length && !bad; k++) {
     if (opts.inject && opts.inject.at === k) {
-      await page.evaluate(kind => {
+      injected = await page.evaluate(kind => {
+        const f = document.getElementById('b2-focus'); const at = { age: S && S.age, focusLocked: !!(f && f.disabled) };   // 2026-12-24: 초점 칸이 잠긴 때(다가오는 해 12세 미만)의 주입은 효과가 없다
         if (kind === 'click') { const b = document.querySelector('#choices button'); if (b) b.click(); }
         else if (kind === 'auto') { const a = document.getElementById('auto'); a.checked = !a.checked; }
         else if (kind === 'focus') { const s = document.getElementById('b2-focus'); if (s) { const o = [...s.options].find(x => x.value !== s.value); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } } }
         else if (kind === 'key') { const b = document.querySelector('#choices button'); if (b) { b.focus(); b.click(); } }
+        return at;
       }, opts.inject.kind);
     }
     const e = log[k];
@@ -232,9 +234,9 @@ async function replay(browser, seed, start, log, opts = {}) {
     dig = await page.evaluate(() => window.__lt.digest());
     if (!ok) bad = { why: 'not_ended', at: log.length };
   }
-  const tok = await page.evaluate(() => ({ made: window.__lt.tok, used: window.__lt.tokUsed, hs15: typeof hs15SkippedThisLife === 'function' ? hs15SkippedThisLife() : null }));
+  const tok = await page.evaluate(() => ({ made: window.__lt.tok, used: window.__lt.tokUsed, hs15: typeof hs15SkippedThisLife === 'function' ? hs15SkippedThisLife() : null, occ: typeof HS15_IDS !== 'undefined' && S ? HS15_IDS.filter(id => (S.eventCounts || {})[id] > 0) : [] }));
   await ctx.close();
-  return { bad, dig, errors, tok };
+  return { bad, dig, errors, tok, injected };
 }
 const same = (a, b) => !!(a && b && a.end === b.end && a.full === b.full && a.rng === b.rng);
 const rejected = (rec, r) => !!r.bad || !same(rec.dig, r.dig);
@@ -251,10 +253,10 @@ const why = r => r.bad ? `${r.bad.why}@${r.bad.at}` : 'digest';
     ['heavySoft', v => !v, '표시 전용'], ['hint', v => !v, '표시 전용'], ['speed', v => v === '1' ? '2' : '1', '표시 전용'], ['flow', v => !v, '표시 전용'],
   ];
   for (const [k] of flips) flipTally[k] = { differ: 0, same: 0 };
-  let diagRows = [];
+  let diagRows = []; const focusReach = { tested: 0, missed: 0 };
   for (let i = 0; i < LIVES; i++) {
     const mode = modes[i % modes.length];
-    const seed = (Math.floor(rnd() * 0xFFFFFFFF) >>> 0) || 1;
+    const drawn = (Math.floor(rnd() * 0xFFFFFFFF) >>> 0) || 1, seed = i === 1 && Number(process.env.LT_LIFE2_SEED) ? Number(process.env.LT_LIFE2_SEED) >>> 0 : drawn;   // LT_LIFE2_SEED: 생애 2 의 시드만 고정(3214734723 = 1차 실패 생애 재현)
     const st = { reflect: i % 2 === 0, heavySoft: i % 3 === 1, heavySkip: i % 4 === 2, w14: ['any', 'same', 'opposite'][i % 3], originPick: i % 3 === 0, auto: mode !== 'mixed', hint: i % 2 === 1, speed: '0.25', flow: false };
     const rec = await record(browser, seed, st, rnd, mode);
     const L = rec.log, ds = L.filter(e => e.t === 'd'), cs = L.filter(e => e.t === 'c');
@@ -289,7 +291,17 @@ const why = r => r.bad ? `${r.bad.why}@${r.bad.at}` : 'digest';
     { const ci = L.findIndex((e, k) => k > midC && e.t === 'c' && !e.a); if (ci > 0) { const lg = L.slice(); lg[ci] = Object.assign({}, lg[ci], { a: 1, r: lg[ci].r + 1 }); for (let q = ci + 1; q < lg.length; q++) lg[q] = Object.assign({}, lg[q], { r: lg[q].r + 1 }); const r = await replay(browser, seed, rec.start, lg); check(`L${i + 1} 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부`, rejected(rec, r), why(r)); } }
     // 3 입력 경계: 기록 밖 입력 주입 4종
     for (const kind of ['click', 'auto', 'focus', 'key']) {
-      const r = await replay(browser, seed, rec.start, L, { inject: { at: midC, kind } });
+      let r = await replay(browser, seed, rec.start, L, { inject: { at: midC, kind } });
+      if (kind === 'focus') {   // 2026-12-24 의도적 시험 변경(ChatGPT PT4 활성화 QA1 수정 1-A): 가운데 입력이 초점 칸이 잠긴 나이면 '결과 같음'을 확인하고, 열린 자리(기록의 뒤쪽 입력)를 찾아 거부를 본다. 없으면 NOT_REACHED. 잠긴 자리의 위조 기록 거부는 lt_r1f 에서 본다
+        for (let q = midC + 1; r.injected && r.injected.focusLocked; q++) {
+          if (q === midC + 1) check(`L${i + 1} 3 초점 칸이 잠긴 나이(${r.injected.age}세)의 기록 밖 초점 조작은 효과 없음(결과 같음)`, !rejected(rec, r), why(r));
+          while (q < L.length && L[q].t !== 'c') q++;
+          if (q >= L.length) { r = null; break; }
+          r = await replay(browser, seed, rec.start, L, { inject: { at: q, kind } });
+        }
+        if (!r) { focusReach.missed++; console.log(`NOT_REACHED  L${i + 1} 3 초점을 고를 수 있는 나이에 닿지 못한 생애 — 기록 밖 초점 주입 거부를 볼 수 없음`); continue; }
+        focusReach.tested++;
+      }
       check(`L${i + 1} 3 [변조] 재연 중 기록 밖 입력 주입(${kind}) → 거부`, rejected(rec, r), why(r));
     }
     // 3 같은 모양 다른 상태: 시드 +1 로 같은 기록 재연 — 옛 규칙(버튼 수 · 글자)과 새 규칙(상태 지문)이 몇 번째 입력에서 거부하는지
@@ -313,7 +325,10 @@ const why = r => r.bad ? `${r.bad.why}@${r.bad.at}` : 'digest';
       if (kind === '표시 전용') check(`L${i + 1} 4 표시 전용 설정 ${k} 뒤집어도 재연 일치`, !differ, why(rf));
       if (k === 'heavySkip') {   // 빼기가 켜진 쪽 재연에서 '그해 후보가 될 수 있었던 무거운 사건'이 있었을 때만 결과가 달라져야 한다(양방향)
         const seen = (rec.start.heavySkip ? r0.tok.hs15 : rf.tok.hs15) || [];
-        check(`L${i + 1} 4 무거운 장면 빼기: 뺄 사건이 있었으면 달라지고 없었으면 같음`, differ === (seen.length > 0), { seen, differ });
+        // 2026-12-24 의도적 시험 변경: 옛 기대식 '후보가 있었으면 반드시 달라짐'은 너무 강했다. 후보였지만 추첨에서 뽑히지 않은 사건은 빼도 같은 사건이 뽑힐 수 있다(진단 logs/pt4/qa1/heavy_skip_diag.txt 시드 48).
+        //   맞는 기대식: 후보가 없었으면 같음 · 빼지 않은 쪽에서 실제로 일어났으면 달라짐.
+        const occ = (rec.start.heavySkip ? rf.tok.occ : r0.tok.occ) || [];
+        check(`L${i + 1} 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐`, (seen.length > 0 || !differ) && (occ.length === 0 || differ), { seen, occ, differ });
       }
       if (k === 'w14' && !rec.dig.partner) check(`L${i + 1} 4 연인 성별: 연인이 없던 생애는 뒤집어도 같음`, !differ, why(rf));
       if (k === 'w14' && rec.dig.partner) console.log(`  연인 있던 생애 L${i + 1}: 연인 성별 뒤집기 → ${differ ? '달라짐' : '같음(해시로 정한 성별이 같게 나온 경우)'}`);
@@ -327,6 +342,7 @@ const why = r => r.bad ? `${r.bad.why}@${r.bad.at}` : 'digest';
   console.log(`\n1 d 생애별 횟수: ${JSON.stringify(dPerLife)} · d 발생 생애 ${dPerLife.filter(x => x > 0).length}/${LIVES} · 합계 ${dPerLife.reduce((a, b) => a + b, 0)}`);
   console.log(`2 끈 뒤 실행된 예약 콜백 클릭(생애별): ${JSON.stringify(afterToggle)}`);
   console.log(`3 키보드로 누른 클릭 합계: ${kbTotal.c}`);
+  console.log(`3 기록 밖 초점 주입: 거부를 본 생애 ${focusReach.tested} · NOT_REACHED ${focusReach.missed}`);
   console.log(`3 시드 +1 거부 위치(엄격 규칙 vs 버튼 수 · 글자만): ${JSON.stringify(diagRows)}`);
   console.log(`4 설정 뒤집기 분류(결과 달라짐/같음): ${JSON.stringify(flipTally)}`);
   check('1 d 가 실제로 발생한 생애가 1개 이상(dhunt 드라이버)', dPerLife.some(x => x > 0), dPerLife);
@@ -336,5 +352,5 @@ const why = r => r.bad ? `${r.bad.why}@${r.bad.at}` : 'digest';
   console.log(`4 연인 성별: 결과 달라짐 ${flipTally.w14.differ} / 같음 ${flipTally.w14.same}${flipTally.w14.differ ? '' : ' — 연인이 생긴 생애에서도 달라지지 않았다면 보고서에 적음'}`);
   await browser.close();
   console.log(`\n결과: ${total - fail}/${total} 통과 (LOAD=${LOAD})`);
-  process.exit(fail ? 1 : 0);
+  process.exit(fail ? 1 : focusReach.tested ? 0 : 3);   // 3 = 열린 자리의 초점 주입을 한 생애에서도 보지 못함(NOT_REACHED, 통과 아님)
 })().catch(e => { console.error(e); process.exit(2); });
