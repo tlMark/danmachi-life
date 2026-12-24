@@ -3562,6 +3562,7 @@ function ptSetTimeFlow(on) {
     ptFlowMemory = !!on;
     try { if (typeof localStorage !== 'undefined') { if (on) localStorage.setItem(PT_FLOW_KEY, '1'); else localStorage.removeItem(PT_FLOW_KEY); } } catch (_) {}
     ptRenderFlowButton();
+    if (!ptAutoOn()) clearAutoTimers();   // UI-1 QA1: 켜든 끄든 먼저 걸린 예약은 취소한다(멈춘 뒤 해가 넘어가거나 예약이 겹치지 않게). 자동 결정 중에는 그 예약을 건드리지 않는다
     if (on) ptKickFlow(); else if (!($('auto') && $('auto').checked)) ptProgress(0);   // PT-2: 멈추면 막대 숨김
     return ptFlowMemory;
 }
@@ -3573,12 +3574,21 @@ function ptToggleRun() {
     if (ptAutoOn()) { setAutoPaused(!autoPaused); if (autoPaused) ptProgress(0); ptRenderFlowButton(); return; }
     ptSetTimeFlow(!ptTimeFlow());
 }
-function ptOnAutoChange() {   // 멈춘 채 자동 결정을 끄면: 미뤄 둔 자동 고르기는 버리고, 멈춘 상태를 그대로 지킨다
+function ptOnAutoChange() {   // 멈춘 채 자동 결정을 끄면: 아직 울리지 않은 예약과 미뤄 둔 자동 고르기를 모두 버리고, 멈춘 상태를 그대로 지킨다
     if (!ptAutoOn() && autoPaused) {
-        autoPausedQueue.length = 0; setAutoPaused(false);
+        clearAutoTimers(); setAutoPaused(false);
         if (ptTimeFlow()) { const b = $('time-flow'); if (b && b.click) b.click(); }   // 단추를 거쳐 끈다(재연 기록 p 가 남도록)
-    }
+    } else if (ptAutoOn()) ptKickAuto();
     ptRenderFlowButton();
+}
+// UI-1 QA1: '다음 해로'가 떠 있을 때 자동 결정을 켜면 남은 예약을 버리고 하나만 새로 건다(난수 0). 사건 선택지에서는 예전처럼 사람이 고른 다음부터 자동으로 고른다.
+function ptKickAuto() {
+    try {
+        const c = $('choices'); if (!c || !c.querySelectorAll) return;
+        const bs = [...c.querySelectorAll('button')]; if (bs.length !== 1 || bs[0].textContent !== '다음 해로') return;
+        const b = bs[0]; clearAutoTimers();
+        scheduleAuto(() => b.isConnected && b.click(), 600); ptProgress(autoDelay(600));
+    } catch (_) {}
 }
 // 저절로 넘기기의 기다리는 시간: 방금 나온 글(마지막 기록 2줄)이 길수록 더 기다린다(기본 1.5초 + 글자당 0.05초, 최대 7초). 속도 배율은 scheduleAuto 가 곱한다.
 function ptReadMs() {

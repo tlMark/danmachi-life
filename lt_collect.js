@@ -102,7 +102,8 @@
       L.hBefore = null; L.viaChip = null; L.viaKey = null;
     } catch (_) {}
   }, true);
-  const pre = ev => { try { const id = ev.target && ev.target.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } } catch (_) {} };
+  // 누르기 직전 상태 지문. 체크 상자뿐 아니라 그 이름표 글자('자동 결정')를 눌러도 바뀌므로 label 이면 연결된 칸으로 본다(UI-1 QA1, 2026-12-24)
+  const pre = ev => { try { const t = ev.target, lb = t && t.closest ? t.closest('label') : null, id = lb && lb.control ? lb.control.id : t && t.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } } catch (_) {} };
   document.addEventListener('pointerdown', pre, true); document.addEventListener('keydown', pre, true);
 
   function digest() {

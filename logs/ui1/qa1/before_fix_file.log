@@ -1,0 +1,150 @@
+ENV  chromium=159.0.8154.112 node=v22.24.0 os=linux load=file rounds=3 root=/tmp/s/old
+
+── A 자동 ON → 예약 → 멈춤 → 바로 자동 OFF → (모두 소진) → 다시 켜기 (시드 31337, 3회) ──
+LOG   A 01회 예약 {"autoPaused":false,"queue":0,"reserved":1,"pending":1,"fired":0,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":true,"flow":false,"label":"⏸ 멈추기"}
+LOG   A 01회 멈춤 {"autoPaused":true,"queue":0,"reserved":1,"pending":1,"fired":0,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":true,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   A 01회 자동OFF {"autoPaused":false,"queue":0,"reserved":1,"pending":1,"fired":0,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   A 01회 소진 {"autoPaused":false,"queue":0,"reserved":1,"pending":0,"fired":1,"cancelled":0,"ran":1,"years":2,"age":3,"rng":25,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   A 01회 다시켜기 {"autoPaused":false,"queue":0,"reserved":1,"pending":0,"fired":1,"cancelled":0,"ran":1,"years":2,"age":3,"rng":25,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+FAIL  A 모든 회차 끝까지 실행  | "page.evaluate: Error: 해가 넘어가지 않음"
+FAIL  A 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)  | null
+FAIL  A 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음  | null
+PASS  A pageerror 0 · console.error 0
+
+── B 멈춘 뒤 예약이 울려 대기열에 들어간 다음 자동 OFF → 즉시 재개 (시드 777, 3회) ──
+LOG   B 01회 대기열 {"autoPaused":true,"queue":1,"reserved":1,"pending":0,"fired":1,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":true,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   B 01회 자동OFF {"autoPaused":false,"queue":0,"reserved":1,"pending":0,"fired":1,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   B 01회 즉시재개 {"autoPaused":false,"queue":0,"reserved":2,"pending":1,"fired":1,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   B 01회 한해뒤멈춤·소진 {"autoPaused":false,"queue":0,"reserved":2,"pending":0,"fired":2,"cancelled":0,"ran":1,"years":2,"age":4,"rng":30,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND B 01회 ok {"stopped":true,"oldDead":true,"oneNew":true,"oneYear":true,"clean":true}
+LOG   B 02회 대기열 {"autoPaused":true,"queue":1,"reserved":3,"pending":0,"fired":3,"cancelled":0,"ran":1,"years":2,"age":4,"rng":30,"auto":true,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   B 02회 자동OFF {"autoPaused":false,"queue":0,"reserved":3,"pending":0,"fired":3,"cancelled":0,"ran":1,"years":2,"age":4,"rng":30,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   B 02회 즉시재개 {"autoPaused":false,"queue":0,"reserved":4,"pending":1,"fired":3,"cancelled":0,"ran":1,"years":2,"age":4,"rng":30,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   B 02회 한해뒤멈춤·소진 {"autoPaused":false,"queue":0,"reserved":4,"pending":0,"fired":4,"cancelled":0,"ran":2,"years":3,"age":5,"rng":36,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND B 02회 ok {"stopped":true,"oldDead":true,"oneNew":true,"oneYear":true,"clean":true}
+LOG   B 03회 대기열 {"autoPaused":true,"queue":1,"reserved":5,"pending":0,"fired":5,"cancelled":0,"ran":2,"years":3,"age":5,"rng":36,"auto":true,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   B 03회 자동OFF {"autoPaused":false,"queue":0,"reserved":5,"pending":0,"fired":5,"cancelled":0,"ran":2,"years":3,"age":5,"rng":36,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   B 03회 즉시재개 {"autoPaused":false,"queue":0,"reserved":6,"pending":1,"fired":5,"cancelled":0,"ran":2,"years":3,"age":5,"rng":36,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   B 03회 한해뒤멈춤·소진 {"autoPaused":false,"queue":0,"reserved":6,"pending":0,"fired":6,"cancelled":0,"ran":3,"years":4,"age":6,"rng":43,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND B 03회 ok {"stopped":true,"oldDead":true,"oneNew":true,"oneYear":true,"clean":true}
+SUM   B {"over":0,"zombie":0,"maxPending":1,"all":6,"fired":6,"cancelled":0,"ran":3,"years":4,"age":6,"rng":43,"refRng":43,"pageerror":0,"consoleError":0}
+PASS  B 멈춘 동안 해 · 나이 · 난수 · 예약 본문 실행 0 — 3/3회
+PASS  B 옛 예약의 본문이 끝까지 돌지 않음(취소 표시와 별도 확인) — 3/3회
+PASS  B 다시 켜면 새 예약 정확히 1개 — 3/3회
+PASS  B 소진 뒤 넘어간 해 정확히 1 — 3/3회
+PASS  B autoPaused · 대기열 정리됨 — 3/3회
+PASS  B 모든 회차 끝까지 실행
+PASS  B 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)
+PASS  B 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음
+PASS  B pageerror 0 · console.error 0
+
+── C 멈춤 → 자동 OFF → 재개를 같은 순간에(via=direct) (시드 2026, 3회) ──
+LOG   C 01회 멈춤·OFF·재개 {"autoPaused":false,"queue":0,"reserved":2,"pending":2,"fired":0,"cancelled":0,"ran":0,"years":1,"age":2,"rng":24,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   C 01회 한해뒤멈춤·소진 {"autoPaused":false,"queue":0,"reserved":2,"pending":0,"fired":2,"cancelled":0,"ran":2,"years":2,"age":3,"rng":29,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND C 01회 NG {"oldDead":false,"oneNew":false,"oneYear":true}
+LOG   C 02회 멈춤·OFF·재개 {"autoPaused":false,"queue":0,"reserved":4,"pending":2,"fired":2,"cancelled":0,"ran":2,"years":2,"age":3,"rng":29,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   C 02회 한해뒤멈춤·소진 {"autoPaused":false,"queue":0,"reserved":4,"pending":0,"fired":4,"cancelled":0,"ran":4,"years":3,"age":5,"rng":39,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND C 02회 NG {"oldDead":false,"oneNew":false,"oneYear":true}
+LOG   C 03회 멈춤·OFF·재개 {"autoPaused":false,"queue":0,"reserved":6,"pending":2,"fired":4,"cancelled":0,"ran":4,"years":3,"age":5,"rng":39,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   C 03회 한해뒤멈춤·소진 {"autoPaused":false,"queue":0,"reserved":6,"pending":0,"fired":6,"cancelled":0,"ran":6,"years":4,"age":6,"rng":45,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND C 03회 NG {"oldDead":false,"oneNew":false,"oneYear":true}
+SUM   C {"over":0,"zombie":0,"maxPending":2,"all":6,"fired":6,"cancelled":0,"ran":6,"years":4,"age":6,"rng":45,"refRng":45,"pageerror":0,"consoleError":0}
+FAIL  C 옛 예약의 본문이 끝까지 돌지 않음(취소 표시와 별도 확인) — 0/3회  | {"실패회차":[1,2,3]}
+FAIL  C 다시 켜면 새 예약 정확히 1개 — 0/3회  | {"실패회차":[1,2,3]}
+PASS  C 소진 뒤 넘어간 해 정확히 1 — 3/3회
+PASS  C 모든 회차 끝까지 실행
+FAIL  C 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)  | {"over":0,"zombie":0,"maxPending":2,"all":6,"fired":6,"cancelled":0,"ran":6}
+PASS  C 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음
+PASS  C pageerror 0 · console.error 0
+
+── D 예약이 있는 채 자동 · 시간 단추를 여러 번 전환(회차마다 3 + 회차 번) (시드 20261104, 3회) ──
+LOG   D 01회 전환 4묶음 뒤 멈춤 {"autoPaused":false,"queue":0,"reserved":5,"pending":5,"fired":0,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   D 01회 소진 {"autoPaused":false,"queue":0,"reserved":5,"pending":0,"fired":5,"cancelled":0,"ran":5,"years":2,"age":4,"rng":30,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   D 01회 다시켜기 {"autoPaused":false,"queue":0,"reserved":5,"pending":0,"fired":5,"cancelled":0,"ran":5,"years":2,"age":4,"rng":30,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+FAIL  D 모든 회차 끝까지 실행  | "page.evaluate: Error: 해가 넘어가지 않음"
+FAIL  D 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)  | null
+FAIL  D 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음  | null
+PASS  D pageerror 0 · console.error 0
+
+── E 사건 선택지에서 자동 고르기 예약(난수 쓰는 예약) → 멈춤 → 자동 OFF (시드 42, 3회) ──
+LOG   E 01회 사건 예약 {"autoPaused":false,"queue":0,"reserved":2,"pending":2,"fired":0,"cancelled":0,"ran":0,"years":3,"age":5,"rng":38,"auto":true,"flow":false,"label":"⏸ 멈추기"}
+LOG   E 01회 멈춤·자동OFF {"autoPaused":false,"queue":0,"reserved":2,"pending":2,"fired":0,"cancelled":0,"ran":0,"years":3,"age":5,"rng":38,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   E 01회 소진 {"autoPaused":false,"queue":0,"reserved":2,"pending":0,"fired":2,"cancelled":0,"ran":2,"years":3,"age":5,"rng":40,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   E 01회 다시켜기(선택지에서 기다림) {"autoPaused":false,"queue":0,"reserved":3,"pending":1,"fired":2,"cancelled":0,"ran":2,"years":3,"age":5,"rng":40,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+ROUND E 01회 NG {"stopped":false,"noNew":false}
+LOG   E 02회 사건 예약 {"autoPaused":false,"queue":0,"reserved":5,"pending":3,"fired":2,"cancelled":0,"ran":2,"years":5,"age":7,"rng":54,"auto":true,"flow":false,"label":"⏸ 멈추기"}
+LOG   E 02회 멈춤·자동OFF {"autoPaused":false,"queue":0,"reserved":5,"pending":3,"fired":2,"cancelled":0,"ran":2,"years":5,"age":7,"rng":54,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   E 02회 소진 {"autoPaused":false,"queue":0,"reserved":5,"pending":0,"fired":5,"cancelled":0,"ran":5,"years":5,"age":7,"rng":55,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   E 02회 다시켜기(선택지에서 기다림) {"autoPaused":false,"queue":0,"reserved":6,"pending":1,"fired":5,"cancelled":0,"ran":5,"years":5,"age":7,"rng":55,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+ROUND E 02회 NG {"stopped":false,"noNew":false}
+LOG   E 03회 사건 예약 {"autoPaused":false,"queue":0,"reserved":8,"pending":3,"fired":5,"cancelled":0,"ran":5,"years":7,"age":11,"rng":83,"auto":true,"flow":false,"label":"⏸ 멈추기"}
+LOG   E 03회 멈춤·자동OFF {"autoPaused":false,"queue":0,"reserved":8,"pending":3,"fired":5,"cancelled":0,"ran":5,"years":7,"age":11,"rng":83,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   E 03회 소진 {"autoPaused":false,"queue":0,"reserved":8,"pending":0,"fired":8,"cancelled":0,"ran":8,"years":7,"age":11,"rng":84,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   E 03회 다시켜기(선택지에서 기다림) {"autoPaused":false,"queue":0,"reserved":9,"pending":1,"fired":8,"cancelled":0,"ran":8,"years":7,"age":11,"rng":84,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+ROUND E 03회 NG {"stopped":false,"noNew":false}
+SUM   E {"over":0,"zombie":0,"maxPending":1,"all":9,"fired":8,"cancelled":0,"ran":8,"years":7,"age":11,"rng":84,"refRng":73,"pageerror":0,"consoleError":0}
+FAIL  E 멈춘 동안 해 · 나이 · 난수 · 예약 본문 실행 0 — 0/3회  | {"실패회차":[1,2,3]}
+FAIL  E 선택지 앞에서는 새 예약 0 — 0/3회  | {"실패회차":[1,2,3]}
+PASS  E 모든 회차 끝까지 실행
+PASS  E 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)
+FAIL  E 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음  | {"y":[7,7],"rng":[84,73],"age":[11,10]}
+PASS  E pageerror 0 · console.error 0
+
+── F 멈춤 → 자동 켠 채 재개(기존 일시정지 경로) (시드 7, 3회) ──
+LOG   F 01회 대기열 {"autoPaused":true,"queue":1,"reserved":1,"pending":0,"fired":1,"cancelled":0,"ran":0,"years":1,"age":2,"rng":17,"auto":true,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   F 01회 재개 · 한해뒤멈춤·OFF·소진 {"autoPaused":false,"queue":0,"reserved":3,"pending":0,"fired":3,"cancelled":0,"ran":3,"years":2,"age":3,"rng":23,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND F 01회 ok {"stopped":true,"onceOnly":true,"oneYear":true}
+LOG   F 02회 대기열 {"autoPaused":true,"queue":1,"reserved":4,"pending":0,"fired":4,"cancelled":0,"ran":3,"years":3,"age":5,"rng":31,"auto":true,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   F 02회 재개 · 한해뒤멈춤·OFF·소진 {"autoPaused":false,"queue":0,"reserved":6,"pending":0,"fired":6,"cancelled":0,"ran":6,"years":4,"age":7,"rng":42,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND F 02회 ok {"stopped":true,"onceOnly":true,"oneYear":true}
+LOG   F 03회 대기열 {"autoPaused":true,"queue":1,"reserved":7,"pending":0,"fired":7,"cancelled":0,"ran":6,"years":5,"age":8,"rng":47,"auto":true,"flow":false,"label":"▶ 저절로 넘기기"}
+LOG   F 03회 재개 · 한해뒤멈춤·OFF·소진 {"autoPaused":false,"queue":0,"reserved":9,"pending":0,"fired":9,"cancelled":0,"ran":9,"years":6,"age":9,"rng":54,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND F 03회 ok {"stopped":true,"onceOnly":true,"oneYear":true}
+SUM   F {"over":0,"zombie":0,"maxPending":1,"all":9,"fired":9,"cancelled":0,"ran":9,"years":6,"age":9,"rng":54,"refRng":50,"pageerror":0,"consoleError":0}
+PASS  F 멈춘 동안 해 · 나이 · 난수 · 예약 본문 실행 0 — 3/3회
+PASS  F 미뤄 둔 예약은 재개 뒤 한 번만 — 3/3회
+PASS  F 소진 뒤 넘어간 해 정확히 1 — 3/3회
+PASS  F 모든 회차 끝까지 실행
+PASS  F 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)
+FAIL  F 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음  | {"y":[6,6],"rng":[54,50],"age":[9,9]}
+PASS  F pageerror 0 · console.error 0
+
+── G 멈춤 → 자동 OFF → 다시 자동 ON (시드 99, 3회) ──
+LOG   G 01회 OFF→ON {"autoPaused":false,"queue":0,"reserved":1,"pending":1,"fired":0,"cancelled":0,"ran":0,"years":1,"age":2,"rng":17,"auto":true,"flow":false,"label":"⏸ 멈추기"}
+LOG   G 01회 한해뒤멈춤·OFF·소진 {"autoPaused":false,"queue":0,"reserved":2,"pending":0,"fired":2,"cancelled":0,"ran":2,"years":2,"age":3,"rng":23,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND G 01회 NG {"oldDead":false,"oneNew":false,"oneYear":true}
+LOG   G 02회 OFF→ON {"autoPaused":false,"queue":0,"reserved":3,"pending":1,"fired":2,"cancelled":0,"ran":2,"years":3,"age":5,"rng":31,"auto":true,"flow":false,"label":"⏸ 멈추기"}
+LOG   G 02회 한해뒤멈춤·OFF·소진 {"autoPaused":false,"queue":0,"reserved":4,"pending":0,"fired":4,"cancelled":0,"ran":4,"years":4,"age":6,"rng":37,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND G 02회 NG {"oldDead":false,"oneNew":false,"oneYear":true}
+LOG   G 03회 OFF→ON {"autoPaused":false,"queue":0,"reserved":5,"pending":1,"fired":4,"cancelled":0,"ran":4,"years":5,"age":7,"rng":42,"auto":true,"flow":false,"label":"⏸ 멈추기"}
+LOG   G 03회 한해뒤멈춤·OFF·소진 {"autoPaused":false,"queue":0,"reserved":6,"pending":0,"fired":6,"cancelled":0,"ran":6,"years":6,"age":8,"rng":48,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND G 03회 NG {"oldDead":false,"oneNew":false,"oneYear":true}
+SUM   G {"over":0,"zombie":0,"maxPending":1,"all":6,"fired":6,"cancelled":0,"ran":6,"years":6,"age":8,"rng":48,"refRng":45,"pageerror":0,"consoleError":0}
+FAIL  G 옛 예약의 본문이 끝까지 돌지 않음(취소 표시와 별도 확인) — 0/3회  | {"실패회차":[1,2,3]}
+FAIL  G 다시 켜면 새 예약 정확히 1개 — 0/3회  | {"실패회차":[1,2,3]}
+PASS  G 소진 뒤 넘어간 해 정확히 1 — 3/3회
+PASS  G 모든 회차 끝까지 실행
+PASS  G 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)
+FAIL  G 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음  | {"y":[6,6],"rng":[48,45],"age":[8,8]}
+PASS  G pageerror 0 · console.error 0
+
+── H 멈추지 않고 자동 OFF → 곧바로 저절로 넘기기 켰다 끔(멈춤) (시드 555, 3회) ──
+LOG   H 01회 OFF·켜기 {"autoPaused":false,"queue":0,"reserved":2,"pending":2,"fired":0,"cancelled":0,"ran":0,"years":1,"age":2,"rng":20,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   H 01회 끄기·소진 {"autoPaused":false,"queue":0,"reserved":2,"pending":0,"fired":2,"cancelled":0,"ran":2,"years":2,"age":3,"rng":25,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND H 01회 NG {"oneNew":false,"stopped":false}
+LOG   H 02회 OFF·켜기 {"autoPaused":false,"queue":0,"reserved":4,"pending":2,"fired":2,"cancelled":0,"ran":2,"years":2,"age":3,"rng":25,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   H 02회 끄기·소진 {"autoPaused":false,"queue":0,"reserved":4,"pending":0,"fired":4,"cancelled":0,"ran":4,"years":3,"age":6,"rng":41,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND H 02회 NG {"oneNew":false,"stopped":false}
+LOG   H 03회 OFF·켜기 {"autoPaused":false,"queue":0,"reserved":6,"pending":2,"fired":4,"cancelled":0,"ran":4,"years":3,"age":6,"rng":41,"auto":false,"flow":true,"label":"⏸ 멈추기"}
+LOG   H 03회 끄기·소진 {"autoPaused":false,"queue":0,"reserved":6,"pending":0,"fired":6,"cancelled":0,"ran":6,"years":4,"age":7,"rng":47,"auto":false,"flow":false,"label":"▶ 저절로 넘기기"}
+ROUND H 03회 NG {"oneNew":false,"stopped":false}
+SUM   H {"over":0,"zombie":0,"maxPending":2,"all":6,"fired":6,"cancelled":0,"ran":6,"years":4,"age":7,"rng":47,"refRng":47,"pageerror":0,"consoleError":0}
+FAIL  H 다시 켜면 새 예약 정확히 1개 — 0/3회  | {"실패회차":[1,2,3]}
+FAIL  H 멈춘 동안 해 · 나이 · 난수 · 예약 본문 실행 0 — 0/3회  | {"실패회차":[1,2,3]}
+PASS  H 모든 회차 끝까지 실행
+FAIL  H 예약마다 본문 최대 1번 · 취소된 예약의 콜백 실행 0 · 동시에 기다리는 예약 최대 1개(준비 단계 제외)  | {"over":0,"zombie":0,"maxPending":2,"all":6,"fired":6,"cancelled":0,"ran":6}
+PASS  H 손으로만 누른 같은 시드와 상태 전체 · 난수 호출 수 · 해 수 같음
+PASS  H pageerror 0 · console.error 0
+
+RESULT: FAIL 31/50 (ui1_auto_toggle_timer_browser_test file)
+exit=1
