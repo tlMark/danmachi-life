@@ -25,6 +25,8 @@ const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, haz
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
 const STEPS = 1500;
+// 2026-12-24(의도적 시험 변경): theology 문구 정정(루카 카드 "문구만 공개 강의로", 결과 불변)을 승인 값일 때만 옛 문구로 되돌려 c895218 과 비교한다(events.js 3값 · script.js 출처 줄 1곳). 같은 수정이 claude/project-thread-eg5bnz 49ceb5c 에도 있음.
+const TH_OFF = require('./lib_theology_text.js').thOff();
 const SER = "((x) => JSON.stringify(x, (k, v) => typeof v === 'function' ? 'fn:' + v.toString() : (v === undefined ? '__u' : v)))";
 const KEY = T => T.G('JSON.stringify([S.age, +S.physicalAge.toFixed(3), S.level, S.job, S.familia ? S.familia.id : null, Math.round(S.hp * 1000), S.valis, S.bond, S.power, S.cause, S.done, S.eventCounts, S.flags])');
 function play(T, onStep) { T.G('startLife()'); for (let i = 0; i < STEPS && !T.G('S.cause'); i++) { if (onStep) onStep(T, i); const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); } }
@@ -44,7 +46,7 @@ test('QA-0 [정적] 전제', () => {
 
 test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = main c895218', () => {
   if (!hasBase) { if (process.env.W15_ALLOW_NO_BASE === '1') { console.log('SKIP QA-1 BASE 없음(W15_ALLOW_NO_BASE=1)'); return; } check('QA-1 BASE(main c895218 사본) 있음', false, BASE || '(지정 없음)'); return; }
-  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...require('./lib_pt3e_approved.js').pt3eOff(ROOT)] });   // 2026-12-24 PT3-E(관문 꺼짐) 블록 · 출처 표 줄도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)
+  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF, ...require('./lib_pt3e_approved.js').pt3eOff(ROOT)] });   // 2026-12-24 PT3-E(관문 꺼짐) 블록 · 출처 표 줄도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)
   const cmp = expr => [A.G(expr), B.G(expr)];
   { const [a, b] = cmp(`${SER}(EVENTS)`); check('QA-1a [정적] EVENTS 전체(조건 · 선택지 · 결과 · 함수 소스까지) 같음', a === b, { lenA: a.length, lenB: b.length }); }
   { const [a, b] = cmp(`${SER}([EVENT_AREA, MATCH_KEYS, typeof CHOICE_COND_KEYS === 'undefined' ? null : CHOICE_COND_KEYS])`); check('QA-1b [정적] EVENT_AREA · MATCH_KEYS · CHOICE_COND_KEYS 같음', a === b); }
