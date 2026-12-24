@@ -50,7 +50,7 @@
   const cardOfRecord = r => ({ v: 1, origin: r.origin, originId: r.originId, bornChosen: !!r.bornChosen, race: r.race, raceId: r.raceId, gender: null, talent: r.talent, talentId: r.talentId, temperament: null, familia: r.familia, job: r.job, extra: [],
     maxLevel: num(r.maxLevel), levels: [], abil: null, dev: [], magic: [], skill: [], age: num(r.age), phase: num(r.age), cause: r.cause, texture: r.texture, alias: r.alias, milestones: Array.isArray(r.milestones) ? r.milestones : [], feats: null, deep: null });
   const NO_NAME = '이름 없는 모험자';
-  // HF-0 개발자 소장 기록(G-H1 루카 승인 2026-12-24 "3건 모두 공개"). 선택 기록이 없어 재연 검증을 못 한다 → 순위 · 모두의 기록 목록에 섞지 않고 따로 표시한다.
+  // HF-0 다른 플레이어의 기록 3건(G-H1 루카 승인 2026-12-24 "3건 모두 공개", 같은 날 정정: 개발자가 아니라 다른 유저가 플레이한 생애). 선택 기록이 없어 재연 검증을 못 한다 → 순위 · 모두의 기록 목록에 섞지 않고 따로 표시한다.
   // 받은 기록에 있는 것만 적는다(없는 칸은 비움). 시드는 ruleset 판에서만 같은 출생이 된다
   const houseCard = o => ({ ...cardOfRecord({ race: '', cause: null, texture: null, alias: null, ...o }), familia: o.familia, phase: NaN });
   const HOUSE = Object.freeze([
@@ -58,7 +58,7 @@
     { name: '아킬레우스', seed: 2783914091, ruleset: '602675e', card: houseCard({ origin: '미궁도시 오라리오', originId: 'orario', race: '하프 엘프', raceId: 'half_elf', maxLevel: 10, age: 439 }) },
     { name: '가츠', seed: 467642956, ruleset: '602675e', card: houseCard({ origin: '군사국가 라키아', originId: 'rakia', bornChosen: true, race: '수인', raceId: 'beastman', maxLevel: 8, age: 97, familia: '아스트레아 파밀리아', alias: '바위를 쪼개는 팔', cause: '흑룡의 브레스에 흔적도 없이 사라졌다.' }) },
   ]);
-  const HOUSE_NOTE = '검증 안 됨 · 개발자 플레이';
+  const HOUSE_NOTE = '검증 안 됨 · 다른 플레이어의 생애';
   const levelText = n => num(n) >= 1 ? 'Lv.' + num(n) : '팔나 없음';
   const endingLabel = id => { const e = (gachaData.endings || []).find(x => x.id === id); return e ? e.label : String(id); };
   function levelLine(levels) {
@@ -409,10 +409,10 @@
     if (online()) box.appendChild(deleteBox()); else box.appendChild(houseBox());
   }
   function houseBox() {   // 펼칠 때 채운다
-    const d = el('details', 'hall-more hall-house'); d.appendChild(el('summary', null, `개발자 소장 기록 ${HOUSE.length}건`));
+    const d = el('details', 'hall-more hall-house'); d.appendChild(el('summary', null, `다른 플레이어의 기록 ${HOUSE.length}건`));
     d.addEventListener('toggle', () => {
       if (!d.open || d.querySelector('ul')) return;
-      d.appendChild(el('p', 'hall-note', '개발자가 플레이한 생애입니다. 선택 순서가 남아 있지 않아 다시 재생해 확인하지 못했고, 순위에 넣지 않습니다.'));
+      d.appendChild(el('p', 'hall-note', '다른 플레이어가 살아 낸 생애입니다. 선택 순서가 남아 있지 않아 다시 재생해 확인하지 못했고, 순위에 넣지 않습니다.'));
       const ul = el('ul', 'hall-list');
       HOUSE.forEach(h => { const { li, a } = lifeRow(h.name, h.card, HOUSE_NOTE); a.appendChild(btn('카드 보기', () => openCard({ ...h, note: HOUSE_NOTE + '. 남아 있는 항목만 적었습니다.' }))); ul.appendChild(li); });
       d.appendChild(ul);

@@ -1,7 +1,7 @@
 # DEV_REPORT v1.7.8-hall — 명예의 전당 HF-1~HF-4('지난 생애' 화면, 올리기 꺼짐)
 
 - 작성: Claude(주 개발자, Opus 5.6) · 2026-12-24
-- 브랜치 `claude/project-thread-4ray1u`(기준 main a0f892f), 구현 커밋 e2e33a0 · 소장 기록은 그다음 커밋
+- 브랜치 `claude/project-thread-4ray1u`(기준 main a0f892f), 구현 커밋 e2e33a0 · 다른 플레이어 기록은 그다음 커밋
 - 설계: `docs/f1d4a/D-HALL_OF_FAME_r1.md`(r2 화면 하나로 합치기 · r3 구현 상태)
 - 상태: ChatGPT 1차 **미요청** · Codex **미요청** · main 병합 · 올리기 활성화 · D1 표 · 배포 **미승인**
 - 분류: 결과 불변(`script.js` · `data.js` · `events.js` 무변경, 난수 사용 0). 기준선 갱신 없음.
@@ -16,7 +16,7 @@
 | 운영 도구 | `lt_r2/hall_verify.js`(재연 확인) · `lt_r2/hall_archive.js`(이전 게임판 사본) | 실행 안 함(도구만) |
 
 - 관문 둘: 화면 `HALL_CONFIG.upload=false`(탭 · 올리기 단추 · 요청이 모두 없음), 서버 `HALL_ENABLED` 없음(모든 경로 404).
-- **개발자 소장 기록 3건**(고죠노 에니시 · 아킬레우스 · 가츠)은 G-H1 루카 승인(2026-12-24 카드 '3건 모두 공개') 뒤 넣었다. '지난 생애' 아래 접힌 칸에 '검증 안 됨 · 개발자 플레이'로 따로 두고 순위에 섞지 않는다. 기록에 없는 칸(아킬레우스의 사인 등)은 비웠다. 시드가 있는 둘은 지금 판(602675e)에서 태어나면 출신 · 종족이 카드와 같음을 확인했다(H5d). 생애 전체는 확인하지 못했다.
+- **다른 플레이어의 기록 3건**(고죠노 에니시 · 아킬레우스 · 가츠)은 G-H1 루카 승인(2026-12-24 카드 '3건 모두 공개') 뒤 넣었다. '지난 생애' 아래 접힌 칸에 '검증 안 됨 · 다른 플레이어의 생애'로 따로 두고 순위에 섞지 않는다. 기록에 없는 칸(아킬레우스의 사인 등)은 비웠다. 시드가 있는 둘은 지금 판(602675e)에서 태어나면 출신 · 종족이 카드와 같음을 확인했다(H5d). 생애 전체는 확인하지 못했다.
 
 ## 2. 고친 기존 파일
 `index.html` 한 줄 · `style.css` 끝 묶음 · `lt_collect.js`(파일 목록에 hall.js, 지문 계산을 관문 앞으로 옮겨 함께 씀) · `lt_r2/worker/index.js`(라우팅 · 입력 검사 분리). 시험: `lib_lt_r2_approved.js` · `rng_sites_compare.js`(승인된 script 한 줄 처리), `b1b_browser_test.js`(문구 '지난 생애'), `lt_replay_lib.js`(probe).
@@ -33,14 +33,14 @@
 
 | 시험 | 종류 | 결과 |
 |---|---|---|
-| hall_browser off / on / env(소장 기록 포함 판) | 실제 Chromium, 배포 주소 흉내, 서버는 Mock D1 · Turnstile 흉내(합성) | 28/28 · 29/29 · 11/11 |
+| hall_browser off / on / env(다른 플레이어 기록 포함 판) | 실제 Chromium, 배포 주소 흉내, 서버는 Mock D1 · Turnstile 흉내(합성) | 28/28 · 29/29 · 11/11 |
 | hall_worker · lt_r2_worker | Node, Mock D1(합성) | 56/56 · 47/47 |
 | lt_r2_collect(끝-끝, file · inline 재연) | 실제 Chromium, 실제 생애 | 43/43 |
 | u4_screens file / inline | 실제 Chromium | 30/30 · 30/30 |
 | w15_hazard_qa1 · sc18_off_evidence · sc18_qa1 · jobsince · rng_sites | Node | 32/32 · 5/5 · 24/24 · 39/39 · 140/140 |
 | rng_sites_compare 60생애 node · file · inline | 실제 생애 | 셋 일치 |
-| b1b file / inline(소장 기록 포함 판) | 실제 Chromium | 실패 0 |
-| UI-1 브랜치(bf26da3)와 합친 사본(소장 기록 넣기 전 1abb30e 이전 판): hall off / on · b1b file | 실제 Chromium | 23/23 · 28/28 · 17/17 |
+| b1b file / inline(다른 플레이어 기록 포함 판) | 실제 Chromium | 실패 0 |
+| UI-1 브랜치(bf26da3)와 합친 사본(다른 플레이어 기록 넣기 전 1abb30e 이전 판): hall off / on · b1b file | 실제 Chromium | 23/23 · 28/28 · 17/17 |
 | 실제 Cloudflare · 실제 휴대폰 기기 · Windows | | **미실행** |
 
 ## 6. GitHub 전체 실행
