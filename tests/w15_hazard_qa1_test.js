@@ -26,9 +26,7 @@ const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) ||
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
 const STEPS = 1500;
 // 2026-12-24(의도적 시험 변경): theology 문구 정정(루카 카드 "문구만 공개 강의로", 결과 불변)을 승인 값일 때만 옛 문구로 되돌려 c895218 과 비교한다(events.js 3값 · script.js 출처 줄 1곳). 같은 수정이 claude/project-thread-eg5bnz 49ceb5c 에도 있음.
-const TH = require('./lib_theology_text.js');
-const TH_OFF = [...['text', 'ok', 'fail'].map(k => ['events.js', TH.TH_NEW[k], TH.TH_OLD[k]]),
-  ['script.js', '합격률 문구 G-25 게임 고유 · 외부인 공개 강의 청강 선발 설정도 게임 고유(루카 2026-12-23, 학구 원작 근거 아님)', '합격률 문구 G-25 게임 고유, 학구는 미조사']];
+const TH_OFF = require('./lib_theology_text.js').thOff();
 const SER = "((x) => JSON.stringify(x, (k, v) => typeof v === 'function' ? 'fn:' + v.toString() : (v === undefined ? '__u' : v)))";
 const KEY = T => T.G('JSON.stringify([S.age, +S.physicalAge.toFixed(3), S.level, S.job, S.familia ? S.familia.id : null, Math.round(S.hp * 1000), S.valis, S.bond, S.power, S.cause, S.done, S.eventCounts, S.flags])');
 function play(T, onStep) { T.G('startLife()'); for (let i = 0; i < STEPS && !T.G('S.cause'); i++) { if (onStep) onStep(T, i); const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); } }
