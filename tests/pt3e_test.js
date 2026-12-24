@@ -106,21 +106,22 @@ const play = (T, seed, max, onShow) => {   // [흐름] 버튼만 누른다(고�
   for (let i = 0; i < max && !T.S().cause; i++) { const b = T.buttons().filter(x => typeof x.onclick === 'function'); if (!b.length) break; const S = T.S(); if (S.currentEventId) onShow(S, T); b[pick(b.length)].onclick(); }
 };
 test('PT3E-5 [흐름 · 켠 사본] 실제 생애 240번', () => {
-  let students = 0, bad = [], late = 0, grads = 0, lives = 0, shown = 0;
+  let guild = 0; let students = 0, bad = [], late = 0, grads = 0, lives = 0, shown = 0;
   for (let s = 1; s <= 240; s++) {
     const T = makeCtx({ seed: s, patch: ON() }); lives++;
     play(T, s, 700, (S) => {
       const id = S.currentEventId, area = (T.G('EVENT_AREA')[id] || [])[0];
       if (S.job === 'student') { shown++; if (area === 'dungeon' || ['sea', 'travel_offer', 'theology', 'join', 'wargame', 'w3_denatus_news'].includes(id)) bad.push([s, S.age, id]); if (S.age > 18) late++; if (!S.familia || S.familia.kind !== 'academy' || S.falnaState !== 'active') bad.push([s, S.age, 'state']); }
       if (id === 'pt3e_graduate') grads++;
+      if (S.academy && S.job === 'guild_staff') { guild++; if (S.location.regionId !== 'orario') bad.push([s, S.age, '길드 직원이 오라리오 밖']); }
     });
     const S = T.S(); if (S.academy) students++;
     if (T.G('syncInvariantLog.length')) bad.push([s, T.G('JSON.stringify(syncInvariantLog)')]);
     if (S.academy && S.cause && S.age >= 19 && S.academy.path === null) bad.push([s, '졸업 없음', S.age]);
   }
-  check('PT3E-5a 학생에게 던전 사건 · 어울리지 않는 사건 0, 학생 상태(클래스 소속 · 팔나) 어긋남 0, 불변식 기록 0', bad.length === 0, bad.slice(0, 6));
+  check('PT3E-5a 학생에게 던전 사건 · 어울리지 않는 사건 0, 학생 상태(클래스 소속 · 팔나) 어긋남 0, 학구 출신 길드 직원은 늘 오라리오, 불변식 기록 0', guild > 0 && bad.length === 0, bad.slice(0, 6));
   check('PT3E-5b 18세에 반드시 졸업(19세 이상 학생 0) · 표본 있음', late === 0 && students >= 5 && grads >= 5, { students, grads, late });
-  console.log('INFO PT3E-5 ' + JSON.stringify({ lives, students, grads, shown }));
+  console.log('INFO PT3E-5 ' + JSON.stringify({ lives, students, grads, shown, guildSteps: guild }));
 });
 
 test('PT3E-6 [합성] 던전 실습은 별도 관문', () => {
@@ -131,6 +132,20 @@ test('PT3E-6 [합성] 던전 실습은 별도 관문', () => {
   check('PT3E-6c 전투기술학과 학생만 대상', ok(seedFor(B, 'combat')) === true && ok(seedFor(B, 'commerce')) === false);
   enroll(B, { seed: seedFor(B, 'combat') }); toAge(B, 15); B.G("S.job = 'merchant'"); check('PT3E-6d 학생이 아니면 대상 아님', B.G(`match(${E}.cond, ${E})`) === false);
   check('PT3E-6e 도달 층 기록 · 위업 효과 없음', B.G(`!JSON.stringify(${E}).includes('reachFloor') && !JSON.stringify(${E}).includes('feat')`));
+});
+
+test('PT3E-8 [정적] 블록 안의 닫힌 목록(d9 CY-S · sc18_qa1 Q2s · sc18_branch SBR-9 · p4 · 2-i 시험이 이 블록을 빼고 세므로 여기서 본다)', () => {
+  const code = pt3eOff(ROOT)[0][1].split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  const args = n => [...code.matchAll(new RegExp('(?<![\\w.])' + n + '\\(([^;]*?)\\);', 'g'))].map(m => m[1]);
+  const eq = (n, want) => check(`PT3E-8 ${n} 호출 = ${want.join(' / ') || '없음'}`, JSON.stringify(args(n)) === JSON.stringify(want), args(n));
+  eq('moveLocation', ['PT3E_DATA.port, \'academy\'', 'S.residence.regionId, \'academy_graduate\'']);
+  eq('moveResidence', []); eq('joinOrganization', []); eq('checkFalna', ['']);
+  eq('setJob', ["'student'", "'adventurer'", "'academy_teacher'", "S.job === 'student' ? 'child' : 'retired'"]);
+  eq('apply', ['(MODS.familias[id] || {}).fx']);
+  const n = f => (code.match(new RegExp('\\b' + f + '\\(', 'g')) || []).length;
+  check('PT3E-8 completeConversion 1곳 · leaveFamilia 1곳 · sealByGodReturn · rollFamilia 0', n('completeConversion') === 1 && n('leaveFamilia') === 1 && n('sealByGodReturn') === 0 && n('rollFamilia') === 0);
+  const g = code.split('\n').filter(l => /guild_staff|organization: 'guild'/.test(l) && /fx:/.test(l));
+  check("PT3E-8 길드 직원을 주는 줄은 1곳이고 같은 효과로 사는 곳 · 위치를 오라리오로 옮기고 길드에 고용", g.length === 1 && /job: 'guild_staff'/.test(g[0]) && /residence: 'orario'/.test(g[0]) && /location: 'orario'/.test(g[0]) && /organization: 'guild'/.test(g[0]), g);
 });
 
 test('PT3E-7 [합성] 활성화 전에 바꿀 수 있는 값', () => {

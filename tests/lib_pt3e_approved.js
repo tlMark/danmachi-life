@@ -13,4 +13,6 @@ function pt3eBlock(root) {
   return blk;
 }
 function pt3eOff(root) { return [['script.js', pt3eBlock(root), ''], ['script.js', ...GRADE_LINE]]; }
-module.exports = { SHA256, pt3eBlock, pt3eOff };
+// 닫힌 목록 시험(d9 CY-S · sc18_qa1 Q2s · sc18_branch SBR-9)용: 줄 번호를 지키려고 SHA 확인한 블록을 같은 수의 빈 줄로 바꾼다. 블록 안의 호출은 pt3e_test PT3E-8 이 따로 닫힌 목록으로 본다.
+function pt3eBlank(root, src) { const b = pt3eBlock(root); return src.replace(b, () => '\n'.repeat(b.split('\n').length - 1)); }
+module.exports = { SHA256, pt3eBlock, pt3eOff, pt3eBlank };

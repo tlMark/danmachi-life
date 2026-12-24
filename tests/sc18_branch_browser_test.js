@@ -123,7 +123,7 @@ async function playLife(page, seed, policy) {   // [실제 플레이]
     // r6 QA2(2026-12-16): 검사 범위 = index.html 이 싣는 게임 파일 전부(data.js · events.js · core/*.js · script.js). 닫힌 목록 방식: 위치 · 직업을 쓰는 모양의 줄을 모두 찾아,
     //   아래 허용 모양이 아닌 줄이 하나라도 있으면 실패(새 경로가 생기면 이 시험이 깨진다). 실행 중 데이터도 모든 최상위 이름에서 깊이 훑는다(SBR-9e).
     const files = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
-    const lines = files.flatMap(f => fs.readFileSync(path.join(root, f), 'utf8').split('\n').map((l, i) => ({ f, i: i + 1, l })));
+    const lines = files.flatMap(f => { const s = fs.readFileSync(path.join(root, f), 'utf8'); return (f === 'script.js' ? require('./lib_pt3e_approved.js').pt3eBlank(root, s) : s).split('\n').map((l, i) => ({ f, i: i + 1, l })); });   // 2026-12-24 PT3-E 학구 진로(관문 꺼짐): SHA 확인한 블록은 빈 줄로 바꿔 세고, 블록 안의 호출은 pt3e_test PT3E-8 이 본다(의도적 시험 변경)
     const at = xs => xs.map(x => x.f + ':' + x.i);
     // 9a 위치 쓰기 모양: location 키 · .location 대입 · 'location' 문자열 · regionId 대입 · moveLocation 호출
     const locW = lines.filter(x => /\blocation\s*:|\.location\s*=(?!=)|['"]location['"]|\bregionId\s*=(?!=)|moveLocation\(/.test(x.l));

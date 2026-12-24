@@ -57,8 +57,9 @@ test('Q2 [합성] 역할은 열린 소속 기록에만 · 탈퇴 · 이적 · �
 test('Q2s [정적] member 판정 지점 전수 검색(script · events · data · core · index.html)', () => {
   const files = ['script.js', 'events.js', 'data.js', 'index.html', ...fs.readdirSync(path.join(ROOT, 'core')).map(f => 'core/' + f)];
   const hits = [];
-  for (const f of files) read(f).split('\n').forEach((l, i) => { const code = l.replace(/\/\/.*$/, ''); if (/['"]member['"]|familiaRole\s*:|\.role\s*(===|!==|==|!=)|currentFamiliaRole\(|canEnterDungeon2ii\(/.test(code)) hits.push(`${f}:${i + 1}`); });
+  for (const f of files) (f === 'script.js' ? require('./lib_pt3e_approved.js').pt3eBlank(ROOT, read(f)) : read(f)).split('\n').forEach((l, i) => { const code = l.replace(/\/\/.*$/, ''); if (/['"]member['"]|familiaRole\s*:|\.role\s*(===|!==|==|!=)|currentFamiliaRole\(|canEnterDungeon2ii\(/.test(code)) hits.push(`${f}:${i + 1}`); });
   console.log('INFO member 판정 지점 ' + hits.length + '곳: ' + hits.join(' '));
+  // 2026-12-24 PT3-E 학구 진로(관문 꺼짐): SHA 확인한 블록은 빈 줄로 바꿔 세고, 블록 안의 호출은 pt3e_test PT3E-8 이 본다(의도적 시험 변경)
   // 분류: 대입(입단 · 팔나 수락/거절) · 판정(조건 키 · 던전) · #18 블록. 판정 지점은 아래 다섯 종류뿐이어야 한다.
   const judge = hits.filter(h => /^events\.js/.test(h) || /^script\.js:(461|690)$/.test(h));
   check('Q2s-1 events.js 의 familiaRole 조건은 wargame · neglect · supporter_route 3곳뿐(모두 [\'member\'] — 켜면 확장)', read('events.js').split('\n').filter(l => /familiaRole\s*:/.test(l)).map(l => (l.match(/id: '([a-z_]+)'/) || [])[1]).join() === 'wargame,neglect,supporter_route');
