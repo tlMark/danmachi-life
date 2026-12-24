@@ -11,7 +11,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { pathToFileURL } = require('url');
 const { fakeD1 } = require('./lib/fake_d1');
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
-const { verifyAll } = require(path.join(ROOT, 'lt_r3', 'verify.js'));
+const { verifyAll, legacyReflectOf } = require(path.join(ROOT, 'lt_r3', 'verify.js'));
 const { aggregate, dataLine, replaceLine, LINE_HEAD } = require(path.join(ROOT, 'lt_r3', 'aggregate.js'));
 const { buildIdOfDir, filesListFrom } = require(path.join(ROOT, 'lt_r3', 'build_map.js'));
 const HOST = 'https://lifeindunmanchu.augusti.workers.dev';
@@ -115,11 +115,37 @@ function inlineHtml(dir) {
   const V = await verifyAll(EXP, { ref: false, extraDirs: [DIR], browser, detail: DET });
   if (DET.length) { console.log('재연 거부 위치: ' + JSON.stringify(DET.map(x => ({ bad: x.bad, n: x.n, t: x.t })))); if (process.env.LT34_DUMP) fs.writeFileSync(process.env.LT34_DUMP, JSON.stringify({ det: DET, lives: EXP.lives.filter(r => DET.some(x => x.id === r.id)) })); }
   check(`B 실제로 보낸 ${N_LIVES}건 재연 검증 → 모두 ok(보정 없이)`, V.counts.ok === N_LIVES, V.counts);
-  // 알려진 결함 판(수정 전)의 기록 흉내: 성찰이 꺼진 생애인데 설정에 reflect:true 가 적힌 기록 → reflect:false 로 다시 재연해 지문이 맞으면 ok_reflect
-  { const later = EXP.lives.filter(r => JSON.parse(r.settings).reflect === false && JSON.parse(r.settings).auto === false);
-    const legacy = { ok: true, lives: later.map((r, k) => ({ ...r, id: 'L' + k, settings: JSON.stringify(Object.assign(JSON.parse(r.settings), { reflect: true })) })), tombstones: [] };
-    const VL = later.length ? await verifyAll(legacy, { ref: false, extraDirs: [DIR], browser }) : { counts: {} };
-    check('B 수정 전 판 기록 흉내(성찰 꺼짐인데 reflect:true) → ok_reflect 로 인정(지문 · 사망 기록 일치) · 그 밖 판정 없음', later.length > 0 && (VL.counts.ok_reflect || 0) + (VL.counts.ok || 0) === later.length && (VL.counts.ok_reflect || 0) >= 1, { n: later.length, counts: VL.counts }); }
+  // 성찰 기록기 결함 보정(ok_reflect)은 결함 판(수정 전 lt_collect.js)에서만 — 2026-12-24 ChatGPT LT-R3/R4 1차 수정 2
+  // 결함 판 흉내 = 흉내 배포 폴더 사본에서 lt_collect.js 성찰 줄 · script.js 성찰 끄기 줄을 main a0f892f 판으로 되돌린 것(빌드 지문이 다름). 게임 결과는 같음(두 줄 모두 표시 · 기록 전용).
+  { const LDIR = fs.mkdtempSync(path.join(os.tmpdir(), 'lt34-legacy-'));
+    for (const f of filesListFrom(fs.readFileSync(path.join(DIR, 'lt_collect.js'), 'utf8'))) { fs.mkdirSync(path.dirname(path.join(LDIR, f)), { recursive: true }); fs.copyFileSync(path.join(DIR, f), path.join(LDIR, f)); }
+    const lc = path.join(LDIR, 'lt_collect.js'), FIXED = "reflect: typeof reflectionOff === 'function' ? !reflectionOff() : val('reflect-show')";
+    const lcs = fs.readFileSync(lc, 'utf8'); fs.writeFileSync(lc, lcs.replace(FIXED, "reflect: val('reflect-show')"));
+    const LR = require('./lib_lt_r4_approved.js'); const sc = path.join(LDIR, 'script.js'); fs.writeFileSync(sc, fs.readFileSync(sc, 'utf8').replace(LR.LT_R4_LINE[0], () => LR.LT_R4_LINE[1]));
+    const LBUILD = buildIdOfDir(LDIR);
+    check('B 판 구분: 지금 판 = 수정된 판(보정 없음) · 결함 판 흉내 = 결함 판(보정 허용) · 두 판 지문 다름', lcs.split(FIXED).length === 2 && !legacyReflectOf(DIR) && legacyReflectOf(LDIR) && LBUILD !== build, { build, LBUILD });
+    const offLives = EXP.lives.filter(r => JSON.parse(r.settings).reflect === false && JSON.parse(r.settings).auto === false);   // 실제로 성찰이 꺼진 생애(사람 손)
+    const onLives = EXP.lives.filter(r => JSON.parse(r.settings).reflect === true);                                               // 실제로 성찰이 켜진 생애
+    const asReflTrue = (r, k, pre, b) => ({ ...r, id: pre + k, build: b, settings: JSON.stringify(Object.assign(JSON.parse(r.settings), { reflect: true })) });
+    // ① 결함 판 · 성찰 꺼진 생애인데 reflect:true(결함이 실제로 만든 기록 모양) → reflect:false 재연으로만 맞음 → ok_reflect
+    const L1 = [], V1 = offLives.length ? await verifyAll({ ok: true, lives: offLives.map((r, k) => asReflTrue(r, k, 'L', LBUILD)), tombstones: [] }, { ref: false, extraDirs: [LDIR], browser, reflectLog: L1 }) : { counts: {} };
+    console.log('INFO 성찰 보정 ① 결함 판: ' + JSON.stringify(L1.map(x => ({ legacy: x.legacy, retried: x.retried, verdict: x.verdict }))));
+    check('B ① 결함 판 · reflect:true 결함 기록 → reflect:false 재연으로 ok_reflect(보정 시도 기록 남음) · 그 밖 판정 없음', offLives.length > 0 && (V1.counts.ok_reflect || 0) >= 1 && (V1.counts.ok_reflect || 0) + (V1.counts.ok || 0) === offLives.length && L1.every(x => x.legacy === true) && L1.filter(x => x.verdict === 'ok_reflect').every(x => x.retried), { n: offLives.length, counts: V1.counts });
+    // ② 수정된 판 · 같은 변조(reflect:false → true) → 보정 시도 없이 거부
+    const L2 = [], V2 = offLives.length ? await verifyAll({ ok: true, lives: offLives.map((r, k) => asReflTrue(r, k, 'F', build)), tombstones: [] }, { ref: false, extraDirs: [DIR], browser, reflectLog: L2 }) : { counts: {} };
+    console.log('INFO 성찰 보정 ② 수정된 판: ' + JSON.stringify(L2.map(x => ({ legacy: x.legacy, retried: x.retried, verdict: x.verdict }))));
+    const changed = L2.filter(x => !/^ok/.test(x.verdict));
+    check('B ② 수정된 판 · reflect:true 변조 → 보정 시도 0 · ok_reflect 0 · 재연이 어긋난 기록은 모두 거부', offLives.length > 0 && L2.length === offLives.length && L2.every(x => x.legacy === false && x.retried === false) && !(V2.counts.ok_reflect) && changed.length >= 1 && changed.every(x => /^(replay_bad|mismatch):/.test(x.verdict)), { counts: V2.counts });
+    // ③ 결함 판 · 실제로 성찰이 켜진 생애(reflect:true 가 참) → 첫 재연에서 ok, 보정 시도 없음
+    const L3 = [], V3 = onLives.length ? await verifyAll({ ok: true, lives: onLives.map((r, k) => ({ ...r, id: 'N' + k, build: LBUILD })), tombstones: [] }, { ref: false, extraDirs: [LDIR], browser, reflectLog: L3 }) : { counts: {} };
+    check('B ③ 결함 판 · 참인 reflect:true → ok(보정 시도 없음)', onLives.length > 0 && V3.counts.ok === onLives.length && L3.every(x => x.retried === false), { n: onLives.length, counts: V3.counts });
+    // ④ 결함 판 · reflect:true 결함 기록 + 다른 칸 변조 → 보정해도 계속 거부
+    if (offLives.length) { const r0 = asReflTrue(offLives[0], 0, 'T', LBUILD);
+      const T4 = [['나이', { ...r0, age: 3 }, /^mismatch:age$/], ['끝 지문', { ...r0, end_digest: '0' }, /^mismatch:end_digest$/], ['입력 하나 뺌', { ...r0, inputs: JSON.stringify(JSON.parse(r0.inputs).slice(0, -1)) }, /^(replay_bad|mismatch):/], ['다른 설정(auto 뒤집음)', { ...r0, settings: JSON.stringify(Object.assign(JSON.parse(r0.settings), { auto: true })) }, /^(replay_bad|mismatch):/]];
+      const V4 = await verifyAll({ ok: true, lives: T4.map(([, r], k) => ({ ...r, id: 'T' + k })), tombstones: [] }, { ref: false, extraDirs: [LDIR], browser });
+      const got = V4.verdicts.map(x => x.verdict);
+      check('B ④ 결함 판 · 결함 기록 + 나이 · 끝 지문 · 입력 · 다른 설정 변조 → 모두 거부(ok_reflect 아님)', T4.every(([, , re], k) => re.test(got[k])), Object.fromEntries(T4.map(([n], k) => [n, got[k]]))); }
+    fs.rmSync(LDIR, { recursive: true, force: true }); }
   const base = EXP.lives[0];
   const tamper = [
     ['나이 바꿈(3세 사망으로)', r => ({ ...r, age: 3 }), /^mismatch:age$/],

@@ -17,6 +17,15 @@ const COLS = [['grp', p => p.w.group], ['kind', p => p.w.kind], ['cat', p => p.w
   ['career', p => p.w.career], ['deep', p => p.w.deep], ['ev_id', p => p.w.evId], ['race', p => p.race], ['sex', p => p.sex]];
 const norm = v => (v === undefined || v === null ? null : typeof v === 'number' ? v : String(v));
 
+// 성찰 기록기 결함이 있던 판인가(ok_reflect 보정 허용 조건). 그 판의 lt_collect.js 가 성찰 설정을 시작 화면 확인란 값(val('reflect-show'))으로만 적으면 결함 판,
+// 실제 상태(reflectionOff())를 적으면 수정된 판이다. 판 자체의 소스로 정하므로 수정 전에 main 에 올라간 다른 판(빌드 지문이 다른 것)도 함께 결함 판으로 잡힌다.
+// 2026-12-24 ChatGPT LT-R3/R4 1차 수정 2: 수정된 판의 reflect:true 기록은 보정 없이 그대로 판정(거부)한다.
+const REFLECT_FIXED_RE = /reflect:\s*typeof reflectionOff === 'function' \? !reflectionOff\(\)/;
+const REFLECT_LEGACY_RE = /reflect:\s*val\('reflect-show'\)/;
+function legacyReflectOf(root) {
+  let src = ''; try { src = fs.readFileSync(path.join(root, 'lt_collect.js'), 'utf8'); } catch (_) { return false; }
+  return !REFLECT_FIXED_RE.test(src) && REFLECT_LEGACY_RE.test(src);
+}
 function parseJson(s) { if (s && typeof s === 'object') return s; try { return JSON.parse(s); } catch (_) { return undefined; } }
 function withTimeout(pr, ms) { let t; return Promise.race([pr, new Promise((_, rej) => { t = setTimeout(() => rej(new Error('timeout')), ms); })]).finally(() => clearTimeout(t)); }
 
@@ -28,9 +37,19 @@ async function verifyOne(browser, root, row, libCache) {
   libCache.set(root, lib);
   const run = async st => { try { return await withTimeout(lib.replay(browser, row.seed >>> 0, st, inputs, { probe: PROBE }), REPLAY_TIMEOUT_MS); } catch (e) { return { err: /timeout/.test(String(e && e.message)) ? 'replay_timeout' : 'replay_error' }; } };
   let rr = await run(settings), tag = 'ok';
-  // 알려진 기록기 결함(2026-12-24 수정 전 판): 끝 화면 '다음부터 띄우지 않기'로 성찰을 끈 뒤에도 시작 화면 확인란이 켜진 채라 다음 생애 기록에 reflect:true 가 적혔다.
+  // 알려진 기록기 결함(2026-12-24 수정 전 판 — legacyReflectOf 가 참인 판만): 끝 화면 '다음부터 띄우지 않기'로 성찰을 끈 뒤에도 시작 화면 확인란이 켜진 채라 다음 생애 기록에 reflect:true 가 적혔다.
   // 그런 기록은 reflect:false 로 한 번 더 재연해, 끝 지문 · 사망 기록이 모두 맞을 때만 'ok_reflect' 로 인정한다(지문 일치가 같은 생애라는 근거). 다른 설정은 바꾸지 않는다.
-  if ((rr.err || rr.bad) && settings.reflect === true) { const r2 = await run(Object.assign({}, settings, { reflect: false })); if (!r2.err && !r2.bad) { rr = r2; tag = 'ok_reflect'; } }
+  // 보정은 결함 판(legacyReflectOf)에서만 시도한다. 수정된 판의 reflect:true 는 첫 재연 판정 그대로.
+  if (!libCache.legacy) libCache.legacy = new Map();
+  if (!libCache.legacy.has(root)) libCache.legacy.set(root, legacyReflectOf(root));
+  const legacy = libCache.legacy.get(root);
+  let retried = false;
+  if ((rr.err || rr.bad) && settings.reflect === true && legacy) { retried = true; const r2 = await run(Object.assign({}, settings, { reflect: false })); if (!r2.err && !r2.bad) { rr = r2; tag = 'ok_reflect'; } }
+  const v = judge(rr, row, inputs, libCache, tag);
+  if (libCache.reflectLog && settings.reflect === true) libCache.reflectLog.push({ build: row.build, legacy, retried, verdict: v });   // 시험 · 진단용(기록 원문 없음)
+  return v;
+}
+function judge(rr, row, inputs, libCache, tag) {
   if (rr.err) return rr.err;
   if (rr.bad) { if (libCache.detail) libCache.detail.push({ id: row.id, bad: rr.bad, n: inputs.length, t: inputs[rr.bad.at] && inputs[rr.bad.at].t }); return 'replay_bad:' + rr.bad.why; }
   if (!rr.dig || rr.dig.end !== row.end_digest) return 'mismatch:end_digest';
@@ -54,6 +73,7 @@ async function verifyAll(exportJson, opts = {}) {
   if (!browser) { browser = await require('playwright').chromium.launch(); own = true; }
   const libCache = new Map(), verdicts = [], counts = {};
   if (opts.detail) libCache.detail = opts.detail;   // 시험 · 진단용: 재연 거부 위치(기록 원문 아님)
+  if (opts.reflectLog) libCache.reflectLog = opts.reflectLog;   // 시험 · 진단용: reflect:true 기록마다 { build, legacy(결함 판), retried(보정 시도), verdict }
   try {
     const list = Number.isInteger(opts.limit) ? lives.slice(0, opts.limit) : lives;
     for (const row of list) {
@@ -72,7 +92,7 @@ async function verifyAll(exportJson, opts = {}) {
   const builds = [...map.entries()].filter(([, m]) => m.dir).map(([b, m]) => ({ build: b, commit: m.commit || null }));
   return { verdicts, counts, builds };
 }
-module.exports = { verifyAll, verifyOne, PROBE, COLS };
+module.exports = { verifyAll, verifyOne, legacyReflectOf, PROBE, COLS };
 
 if (require.main === module) {
   const args = process.argv.slice(2), get = k => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : null; };

@@ -63,3 +63,19 @@
 8. 실패 경로: 비밀값 없음 → 건너뜀, PR 생성 실패 → 작업 실패(병합 안 됨).
 9. 남은 위험: 몰린 날 규칙은 날 3개 미만이면 꺼짐 · 사람이 아닌 '진짜 생애' 대량 전송은 재연으로 못 거름(설계 §5.3 그대로).
 10. 미확인: Actions 의 PR 생성 허용 설정 · 실제 배포판 바이트와 git 파일의 build 일치(시험 흉내에서는 일치).
+
+## 7. ChatGPT 1차(2026-12-24 11:39Z, ec8ffa2) 반영 — 차단 1 · 수정 1
+### 7.1 [차단] lt-snapshot.yml 셸 명령 주입
+- 재현: 옛 방식(`RS="${{ github.event.inputs.ruleset }}"`)에 `602675e"; touch …; echo "` 를 넣으면 명령이 실행됨(logs/lt_r3/qa1/old_workflow_injection_repro.txt).
+- A: run 본문의 `${{ }}` 를 모두 없앰 — 입력 · 단계 출력 · 저장소 이름 · run_id 는 단계 env 로만 넘기고 셸에서는 변수로 읽음.
+- B: 새 lt_r3/ruleset_check.js — 입력을 env(LT_RULESET_IN)로만 받아 형식 `^[0-9a-f]{7,40}$` + 허용 목록(lt_collect.js ruleset ∪ wrangler.jsonc ACCEPT_RULESETS) 검사. 내보내기 전 단계에서 거부하고, 거부 때 입력 원문은 찍지 않음(길이만).
+- C: LT_ADMIN_TOKEN 을 job env 에서 빼고 '토큰 확인' · '내보내기' 두 단계 env 에만. 검증(Chromium 재연) · 집계 단계는 토큰 없이 돎.
+- D: checkout `persist-credentials: false`. PR 단계만 그 단계 env 의 GH_TOKEN 을 http extraheader(마스킹)로 써서 push.
+- E: 새 tests/lt_snapshot_wf_test.js 28/28 — 정적 9(run 본문 `${{` 0 · 토큰 단계 2개 · persist-credentials · 단계 순서 · 트리거 dispatch 만 · 업로드 0 · 권한) + 워크플로의 검사 단계 run 본문을 bash 로 직접 실행: 정상 2 · 허용 밖 1 · 악성 15종(큰/작은따옴표 · $() · 백틱 · ; · 개행 · 개행으로 GITHUB_OUTPUT 주입 · 파이프 · && · ${HOME} · 경로 · ::명령 · 대문자 · 41자 · 공백) 모두 exit≠0 · 표식 파일 미생성 · 출력 없음 · 로그에 원문 없음 + 모듈 1.
+### 7.2 [수정] ok_reflect 보정 범위
+- verify.js legacyReflectOf(root): 그 판의 lt_collect.js 가 성찰 설정을 `val('reflect-show')` 로만 적으면 결함 판, `!reflectionOff()` 를 적으면 수정된 판. 판 소스로 정하므로 수정 전 main 에 올라간 다른 판도 결함 판으로 잡힘. 보정은 결함 판에서만 시도.
+- reflectLog 옵션(시험 · 진단용): reflect:true 기록마다 { build, legacy, retried, verdict }.
+- tests/lt_r34_browser_test.js B 를 4갈래로(결함 판 흉내 = 흉내 배포 폴더에서 두 줄만 a0f892f 판으로 되돌린 사본, 지문 다름): ① 결함 판 결함 기록 → ok_reflect(보정 시도) ② 수정된 판 같은 변조 → 보정 시도 0 · 거부(replay_bad:rng_gap) ③ 결함 판 참 reflect:true → ok(시도 없음) ④ 결함 판 결함 기록 + 나이 · 끝 지문 · 입력 · 다른 설정 변조 → 모두 거부. 실행 29/29 × 2(6생애 · 8생애, logs/lt_r3/qa1/).
+### 7.3 그 밖
+- 게임 파일(script.js · lt_collect.js 등) 무변경 — w15_hazard_qa1 32/32 재확인. 전체 235항목 재실행: 이 수정 뒤 미실행(4dbf4ea 전체 + 77f702c 바뀐 시험만). '전체 검증 완료'로 쓰지 않음.
+- 승인 범위 유지: LT_REAL_GATES.show=false · LT_ADMIN_TOKEN 미등록 · 워크플로 실행 0 · 예약 없음 · main 병합 미실행.
