@@ -1,2 +1,3 @@
-mode=full
-# 2026-12-24 FX2(관문 꺼짐) 2차: 다른 관문을 끈 사본에서 멈추던 자체 점검 제거 뒤 전체 확인, 기준 88affa1
+mode=changed
+files=tests/pt3_on_browser_test.js,tests/sc18_off_evidence.js,tests/w15_hazard_qa1_test.js,tests/fx2_test.js,tests/fx2_browser_test.js
+# 2026-12-24 FX2 3차: 51504516905 의 새 실패 2건(sc18_off theology 되돌림 · 104 가 103 과 다른 작업) 수정 확인. 게임 파일은 49ceb5c 와 같음

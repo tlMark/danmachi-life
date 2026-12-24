@@ -26,6 +26,8 @@ const sel = files => ci.select(files);
 { const all = ci.plan({ steps }, 16).include; const seen = {}; for (const j of all) for (const n of j.steps.split(' ')) seen[n] = (seen[n] || 0) + 1;
   const cmpJobs = all.filter(j => j.cmp); const nonCmpDup = Object.keys(seen).filter(n => !/^4[012]_cmp_/.test(n) && seen[n] !== 1);
   ok(steps.every(n => seen[n]) && nonCmpDup.length === 0 && cmpJobs.length === 10, `S5 전체 계획: 235항목 모두 · 비교 외 중복 0 · 비교 구성 작업 ${cmpJobs.length}개`);
+  const both = j => ['103_pt3_on_browser_file', '104_pt3_on_browser_inline'].every(n => j.steps.split(' ').includes(n));
+  ok(all.filter(both).length === 1 && ci.plan({ steps: ['104_pt3_on_browser_inline'] }).include.some(both) && !ci.plan({ steps: ['103_pt3_on_browser_file'] }).include.some(both), 'S5 104 는 103 과 같은 작업(104 만 골라도 103 동반, 103 만 고르면 혼자)');
   const p5 = ci.plan({ steps: ['05r_w15_byte_compare'] }).include; const s5 = p5.flatMap(j => j.steps.split(' '));
   ok(['02_tr_20261104', '03_tr_777', '05r_w15_byte_compare'].every(n => s5.includes(n)) && !s5.includes('04_digest10_vs_F1'), 'S5 05 → 02 · 03 동반(04 없음)');
   const p6 = ci.plan({ steps: ['06r_digest10_strict_w15'] }).include; const s6 = p6.flatMap(j => j.steps.split(' '));

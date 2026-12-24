@@ -182,7 +182,11 @@ function plan(selJson, maxJobs = 16) {
         const need = new Set(n06); need.add('04_digest10_vs_F1');
         units.push({ steps: [...need], cmp: '', t: times.__core06 || 1500, tag: 'core06' });
     }
+    // 104(inline)는 103(file)이 출력 폴더에 쓴 pt3on_file.json 과 대조한다 → 반드시 같은 작업에서 103 다음에 돈다(2026-12-24 run 51504516905: 서로 다른 작업에 나뉘어 ENOENT)
+    const PAIR = { '104_pt3_on_browser_inline': '103_pt3_on_browser_file' }, paired = new Set(Object.values(PAIR).filter(f => steps.some(n => PAIR[n] === f)));
     for (const n of steps) {
+        if (paired.has(n)) continue;
+        if (PAIR[n]) { units.push({ steps: [PAIR[n], n], cmp: '', t: est(times, PAIR[n]) + est(times, n), tag: 'step' }); continue; }
         if (/^0[2-6]/.test(n)) continue;
         if (CMP_CONFIGS[n]) { for (const c of CMP_CONFIGS[n]) units.push({ steps: [n], cmp: c, t: times['cmp:' + c] || 1500, tag: 'cmp' }); continue; }
         units.push({ steps: [n], cmp: '', t: est(times, n), tag: 'step' });
