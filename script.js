@@ -1996,7 +1996,7 @@ function showReflection(p, skipped) {
     const button = (label, kind, fn) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; (b.dataset || (b.dataset = {})).reflection = kind; b.onclick = fn; $('choices').appendChild(b); };
     button('적어 두기', 'write', () => closeReflection(token, p, input.value));
     button('마음에 담기', 'keep', () => closeReflection(token, p, null));
-    if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); closeReflection(token, p, null); });
+    if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); try { const rs = $('reflect-show'); if (rs) rs.checked = false; } catch (_) {} closeReflection(token, p, null); });   // LT-R3(2026-12-24): 시작 화면 확인란도 함께 끈다(표시 전용, S · 난수 무관) — 전에는 확인란이 켜진 채로 남아 다음 생애의 기록 설정(reflect)이 실제와 달라 재연 검증에서 걸렀다
     return true;
 }
 function closeReflection(token, p, raw) {
@@ -4933,4 +4933,51 @@ function ptTrackShow(on) {
 {
     const p = $('timebar-progress');
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
+}
+
+// [LT-R4 실제 플레이 생명표 열] 설계 D-LT_REAL_PLAY_LIFE_TABLE r7 §8, 게임 고유 운영 규칙 · 원작 통계 아님. (블록 머리에 "// ── " 를 쓰지 않는다 — W15-0b)
+// 관문 LT_REAL_GATES.show 꺼짐이면 아무것도 하지 않는다(G-6: 실제 열 표시 · 스냅숏 병합은 루카 승인). 표시 전용 — S · 난수 · 사망 판정 무관.
+// 자료 LT_REAL_TABLE_DATA 는 재연 검증을 통과한 기록의 무리별 · 나이별 사망 건수만 담는다(lt_r3/aggregate.js 가 이 한 줄만 바꿈, 스냅숏 PR).
+// 표본 기준(LT-6): 무리 n ≥ 200 이어야 표를 보인다(못 넘으면 '자료 모으는 중(n/200)'), 구간 시작 생존 수 lx ≥ 30 미만 칸은 '표본 부족'. 구간 사망률 95% 범위는 Wilson.
+const LT_REAL_GATES = { show: false };
+const LT_REAL_MIN_N = 200, LT_REAL_MIN_LX = 30;
+const LT_REAL_TABLE_DATA = Object.freeze({"base":"실제 플레이 — 재연 검증 통과 · 무작위 시드 · 같은 시드 1건, 규칙판 602675e","ruleset":"602675e","asOf":null,"lives":0,"groups":{},"side":{"typed":0,"again":0}});
+function ltRealTableData() { return LT_REAL_TABLE_DATA; }
+function ltWilson(k, n, z = 1.96) {   // 이항 비율 k/n 의 Wilson 점수 구간 [낮음, 높음]
+    if (!(n > 0)) return [0, 0];
+    const p = k / n, z2 = z * z, den = 1 + z2 / n, mid = (p + z2 / (2 * n)) / den, half = (z / den) * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n));
+    return [Math.max(0, mid - half), Math.min(1, mid + half)];
+}
+function ltRealRender() {
+    if (typeof document === 'undefined' || !LT_REAL_GATES.show || !W15_GATES.record) return;
+    const box = document.getElementById('w15-death'), rec = w15Last;
+    if (!box || !rec) return;
+    const old = document.getElementById('lt-real'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+    const T = ltRealTableData(), g = T && T.groups && T.groups[rec.group], n = g ? g.n : 0, label = W15_LABEL.group[rec.group];
+    const det = el('details', 'w15-table lt-real'); det.id = 'lt-real';
+    const src = `출처: 실제 플레이 — 익명 통계에 동의한 플레이어의 생애 ${Number(T.lives || 0).toLocaleString('ko-KR')}건(재연 검증 통과, 규칙판 ${T.ruleset}${T.asOf ? `, 집계일 ${T.asOf}` : ''}). 원작 통계가 아니며, 보낸 사람만의 결과라 치우칠 수 있다(끝까지 플레이한 생애만 · 동의한 사람만). 모의 표와 합치지 않는다.`;
+    if (n < LT_REAL_MIN_N) {
+        det.appendChild(el('summary', null, `실제 플레이 생명표 — ${label}: 자료 모으는 중(${n}/${LT_REAL_MIN_N})`));
+        det.appendChild(el('p', 'w15-src', src));
+        box.appendChild(det); return;
+    }
+    const before = w15DiedBefore(g, rec.age);
+    box.appendChild(el('p', 'w15-pos lt-real-pos', `실제 플레이에서는 같은 무리 1,000명 중 약 ${Math.round(1000 * before / n)}명이 ${rec.age}세가 되기 전에 세상을 떠났다.`));
+    det.appendChild(el('summary', null, `실제 플레이 생명표 — ${label} (${n.toLocaleString('ko-KR')}명)`));
+    const tb = el('table'); const hr = el('tr'); for (const h of ['나이', '살아 있던 수(1,000명 기준)', '이 구간 사망률', '95% 범위', '그중 사고 · 사건']) hr.appendChild(el('th', null, h)); tb.appendChild(hr);
+    for (const r of w15BandRows(g)) {
+        if (!r.lx) continue;
+        const tr = el('tr'), last = r.hi >= 9999, few = r.lx < LT_REAL_MIN_LX, ci = ltWilson(r.dx, r.lx);
+        const cells = [last ? `${r.lo}세 이상` : `${r.lo} ~ ${r.hi}세`, Math.round(1000 * r.lx / n)].concat(few ? ['표본 부족', '—', '—'] : [(100 * r.qx).toFixed(1) + '%', `${(100 * ci[0]).toFixed(1)} ~ ${(100 * ci[1]).toFixed(1)}%`, r.dx ? Math.round(100 * r.ex / r.dx) + '%' : '—']);
+        for (const v of cells) tr.appendChild(el('td', null, v));
+        tb.appendChild(tr);
+    }
+    det.appendChild(tb);
+    det.appendChild(el('p', 'w15-src', src));
+    box.appendChild(det);
+}
+if (LT_REAL_GATES.show) {   // 관문이 꺼져 있으면 감싸지도 않는다(w15Render 원본 그대로)
+    const w15Render0 = w15Render;
+    w15Render = function (s) { const r = w15Render0.apply(this, arguments); try { ltRealRender(); } catch (_) {} return r; };
 }

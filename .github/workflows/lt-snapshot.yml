@@ -1,0 +1,85 @@
+# LT-R3 · LT-R4 실제 플레이 생명표 스냅숏(설계 D-LT_REAL_PLAY_LIFE_TABLE r7 §5.3 · §8.3 A).
+# 받은 기록을 내려받아 재연 검증 → 집계 → script.js 의 LT_REAL_TABLE_DATA 한 줄만 바꾼 PR 을 연다. 병합은 사람이 한다(G-6).
+# 실행: 수동(workflow_dispatch)만. 정기 실행(예약)은 루카 승인 뒤 따로 켠다.
+# 필요한 것(루카가 저장소 Settings → Secrets and variables → Actions 에 등록): LT_ADMIN_TOKEN = Worker 의 ADMIN_TOKEN 과 같은 값.
+#   없으면 아무것도 하지 않고 끝난다. PR 을 만들려면 저장소 Settings → Actions → General 의 "Allow GitHub Actions to create and approve pull requests" 가 켜져 있어야 한다(미확인).
+# 개인정보: 저장소가 공개라 로그에는 건수만 찍는다. 내보낸 원본 · 판정 목록은 러너 임시 폴더에만 두고 아티팩트로 올리지 않는다.
+name: lt-snapshot
+on:
+  workflow_dispatch:
+    inputs:
+      ruleset:
+        description: '집계할 규칙판(비우면 lt_collect.js 의 ruleset)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'true 면 PR 을 만들지 않고 건수만 찍음'
+        required: false
+        default: 'true'
+permissions:
+  contents: write
+  pull-requests: write
+concurrency:
+  group: lt-snapshot
+  cancel-in-progress: false
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      LT_ADMIN_TOKEN: ${{ secrets.LT_ADMIN_TOKEN }}
+      LT_HOST: https://lifeindunmanchu.augusti.workers.dev
+    steps:
+      - name: token check
+        id: tok
+        run: |
+          if [ -z "$LT_ADMIN_TOKEN" ]; then echo "LT_ADMIN_TOKEN 비밀값이 없어 건너뜀"; echo "skip=1" >> "$GITHUB_OUTPUT"; else echo "skip=0" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.tok.outputs.skip == '0'
+        with:
+          fetch-depth: 0
+          ref: main
+      - uses: actions/setup-node@v4
+        if: steps.tok.outputs.skip == '0'
+        with:
+          node-version: '22'
+      - name: install playwright (no save)
+        if: steps.tok.outputs.skip == '0'
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: export (원본은 임시 폴더에만)
+        if: steps.tok.outputs.skip == '0'
+        run: |
+          set -euo pipefail
+          umask 077
+          curl -fsS -H "Authorization: Bearer $LT_ADMIN_TOKEN" "$LT_HOST/api/admin/export" -o "$RUNNER_TEMP/export.json"
+          node -e 'const e=require(process.argv[1]); if(!e.ok) process.exit(1); console.log("받은 기록 " + e.lives.length + "건 · 묘비 " + e.tombstones.length + "건")' "$RUNNER_TEMP/export.json"
+      - name: verify (재연 검증, 건수만)
+        if: steps.tok.outputs.skip == '0'
+        run: node lt_r3/verify.js --export "$RUNNER_TEMP/export.json" --out "$RUNNER_TEMP/verdicts.json" --ref origin/main
+      - name: aggregate
+        if: steps.tok.outputs.skip == '0'
+        id: agg
+        run: |
+          set -euo pipefail
+          RS="${{ github.event.inputs.ruleset }}"
+          if [ -z "$RS" ]; then RS=$(node -e 'const s=require("fs").readFileSync("lt_collect.js","utf8"); console.log(/ruleset: '"'"'([^'"'"']+)'"'"'/.exec(s)[1])'); fi
+          DAY=$(date -u +%Y-%m-%d)
+          node lt_r3/aggregate.js --export "$RUNNER_TEMP/export.json" --verdicts "$RUNNER_TEMP/verdicts.json" --ruleset "$RS" --as-of "$DAY" --script script.js --summary "$RUNNER_TEMP/summary.json"
+          echo "day=$DAY" >> "$GITHUB_OUTPUT"; echo "rs=$RS" >> "$GITHUB_OUTPUT"
+          git diff --stat
+      - name: open PR
+        if: steps.tok.outputs.skip == '0' && github.event.inputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then echo "바뀐 것 없음"; exit 0; fi
+          BR="lt-snapshot/${{ steps.agg.outputs.day }}-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"; git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BR"; git add script.js
+          git commit -m "LT-R4 실제 플레이 생명표 스냅숏 ${{ steps.agg.outputs.day }}(규칙판 ${{ steps.agg.outputs.rs }}) — 나이별 건수만"
+          git push origin "$BR"
+          BODY=$(node -e 'const s=require(process.argv[1]); console.log("재연 검증 · 집계 요약(건수만):\n\n```\n"+JSON.stringify(s,null,1)+"\n```\n\n- 표시 관문 LT_REAL_GATES.show 는 이 PR 이 바꾸지 않는다(G-6).\n- 보류한 날(heldDays)이 1 이상이면 그날 기록은 본표에서 빠졌다 — 루카 확인.")' "$RUNNER_TEMP/summary.json")
+          gh api repos/${{ github.repository }}/pulls -f title="LT-R4 실제 플레이 생명표 스냅숏 ${{ steps.agg.outputs.day }}" -f head="$BR" -f base=main -f body="$BODY" --jq .html_url

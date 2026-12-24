@@ -180,8 +180,10 @@ async function replay(browser, seed, start, log, opts = {}) {
     if (!ok) bad = { why: 'not_ended', at: log.length };
   }
   const sch = await page.evaluate(() => window.__lt.sch.map(t => ({ id: t.id, kind: t.kind, dl: t.dl, used: t.used, disc: t.disc })));
+  let probe = null;   // LT-R3 검증기: 재연이 끝난 화면에서 사망 기록 · 종족 · 성별을 읽는다(opts.probe 가 있을 때만, 기존 호출은 그대로)
+  if (opts.probe && !bad) probe = await page.evaluate(opts.probe).catch(e => ({ error: String(e && e.message || e) }));
   await ctx.close();
-  return { bad, dig, errors, sch };
+  return { bad, dig, errors, sch, probe };
 }
 
   return { INSTALL, newPage, applySettings, replay };
