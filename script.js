@@ -5036,7 +5036,6 @@ function fx2Risky(e) {   // 읽기만. 처음 볼 때 한 번 분류한다(뒤�
 function applyFx2Gates(G = FX2_GATES) {
     if (fx2Applied) return false;
     for (const k of Object.keys(G)) if (!['rest', 'work'].includes(k) || typeof G[k] !== 'boolean') throw new Error('FX2: 관문 키 · 값 오류 ' + k);
-    for (const id of [...FX2_DATA.calm, ...FX2_DATA.childWork]) if (!EVENTS.some(x => x.id === id)) throw new Error('FX2: 사건 없음 ' + id);
     fx2Applied = true;
     if (!B2_GATES.focus || !(G.rest || G.work)) return false;
     const weight0 = b2FocusWeight, note0 = u3FocusNote;

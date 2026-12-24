@@ -25,6 +25,10 @@ const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, haz
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
 const STEPS = 1500;
+// 2026-12-24(의도적 시험 변경): theology 문구 정정(루카 카드 "문구만 공개 강의로", 결과 불변)을 승인 값일 때만 옛 문구로 되돌려 c895218 과 비교한다(events.js 3값 · script.js 출처 줄 1곳)
+const TH = require('./lib_theology_text.js');
+const TH_OFF = [...['text', 'ok', 'fail'].map(k => ['events.js', TH.TH_NEW[k], TH.TH_OLD[k]]),
+  ['script.js', '합격률 문구 G-25 게임 고유 · 외부인 공개 강의 청강 선발 설정도 게임 고유(루카 2026-12-23, 학구 원작 근거 아님)', '합격률 문구 G-25 게임 고유, 학구는 미조사']];
 const SER = "((x) => JSON.stringify(x, (k, v) => typeof v === 'function' ? 'fn:' + v.toString() : (v === undefined ? '__u' : v)))";
 const KEY = T => T.G('JSON.stringify([S.age, +S.physicalAge.toFixed(3), S.level, S.job, S.familia ? S.familia.id : null, Math.round(S.hp * 1000), S.valis, S.bond, S.power, S.cause, S.done, S.eventCounts, S.flags])');
 function play(T, onStep) { T.G('startLife()'); for (let i = 0; i < STEPS && !T.G('S.cause'); i++) { if (onStep) onStep(T, i); const bs = T.buttons().filter(b => typeof b.onclick === 'function'); if (bs.length) bs[0].click(); else T.G('nextYear()'); } }
@@ -41,14 +45,13 @@ test('QA-0 [정적] 전제', () => {
   const refs = gameSrc.split('\n').map(l => l.replace(/\/\/.*$/, '').trimEnd()).filter(l => l.includes('w15HazardApplied'));
   check('QA-0c w15HazardApplied 는 선언 1줄 + 즉시 실행 블록 안 1줄뿐(게임 파일 9개 전체, 다른 곳에서 읽거나 되돌리지 않음)', refs.length === 2 && /^let w15HazardApplied = false;$/.test(refs[0]) && /if \(w15HazardApplied\) return; w15HazardApplied = true;/.test(refs[1]), refs);
   // 2026-12-24(FX2 · PT3 와 UI-1 을 합친 판): FX2 블록 · PT3 변경 · theology 출처 문구도 승인 값일 때만 되돌린 뒤 비교한다(의도적 시험 변경)
-  const TH_SRC = "합격률 문구 G-25 게임 고유 · 외부인 공개 강의 청강 선발 설정도 게임 고유(루카 2026-12-23, 학구 원작 근거 아님)";
-  let BACK = JS; for (const [f, a, b] of [...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ['script.js', TH_SRC, '합격률 문구 G-25 게임 고유, 학구는 미조사']]) if (f === 'script.js') { if (BACK.split(a).length !== 2) throw new Error('되돌림 1회 일치 아님: ' + a.slice(0, 60)); BACK = BACK.replace(a, () => b); }
+  let BACK = JS; for (const [f, a, b] of [...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF]) if (f === 'script.js') { if (BACK.split(a).length !== 2) throw new Error('되돌림 1회 일치 아님: ' + a.slice(0, 60)); BACK = BACK.replace(a, () => b); }
   { const U = require('./lib_ui1_approved.js'); check('QA-0d UI-1 되돌림(의도적 시험 변경) = main a0f892f script.js 와 SHA-256 같음', require('crypto').createHash('sha256').update(U.stripUi1Script(BACK)).digest('hex') === U.UI1_BASE_SHA256); }
 });
 
 test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = main c895218', () => {
   if (!hasBase) { if (process.env.W15_ALLOW_NO_BASE === '1') { console.log('SKIP QA-1 BASE 없음(W15_ALLOW_NO_BASE=1)'); return; } check('QA-1 BASE(main c895218 사본) 있음', false, BASE || '(지정 없음)'); return; }
-  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_ui1_approved.js').UI1_OFF, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT)] });   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)   // 2026-12-23 UI-1(루카 화면 의견, 표시 전용)도 되돌려 비교(의도적 시험 변경)
+  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_ui1_approved.js').UI1_OFF, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF] });   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)   // 2026-12-23 UI-1(루카 화면 의견, 표시 전용)도 되돌려 비교(의도적 시험 변경)
   const cmp = expr => [A.G(expr), B.G(expr)];
   { const [a, b] = cmp(`${SER}(EVENTS)`); check('QA-1a [정적] EVENTS 전체(조건 · 선택지 · 결과 · 함수 소스까지) 같음', a === b, { lenA: a.length, lenB: b.length }); }
   { const [a, b] = cmp(`${SER}([EVENT_AREA, MATCH_KEYS, typeof CHOICE_COND_KEYS === 'undefined' ? null : CHOICE_COND_KEYS])`); check('QA-1b [정적] EVENT_AREA · MATCH_KEYS · CHOICE_COND_KEYS 같음', a === b); }
