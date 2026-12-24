@@ -1,2 +1,2 @@
 mode=full
-# 2026-12-23 LT-R2 main 병합 전 확인용 전체 실행(220항목 + 48k), main 932dba3 병합 + wrangler.jsonc
+# 2026-12-23 UI-1 새 실패 2건(rng_sites 줄 번호 · w15_hazard_qa1 c895218 비교) 수정 뒤 전체 재확인, 기준 main a0f892f

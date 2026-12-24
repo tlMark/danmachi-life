@@ -97,12 +97,14 @@ test('N4B-T4 [합성] 카드 표시 · 닫기가 바꾸는 S 는 reflections 뿐
   const s = T.S();
   check('N4B-T4a 5세 카드 도달', cardButtons(T).length > 0 && s.age === 5, s.age);
   const b0 = snap(s, ['reflections']); const c0 = T.calls();
-  const input = T.el('log').kids[T.el('log').kids.length - 1].kids.find(k => k.className === 'reflect-input');
+  // UI-1(루카 2026-12-23, 의도적 시험 변경): 성찰 답은 선택지, 직접 적기도 선택지
+  check('N4B-T4d 직접 적기를 누르기 전에는 글 칸 없음 · 누르면 한 번만 생김 · 해 그대로', (() => { const row = T.el('choices').kids.find(k => k.className === 'reflect-write'); const n0 = row.kids.length; const o = cardButtons(T).find(b => b.dataset.reflection === 'open'); const a = s.age; o.onclick(); o.onclick(); return n0 === 0 && row.kids.length === 2 && row.kids[0].className === 'reflect-input' && row.kids[1].dataset.reflection === 'write' && s.age === a && s.reflections.length === 0; })());
+  const input = T.el('choices').kids.find(k => k.className === 'reflect-write').kids[0];
   input.value = '<b>굵게</b> 그리고 &amp;';
   // 닫으면 nextYear 가 이어지므로, addReflection 만 따로 확인한다(closeReflection 은 T2 에서 실제 진행)
   const r = T.G("addReflection(REFLECTION_POINTS[0], " + J(input.value) + ")");
   check('N4B-T4b addReflection 은 reflections 만 바꾼다 · 난수 0', r === true && snap(s, ['reflections']) === b0 && T.calls() === c0);
-  check('N4B-T4c 카드 표시 중 사건 · 다음 해 버튼 없음(카드 버튼 3개: 첫 카드)', J(T.buttons().map(b => b.dataset.reflection)) === J(['write', 'keep', 'off']));
+  check('N4B-T4c 카드 표시 중 사건 · 다음 해 버튼 없음(답 4 · 직접 적기 · 마음에 담기 · 끄기: 첫 카드)', J(T.el('choices').kids.filter(k => k.dataset && k.dataset.reflection).map(b => b.dataset.reflection)) === J(['answer', 'answer', 'answer', 'answer', 'open', 'keep', 'off']));
 });
 
 test('N4B-T5 [실제 진행 · 합성] 경계: 자동 켬 · 자동 전환 · 수여 카드 같은 해 · 재진입 · 재시작 · 체감 나이', () => {
@@ -138,7 +140,7 @@ test('N4B-T5 [실제 진행 · 합성] 경계: 자동 켬 · 자동 전환 · �
   }
   // f) 카드가 열린 채 새 생애: 이어 가기 상태 폐기, 옛 버튼 거부
   { const T = ctx({ seed: 3 }); T.el('btn-start').click(); let g = 0; while (!cardButtons(T).length && g++ < 2000) step(T, () => {});
-    const old = cardButtons(T).find(b => b.dataset.reflection === 'write'); T.G('startLife()');
+    const old = cardButtons(T).find(b => b.dataset.reflection === 'answer'); T.G('startLife()');
     const r0 = T.S().reflections.length; old.onclick();
     check('N4B-T5f 재시작 뒤 옛 카드 버튼 → 거부 · 새 생애 기록 0 · 이어 가기 상태 null', r0 === 0 && T.S().reflections.length === 0 && T.G('reflectionResume') === null); }
   // g) [합성] 체감 나이: 지점은 달력 나이 기준. 장수 지점은 엘프만
