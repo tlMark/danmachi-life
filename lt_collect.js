@@ -80,12 +80,16 @@
       if (b.classList && b.classList.contains('b1b-again')) { L.againFlag = true; return; }
       if (b.id === 'btn-start') { L.log = []; L.sid = 0; L.start = settings(); L.recording = true; clearCard(); return; }
       if (!L.recording) return;
+      if (b.id === 'time-flow' && autoOn()) { L.log.push({ t: 'z', v: !autoPaused, r: L.rng, h: h(), via: ev.isTrusted ? (ev.detail === 0 ? 'keyboard' : 'mouse') : 'direct', sc: L.sid }); return; }   // UI-1: 자동 결정 중에는 이 단추가 일시정지 경로
       if (b.id === 'time-flow') { L.log.push({ t: 'p', v: !ptTimeFlow(), r: L.rng, h: h(), via: ev.isTrusted ? (ev.detail === 0 ? 'keyboard' : 'mouse') : 'direct', sc: L.sid }); return; }
       if (b.id === 'auto-pause') { L.log.push({ t: 'z', v: !autoPaused, r: L.rng, h: h(), via: ev.isTrusted ? (ev.detail === 0 ? 'keyboard' : 'mouse') : 'direct', sc: L.sid }); return; }
       if (b.classList && b.classList.contains('u3-chip')) { L.hBefore = h(); L.viaChip = ev.isTrusted ? (ev.detail === 0 ? 'keyboard' : 'mouse') : 'direct'; return; }
       if (!b.closest('#choices')) return;
-      const bs = [...document.querySelectorAll('#choices button')];
-      L.log.push({ t: 'c', i: bs.indexOf(b), n: bs.length, l: String(b.textContent).slice(0, 120), r: L.rng, a: L.inAuto ? 1 : 0, ad: L.inAuto ? L.rng - L.cbR0 : 0, ac: autoOn(), h: h(), kb: ev.detail === 0 && !L.inAuto ? 1 : 0, tid: L.inAuto ? L.curTid : null, tk: L.inAuto ? L.curTk : null, sc: L.sid });
+      // UI-1 성찰 카드: 고른 답 · 쓴 말은 보내지 않는다(안내 문구 약속). '직접 적기'는 칸만 여는 단추라 기록하지 않고, 답은 결과가 같은 '마음에 담기'로 적는다(재연 결과 같음 — 답 글은 digest 에서도 뺀다).
+      const rk = b.dataset ? b.dataset.reflection : null; if (rk === 'open') return;
+      const bs = [...document.querySelectorAll('#choices button')].filter(x => !(x.dataset && x.dataset.reflection === 'write'));
+      const rb = rk === 'answer' || rk === 'write' ? bs.find(x => x.dataset.reflection === 'keep') : b; if (!rb) return;
+      L.log.push({ t: 'c', i: bs.indexOf(rb), n: bs.length, l: String(rb.textContent).slice(0, 120), r: L.rng, a: L.inAuto ? 1 : 0, ad: L.inAuto ? L.rng - L.cbR0 : 0, ac: autoOn(), h: h(), kb: ev.detail === 0 && !L.inAuto ? 1 : 0, tid: L.inAuto ? L.curTid : null, tk: L.inAuto ? L.curTk : null, sc: L.sid });
     } catch (_) {}
   }, true);
   document.addEventListener('change', ev => {
@@ -98,7 +102,8 @@
       L.hBefore = null; L.viaChip = null; L.viaKey = null;
     } catch (_) {}
   }, true);
-  const pre = ev => { try { const id = ev.target && ev.target.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } } catch (_) {} };
+  // 누르기 직전 상태 지문. 체크 상자뿐 아니라 그 이름표 글자('자동 결정')를 눌러도 바뀌므로 label 이면 연결된 칸으로 본다(UI-1 QA1, 2026-12-24)
+  const pre = ev => { try { const t = ev.target, lb = t && t.closest ? t.closest('label') : null, id = lb && lb.control ? lb.control.id : t && t.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } } catch (_) {} };
   document.addEventListener('pointerdown', pre, true); document.addEventListener('keydown', pre, true);
 
   function digest() {
