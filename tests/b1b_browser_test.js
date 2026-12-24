@@ -63,12 +63,16 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   if (await page.isVisible('#btn-retry')) await page.click('#btn-retry'); // 저장 가능 환경은 B1BB-9 뒤 이미 시작 화면
   await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });
   await page.fill('#life-seed', '424242');
+  // 두 생애 모두 자동 결정을 끈 채 시작해 첫 사건만 손으로 고르고 켠다. 켠 채 시작하면 손으로 고른 뒤에도 0.2초짜리 자동 고르기 예약이 남아, 기기 속도에 따라 다음 사건을 골라 버려 다른 생애가 됐다(2026-12-25 시험 고침).
+  await page.evaluate(() => { const a = document.getElementById('auto'); if (a.checked) a.click(); });
   await runLife();
   const first = await page.evaluate(() => ({ out: document.getElementById('result-content').innerText, head: (document.querySelector('#b1b-seed .b1b-head') || {}).textContent || '' }));
   check('B1BB-11 결과 화면 "이 생애의 시드: 424242" · 시드 칸 비움', first.head === '이 생애의 시드: 424242' && await page.inputValue('#life-seed') === '', first.head);
+  await page.evaluate(() => { const a = document.getElementById('auto'); if (a.checked) a.click(); });
   await page.click('#b1b-seed .b1b-again');
   await page.waitForFunction(() => !document.getElementById('screen-play').classList.contains('hidden'), null, { timeout: 10000 });
-  await page.evaluate(() => { const b = [...document.querySelectorAll('#choices button')][0]; if (b) b.click(); });
+  await page.waitForFunction(() => document.querySelector('#choices button') && !document.getElementById('screen-play').classList.contains('hidden'), null, { timeout: 10000 });
+  await page.evaluate(() => { document.getElementById('auto').click(); document.querySelector('#choices button').click(); });
   await page.waitForFunction(() => !document.getElementById('screen-result').classList.contains('hidden'), null, { timeout: 240000, polling: 500 });
   const second = await page.evaluate(() => document.getElementById('result-content').innerText);
   check('B1BB-12 "같은 시드로 다시 태어나기" → 결과 화면 글 같음(실제 Chromium)', second === first.out, [first.out.slice(0, 120), second.slice(0, 120)]);
