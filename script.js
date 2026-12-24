@@ -5016,6 +5016,48 @@ function ptTrackShow(on) {
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }
 
+// FX2(2026-12-24, 루카 "설계만 있고 구현 전인 것들 전부 구현"): 올해의 초점 '휴식' · '일'의 실제 효과(docs/f1d4a/D-FX2_FOCUS_REST_WORK_r1.md)
+// 관문을 모두 끈 채 둔다. 켜는 일(활성화)은 측정 · ChatGPT 1차 뒤 루카 승인으로 따로 한다. 꺼지면 아무 함수도 감싸지 않는다(b2FocusWeight · u3FocusNote 원래 함수 그대로).
+// 기존 초점과 같은 방식: 직접 고른 그해의 사건 가중치만 바꾼다. S · 능력치 · hp · 판정 확률은 건드리지 않고 난수를 부르지 않으며, 자격 없는 사건을 만들지 않는다. 배율 · 분류는 모두 게임 고유 규칙(원작 근거 아님).
+//   rest = 쉬어 가는 사건(목록) ×1.5 · 던전 사건과 크게 다칠 수 있는 사건(결과 hp 가 riskHp 이하) ×0.7. 예전에는 던전 ×0.7 뿐이라 던전에 가지 않는 직업에는 효과가 없었다
+//   work = 직업이 없는 유년기(child)에 품삯 · 심부름 · 직업 선택 사건(목록) ×1.5. 다른 직업의 '일'은 예전 분류 그대로
+const FX2_GATES = { rest: false, work: false };
+const FX2_DATA = Object.freeze({ riskHp: -10,
+    calm: Object.freeze(['tavern', 'local_tavern', 'festival', 'b4_monster_festival', 'seasonal_fair', 'street_performance', 'old_friend', 'family_gathering', 'retired_days', 'b2_treatment']),
+    childWork: Object.freeze(['market', 'neighborhood_help', 'street_performance', 'seasonal_fair', 'career_choice']) });
+let fx2Applied = false; const fx2RiskById = new Map();   // S 밖
+function fx2Risky(e) {   // 읽기만. 처음 볼 때 한 번 분류한다(뒤에 등록되는 사건도 포함하려고 미리 만들지 않는다)
+    if (!fx2RiskById.has(e.id)) {
+        const c = e.cond || {};
+        fx2RiskById.set(e.id, (EVENT_AREA[e.id] || []).includes('dungeon') || !!c.dungeonReach || b2EventFx(e).some(fx => typeof fx.hp === 'number' && fx.hp <= FX2_DATA.riskHp));
+    }
+    return fx2RiskById.get(e.id);
+}
+function applyFx2Gates(G = FX2_GATES) {
+    if (fx2Applied) return false;
+    for (const k of Object.keys(G)) if (!['rest', 'work'].includes(k) || typeof G[k] !== 'boolean') throw new Error('FX2: 관문 키 · 값 오류 ' + k);
+    for (const id of [...FX2_DATA.calm, ...FX2_DATA.childWork]) if (!EVENTS.some(x => x.id === id)) throw new Error('FX2: 사건 없음 ' + id);
+    fx2Applied = true;
+    if (!B2_GATES.focus || !(G.rest || G.work)) return false;
+    const weight0 = b2FocusWeight, note0 = u3FocusNote;
+    b2FocusWeight = function (e) {
+        try {
+            const f = b2FocusNow();
+            if (e && G.rest && f === 'rest') return (FX2_DATA.calm.includes(e.id) ? B2_DATA.focusMul : fx2Risky(e) ? B2_DATA.focusRestDungeon : 1) * b2fGuardianWeight(e);
+            if (e && G.work && f === 'work' && S.job === 'child') return (FX2_DATA.childWork.includes(e.id) ? B2_DATA.focusMul : 1) * b2fGuardianWeight(e);
+        } catch (_) { return 1; }
+        return weight0(e);
+    };
+    u3FocusNote = function (sel) {
+        const once = ' 다음에 나올 사건을 한 번 고를 때만 쓰이고, 그 뒤 자동으로 돌아갑니다.';
+        if (!sel.disabled && G.rest && sel.value === 'rest') return `쉬어 가는 사건이 나올 비중은 ${B2_DATA.focusMul}배로 늘고, ${S && ['adventurer', 'supporter'].includes(S.job) ? '던전 사건과 ' : ''}크게 다칠 수 있는 사건이 나올 비중은 ${B2_DATA.focusRestDungeon}배로 줄어듭니다(그해에 나올 그런 사건이 없으면 그대로).${once}`;
+        if (!sel.disabled && G.work && sel.value === 'work' && S && S.job === 'child') return `품삯을 받는 일이나 앞으로의 직업을 고르는 사건이 나올 비중이 ${B2_DATA.focusMul}배가 됩니다(그해에 나올 그런 사건이 없으면 그대로).${once}`;
+        return note0(sel);
+    };
+    return true;
+}
+applyFx2Gates();
+
 // PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
 // floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,
 //           층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 원작 일반 설정이나 권 · 쪽 근거 없음 → 미확인.
