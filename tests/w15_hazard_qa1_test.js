@@ -20,7 +20,7 @@ const onLine = (r, n, t, h) => `const W15_GATES = { record: ${r}, narrative: ${n
 const gate = (r, n, t, h) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const HZ = gate(false, false, false, true), ALL = gate(true, true, true, true);
 const OFFP = gate(false, false, false, false);
-const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(require('./lib_pt3_gates.js').PT3X_OFF, require('./lib_pt4_approved.js').pt4Off(ROOT));   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
+const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(require('./lib_pt3_gates.js').PT3X_OFF, require('./lib_pt4_approved.js').pt4Off(ROOT), require('./lib_theology_text.js').thOff());   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
 const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, hazard: true };';
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
@@ -44,7 +44,7 @@ test('QA-0 [정적] 전제', () => {
 
 test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = main c895218', () => {
   if (!hasBase) { if (process.env.W15_ALLOW_NO_BASE === '1') { console.log('SKIP QA-1 BASE 없음(W15_ALLOW_NO_BASE=1)'); return; } check('QA-1 BASE(main c895218 사본) 있음', false, BASE || '(지정 없음)'); return; }
-  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT)] });   // 2026-12-23 PT4(루카 플레이 피드백) 블록도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)
+  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_theology_text.js').thOff(), ...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT)] });   // 2026-12-23 PT4(루카 플레이 피드백) 블록도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)
   const cmp = expr => [A.G(expr), B.G(expr)];
   { const [a, b] = cmp(`${SER}(EVENTS)`); check('QA-1a [정적] EVENTS 전체(조건 · 선택지 · 결과 · 함수 소스까지) 같음', a === b, { lenA: a.length, lenB: b.length }); }
   { const [a, b] = cmp(`${SER}([EVENT_AREA, MATCH_KEYS, typeof CHOICE_COND_KEYS === 'undefined' ? null : CHOICE_COND_KEYS])`); check('QA-1b [정적] EVENT_AREA · MATCH_KEYS · CHOICE_COND_KEYS 같음', a === b); }

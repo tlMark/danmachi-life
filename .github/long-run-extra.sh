@@ -141,6 +141,7 @@ PT3HFROM=$(grep -o 'const PT3H_GATES = {[^}]*};' "$COPY/script.js"); PT3HTO=${PT
 [ -z "$PT3HFROM" ] || [ "$PT3HFROM" = "$PT3HTO" ] || node -e "$PATCH" "$COPY/script.js" "$PT3HFROM" "$PT3HTO" || exit 3
 echo "pt3h: $(grep -n 'const PT3H_GATES' "$COPY/script.js")"
 # 2026-12-23 PT4(상단 여행 주신 허락 · 승진 시기, 루카 플레이 피드백): 디스크 기본값은 꺼짐. pt4 · pt4t · pt4p 변형만 켠다(측정 사본만).
+# 2026-12-24 PT4 활성화(루카 카드 '둘 다 켜기') 뒤: 디스크 기본값은 둘 다 켬. PT4 를 정하지 않은 변형은 끈다(= 활성화 전 측정 구성 유지). pt4 변형 = 새 디스크 구성.
 PT4FROM=$(grep -o 'const PT4_GATES = {[^}]*};' "$COPY/script.js"); PT4TO=${PT4:-'const PT4_GATES = { travelPermit: false, promoTiming: false };'}
 [ -z "$PT4FROM" ] || [ "$PT4FROM" = "$PT4TO" ] || node -e "$PATCH" "$COPY/script.js" "$PT4FROM" "$PT4TO" || exit 3
 echo "pt4: $(grep -n 'const PT4_GATES' "$COPY/script.js")"
