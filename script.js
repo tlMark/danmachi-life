@@ -2121,11 +2121,11 @@ function showEvent(e) {
         b.onclick = () => clickEventChoice(show, e, ch);   // P2 보완 4: 클릭 시 참조 재검증 후 choose()
         $('choices').appendChild(b);
     });
-    if ($('auto').checked) scheduleAuto(() => {
-        const bs = $('choices').querySelectorAll('button');
+    if ($('auto').checked) { const own = [...$('choices').querySelectorAll('button')]; scheduleAuto(() => {   // 2026-12-24 RN-AUTO: 이 사건의 단추를 기억
+        const bs = [...$('choices').querySelectorAll('button')].filter(x => own.includes(x)); if (!bs.length) return;   // 사람이 먼저 골라 화면이 바뀌었으면 남은 예약은 아무것도 누르지 않는다(난수 0) — 다음 화면을 대신 누르던 문제
         const def = [...bs].find(x => x.dataset && x.dataset.auto === 'default');   // F1D4A P-8(P8-D): 기본 선택이 있으면 그것(난수 0)
         if (def) def.click(); else if (bs.length) bs[Math.floor(Math.random() * bs.length)].click();
-    }, 800);
+    }, 800); }
     return true;   // E-1.3: 정상 표시
 }
 
