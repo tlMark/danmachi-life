@@ -25,7 +25,7 @@ const MUT = [
   ['SCM19 문구에 원작 인물', T, F, "work: '바벨 매장에 낼 작품을 벼렸다.'", "work: '츠바키와 함께 바벨 매장에 낼 작품을 벼렸다.'", ['SC-0e']],
   ['SCM20 수락이 직업을 바꿈', T, F, "st.branch = { id: D.id, job, since: S.jobSince, at: S.age };", "st.branch = { id: D.id, job, since: S.jobSince, at: S.age }; S.job = 'merchant';", ['SC-0d', 'SC-5f']],
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.
 //   ① 시험 프로세스가 정상 종료(타임아웃 · 신호 · spawn 오류 없음) · 종료 코드 정확히 1
 //   ② 마지막 RESULT 줄이 'RESULT: FAIL n/m (<시험 이름>)' 형식

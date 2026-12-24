@@ -11,7 +11,7 @@ const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file', SHOT = p
 const POS = [1, 4, 12];   // 첫 버튼 규칙에서 소속이 있을 때 상단 동행 사건이 실제로 뜨는 시드(탐색: PT4_SCAN=1-12, 2026-12-23: 1 헤르메스 허락 · 4 데메테르 허락 · 12 가네샤 거절)
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt4on-' : 'pt4off-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), m = s.match(/const PT4_GATES = \{[^}]*\};/g) || [];
   if (m.length !== 1) throw new Error('PT4 관문 줄 1회 아님');

@@ -13,7 +13,7 @@ const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 function onCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sc18-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   for (const [re, to] of [[/const SC_GATES = \{[^}]*\};/g, 'const SC_GATES = { officer: true, branch: true };']]) {

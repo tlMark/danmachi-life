@@ -16,7 +16,7 @@ const GATES = [
   [/const PT3G_GATES = \{[^}]*\};/g, 'const PT3G_GATES = { registerOnAdventurer: true };']];
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt3on-' : 'pt3off-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js']) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));   // LT-R2 병합 뒤 lt_collect.js 도 복사
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   {   // 2026-12-21 활성화 의도적 시험 변경: 디스크가 켬이 되어 '끈 사본'도 관문 줄을 바꿔 만든다(on = 켬 줄, 아니면 끔 줄)
     const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');

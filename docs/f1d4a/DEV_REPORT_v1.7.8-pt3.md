@@ -236,3 +236,17 @@ CI 48k 16구성 digest(pt3f · pt3t · pt3b · pt3c · pt3d · pt3all)는 logs/p
 - **1차 통과 — 차단 0 · 수정 0 · 참고 3.** 참고: ① 계측 비개입성은 작성자 digest 비교 근거로 인정(예외 경로 독립 재실행 아님) ② applyPT3HGates 본문 전체 정적 검사 제외 한계 유지 문서화(§9.7(5)) ③ 적격 생애 18.4% 수치를 실제 플레이 체감과 향후 비교.
 - 이 판정은 활성화 · main 병합 승인이 아니다. PT3H_GATES 기본값 꺼짐 유지, 기준선 · 병합 · 배포 없음. Codex 미요청.
 - a6a9295 CI(linux-verify 51275140809, 2026-12-23): p1verify — 명령 자체는 역사적 비교 38건으로 exit 1, 실패 목록 기준선 9a39927 과 동일 · 신규 실패 0(등록 230), 후처리 비교 통과로 CI p1verify 작업 성공. run48k 기준선 9a39927 와 32/32 같음. 원본 로그 logs/pt3_feedback/pt3h/ci_r2b. Windows 미실행.
+
+### 9.9 PT3-H 활성화 · 기준선 갱신(루카 결정 카드 2026-12-23 07:54Z "둘 다 켜고 기준선 갱신")
+검수 범위: PT3-H 활성화(레벨 상한 9 · 상층 터주급 Lv.2 · 상층 이레귤러 의뢰). 대상 커밋 **a70dea8**. theology 문구(d93bef9 · 아래 9.10)는 이 범위 밖.
+- 0949957: script.js PT3H_GATES { levelCap: true, upperBoss: true }(관문 줄 + 블록 주석 한 줄만). tests/lib_pt3_gates.js PT3H_OFF(PT3-H 만 끈 사본 = 9a39927 구성), lib_pt3_approved 블록 SHA 635f2941…(관문 줄 켬).
+- 7a9ec2c 새 기준선 logs/baseline_main_0949957: lifeDigest 20261104 = 3885428781 · 777 = 301817761(r2 측정 사본 '둘 다 켬'과 같음), digest10 9a39927 대비 0/10(10구성 exit 0 · inv true · exc 0), 48k 16구성 exit 0 · 불변식 통과. **끈 사본(PT3H_OFF) tr 2시드 = 9a39927 기준선 바이트 동일**(logs/pt3_feedback/pt3h/act/base/off_cmp.txt). 예상 실패 40(38 + 05s · 06s). p1_verify 05t_pt3h_byte_compare · 06t_digest10_strict_pt3h, 워크플로 기준선 경로 0949957.
+- 의도적 시험 변경(게임 코드 무변경): 사건 수 112 → 113 · 던전 사건 21 → 22(engine_p2 E2-3 · EN-12c · PF-14a, eventcond LK-11a · c, p4 FA-T2a · d + FA-T2a5 추가, sync_2i §8, b2_act_browser B2A-0, b2f_act_browser B2FA-0, sc18_act_browser SCA-1a · b · 2), pt3h_test PT3H-0a(디스크 = 켬) · PT3H-1(끈 사본), pt3h_browser(켠 사본 = 디스크, 끈 사본 = 패치).
+- 로컬(작성자 실행, Linux 6.18 · Node v22.23.5 · Chromium 158.0.8127.88): 단위 73개 통과(n2_link 기존 2건 = 기준 사본 미지정, 변경 전과 같음), 변이 26개 통과(31_rng_timer · p3n1_harness 는 로컬 끊김으로 미실행 → CI), pt3h_browser file 7/7 · inline 8/8(file ↔ inline 10생애 같음). logs/pt3_feedback/pt3h/act/local.
+- CI 1차(7a9ec2c, linux 51296626958 · Windows 51296625194): run48k '기준선 0949957 와 32/32 같음' · measure 38 success. p1verify 신규 6(55~58 b2_act · b2f_act, 86 · 87 sc18_act = 사건 수 112 고정값), Windows 4(같은 b2_act · b2f_act) → 1ba2410 시험만 고침. 로그 act/ci1.
+- **CI 2차(a70dea8, linux 51342587488): p1verify — 명령 자체는 역사적 비교 40건으로 exit 1, 실패 목록 기준선 0949957 과 동일 · 신규 실패 0(등록 232), 후처리 비교 통과로 CI p1verify 작업 성공. run48k '기준선 0949957 와 32/32 같음'. measure 39 success.** Windows 51328137424(80d4940 = a70dea8 과 게임 · 시험 같음, 차이는 로그 · 트리거뿐) verify true · false 모두 success. 로그 act/ci2.
+- 켠 상태 결과 변화(의도적, 48k CI 9614fdd measure pt3h = 지금 디스크 구성 vs 깨끗한 사본): 종료 사유 event −70 · hp −25 · natural +95. 효과는 모두 upperBoss(§9.7(2)), levelCap 은 지금 규칙에서 결과 불변(Lv.10 도달 0).
+- 남은 것: ChatGPT 활성화 1차 → 통과 시 PT3 + PT3-H 한 PR main 병합(루카 카드 08:06Z) · 수집 ruleset(lt_collect.js · Worker ACCEPT_RULESETS 602675e → 0949957) 함께. Codex 미요청.
+
+### 9.10 (범위 밖 별도) theology 문구 정정 — d93bef9
+- 루카 카드 2026-12-23 13:00Z "문구만 공개 강의로": 학구에 안 간 사람에게도 나오는 사건이라 '학구가 외부인에게도 여는 종합신학 공개 강의의 청강생 선발'로(장소 미기재, 게임 고유). 조건 · 확률 · 효과 그대로. tr 2시드가 기준선 0949957 과 바이트 동일(logs/pt3_feedback/pt3h/theology_text.txt). 옛 판 대조 시험 a34_text · n3a · n3b 의도적 변경(tests/lib_theology_text.js). Chromium · p1verify · 48k 미실행(다음 CI).

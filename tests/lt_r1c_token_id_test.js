@@ -1,0 +1,354 @@
+// LT-R1c 예약 토큰 일대일 대응 · 실제 UI 조작 경로(ChatGPT 재검수 2026-12-20 14:42Z '통과 보류' 차단 1 · 수정 1 — 실행 시험으로).
+// 게임 파일은 바꾸지 않는다(시험 쪽 기록기). 앞 시험 lt_r1_replay_browser_test.js · lt_r1b_replay_edge_test.js 는 그대로 둔다.
+// r1b(계약 v2) 대비 바뀐 것 = 계약 v3 후보:
+//   ① 예약 ID: scheduleAuto 호출마다(재개 재예약 제외) 순번 id 와 종류(event · nextyear · relocate · stay · flow)를 붙인다. 종류는 예약 콜백 코드로 가린다(script.js 2124 · 2201 · 2249 · 2253 · 3561, 재개 2580 은 원래 id 유지).
+//      자동 콜백 안 클릭(a = 1)과 d 는 자기를 만든 예약 id(tid) · 종류(tk)를 기록한다. 클릭마다 그때까지의 예약 수 sc 도 기록해 재연의 예약 순번이 기록과 일대일인지 대조한다.
+//   ② 재연 토큰 규칙: tid 가 이미 예약됐고(아니면 token_missing) · 종류가 같고(token_kind) · 아직 안 썼고(token_reused) · 폐기되지 않았어야(token_discarded) 쓸 수 있다.
+//      화면 규칙: nextyear · stay · flow 와 이주 클릭은 예약 뒤 화면이 바뀌지 않았을 때만(token_screen), d 는 이주 예약이 화면이 바뀐 뒤에만.
+//      폐기 규칙: 토큰을 쓰면 같은 종류의 더 이른 미사용 토큰은 폐기(같은 종류는 같은 지연이라 먼저 실행됐고 아무것도 안 했다는 뜻). 생애가 끝나면 남은 토큰은 모두 폐기.
+//   ③ 기록 쪽 콜백 결과(click · d · none · 미실행)와 재연 쪽 토큰 상태(사용 · 폐기 · 미사용)를 생애마다 일대일 대조.
+//   ④ 진행 중 설정 입력(a 자동 결정 · f 올해의 초점 · p 시간 흐름 · z 일시정지)에 조작 경로 via(mouse · keyboard · direct)를 기록하고 드라이버를 나눠 따로 보고한다.
+//      mouse = Playwright 실제 마우스 클릭(초점은 U3 칩 버튼), keyboard = 포커스 + Space/Enter, direct = 시험 코드가 값을 바꾸고 change 이벤트를 합성.
+// 드라이버: uireal(설정 · 선택 모두 실제 마우스 · 키보드) · direct(설정은 직접 값 변경) · dhunt(d 유도) · toggle(끈 뒤 예약 콜백 유도).
+// 사용: node tests/lt_r1c_token_id_test.js — BROWSER_LOAD=file(기본) | inline, LT_LIVES(기본 8), LT_SEED(기본 20261222). 실패 1건 이상이면 종료 코드 1.
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const { pathToFileURL } = require('url');
+const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
+const LIVES = Math.max(1, Number(process.env.LT_LIVES) || 8);
+const TSEED = (Number(process.env.LT_SEED) || 20261222) >>> 0;
+let fail = 0, total = 0;
+const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${note !== undefined ? '  | ' + JSON.stringify(note) : ''}`); };
+function inlineHtml(dir) {
+  let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, href) => '<style>' + fs.readFileSync(path.join(dir, href), 'utf8') + '</style>');
+  html = html.replace(/<script src="([^"]+)"><\/script>/g, (m, src) => '<script>' + fs.readFileSync(path.join(dir, src), 'utf8') + '\n</script>');
+  return html;
+}
+const INLINE = LOAD === 'inline' ? inlineHtml(root) : null;
+function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+const INSTALL = `(() => {
+  if (window.__lt) return;
+  const L = window.__lt = { rng: 0, log: [], start: null, recording: false, replay: false, tok: 0, tokUsed: 0, sched: 0, inAuto: false, sid: 0, cb: [], sch: [], clicksApplied: 0, curTid: null, curTk: null, via: null };
+  const prep0 = b1bPrepareSeed;
+  b1bPrepareSeed = function () { const r = prep0.apply(this, arguments); const base = Math.random; L.rng = 0; Math.random = function () { L.rng++; return base(); }; return r; };
+  const fnv = (h, s) => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+  const stable = v => JSON.stringify(v, function (k, x) {
+    if (typeof x === 'function') return undefined;
+    if (x instanceof Map) return { __map: [...x.entries()] };
+    if (x instanceof Set) return { __set: [...x.values()] };
+    if (x && typeof x === 'object' && !Array.isArray(x)) { const o = {}; for (const kk of Object.keys(x).sort()) o[kk] = x[kk]; return o; }
+    return x;
+  });
+  const autoOn = () => { const a = document.getElementById('auto'); return !!(a && a.checked); };
+  L.h = () => { try { const p = S && S.pendingFollowup; return fnv(2166136261, stable([S ? S.age : null, S ? Math.round((S.hp || 0) * 1000) : null, S ? S.valis : null, L.rng, S ? S.currentEventId : null,
+    p ? p.kind + ':' + p.phase : null, typeof b2FocusUi !== 'undefined' ? b2FocusUi : null, autoOn(), S && Array.isArray(S.logHistory) ? S.logHistory.length : null])).toString(16); } catch (e) { return 'err'; } };
+  const kindOf = fn => { const t = String(fn);   // 예약 콜백 코드로 종류를 가린다(정규식 대신 포함 검사)
+    if (t.includes('gen === lifeGen')) return 'resume'; if (t.includes('relocateButtons')) return 'relocate'; if (t.includes('stayButton')) return 'stay';
+    if (t.includes('ptTimeFlow')) return 'flow'; if (t.includes("querySelectorAll('button')")) return 'event'; if (t.includes('isConnected && b.click')) return 'nextyear'; return 'other'; };
+  L.kindOf = kindOf;
+  const sa0 = scheduleAuto;
+  scheduleAuto = function (fn, ms) {
+    const kind = kindOf(fn);
+    if (L.replay) { if (kind !== 'resume') L.sch.push({ id: L.sch.length, kind, clicks: L.clicksApplied, used: false, disc: false }); L.tok++; L.sched++; return null; }   // 재연: 실행하지 않고 예약 표에만 올린다
+    L.sched++;
+    const id = kind === 'resume' ? null : L.sid++;   // 재개 재예약은 새 id 를 만들지 않는다(안쪽 원래 콜백이 원래 id 로 실행됨)
+    if (id != null) L.cb[id] = { id, kind, effect: 'pending' };
+    const asAuto = autoOn();
+    return sa0.call(this, function () {
+      const prev = [L.curTid, L.curTk, L.inAuto, L.cbR0];
+      const r0 = L.rng, n0 = L.log.length; L.inAuto = true;
+      if (id != null) { L.curTid = id; L.curTk = kind; L.cbR0 = r0; }
+      try { return fn.apply(this, arguments); }
+      finally {
+        if (id != null) {
+          if (L.recording && L.rng > r0 && L.log.length === n0) { L.log.push({ t: 'd', k: L.rng - r0, r: r0, as: asAuto, ac: autoOn(), fk: L.lastFk || null, tid: id, tk: kind }); L.cb[id].effect = 'd'; }
+          else if (L.log.slice(n0).some(e => e.tid === id)) L.cb[id].effect = 'click';
+          else L.cb[id].effect = L.rng > r0 ? 'draw_only' : 'none';
+        }
+        [L.curTid, L.curTk, L.inAuto, L.cbR0] = prev;
+      }
+    }, ms);
+  };
+  const rf0 = renderFollowup;   // 기록용: 마지막으로 그린 후속 선택 종류(헛도는 콜백의 발생 조건 보고용)
+  renderFollowup = function () { try { L.lastFk = S && S.pendingFollowup ? S.pendingFollowup.kind : null; } catch (_) {} return rf0.apply(this, arguments); };
+  const val = id => { const e = document.getElementById(id); return !e ? null : e.type === 'checkbox' ? !!e.checked : e.value; };
+  L.settings = () => ({ reflect: val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null });
+  document.addEventListener('click', ev => {
+    if (!L.recording) return;
+    const t = ev.target, b = t && t.closest ? t.closest('button') : null;
+    if (!b) return;
+    if (b.id === 'btn-start') { L.start = L.settings(); return; }
+    if (b.id === 'time-flow') { L.log.push({ t: 'p', v: !ptTimeFlow(), r: L.rng, h: L.h(), via: L.via || (ev.detail === 0 ? 'keyboard' : 'mouse'), sc: L.sid }); return; }
+    if (b.id === 'auto-pause') { L.log.push({ t: 'z', v: !autoPaused, r: L.rng, h: L.h(), via: L.via || (ev.detail === 0 ? 'keyboard' : 'mouse'), sc: L.sid }); return; }
+    if (b.classList && b.classList.contains('u3-chip')) { L.hBefore = L.h(); L.viaChip = L.via || (ev.detail === 0 ? 'keyboard' : 'mouse'); return; }   // 초점 칩: 처리기가 선택 상자 값을 바꾸고 change 를 보낸다
+    if (!b.closest('#choices')) return;
+    const bs = [...document.querySelectorAll('#choices button')];
+    L.log.push({ t: 'c', i: bs.indexOf(b), n: bs.length, l: b.textContent, r: L.rng, a: L.inAuto ? 1 : 0, ad: L.inAuto ? L.rng - L.cbR0 : 0, ac: autoOn(), h: L.h(), kb: ev.detail === 0 && !L.inAuto && !L.prog ? 1 : 0, tid: L.inAuto ? L.curTid : null, tk: L.inAuto ? L.curTk : null, sc: L.sid });
+  }, true);
+  document.addEventListener('change', ev => {
+    if (!L.recording) return;
+    const id = ev.target && ev.target.id;
+    if (id === 'auto') L.log.push({ t: 'a', v: !!ev.target.checked, r: L.rng, h: L.hBefore || L.h(), via: L.via || L.viaKey || 'mouse', sc: L.sid });
+    else if (id === 'b2-focus') L.log.push({ t: 'f', v: ev.target.value, r: L.rng, h: L.hBefore || L.h(), via: L.via || L.viaChip || 'select', sc: L.sid });
+    L.hBefore = null; L.viaChip = null; L.viaKey = null;
+  }, true);
+  // 확인란 · 선택 상자는 change 전에 값이 바뀌므로, 바꾸기 직전 지문을 잡아 둔다(키보드 · 마우스 모두 pointerdown/keydown 단계)
+  const pre = ev => { const id = ev.target && ev.target.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = L.h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } };
+  document.addEventListener('pointerdown', pre, true); document.addEventListener('keydown', pre, true);
+  L.END_FIELDS = ['age', 'chronologicalAge', 'physicalAge(3자리)', 'phase', 'race', 'gender', 'level', 'maxLevel', 'job', 'familia.id', 'hp×1000', 'valis', 'bond', 'power', 'feat', 'cause', 'deepestFloor', 'eventCounts', 'w15 사망 기록', 'logHistory 길이', '게임 난수 호출 수'];
+  L.digest = () => {
+    const s = S, w = typeof w15LastRecord === 'function' ? w15LastRecord() : null;
+    const end = [s.age, s.chronologicalAge, Number.isFinite(s.physicalAge) ? +s.physicalAge.toFixed(3) : null, s.phase, s.race, s.gender == null ? null : s.gender, s.level, s.maxLevel, s.job, s.familia ? s.familia.id : null,
+      Math.round((s.hp || 0) * 1000), s.valis, s.bond, s.power, s.feat, s.cause, s.deepestFloor == null ? null : s.deepestFloor, s.eventCounts, w, Array.isArray(s.logHistory) ? s.logHistory.length : null, L.rng];
+    const full = JSON.parse(stable(s)); if (Array.isArray(full.reflections)) full.reflections = full.reflections.map(r => ({ ...r, text: null }));
+    const partner = !!(GameCore.Relations.hasPartner(s) || (Array.isArray(s.relations) ? s.relations : []).some(r => r && (r.type === 'partner' || r.isPartner === true)));
+    return { end: fnv(2166136261, stable(end)).toString(16), full: fnv(2166136261, stable(full)).toString(16), rng: L.rng, age: s.age, cause: s.cause, partner };
+  };
+})()`;
+
+async function newPage(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1200, height: 860 } });
+  const page = await ctx.newPage(); const errors = [];
+  page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
+  if (LOAD === 'inline') { await page.goto('about:blank'); await page.setContent(INLINE, { waitUntil: 'load' }); }
+  else await page.goto(pathToFileURL(path.join(root, 'index.html')).href, { waitUntil: 'load' });
+  await page.evaluate(INSTALL);
+  return { ctx, page, errors };
+}
+async function applySettings(page, st) {
+  await page.evaluate(st => {
+    const setBox = (id, v) => { const e = document.getElementById(id); if (e && v != null && !!e.checked !== !!v) { e.checked = !!v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
+    const setSel = (id, v) => { const e = document.getElementById(id); if (e && v != null && e.value !== v) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
+    setBox('reflect-show', st.reflect); setBox('heavy-soft', st.heavySoft); setBox('heavy-skip', st.heavySkip); setSel('w14-partner', st.w14); setSel('birth-origin', st.origin);
+    setBox('hint-show', st.hint); setSel('auto-speed', st.speed); const a = document.getElementById('auto'); if (a) a.checked = !!st.auto;
+    if (st.flow != null && typeof ptSetTimeFlow === 'function' && !!ptTimeFlow() !== !!st.flow) ptSetTimeFlow(!!st.flow);
+  }, st);
+}
+const ended = page => page.evaluate(() => !!(S && S.cause) && document.getElementById('screen-result').classList.contains('active'));
+
+// ── 기록(드라이버 4종) ──
+//  uireal: 선택 · 설정 모두 실제 마우스(Playwright 클릭) · 키보드(포커스 + Enter/Space). 초점은 U3 칩 버튼.
+//  direct: 선택은 페이지 안 element.click(), 설정(자동 결정 · 초점)은 시험 코드가 값을 바꾸고 change 를 합성.
+//  dhunt : 자동 결정을 켜 둔 채 이주 후속 선택이 그려지면 페이지 안에서 즉시 한 버튼을 눌러 이주 자동 고르기를 헛돌게 함(d).
+//  toggle: 자동 결정이 켜진 채 사건이 그려진 직후 실제 마우스로 끄고 기다림 → 끈 뒤 예약 콜백 실행.
+async function setVia(page, v) { await page.evaluate(v => { window.__lt.via = v; }, v); }
+async function record(browser, seed, st, rnd, mode) {
+  const { ctx, page, errors } = await newPage(browser);
+  await applySettings(page, st);
+  if (st.originPick) { const o = await page.evaluate(() => [...document.querySelectorAll('#birth-origin option')].map(x => x.value)); await page.selectOption('#birth-origin', o[1 + Math.floor(rnd() * (o.length - 1))]); }
+  await page.evaluate(() => { window.__lt.recording = true; });
+  if (mode === 'dhunt') await page.evaluate(() => {
+    const mo = new MutationObserver(() => { try { const p = S && S.pendingFollowup; if (p && p.kind === 'relocate' && p.phase === 'awaiting_choice') { const b = document.querySelector('#choices button[data-followup]'); if (b && !window.__lt.dhClicked) { window.__lt.dhClicked = true; window.__lt.dh = (window.__lt.dh || 0) + 1; setTimeout(() => { window.__lt.prog = true; b.click(); window.__lt.prog = false; window.__lt.dhClicked = false; }, 0); } } } catch (_) {} });
+    mo.observe(document.getElementById('choices'), { childList: true });
+  });
+  await page.fill('#life-seed', String(seed));
+  await page.click('#btn-start');
+  await page.waitForFunction(() => typeof S !== 'undefined' && S && (S.cause || document.querySelectorAll('#choices button').length > 0), null, { timeout: 30000 });
+  const stats = { clicks: 0, kb: 0, autoToggles: 0, focus: 0, flow: 0, pause: 0 };
+  const toggleAuto = async how => {
+    if (how !== 'direct' && !(await page.locator('#auto').isVisible())) return;   // 생애가 막 끝나 진행 화면이 사라진 경우(드라이버 경합) — 건너뜀
+    try {
+      if (how === 'mouse') { await setVia(page, null); await page.click('#auto', { timeout: 2000 }); }
+      else if (how === 'keyboard') { await setVia(page, null); await page.focus('#auto', { timeout: 2000 }); await page.keyboard.press('Space'); }
+    } catch (_) { return; }
+    if (how === 'direct') { await page.evaluate(() => { const L = window.__lt; L.via = 'direct'; L.hBefore = L.h(); const a = document.getElementById('auto'); a.checked = !a.checked; a.dispatchEvent(new Event('change', { bubbles: true })); L.via = null; }); }
+    stats.autoToggles++;
+  };
+  const changeFocus = async (how, r) => {
+    if (how === 'direct') {
+      const ok = await page.evaluate(r => { const L = window.__lt, s = document.getElementById('b2-focus'); if (!s || s.disabled) return false; const o = [...s.options]; const v = o[Math.floor(r * o.length)].value; if (v === s.value) return false; L.via = 'direct'; L.hBefore = L.h(); s.value = v; s.dispatchEvent(new Event('change')); L.via = null; return true; }, r);
+      if (ok) stats.focus++; return;
+    }
+    const chips = page.locator('#u3-bar .u3-chip:not(.on):not([disabled])'); const n = await chips.count(); if (!n) return;
+    const c = chips.nth(Math.floor(r * n));
+    try { if (how === 'mouse') { await setVia(page, null); await c.click({ timeout: 1000 }); } else { await setVia(page, null); await c.focus({ timeout: 1000 }); await page.keyboard.press('Enter'); } stats.focus++; } catch (_) {}
+  };
+  for (let guard = 0; guard < 5000; guard++) {
+    if (await ended(page)) break;
+    const x = rnd();
+    const auto = await page.evaluate(() => document.getElementById('auto').checked);
+    if (mode === 'uireal' || mode === 'direct') {
+      const howA = mode === 'direct' ? 'direct' : (stats.autoToggles % 2 === 0 ? 'mouse' : 'keyboard'), howF = mode === 'direct' ? 'direct' : (stats.focus % 2 === 0 ? 'mouse' : 'keyboard');   // 실제 조작은 종류마다 마우스 · 키보드를 번갈아
+      if (x < 0.035) await toggleAuto(howA);
+      else if (x < 0.085) await changeFocus(howF, rnd());
+      else if (mode === 'uireal' && x < 0.07 && await page.locator('#time-flow').isVisible()) { await setVia(page, null); await page.click('#time-flow'); stats.flow++; }
+      else if (mode === 'uireal' && x < 0.075 && await page.locator('#auto-pause').isVisible()) { await setVia(page, null); await page.click('#auto-pause'); stats.pause++; await page.waitForTimeout(250); if (await page.evaluate(() => autoPaused)) await page.click('#auto-pause'); }
+    } else if (mode === 'dhunt') {
+      if (!auto && x < 0.5) await toggleAuto('mouse');
+    } else if (mode === 'toggle') {
+      if (!auto && x < 0.15) await toggleAuto('mouse');
+      else if (auto && x < 0.6) { await toggleAuto('mouse'); await page.waitForTimeout(700); continue; }
+    }
+    const flowing = await page.evaluate(() => typeof ptTimeFlow === 'function' && ptTimeFlow());
+    if (auto || flowing) await page.waitForTimeout(mode === 'uireal' || mode === 'direct' ? Math.floor(rnd() * 400) : 250);
+    if (await ended(page)) break;
+    const bs = page.locator('#choices button'); const n = await bs.count();
+    if (!n) { await page.waitForTimeout(30); continue; }
+    let j = Math.floor(rnd() * n);
+    const labels = await bs.allTextContents().catch(() => []);
+    const pref = labels.findIndex(l => /마음을 전한다|정면 승부/.test(l)); if (pref >= 0 && rnd() < 0.9) j = pref;
+    try {
+      if (mode === 'uireal') { if (rnd() < 0.3) { await bs.nth(j).focus({ timeout: 1000 }); await page.keyboard.press(rnd() < 0.5 ? 'Enter' : 'Space'); stats.kb++; } else await bs.nth(j).click({ timeout: 1000 }); }
+      else await page.evaluate(j => { const b = document.querySelectorAll('#choices button')[j]; if (b) { window.__lt.prog = true; b.click(); window.__lt.prog = false; } }, j);
+      stats.clicks++;
+    } catch (_) { /* 자동 진행이 먼저 눌러 버튼이 사라짐 */ }
+  }
+  await page.waitForFunction(() => S && S.cause && document.getElementById('screen-result').classList.contains('active'), null, { timeout: 30000 });
+  await page.waitForTimeout(400);
+  const out = await page.evaluate(() => ({ log: window.__lt.log, start: window.__lt.start, dig: window.__lt.digest(), cb: window.__lt.cb, sid: window.__lt.sid }));
+  out.errors = errors; out.stats = stats;
+  await ctx.close();
+  return out;
+}
+
+// ── 재연(계약 v3) ── opts: inject({ at, kind }) · override · strict(기본 true)
+async function replay(browser, seed, start, log, opts = {}) {
+  const strict = opts.strict !== false;
+  const { ctx, page, errors } = await newPage(browser);
+  await applySettings(page, Object.assign({}, start, opts.override || {}));
+  await page.evaluate(() => { window.__lt.replay = true; });
+  await page.fill('#life-seed', String(seed));
+  await page.click('#btn-start');
+  await page.waitForFunction(() => typeof S !== 'undefined' && S && (S.cause || document.querySelectorAll('#choices button').length > 0), null, { timeout: 30000 });
+  let bad = null;
+  for (let k = 0; k < log.length && !bad; k++) {
+    if (opts.inject && opts.inject.at === k) await page.evaluate(kind => {
+      if (kind === 'click') { const b = document.querySelector('#choices button'); if (b) b.click(); }
+      else if (kind === 'auto') { const a = document.getElementById('auto'); a.checked = !a.checked; }
+    }, opts.inject.kind);
+    const e = log[k];
+    bad = await page.evaluate(async ([e, strict]) => {
+      const L = window.__lt;
+      if (e.t === 'c') for (let w = 0; w < 200; w++) { if (document.querySelectorAll('#choices button').length === e.n) break; await new Promise(r => setTimeout(r, 10)); }
+      if (strict && e.sc != null && L.sch.length !== e.sc) return { why: 'sched_count', want: e.sc, got: L.sch.length };   // 예약 순번이 기록과 일대일
+      const tok = () => {   // 계약 v3 토큰 규칙
+        const t = e.tid == null ? null : L.sch[e.tid];
+        if (!t) return 'token_missing';
+        if (t.kind !== e.tk) return 'token_kind';
+        if (t.used) return 'token_reused';
+        if (t.disc) return 'token_discarded';
+        if (e.t === 'd') { if (t.kind !== 'relocate') return 'token_kind'; if (t.clicks === L.clicksApplied) return 'token_screen'; }
+        else if (t.kind !== 'event' && t.clicks !== L.clicksApplied) return 'token_screen';
+        for (const u of L.sch) if (u.id < t.id && u.kind === t.kind && !u.used) u.disc = true;   // 같은 종류의 더 이른 미사용 토큰 폐기
+        t.used = true; return null;
+      };
+      const exact = e.t !== 'c';
+      if (L.rng > e.r) return { why: 'rng_ahead', t: e.t };
+      if (exact && strict && L.rng !== e.r) return { why: 'rng_gap', t: e.t, want: e.r, got: L.rng };
+      if (e.t === 'd') {
+        if (strict && e.k !== 1) return { why: 'd_k' };
+        if (strict) { const w = tok(); if (w) return { why: w, t: 'd', tid: e.tid }; }
+        for (let q = 0; q < e.k; q++) Math.random(); return null;
+      }
+      if (e.t === 'c') {
+        const fill = e.r - L.rng;
+        if (strict && fill !== 0 && !(fill === 1 && e.a)) return { why: 'rng_gap', t: 'c', fill, a: e.a };
+        if (strict && e.a && fill !== e.ad) return { why: 'auto_draws', want: e.ad, got: fill };
+        if (strict && e.a) { const w = tok(); if (w) return { why: w, t: 'c', tid: e.tid }; }
+        if (strict && !e.a && e.tid != null) return { why: 'token_on_manual' };
+        if (fill === 1 && e.a) { const x = Math.random(); if (strict && Math.floor(x * e.n) !== e.i) return { why: 'auto_pick' }; }
+        else while (L.rng < e.r) Math.random();
+      } else if (!strict) while (L.rng < e.r) Math.random();
+      if (strict && e.h && L.h() !== e.h) return { why: 'state', t: e.t };
+      if (e.t === 'a') { document.getElementById('auto').checked = e.v; return null; }
+      if (e.t === 'f') { const s = document.getElementById('b2-focus'); if (!s) return { why: 'no_focus' }; s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
+      if (e.t === 'p') { if (!!ptTimeFlow() !== !!e.v) document.getElementById('time-flow').click(); return null; }
+      if (e.t === 'z') { if (!!autoPaused !== !!e.v) document.getElementById('auto-pause').click(); return null; }
+      if (strict && !!document.getElementById('auto').checked !== !!e.ac) return { why: 'auto_state' };
+      const bs = [...document.querySelectorAll('#choices button')];
+      if (bs.length !== e.n) return { why: 'count', want: e.n, got: bs.length };
+      if (!bs[e.i] || bs[e.i].textContent !== e.l) return { why: 'label' };
+      L.clicksApplied++; bs[e.i].click(); return null;   // 화면 번호를 먼저 올린다(클릭 처리 안에서 그려지는 새 화면의 예약이 새 번호를 갖도록)
+    }, [e, strict]);
+    if (bad) bad.at = k;
+  }
+  let dig = null;
+  if (!bad) {
+    const ok = await page.waitForFunction(() => S && S.cause && document.getElementById('screen-result').classList.contains('active'), null, { timeout: 5000 }).then(() => true, () => false);
+    dig = await page.evaluate(() => window.__lt.digest());
+    if (!ok) bad = { why: 'not_ended', at: log.length };
+  }
+  const sch = await page.evaluate(() => window.__lt.sch.map(t => ({ id: t.id, kind: t.kind, used: t.used, disc: t.disc })));
+  await ctx.close();
+  return { bad, dig, errors, sch };
+}
+const same = (a, b) => !!(a && b && a.end === b.end && a.full === b.full && a.rng === b.rng);
+const rejected = (rec, r) => !!r.bad || !same(rec.dig, r.dig);
+const why = r => r.bad ? `${r.bad.why}@${r.bad.at}` : 'digest';
+const clone = L => L.map(e => Object.assign({}, e));
+
+(async () => {
+  const browser = await chromium.launch();
+  console.log(`환경: LOAD=${LOAD} LIVES=${LIVES} 정책 시드=${TSEED} node=${process.version} chromium=${browser.version()} os=${process.platform} root=${root}`);
+  const rnd = mulberry(TSEED);
+  const modes = ['uireal', 'dhunt', 'toggle', 'direct'];
+  const viaTally = {}, tokTally = {}, tamperTally = {};
+  const bump = (o, k, n = 1) => { o[k] = (o[k] || 0) + n; };
+  const modeRes = {};
+  for (let i = 0; i < LIVES; i++) {
+    const mode = modes[i % modes.length];
+    const seed = (Math.floor(rnd() * 0xFFFFFFFF) >>> 0) || 1;
+    const st = { reflect: i % 2 === 0, heavySoft: false, heavySkip: i % 4 === 2, w14: ['any', 'same', 'opposite'][i % 3], originPick: i % 3 === 0, auto: mode === 'dhunt' || mode === 'toggle', hint: true, speed: '0.25', flow: false };
+    const rec = await record(browser, seed, st, rnd, mode);
+    const L = rec.log, autos = L.filter(e => (e.t === 'c' && e.a) || e.t === 'd');
+    for (const e of L) if (e.via) bump(viaTally, `${mode}:${e.t}:${e.via}`);
+    const eff = {}; for (const c of rec.cb) if (c) bump(eff, `${c.kind}:${c.effect}`);
+    console.log(`\n생애 ${i + 1} [${mode}]: 시드 ${seed} · 입력 ${L.length}(c ${L.filter(e => e.t === 'c').length} · a ${L.filter(e => e.t === 'a').length} · f ${L.filter(e => e.t === 'f').length} · p ${L.filter(e => e.t === 'p').length} · z ${L.filter(e => e.t === 'z').length} · d ${L.filter(e => e.t === 'd').length}) · 예약 ${rec.sid} · 자동 클릭 ${L.filter(e => e.t === 'c' && e.a).length} · 끈 뒤 ${L.filter(e => e.t === 'c' && e.a && !e.ac).length} · ${rec.dig.age}세`);
+    console.log(`  예약 콜백 결과(종류:결과): ${JSON.stringify(eff)}`);
+    console.log(`  설정 입력 경로: ${JSON.stringify(L.filter(e => e.via).reduce((o, e) => (o[e.t + ':' + e.via] = (o[e.t + ':' + e.via] || 0) + 1, o), {}))}`);
+    check(`L${i + 1} 기록 중 페이지 오류 0`, rec.errors.length === 0, rec.errors.slice(0, 3));
+    check(`L${i + 1} 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐`, autos.every(e => Number.isInteger(e.tid) && typeof e.tk === 'string'), autos.filter(e => !Number.isInteger(e.tid)).slice(0, 2));
+    check(`L${i + 1} 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)`, new Set(autos.map(e => e.tid)).size === autos.length, autos.length);
+    const r0 = await replay(browser, seed, rec.start, L);
+    const ok0 = !rejected(rec, r0); (modeRes[mode] = modeRes[mode] || { ok: 0, n: 0 }).n++; if (ok0) modeRes[mode].ok++;
+    check(`L${i + 1} 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)`, ok0, r0.bad || null);
+    // ③ 기록 쪽 콜백 결과 ↔ 재연 토큰 상태 일대일
+    if (ok0) {
+      const mism = [];
+      for (const t of r0.sch) {
+        const c = rec.cb[t.id]; if (!c) { mism.push({ id: t.id, why: 'no_cb' }); continue; }
+        if (c.kind !== t.kind) mism.push({ id: t.id, why: 'kind', rec: c.kind, rep: t.kind });
+        const shouldUse = c.effect === 'click' || c.effect === 'd';
+        if (shouldUse !== t.used) mism.push({ id: t.id, why: 'use', eff: c.effect, used: t.used });
+        bump(tokTally, `${t.kind}:${c.effect}:${t.used ? '사용' : t.disc ? '폐기' : '미사용(생애 끝 폐기)'}`);
+      }
+      check(`L${i + 1} 예약 표 일대일: 기록 ${rec.sid}개 = 재연 ${r0.sch.length}개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)`, rec.sid === r0.sch.length && mism.length === 0, mism.slice(0, 3));
+      check(`L${i + 1} 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨`, !rec.cb.some(c => c && c.effect === 'draw_only'), rec.cb.filter(c => c && c.effect === 'draw_only').length);
+    }
+    // 변조(토큰)
+    const ac = L.map((e, k) => [e, k]).filter(([e]) => (e.t === 'c' && e.a) || e.t === 'd');
+    const tam = async (name, lg) => { const r = await replay(browser, seed, rec.start, lg); const rj = rejected(rec, r); bump(tamperTally, name + (rj ? ':거부' : ':통과')); check(`L${i + 1} [변조] ${name} → 거부`, rj, why(r)); };
+    if (ac.length >= 2) {
+      const [[e1, k1], [e2, k2]] = [ac[0], ac[1]];
+      { const lg = clone(L); lg[k2].tid = e1.tid; lg[k2].tk = e1.tk; await tam('토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id)', lg); }
+      { const lg = clone(L); lg[k1].tid = e2.tid; lg[k1].tk = e2.tk; lg[k2].tid = e1.tid; lg[k2].tk = e1.tk; await tam('토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈)', lg); }
+      const same2 = ac.find(([e], q) => q > 0 && e.tk === ac[0][0].tk && e.tid !== ac[0][0].tid);
+      if (same2) { const lg = clone(L); const [e3, k3] = same2; lg[k1].tid = e3.tid; lg[k3].tid = e1.tid; await tam('같은 종류 토큰 순서 바꿈', lg); }
+    }
+    if (ac.length >= 1) {
+      const [e1, k1] = ac[ac.length - 1];
+      { const lg = clone(L); lg[k1].tid = rec.sid + 5; await tam('아직 예약되지 않은 토큰 id(미래)', lg); }
+      { const lg = clone(L); lg[k1].tk = e1.tk === 'event' ? 'nextyear' : 'event'; await tam('토큰 종류 바꿈', lg); }
+      { const lg = clone(L); lg[k1].tid = null; await tam('토큰 id 지움', lg); }
+      { const used = new Set(ac.map(([e]) => e.tid)); const free = rec.cb.find(c => c && c.id < e1.tid && !used.has(c.id) && c.kind === e1.tk);   // 폐기됐어야 할(아무것도 안 한) 같은 종류 이른 토큰을 재사용
+        if (free) { const lg = clone(L); lg[k1].tid = free.id; await tam('폐기된 토큰 재사용(같은 종류 이른 예약)', lg); } }
+      { const manual = L.findIndex(e => e.t === 'c' && !e.a); if (manual >= 0) { const lg = clone(L); lg[manual].tid = e1.tid; lg[manual].tk = e1.tk; await tam('사람 클릭에 토큰 id 붙이기', lg); } }
+      { const lg = clone(L); const [x] = lg.splice(k1, 1); lg.splice(Math.max(0, k1 - 4), 0, x); await tam('자동 동작을 앞으로 옮김(예약 순서 바꿈)', lg); }
+    }
+    { const lg = clone(L); const mid = Math.floor(lg.length / 2); lg.splice(mid, 0, { t: 'd', k: 1, r: lg[mid].r, tid: 0, tk: 'relocate' }); await tam('예약 0 을 쓰는 d 끼워 넣기', lg); }
+  }
+  console.log(`\n토큰 처리 합계(종류:기록 콜백 결과:재연 상태): ${JSON.stringify(tokTally)}`);
+  console.log(`변조 합계: ${JSON.stringify(tamperTally)}`);
+  console.log(`설정 입력 경로 합계(드라이버:입력:경로): ${JSON.stringify(viaTally)}`);
+  console.log(`드라이버별 재연 일치: ${JSON.stringify(modeRes)}`);
+  check('uireal 드라이버: 실제 마우스 · 키보드로 바꾼 자동 결정 · 초점 입력이 기록됨', ['uireal:a:mouse', 'uireal:a:keyboard', 'uireal:f:mouse', 'uireal:f:keyboard'].every(k => viaTally[k] > 0), viaTally);
+  check('direct 드라이버: 직접 값 변경 입력이 direct 로 따로 기록됨', (viaTally['direct:a:direct'] || 0) + (viaTally['direct:f:direct'] || 0) > 0 && !Object.keys(viaTally).some(k => k.startsWith('uireal') && k.endsWith('direct')), viaTally);
+  check('예약 종류 5가지 중 event · nextyear 토큰이 실제로 쓰임', ['event', 'nextyear'].every(k => Object.keys(tokTally).some(x => x.startsWith(k + ':') && x.endsWith('사용'))), tokTally);
+  await browser.close();
+  console.log(`\n결과: ${total - fail}/${total} 통과 (LOAD=${LOAD})`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

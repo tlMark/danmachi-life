@@ -3740,7 +3740,7 @@ function b2mTalentLine(s) { return s && s.talentAwaken ? ` → ${((gachaData.tal
 // 동료는 S.relations 가 아니라 S.b4Companions(관문 켜짐에서만 생김)에 둔다: 관계 모듈의 해마다 난수(사망 위험 등)와 엮지 않기 위해서다. 진행은 lineageSeed 해시(주 난수 0).
 // 직급은 새 상태 없이 근속 연수(S.age − S.jobSince)로 계산하고, 승진 수락 기록만 S.b4JobRank 에 둔다(관문 켜짐에서만). 팔나 · 능력치 · 레벨업 · 사망 판정은 바꾸지 않는다.
 // 비모험자에게 던전 사건을 내지 않는다: 던전 사건은 job adventurer · canEnterDungeon · dungeonReach 조건 + EVENT_AREA dungeon.
-// 2026-12-23 활성화(루카 결정 카드 07:54Z "둘 다 켜고 기준선 갱신", ChatGPT r2 보강 1차 통과 뒤): 관문 2개 true. 활성화 전 구성은 tests/lib_pt3_gates.js PT3H_OFF 끈 사본. 꺼지면 사건 · 상태 · 문구 · 난수 모두 그대로.
+// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 · 상태 · 문구 · 난수 모두 그대로.
 const W3_GATES = { wargame: true, guild: true, denatus: true };
 const B4_GATES = { companion: true, promotion: true, canonEvents: true };
 const W3B4_DATA = Object.freeze({
@@ -4327,7 +4327,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         festival: ['unverified', '몬스터 필리아 = 괴물 축제(2차 자료 N-F1 · 사용자 판단 S-1)'], sea: ['unverified', '바다의 몬스터 · 멜렌(출신지 등급 2차 자료)'],
         elf_touch: ['unverified', '종족 성향(종족 등급 미조사)'], pallum_scorn: ['unverified', '종족 성향(종족 등급 미조사)'], amazon_duel: ['unverified', '종족 성향(종족 등급 미조사)'],
         neglect: ['original', '주신 방임(게임 구성)'], god_gone: ['unverified', '송환 → 팔나 봉인은 사용자 제시 원작 U-2, \'규칙을 어겨\'(송환 사유)는 근거 미기록'], purple_moth: ['unverified', '퍼플 모스(등록부 미조사)'],
-        theology: ['original', '합격률 문구 G-25 게임 고유, 학구는 미조사'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
+        theology: ['original', '합격률 문구 G-25 게임 고유 · 외부인 공개 강의 청강 선발 설정도 게임 고유(루카 2026-12-23, 학구 원작 근거 아님)'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
         high_excelia: ['unverified', '위업 · 상위 엑세리아(C5-15 미확인, 3권 2차 인용)'], curse_awaken: ['original', '저주 설명 요약 G-28 게임 고유'], blacksmith_forge: ['unverified', '단야 어빌리티(발전 어빌리티 등급 검증 대기)'],
         have_child: ['original', '가족 장면'], hero_sacrifice: ['unverified', '흑룡(2차 자료 V-1 · V-2), 습격 사건은 게임 구성'], guild_advisor: ['unverified', '길드 어드바이저(2차 자료 N-G10 지지)'],
         buy_pyonkichi: ['unverified', '바벨 헤파이스토스 매장 · 말단 작품 · 염가 상자 구매는 원작 2권(사용자 제시 스크린샷, C8 시설 표), \'메탈 래빗의 모피로 만든 경갑\'은 근거 미기록'], magic_sword_crozzo: ['unverified', '마검(사용자 제시 4권: 만들 수 있으나 팔지 않음), 가격 G-24 게임 고유'],
@@ -5134,7 +5134,7 @@ function pt3gKeep(rec, i, arr) {   // nextYear 후보 배열의 filter 콜백. �
 //             r2(루카 2026-12-23 요청 "최대 레벨 2로 제한, 레벨 3 이상부터는 아주 가끔 상층의 이레귤러를 해결해 달라는 의뢰"): 같은 관문으로
 //             새 던전 사건 pt3h_upper_irregular(Lv.3 이상 · 가중치 3 · 쉬는 해 8)을 더한다. 위업 · 레벨 변화 없음(보수 · 인연 · 힘만), 실패는 가벼운 부상.
 //             사건 이름 · 문구 · 수치는 모두 게임 고유 규칙(원작 인물 · 고유 명칭 없음). W15 신참 이레귤러 보정 대상(W15_IRREGULAR)이 아니다.
-// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 상한 = MAX_LEVEL, 사건 데이터 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
+// 관문은 꺼짐으로 제출(켠 사본에서 먼저 측정) → 2026-12-23 활성화(루카 결정 카드 07:54Z "둘 다 켜고 기준선 갱신", ChatGPT r2 보강 1차 통과 뒤): 관문 2개 true. 활성화 전 구성은 tests/lib_pt3_gates.js PT3H_OFF 끈 사본. 꺼지면 상한 = MAX_LEVEL, 사건 데이터 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
 const PT3H_GATES = { levelCap: true, upperBoss: true };
 const PT3H_DATA = Object.freeze({ levelCap: 9, upperBossId: 'floor_boss_upper', upperBossMaxLevel: 2 });
 const PT3H_IRREGULAR_EVENT = { id: 'pt3h_upper_irregular', w: 3, cool: 8, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], age: [18, 80], min: { level: 3 } }, text: '상층에 그 층에 있을 리 없는 강한 몬스터가 나타나 하급 모험자들이 다치고 있다는 소식이 들어왔다. 길드가 상급 모험자인 당신에게 해결을 의뢰했다.', choices: [

@@ -1,0 +1,167 @@
+환경: LOAD=file LIVES=8 정책 시드=20261222 node=v22.23.5 chromium=158.0.8127.88 os=linux root=/home/claude/danmachi-life
+
+생애 1 [uireal]: 시드 2465602941 · 입력 137(c 127 · a 7 · f 3 · p 0 · z 0 · d 0) · 예약 76 · 자동 클릭 48 · 끈 뒤 4 · 67세
+  예약 콜백 결과(종류:결과): {"nextyear:click":11,"event:click":37,"nextyear:none":27,"event:none":1}
+  설정 입력 경로: {"a:mouse":4,"a:keyboard":3,"f:mouse":2,"f:keyboard":1}
+PASS  L1 기록 중 페이지 오류 0  | []
+PASS  L1 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L1 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 48
+PASS  L1 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L1 예약 표 일대일: 기록 76개 = 재연 76개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L1 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L1 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@6"
+PASS  L1 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@4"
+PASS  L1 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@4"
+PASS  L1 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@136"
+PASS  L1 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@136"
+PASS  L1 [변조] 토큰 id 지움 → 거부  | "token_missing@136"
+PASS  L1 [변조] 폐기된 토큰 재사용(같은 종류 이른 예약) → 거부  | "token_discarded@136"
+PASS  L1 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@0"
+PASS  L1 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@132"
+PASS  L1 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "token_kind@68"
+
+생애 2 [dhunt]: 시드 2715396542 · 입력 138(c 137 · a 0 · f 0 · p 0 · z 0 · d 1) · 예약 137 · 자동 클릭 68 · 끈 뒤 0 · 81세
+  예약 콜백 결과(종류:결과): {"event:click":68,"nextyear:none":68,"relocate:d":1}
+  설정 입력 경로: {}
+PASS  L2 기록 중 페이지 오류 0  | []
+PASS  L2 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L2 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 69
+PASS  L2 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L2 예약 표 일대일: 기록 137개 = 재연 137개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L2 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L2 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@2"
+PASS  L2 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L2 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@0"
+PASS  L2 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@136"
+PASS  L2 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@136"
+PASS  L2 [변조] 토큰 id 지움 → 거부  | "token_missing@136"
+PASS  L2 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@1"
+PASS  L2 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@132"
+PASS  L2 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "token_kind@69"
+
+생애 3 [toggle]: 시드 3883082516 · 입력 160(c 125 · a 35 · f 0 · p 0 · z 0 · d 0) · 예약 38 · 자동 클릭 28 · 끈 뒤 18 · 68세
+  예약 콜백 결과(종류:결과): {"event:click":22,"nextyear:none":10,"nextyear:click":6}
+  설정 입력 경로: {"a:mouse":35}
+PASS  L3 기록 중 페이지 오류 0  | []
+PASS  L3 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L3 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 28
+PASS  L3 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L3 예약 표 일대일: 기록 38개 = 재연 38개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L3 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L3 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@3"
+PASS  L3 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L3 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@0"
+PASS  L3 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@158"
+PASS  L3 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@158"
+PASS  L3 [변조] 토큰 id 지움 → 거부  | "token_missing@158"
+PASS  L3 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@1"
+PASS  L3 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@154"
+PASS  L3 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "token_kind@80"
+
+생애 4 [direct]: 시드 1211354412 · 입력 130(c 123 · a 5 · f 2 · p 0 · z 0 · d 0) · 예약 74 · 자동 클릭 44 · 끈 뒤 2 · 82세
+  예약 콜백 결과(종류:결과): {"nextyear:click":8,"event:click":36,"nextyear:none":29,"event:none":1}
+  설정 입력 경로: {"a:direct":5,"f:direct":2}
+PASS  L4 기록 중 페이지 오류 0  | []
+PASS  L4 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L4 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 44
+PASS  L4 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L4 예약 표 일대일: 기록 74개 = 재연 74개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L4 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L4 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@3"
+PASS  L4 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@2"
+PASS  L4 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@2"
+PASS  L4 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@129"
+PASS  L4 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@129"
+PASS  L4 [변조] 토큰 id 지움 → 거부  | "token_missing@129"
+PASS  L4 [변조] 폐기된 토큰 재사용(같은 종류 이른 예약) → 거부  | "token_discarded@129"
+PASS  L4 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@1"
+PASS  L4 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@125"
+PASS  L4 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "token_kind@65"
+
+생애 5 [uireal]: 시드 186400381 · 입력 105(c 102 · a 1 · f 2 · p 0 · z 0 · d 0) · 예약 47 · 자동 클릭 27 · 끈 뒤 0 · 75세
+  예약 콜백 결과(종류:결과): {"nextyear:none":20,"event:click":23,"nextyear:click":4}
+  설정 입력 경로: {"f:mouse":1,"f:keyboard":1,"a:mouse":1}
+PASS  L5 기록 중 페이지 오류 0  | []
+PASS  L5 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L5 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 27
+PASS  L5 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L5 예약 표 일대일: 기록 47개 = 재연 47개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L5 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L5 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@62"
+PASS  L5 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@60"
+PASS  L5 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@60"
+PASS  L5 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@104"
+PASS  L5 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@104"
+PASS  L5 [변조] 토큰 id 지움 → 거부  | "token_missing@104"
+PASS  L5 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@0"
+PASS  L5 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@100"
+PASS  L5 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "token_missing@52"
+
+생애 6 [dhunt]: 시드 552488446 · 입력 152(c 151 · a 0 · f 0 · p 0 · z 0 · d 1) · 예약 151 · 자동 클릭 75 · 끈 뒤 0 · 87세
+  예약 콜백 결과(종류:결과): {"event:click":75,"nextyear:none":75,"relocate:d":1}
+  설정 입력 경로: {}
+PASS  L6 기록 중 페이지 오류 0  | []
+PASS  L6 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L6 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 76
+PASS  L6 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L6 예약 표 일대일: 기록 151개 = 재연 151개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L6 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L6 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@2"
+PASS  L6 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L6 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@0"
+PASS  L6 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@150"
+PASS  L6 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@150"
+PASS  L6 [변조] 토큰 id 지움 → 거부  | "token_missing@150"
+PASS  L6 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@1"
+PASS  L6 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@146"
+PASS  L6 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "rng_gap@76"
+
+생애 7 [toggle]: 시드 3048093860 · 입력 152(c 123 · a 29 · f 0 · p 0 · z 0 · d 0) · 예약 22 · 자동 클릭 19 · 끈 뒤 15 · 75세
+  예약 콜백 결과(종류:결과): {"event:click":13,"nextyear:click":6,"nextyear:none":3}
+  설정 입력 경로: {"a:mouse":29}
+PASS  L7 기록 중 페이지 오류 0  | []
+PASS  L7 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L7 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 19
+PASS  L7 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L7 예약 표 일대일: 기록 22개 = 재연 22개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L7 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L7 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@12"
+PASS  L7 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@1"
+PASS  L7 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@1"
+PASS  L7 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@145"
+PASS  L7 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@145"
+PASS  L7 [변조] 토큰 id 지움 → 거부  | "token_missing@145"
+PASS  L7 [변조] 폐기된 토큰 재사용(같은 종류 이른 예약) → 거부  | "token_discarded@145"
+PASS  L7 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@2"
+PASS  L7 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@141"
+PASS  L7 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "token_kind@76"
+
+생애 8 [direct]: 시드 215604190 · 입력 115(c 111 · a 3 · f 1 · p 0 · z 0 · d 0) · 예약 95 · 자동 클릭 55 · 끈 뒤 1 · 77세
+  예약 콜백 결과(종류:결과): {"nextyear:click":9,"event:click":46,"nextyear:none":39,"stay:none":1}
+  설정 입력 경로: {"a:direct":3,"f:direct":1}
+PASS  L8 기록 중 페이지 오류 0  | []
+PASS  L8 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L8 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 55
+PASS  L8 재연 일치(계약 v3: 예약 순번 · 토큰 id · 폐기 규칙 · 상태 지문)  | null
+PASS  L8 예약 표 일대일: 기록 95개 = 재연 95개, 콜백 결과(click/d ↔ 사용, none/미실행 ↔ 폐기 · 미사용)  | []
+PASS  L8 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L8 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@14"
+PASS  L8 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@12"
+PASS  L8 [변조] 같은 종류 토큰 순서 바꿈 → 거부  | "token_missing@12"
+PASS  L8 [변조] 아직 예약되지 않은 토큰 id(미래) → 거부  | "token_missing@114"
+PASS  L8 [변조] 토큰 종류 바꿈 → 거부  | "token_kind@114"
+PASS  L8 [변조] 토큰 id 지움 → 거부  | "token_missing@114"
+PASS  L8 [변조] 사람 클릭에 토큰 id 붙이기 → 거부  | "token_on_manual@0"
+PASS  L8 [변조] 자동 동작을 앞으로 옮김(예약 순서 바꿈) → 거부  | "sched_count@110"
+PASS  L8 [변조] 예약 0 을 쓰는 d 끼워 넣기 → 거부  | "rng_gap@57"
+
+토큰 처리 합계(종류:기록 콜백 결과:재연 상태): {"nextyear:click:사용":44,"event:click:사용":320,"nextyear:none:폐기":120,"event:none:미사용(생애 끝 폐기)":2,"nextyear:none:미사용(생애 끝 폐기)":151,"relocate:d:사용":2,"stay:none:미사용(생애 끝 폐기)":1}
+변조 합계: {"토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id):거부":8,"토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈):거부":8,"같은 종류 토큰 순서 바꿈:거부":8,"아직 예약되지 않은 토큰 id(미래):거부":8,"토큰 종류 바꿈:거부":8,"토큰 id 지움:거부":8,"폐기된 토큰 재사용(같은 종류 이른 예약):거부":3,"사람 클릭에 토큰 id 붙이기:거부":8,"자동 동작을 앞으로 옮김(예약 순서 바꿈):거부":8,"예약 0 을 쓰는 d 끼워 넣기:거부":8}
+설정 입력 경로 합계(드라이버:입력:경로): {"uireal:a:mouse":5,"uireal:a:keyboard":3,"uireal:f:mouse":3,"uireal:f:keyboard":2,"toggle:a:mouse":64,"direct:a:direct":8,"direct:f:direct":3}
+드라이버별 재연 일치: {"uireal":{"ok":2,"n":2},"dhunt":{"ok":2,"n":2},"toggle":{"ok":2,"n":2},"direct":{"ok":2,"n":2}}
+PASS  uireal 드라이버: 실제 마우스 · 키보드로 바꾼 자동 결정 · 초점 입력이 기록됨  | {"uireal:a:mouse":5,"uireal:a:keyboard":3,"uireal:f:mouse":3,"uireal:f:keyboard":2,"toggle:a:mouse":64,"direct:a:direct":8,"direct:f:direct":3}
+PASS  direct 드라이버: 직접 값 변경 입력이 direct 로 따로 기록됨  | {"uireal:a:mouse":5,"uireal:a:keyboard":3,"uireal:f:mouse":3,"uireal:f:keyboard":2,"toggle:a:mouse":64,"direct:a:direct":8,"direct:f:direct":3}
+PASS  예약 종류 5가지 중 event · nextyear 토큰이 실제로 쓰임  | {"nextyear:click:사용":44,"event:click:사용":320,"nextyear:none:폐기":120,"event:none:미사용(생애 끝 폐기)":2,"nextyear:none:미사용(생애 끝 폐기)":151,"relocate:d:사용":2,"stay:none:미사용(생애 끝 폐기)":1}
+
+결과: 126/126 통과 (LOAD=file)
+exit=0

@@ -16,7 +16,7 @@ const MUT = [
   ['BM11 공유 카드에 사인 빠짐', 'script.js', "    lines.push(`사인: ${heavyCause(rec.cause)}`);\n", ""],
   ['BM12 환생 횟수를 세지 않음', 'script.js', "+ (rec ? 1 : 0);", ";"]
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to, also] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b1bmut-'));

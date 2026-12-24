@@ -12,7 +12,7 @@ const MUT = [
   ['M7 저장 기본값 꺼짐', 'script.js', "localStorage.getItem(HINT_KEY) === '1'; } catch (_) { return false; }", "localStorage.getItem(HINT_KEY) !== '0'; } catch (_) { return true; }"],
   ['M8 표시 중 난수 소비', 'script.js', "        const ds = b.dataset || (b.dataset = {}), h = choiceHint(ch);", "        const ds = b.dataset || (b.dataset = {}), h = choiceHint(ch); Math.random();"]
 ];
-const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core'];
+const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 let caught = 0;
 for (const [name, file, from, to] of MUT) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b1amut-'));
