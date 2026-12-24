@@ -44,6 +44,10 @@
 - 수정 뒤 로컬: w15_hazard_qa1 32/32(logs/lt_r3/ci_4dbf4ea/local_w15_hazard_qa1_after_fix.log), p1_ci_test ALL PASS. CI 재확인은 수정 커밋의 자동 실행(바뀐 시험만) — 결과는 §4.1 에 기입.
 - 원시 로그: logs/lt_r3/ci_4dbf4ea/(merge · part3 꼬리 · run48k 판정 · jobs.tsv).
 
+### 4.1 수정 뒤 CI(77f702c, p1-fast 자동 · 바뀐 시험만)
+- run 51563995510: plan · shard(part1) · merge success, run48k skipped(게임 파일 무변경). 고른 항목 01_syntax · 98_w15_hazard_qa1 둘 다 exit=0. 판정 "기준선 실패 목록과 같음" · 기준선에 없는 새 실패 0. 로그 logs/lt_r3/ci_4dbf4ea/rerun_77f702c_merge_job_159374584181.log.
+- 종합: 4dbf4ea 전체 실행(48k 32/32 · 새 실패 1 = 시험 쪽) + 77f702c 수정 재실행(새 실패 0). 9354116 · 77f702c 는 게임 파일 무변경(문서 · 시험 · 로그).
+
 ## 5. 결과 불변 근거
 - 바뀐 게임 코드: script.js 1999줄(확인란 표시만) · 파일 끝 블록(관문 꺼짐이면 함수 정의만, w15Render 감싸지 않음) · lt_collect.js(배포 주소에서만 켜짐, 기록 설정 값만).
 - lifeDigest · 48k: CI 전체 실행으로 확인(§4).
