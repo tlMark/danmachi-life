@@ -149,7 +149,8 @@ test('DR-T4 변이: match 의 dungeonReach 판정을 지우면 DR-T2 의 14건�
 
 // ── FA2-T0: 입단 성공 지점 전수(정적) ─────────────────────────────────────────────────
 test('FA2-T0 정적: S.familia 대입·입단 성공 지점과 noteFamiliaJoined 호출', () => {
-  const src = fs.readFileSync(path.join(GAME_ROOT, 'script.js'), 'utf8');
+  const full = fs.readFileSync(path.join(GAME_ROOT, 'script.js'), 'utf8'), ac = require('./lib_pt3e_approved.js').pt3eBlock(GAME_ROOT), src = full.replace(ac, () => '\n'.repeat(ac.split('\n').length - 1));   // 2026-12-24 PT3-E 학구 진로(관문 꺼짐): SHA 확인한 블록을 줄 수만 남기고 빼고, 그 안의 대입은 아래 T0a2 로 따로 센다(의도적 시험 변경)
+  check('FA2-T0a2 PT3-E 블록의 S.familia 대입 = 입학 1곳(클래스)뿐', (ac.match(/S\.familia\s*=[^=]/g) || []).length === 1 && /S\.familia = cls;/.test(ac));
   const assigns = src.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /S\.familia\s*=[^=]/.test(l));
   const kinds = assigns.map(([, l]) => /S\.familia = null/.test(l) ? 'null' : /S\.familia = cand;/.test(l) ? 'cand' : /S\.familia = fam;/.test(l) ? 'fam' : 'other');
   check('FA2-T0a S.familia 대입 = null 대입(탈퇴·송환) + rollFamiliaBody 2(무효 예외·성공) + completeConversion 1', kinds.filter(k => k === 'cand').length === 2 && kinds.filter(k => k === 'fam').length === 1 && kinds.filter(k => k === 'other').length === 0, assigns.map(a => a[0]));

@@ -411,7 +411,9 @@ test('T-series', () => {
   { const src = fs.readFileSync(path.join(HERE, 'script.js'), 'utf8'), ev = fs.readFileSync(path.join(HERE, 'events.js'), 'utf8');
     // 2b-a: sealByGodReturn·completeConversion 은 applyGodReturn 안에서만 1회씩 호출(Q2 승인). leaveFamilia 는 여전히 미연결.
     const body = (src.match(/function applyGodReturn\([\s\S]*?\n}\n/) || [''])[0];
-    const outside = src.replace(body, '');
+    const ac = require('./lib_pt3e_approved.js').pt3eBlock(HERE), acN = f => (ac.match(new RegExp('\\b' + f + '\\(', 'g')) || []).length;   // 2026-12-24 PT3-E 학구 진로(관문 꺼짐, SHA 확인한 블록): 졸업 = leaveFamilia, 스카우트 = completeConversion 을 각 1곳에서 쓴다(의도적 시험 변경)
+    check('2-i PT3-E 블록의 전이 함수 호출 = leaveFamilia 1 · completeConversion 1 · sealByGodReturn 0', acN('leaveFamilia') === 1 && acN('completeConversion') === 1 && acN('sealByGodReturn') === 0);
+    const outside = src.replace(body, '').replace(ac, '');
     const callers = ['leaveFamilia', 'sealByGodReturn', 'completeConversion'].filter(f => (outside.match(new RegExp('\\b' + f + '\\(', 'g')) || []).length > 1 || ev.includes(f));
     const inside = ['sealByGodReturn', 'completeConversion'].every(f => (body.match(new RegExp('\\b' + f + '\\(', 'g')) || []).length === 1);
     check('2-i 전이 함수: applyGodReturn 밖 게임 흐름 호출 0, 안에서 각 1회(2b-a)', callers.length === 0 && inside && body.length > 0, { callers, inside }); }
