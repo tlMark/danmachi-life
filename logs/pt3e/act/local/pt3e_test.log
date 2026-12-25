@@ -1,0 +1,96 @@
+INFO PT3E-5 {"lives":240,"students":10,"grads":10,"shown":59,"guildSteps":68}
+INFO PT3E-5D {"students":8,"practice":4}
+INFO PT3E-9R 클래스 소속을 끝낼 수 있는 사건 god_gone, have_child
+INFO PT3E-10 차단 13종: join latejoin conscript retire join_hard sea god_gone theology have_child career_choice career_pivot travel_offer b4_companion_news
+PASS PT3E-0a 디스크 관문은 둘 다 켬(2026-12-25 활성화)
+PASS PT3E-0b 블록에 Math.random · rnd( · getRandomItemByWeight 없음(게임 난수 0)
+PASS PT3E-0c 능력치 · 레벨 · 위업 · 사망을 직접 바꾸지 않음
+PASS PT3E-0d 원작 인물 · 신을 등장시키지 않음(에이나 · 레온 · 레피야 이름 0, 발두르 · 이둔 · 브라기는 클래스 이름으로만)
+PASS PT3E-1a 사건 · 표 · 감싸는 함수가 PT3-E 블록이 없는 판과 같음
+PASS PT3E-1b practice 만 켜면 아무 일도 없음(사건 0)
+PASS PT3E-1c 꺼진 진학 카드는 표지만 남김(소속 · 팔나 · 직업 그대로)
+PASS PT3E-2a 클래스 소속 · 팔나 active · 직업 학생 · 직업 표시 이름
+PASS PT3E-2b 소속 이력 1건 · member · 표지 academy · 팔나 나이 12
+PASS PT3E-2c 전이 기록은 none → active 수여 1건 · 범위 기준값 정리 · 불변식 기록 0
+PASS PT3E-2d 레벨 1 · 능력치는 첫 수여 규칙 그대로(I0) · 위업 0
+PASS PT3E-2e 거주지 오라리오 그대로 · 현재 위치는 배가 머무는 멜렌
+PASS PT3E-2f 입학 처리에 게임 난수 0
+PASS PT3E-2g 클래스는 입단 후보 목록(gachaData.familias)에 없음
+PASS PT3E-2h D-1 멜렌 아이도 진학 카드 대상
+PASS PT3E-2i 라키아 아이는 대상 아님
+PASS PT3E-2j 이미 파밀리아가 있으면 대상 아님
+PASS PT3E-2k 거절하면 지금처럼 아이로 남음
+PASS PT3E-3a 학과별 보이는 갈래: 전투기술 2개 · 나머지 3개(학과 직업 포함)
+PASS PT3E-3b 길드 직원: 고용처 길드 · 직업 guild_staff · 무소속 · 팔나 unbound(컨버전 대기) · 오라리오
+PASS PT3E-3b2 멜렌 출신이 길드에 취직하면 오라리오로 이주(승인된 이동 이유 relocation)
+PASS PT3E-3c 전이는 active → unbound 1건(cause leave) · 소속 이력 닫힘
+PASS PT3E-3d 스카우트 성공: 예고한 파밀리아 입단 · 모험자 · active · 위치 오라리오
+PASS PT3E-3e 전이 grant → leave → convert, 이력 2건(viaConversion) · 레벨 그대로
+PASS PT3E-3f 입단한 해에는 다시 개종 못 함(1년 규칙), 다음 해에는 풀림
+PASS PT3E-3g 스카우트 파밀리아는 오라리오 본거지 모험 파밀리아뿐(시드 1~300)
+PASS PT3E-3h 스카우트 실패: 서포터 · 무소속 · unbound
+PASS PT3E-3i commerce: merchant · 무소속 · unbound
+PASS PT3E-3i craft: blacksmith · 무소속 · unbound
+PASS PT3E-3i alchemy: healer · 무소속 · unbound
+PASS PT3E-3j 교사: 클래스에 그대로 · 직업 academy_teacher · 팔나 active · 역할 member · 사는 곳은 그대로, 일하는 곳은 배(멜렌)
+PASS PT3E-3k 교사가 다른 사건으로 소속을 떠나면 직업도 은퇴로 정리
+PASS PT3E-3l 멜렌 출신 스카우트: 기존 이주 선택(relocate)이 뜸
+PASS PT3E-3m 불변식 기록 0
+PASS PT3E-4a 졸업 · 설명 자리 문구에 스카우트 파밀리아 이름
+PASS PT3E-4b 생애 요약에 학구 줄
+PASS PT3E-4c 클래스 출처 = 원작 확정(19권), 다른 파밀리아 등급은 그대로
+PASS PT3E-5a 학생에게 던전 사건 · 어울리지 않는 사건 0, 학생 상태(클래스 소속 · 팔나) 어긋남 0, 학구 출신 길드 직원은 늘 오라리오, 불변식 기록 0
+PASS PT3E-5b 18세에 반드시 졸업(19세 이상 학생 0) · 표본 있음
+PASS PT3E-5D 학생이 겪는 던전 사건은 실습뿐이고 전투기술학과만, 학생 상태 어긋남 0 · 불변식 기록 0(표본 있음)
+PASS PT3E-6H 예외 2곳(사건 조건 · 실행) 모두 pt3e_practice + student 를 함께 요구, 그 밖의 예외 없음
+PASS PT3E-6a practice 꺼짐: 실습 사건 없음 · 학생이 될 수 있는 던전 사건 0
+PASS PT3E-6b practice 켬: 학생 대상 던전 사건은 실습 1개뿐 · 영역 dungeon
+PASS PT3E-6c 전투기술학과 학생만 대상
+PASS PT3E-6d 학생이 아니면 대상 아님
+PASS PT3E-6e 도달 층 기록 · 위업 효과 없음
+PASS PT3E-8 moveLocation 호출 = PT3E_DATA.port, 'academy' / S.residence.regionId, 'academy_graduate'
+PASS PT3E-8 moveResidence 호출 = 없음
+PASS PT3E-8 joinOrganization 호출 = 없음
+PASS PT3E-8 checkFalna 호출 = 없음
+PASS PT3E-8 setJob 호출 = 'student' / 'adventurer' / 'academy_teacher' / S.job === 'student' ? 'child' : 'retired'
+PASS PT3E-8 apply 호출 = (MODS.familias[id] || {}).fx
+PASS PT3E-8 completeConversion 1곳 · leaveFamilia 1곳 · sealByGodReturn · rollFamilia 0
+PASS PT3E-8 길드 직원을 주는 줄은 1곳이고 같은 효과로 사는 곳 · 위치를 오라리오로 옮기고 길드에 고용
+PASS PT3E-7a melen 끄면 멜렌 아이는 대상 아님
+PASS PT3E-7b teacher 끄면 교사 제안 0 · 교사 사건 없음
+PASS PT3E-7c 스카우트 확률 = 기본 + 가산(0.8 · 0.45), 가산 0 이면 0.7 · 0.35
+PASS PT3E-9A1 student 송환(seal): 직업 child · 무소속 · sealed · 떠난 나이 기록 · 진로 값 그대로(졸업 처리 아님)
+PASS PT3E-9A2 student 송환: 전이 grant → god_returned, 소속 이력 1건 닫힘(god_returned), 팔나 이력 · 레벨 · 능력치 · 거주 · 위치 · 가족 · 고용처 그대로
+PASS PT3E-9A3 student 송환: 컨버전 대기 이유 god_returned · 학구 표지(pt3e_) 0 · 불변식 기록 0
+PASS PT3E-9C1 student 정리를 다시 불러도 S 전체가 그대로
+PASS PT3E-9C2 student 뒤에 얻은 다른 직업(상인)을 덮어쓰지 않음
+PASS PT3E-9C3 student 떠난 뒤 학구 사건 대상 아님(15 · 18 · 30세)
+PASS PT3E-9A4 student 송환(regrant): 새 파밀리아(클래스 아님) · active · 직업 child · 전이 grant → god_returned → regrant · 이력 2건
+PASS PT3E-9B1 student dropFamilia: 직업 child · 무소속 · unbound · 떠난 나이 기록 · 진로 값 그대로
+PASS PT3E-9B2 student dropFamilia: 소속 이력 1건 닫힘(left) · 마지막 전이 active → unbound · 나머지 상태 그대로 · 불변식 기록 0
+PASS PT3E-9C4 student 직업이 이미 상인이면 직업은 그대로, 떠난 나이는 기록(수정 전에는 빠짐)
+PASS PT3E-9C5 student 같은 효과가 직업을 정하면 그 직업이 남음
+PASS PT3E-9C6 student 소속이 그대로면 아무것도 정리하지 않음
+PASS PT3E-9A1 teacher 송환(seal): 직업 retired · 무소속 · sealed · 떠난 나이 기록 · 진로 값 그대로(졸업 처리 아님)
+PASS PT3E-9A2 teacher 송환: 전이 grant → god_returned, 소속 이력 1건 닫힘(god_returned), 팔나 이력 · 레벨 · 능력치 · 거주 · 위치 · 가족 · 고용처 그대로
+PASS PT3E-9A3 teacher 송환: 컨버전 대기 이유 god_returned · 학구 표지(pt3e_) 0 · 불변식 기록 0
+PASS PT3E-9C1 teacher 정리를 다시 불러도 S 전체가 그대로
+PASS PT3E-9C2 teacher 뒤에 얻은 다른 직업(상인)을 덮어쓰지 않음
+PASS PT3E-9C3 teacher 떠난 뒤 학구 사건 대상 아님(15 · 18 · 30세)
+PASS PT3E-9A4 teacher 송환(regrant): 새 파밀리아(클래스 아님) · active · 직업 retired · 전이 grant → god_returned → regrant · 이력 2건
+PASS PT3E-9B1 teacher dropFamilia: 직업 retired · 무소속 · unbound · 떠난 나이 기록 · 진로 값 그대로
+PASS PT3E-9B2 teacher dropFamilia: 소속 이력 1건 닫힘(left) · 마지막 전이 active → unbound · 나머지 상태 그대로 · 불변식 기록 0
+PASS PT3E-9C4 teacher 직업이 이미 상인이면 직업은 그대로, 떠난 나이는 기록(수정 전에는 빠짐)
+PASS PT3E-9C5 teacher 같은 효과가 직업을 정하면 그 직업이 남음
+PASS PT3E-9C6 teacher 소속이 그대로면 아무것도 정리하지 않음
+PASS PT3E-9C7 요약: 교사로 지내다 떠남 · 졸업으로 적지 않음
+PASS PT3E-9C8 요약: 학생이 떠나면 "15세에 떠남"(졸업 아님)
+PASS PT3E-9R 소속이 끝난 모든 결과에서 학생 · 교사 직업이 남지 않고 떠난 나이가 있음
+PASS PT3E-9S [정적] 소속을 끝내는 자리(closeMembership 뒤 S.familia = null)는 leaveFamilia · sealByGodReturn · applyEffects(dropFamilia) 3곳뿐
+PASS PT3E-10a 막는 효과 11종 · 표지 2종 × 자리 4곳(선택지 · 성공 · 실패 · 더 깊은 구조) 모두 차단, 해 없는 효과는 허용
+PASS PT3E-10b 조건부 선택지 여럿: 하나라도 막는 효과면 사건 전체 차단, 모두 해 없으면 허용
+PASS PT3E-10c 한 번 판단한 뒤에 더한 사건도 차단(수정 전에는 빠짐)
+PASS PT3E-10d 학생 전용 사건 4종(강의 · 외출 · 설명회 · 졸업)은 차단되지 않음, 실습을 켠 사본에서는 실습도
+PASS PT3E-10e 실제 사건 전체: b2EventFx 가 모은 효과 = 깊이 훑은 효과(놓친 자리 0) → 수정 전후 차단 목록 같음
+PASS PT3E-10f 실제 후보 거르기(pt3gKeep)를 지나면 차단 사건 0
+RESULT: PASS 91/91 (pt3e_test)

@@ -188,13 +188,14 @@ test('QA-4 비모험자 · 팔나 미보유자 던전 사건 노출 없음', () 
     if (!everFalna) t.neverFalnaLives++;
     for (const s of sh) {
       if (s.area === 'dungeon') { t.dungeon++; if (!everFalna) t.neverFalnaDungeon++;
-        if (!(s.falna && s.lh && (s.job === 'adventurer' || (s.job === 'supporter' && s.fam)))) t.bad.push({ seed, ...s }); }
+        // 2026-12-25 PT3-E 활성화 의도적 시험 변경: 학구 학생의 당일 실습(pt3e_practice) 1건만 예외(루카 결정 카드 2026-12-24 '실습 허용(예외 인정)'). 팔나 · 소속은 그대로 요구한다
+        if (!(s.falna && s.lh && (s.job === 'adventurer' || (s.job === 'supporter' && s.fam) || (s.id === 'pt3e_practice' && s.job === 'student' && s.fam)))) t.bad.push({ seed, ...s }); }
       if (IRR.includes(s.id)) { t.irr++; if (!(s.falna && s.lh && s.job === 'adventurer' || s.job === 'supporter' && s.falna && s.fam)) t.bad.push({ seed, irr: 1, ...s }); }
       if (s.id === 'w15_irregular') { t.w15++; if (!(s.falna && s.lh && s.job === 'adventurer' && s.phase >= 13 && s.phase <= 70)) t.bad.push({ seed, w15: 1, ...s }); }
     } }
   console.log('INFO QA-4c ' + JSON.stringify({ on: { ...tally.on, bad: tally.on.bad.length }, off: { ...tally.off, bad: tally.off.bad.length } }));
   check('QA-4c [실제 생애] 표시 감시는 결과 · 난수에 영향 없음(감시 있음/없음 6시드 × 2 같음)', watchSame);
-  check('QA-4d [실제 생애] 켬 120생애: 던전 사건 표시 순간 모두 팔나(플래그 · 기록) + 모험자(또는 파밀리아 서포터) · w15_irregular 은 모험자 · 팔나 · 13~70세만 · 팔나 없던 생애의 던전 사건 0', tally.on.shown > 1000 && tally.on.dungeon > 0 && tally.on.bad.length === 0 && tally.on.neverFalnaDungeon === 0 && tally.on.neverFalnaLives > 0, tally.on.bad.slice(0, 3));
+  check('QA-4d [실제 생애] 켬 120생애: 던전 사건 표시 순간 모두 팔나(플래그 · 기록) + 모험자(또는 파밀리아 서포터 · 학구 학생의 당일 실습) · w15_irregular 은 모험자 · 팔나 · 13~70세만 · 팔나 없던 생애의 던전 사건 0', tally.on.shown > 1000 && tally.on.dungeon > 0 && tally.on.bad.length === 0 && tally.on.neverFalnaDungeon === 0 && tally.on.neverFalnaLives > 0, tally.on.bad.slice(0, 3));
   check('QA-4e [실제 생애] 꺼짐 120생애: 같은 기준 위반 0 · w15_irregular 0회', tally.off.bad.length === 0 && tally.off.w15 === 0 && tally.off.neverFalnaDungeon === 0, tally.off.bad.slice(0, 3));
   check('QA-4f [실제 생애] 켬에서 w15_irregular 실제로 1회 이상 표시(시험이 빈 표본이 아님)', tally.on.w15 > 0, tally.on.w15);
 });
