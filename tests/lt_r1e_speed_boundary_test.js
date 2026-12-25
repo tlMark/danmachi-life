@@ -143,6 +143,7 @@ async function applySettings(page, st) {
     const setSel = (id, v) => { const e = document.getElementById(id); if (e && v != null && e.value !== v) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
     setBox('reflect-show', st.reflect); setBox('heavy-soft', st.heavySoft); setBox('heavy-skip', st.heavySkip); setSel('w14-partner', st.w14); setSel('birth-origin', st.origin);
     setBox('hint-show', st.hint); setSel('auto-speed', st.speed); const a = document.getElementById('auto'); if (a) a.checked = !!st.auto;
+    if (typeof ptRenderFlowButton === 'function') ptRenderFlowButton();   // 2026-12-25 의도적 시험 변경(main UI-1): 속도 칸은 자동 결정 · 저절로 넘기기를 켰을 때만 보인다. 실제 플레이는 change 로 화면이 맞춰지는데 여기서는 값만 넣으므로 표시 함수를 직접 부른다(S · 난수 무관)
     if (st.flow != null && typeof ptSetTimeFlow === 'function' && !!ptTimeFlow() !== !!st.flow) ptSetTimeFlow(!!st.flow);
   }, st);
 }

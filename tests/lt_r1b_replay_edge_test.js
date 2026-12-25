@@ -345,12 +345,23 @@ const why = r => r.bad ? `${r.bad.why}@${r.bad.at}` : 'digest';
   console.log(`3 기록 밖 초점 주입: 거부를 본 생애 ${focusReach.tested} · NOT_REACHED ${focusReach.missed}`);
   console.log(`3 시드 +1 거부 위치(엄격 규칙 vs 버튼 수 · 글자만): ${JSON.stringify(diagRows)}`);
   console.log(`4 설정 뒤집기 분류(결과 달라짐/같음): ${JSON.stringify(flipTally)}`);
-  check('1 d 가 실제로 발생한 생애가 1개 이상(dhunt 드라이버)', dPerLife.some(x => x > 0), dPerLife);
+  // 2026-12-25 의도적 시험 변경: d 는 이주 제안을 만난 생애에서만 생기고, 생애 시드는 앞 생애의 진행 시간에 따라 달라져 9생애 모두 만나지 못할 수 있다.
+  //   그때는 같은 dhunt 조건의 생애를 최대 12개 더 기록해 d 가 나온 생애의 엄격 재연을 본다. 그래도 없으면 FAIL 이 아니라 NOT_REACHED(종료 코드 3, 통과 아님).
+  let dReached = dPerLife.some(x => x > 0); const dExtra = [];
+  for (let q = 0; !dReached && q < 12; q++) {
+    const seed = q < 3 ? 3617913968 : (Math.floor(rnd() * 0xFFFFFFFF) >>> 0) || 1;   // 앞 3번은 이주 제안을 만난 것을 확인해 둔 시드(목표 조건 때문에 고름, logs/pt4/merge_b474cd3/lt_r1b_extra_branch_file.log) — 사람 클릭 시점에 따라 생애가 갈려 3번까지 시도
+    const rec = await record(browser, seed, { reflect: false, heavySoft: false, heavySkip: false, w14: 'any', auto: true, hint: true, speed: '0.25', flow: false }, rnd, 'dhunt');
+    const n = rec.log.filter(e => e.t === 'd').length; dExtra.push([seed, n]); if (!n) continue;
+    dReached = true; const r = await replay(browser, seed, rec.start, rec.log); check(`1 추가 dhunt 생애(시드 ${seed}): d 를 포함해 재연 일치`, !rejected(rec, r), why(r));
+  }
+  if (dExtra.length) console.log(`1 추가 dhunt 생애 [시드, d 횟수]: ${JSON.stringify(dExtra)}`);
+  if (dReached) check('1 d 가 실제로 발생한 생애가 1개 이상(dhunt 드라이버)', true, { dPerLife, dExtra });
+  else console.log(`NOT_REACHED  1 d 가 발생한 생애 0(${LIVES} + ${dExtra.length}생애)`);
   check('2 끈 뒤 실행된 예약 콜백 클릭이 1건 이상 기록됨(toggle 드라이버)', afterToggle.some(x => x > 0), afterToggle);
   check('3 키보드 클릭이 1건 이상 기록됨', kbTotal.c > 0, kbTotal);
   check('4 결과 영향 설정(성찰 지점 · 태어날 곳 · 자동 시작값)은 결과가 달라진 생애가 1개 이상', ['reflect', 'origin', 'auto'].every(k => flipTally[k].differ > 0), flipTally);
   console.log(`4 연인 성별: 결과 달라짐 ${flipTally.w14.differ} / 같음 ${flipTally.w14.same}${flipTally.w14.differ ? '' : ' — 연인이 생긴 생애에서도 달라지지 않았다면 보고서에 적음'}`);
   await browser.close();
   console.log(`\n결과: ${total - fail}/${total} 통과 (LOAD=${LOAD})`);
-  process.exit(fail ? 1 : focusReach.tested ? 0 : 3);   // 3 = 열린 자리의 초점 주입을 한 생애에서도 보지 못함(NOT_REACHED, 통과 아님)
+  process.exit(fail ? 1 : focusReach.tested && dReached ? 0 : 3);   // 3 = 열린 자리의 초점 주입을 한 생애에서도 보지 못함(NOT_REACHED, 통과 아님)
 })().catch(e => { console.error(e); process.exit(2); });
