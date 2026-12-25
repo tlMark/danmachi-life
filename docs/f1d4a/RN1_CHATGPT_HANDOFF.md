@@ -31,7 +31,7 @@
 4. ChatGPT 활성화 확인 → 루카의 main 병합 승인
 
 **첨부 목록**
-- danmachi-life_rn1.zip (전체 실행 가능한 저장소)
+- danmachi-life_rn1_r2.zip (전체 실행 가능한 저장소)
 - DEV_REPORT_v1.7.8-rn1.md (개발 보고서 · 10항목 자기 검토)
-- rn1_code.diff (게임 · 시험 코드 변경)
-- rn1_logs.zip (시험 · 측정 · CI 로그)
+- rn1_code_r2.diff (게임 · 시험 코드 변경)
+- rn1_logs_r2.zip (시험 · 측정 · CI 로그)
