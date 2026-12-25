@@ -61,8 +61,9 @@ p1-fast 51639111057, mode=full: 48k 32/32 기준선과 같음. p1_verify 는 역
 - 따라서 RN-AUTO 가 main 에 들어간 뒤 다시 합쳐 전체 실행을 통과해야 병합할 수 있다.
 작성자 실행(logs/ui2/merged2/, 모두 exit 0): w15_hazard_qa1 34 · rng_sites 140 · lt_r2_collect 63 · lt_r34 file 29 / inline 29 · lt_snapshot_wf 28 · u4_screens 34 · w14_browser 16 · w14_gender 38 · b2_focus_browser 21 · p1_ci 21.
 
-### 5.4 main b9edf73(RN-AUTO, PR 30)와 합친 판 — 전체 실행 대기 중
-RN-AUTO 가 main 에 들어와 다시 합쳤다. 게임 파일 충돌은 없고 w15_hazard_qa1 되돌림 두 줄만 겹쳤다. 이 전체 실행이 통과하기 전에는 main 병합을 하지 않는다.
+### 5.4 main b9edf73(RN-AUTO, PR 30)와 합친 판 — 전체 실행 결과
+RN-AUTO 가 main 에 들어와 다시 합쳤다. 게임 파일 충돌은 없고 w15_hazard_qa1 되돌림 두 줄만 겹쳤다.
+GitHub p1-fast 51733163766(대상 e12dec0, mode=full, 등록 · 실행 227): 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 48k 32/32(네 모드 각 8/8). §5.3 에서 실패한 49_b1b_browser_file 도 exit 0. 로그 logs/ui2/ci_e12dec0/. 함께 시작된 linux-verify 51733163764 는 같은 내용의 중복이라 취소했다(결과 없음).
 작성자 실행(logs/ui2/merged3/, 모두 exit 0): b1b_browser file 17 / inline 16(§5.3 의 B1BB-12 포함) · w15_hazard_qa1 34 · rng_sites 140 · lt_r2_collect 63 · lt_r34 29 · u3_log 40 · u4_screens 34 · w14_browser 16 · b2_focus_browser 21 · b2_focus_draw 53 · ui1 타이머 59 · av_browser 18 · pt1 30 · p1_ci 21.
 
 ## 6. 10항목 자기 검토
