@@ -104,7 +104,8 @@ test('FD-1 검사기 자체 — 합성 픽스처(실제 데이터 아님)', () =
 });
 
 test('FD-1 실제 데이터 대상 — city_disaster[2]·팔나/비팔나 복제본', () => {
-  const T = makeCtx(); const cd = E(T, 'city_disaster');
+  // 2026-12-21 PT3 활성화 의도적 시험 변경: PT3-C roles 가 city_disaster 에 가네샤 · 아스트레아 선택지 2개를 더하므로(pt3cd_test 가 봄) A1 대상 검사는 PT3C 만 끈 사본에서 한다
+  const T = makeCtx({ patch: require('./lib_pt3_gates.js').pt3OffPatch(['PT3C_GATES']) }); const cd = E(T, 'city_disaster');
   // A1(사용자 결정 2026-11-30, D-A1 r1): [2]·[3] 추가가 승인됐다. 의도적 시험 변경 — 기존 [0]·[1] 은 그대로이고 선택지가 정확히 4개인지 본다
   check('FD-1r-01 city_disaster [0]·[1] 그대로 + A1 [2]·[3] 추가(선택지 4개)', cd.choices.length === 4 && cd.choices[0].label === '이웃을 대피시키는 일을 돕는다' && J(cd.choices[0].fx) === '{"hp":-8,"bond":5}' && cd.choices[1].label === '안전한 곳으로 피신한다' && J(cd.choices[1].fx) === '{"bond":-1}', cd.choices.map(c => c.label));
   const targets = cd.choices.slice(2);

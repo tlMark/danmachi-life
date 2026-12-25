@@ -20,6 +20,10 @@ const { FI0_OFF } = require('./lib_falnai0_gates.js');
 // 2026-12-16 W-4 활성화(0ecc2e2) · #15 활성화(fb714ac) 의도적 시험 변경: BASE(1f6c609)에는 W-4 · #15 코드가 없으므로 CUR · NOBLK 사본에서 두 관문도 끈다(W-4 켜짐은 S.w4Known · 기록 줄을 더해 E-3 이 15/16 으로 실패 — CI 49699679129 · 49702698703).
 const gateOff = (re, to) => { const m = JS.match(re) || []; if (m.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + re); return m[0] === to ? [] : [['script.js', m[0], to]]; };
 const LATER_OFF = gateOff(/const W4_GATES = \{[^}]*\};/g, 'const W4_GATES = { list: false };').concat(gateOff(/const HS15_GATES = \{[^}]*\};/g, 'const HS15_GATES = { skip: false };'), gateOff(/const W14_GATES = \{[^}]*\};/g, 'const W14_GATES = { gender: false };'), gateOff(/const W15_GATES = \{[^}]*\};/g, 'const W15_GATES = { record: false, narrative: false, table: false, hazard: false };'));   // 2026-12-17 W14 활성화: 끈 패치 추가 · 2026-12-18 W15 활성화: 끈 패치 추가(의도적 시험 변경)
+// 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: BASE(1f6c609)에는 PT3 관문이 없으므로 CUR · NOBLK 사본에서 PT3 관문 4개도 끄고(lib_pt3_gates PT3_ALL_OFF), 같은 때 더한 사건 밖 랭크업 줄 출처 꼬리표(표시 전용, S14-9)도 되돌린다(lib_pt3_approved PT3_LINES 마지막 줄). CI 50778929974 에서 E-3 7/16 · E-4 8/16.
+LATER_OFF.push(...require('./lib_pt3_gates.js').PT3_ALL_OFF, ...require('./lib_pt3_approved.js').PT3_LINES.slice(-1).map(([a, b]) => ['script.js', a, b]));
+// 2026-12-24 theology 문구 정정(루카 카드 "문구만 공개 강의로", 결과 불변) 의도적 시험 변경: 화면 글자 대조(E-3)를 위해 승인 문구를 옛 문구로 되돌린다(tests/lib_theology_text.js thOff)
+LATER_OFF.push(...require('./lib_theology_text.js').thOff());
 const NOBLK = [['script.js', BLK, 'const SC_GATES = { officer: false, branch: false };\nconst SC_DATA = { memberRoles: [] };\nfunction scGradeEntries() { return {}; }\n']];
 const h = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 function run(opts, seed) {

@@ -110,6 +110,8 @@ test('CV-7 공식 코드 불변(convertExcelia·tryLevelUp·addExperience·carry
     const a = fn(rd(BASE, f), n); let b = fn(rd(path.join(__dirname, '..'), f), n);
     // D-6(2026-12-01 v39) 의도적 시험 변경: convertExcelia 는 승인된 출생지 편향 두 곳이 정확히 있을 때만 되돌려 비교한다. 다른 함수는 그대로 비교한다.
     if (n === 'convertExcelia') { check('CV-7w convertExcelia 에 승인된 D-6 변경이 정확히 있음', d6SourceOk(b)); b = stripD6(b); }
+    // 2026-12-22 PT3-H(루카 카드 '9로 낮춤(게임 고유 상한)') 의도적 시험 변경: tryLevelUp 은 승인된 상한 줄(lib_pt3_approved PT3_LINES)만 되돌려 비교한다.
+    if (n === 'tryLevelUp') { const L = require('./lib_pt3_approved.js').PT3_LINES.find(([x]) => /pt3hLevelCap/.test(x)); check('CV-7h tryLevelUp 에 승인된 PT3-H 상한 줄이 정확히 1회', !!L && b.split(L[0].trim()).length === 2); if (L) b = b.replace(L[0].trim(), L[1].trim()); }
     check('CV-7 ' + n + ' 소스 동일', a && a === b);
   }
 });
