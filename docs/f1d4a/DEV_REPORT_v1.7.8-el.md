@@ -103,3 +103,9 @@
 - 고친 뒤 p1-fast 51805962865(d7ea11e): 바뀐 시험과 관련된 9항목만 골라 다시 돌려 모두 통과. **242항목 전체는 고친 커밋에서 다시 돌리지 않았다**(나머지 233항목의 근거는 e2aac15 실행).
 - Windows 51795942557(e2aac15): 줄바꿈 두 설정(autocrlf false · true) 모두 성공, 항목 모두 exit 0(`logs/el/qa1/ci/windows_1.txt` · `windows_2.txt`). 고친 b1a_browser 시험은 Windows 에서 다시 돌리지 않았다.
 
+## 12. 새 main(2b33950, PT4 활성 · 기준선 dfdf72b)과 합친 판(2026-12-25)
+재검수 대상은 §11 의 7406d30 이고, 이 절은 그 뒤 병합 준비다. EL 블록은 7406d30 과 SHA-256 이 같다. main 과의 충돌은 시험 · CI 목록에서만 났고 `script.js` 는 자동으로 합쳐졌다.
+- 작성자 실행(로컬): 시드 20261104 · 777 × 3,000생애가 새 기준선 dfdf72b 와 바이트 동일. el_text 114/114, pt4_test 37/37, w15_hazard_qa1 33/33, sc18_off_evidence 5/5, eventcond 67/67, w3b4 59/59. Chromium file · inline: el 8/8, pt4 8/8, b1a 17/17, sc18_act 12/12, sc18_branch 47/47.
+- 의도적 시험 변경: 옛 판과 비교하는 두 시험(`w15_hazard_qa1` · `sc18_off_evidence`)이 PT4 와 EL 을 함께 되돌림. `pt4_test` PT4-5d 의 '다른 사건 문구 그대로'는 EL 블록만 뺀 사본에서 봄. `p1_ci_test` 247항목(main 244 + EL 3).
+- 작업 브랜치 기록: PT5 · PT6 활성화 판(70ac41a)을 잠시 올렸다가, 이 판에서 게임 · 시험 · 문서 모두 다시 뺐다.
+- GitHub 전체 실행: @@CI247@@
