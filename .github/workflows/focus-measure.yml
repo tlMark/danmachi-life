@@ -1,0 +1,26 @@
+# FK-1 올해의 초점 48k 영향 측정(2026-12-25, ChatGPT 1차 수정 1). 측정 사본만 돌린다. 게임 파일 · 기준선 · 관문을 바꾸지 않는다.
+# 실행 조건: claude/** 작업 브랜치에서 .github/focus-measure.trigger 가 바뀐 push, 또는 수동 실행. 결과는 작업 로그의 'FK48 ' 줄(구성마다 JSON 1줄).
+name: focus-measure
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/focus-measure.trigger']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [auto, old_auto, burn1, burn2, new_training, new_work, new_family, new_rest, new_dungeon, old_training, old_work, old_family, old_rest, old_dungeon]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.4'
+      - run: MAX_PARALLEL=$(nproc) node logs/ui2/focus48k/tools/focus48k.js ${{ matrix.variant }} fkout
