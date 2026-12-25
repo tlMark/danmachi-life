@@ -42,6 +42,10 @@ test('RN-2 [합성 · 켠 사본] 가중치', () => {
   const U = makeCtx({ patch: gate(true).concat(D_LINE !== D_OFF ? [['script.js', D_LINE, D_OFF]] : []) });
   check('RN-2h RN_DATA.share = 0.05(루카 결정 5%)', share === 0.05);
   check('RN-2g PT3-D 관문과 독립(PT3-D 끔 + RN 켬: 극동만 바뀜)', ORIGINS.map(o => U.G(`pt3dRaceKey({ id: '${o}' })`)).join() === 'weight,weight,weight,rnw_far_east,weight,weight,weight');
+  // 2026-12-25 ChatGPT 1차 "PT3-D ON/OFF × RN ON/OFF 조합 계속 시험": 네 조합의 키 표
+  const D_ONL = 'const PT3D_GATES = { originRace: true };', combo = (d, r) => { const V = makeCtx({ patch: gate(r).concat(D_LINE !== (d ? D_ONL : D_OFF) ? [['script.js', D_LINE, d ? D_ONL : D_OFF]] : []) }); return ORIGINS.map(o => V.G(`pt3dRaceKey({ id: '${o}' })`)).join(); };
+  const want = (d, r) => ['weight', 'weight', 'weight', r ? 'rnw_far_east' : 'weight', d ? 'pt3w_telskyura' : 'weight', d ? 'pt3w_elven_forest' : 'weight', 'weight'].join();
+  for (const d of [true, false]) for (const r of [true, false]) check(`RN-2i 조합 PT3-D ${d ? '켬' : '끔'} × RN ${r ? '켬' : '끔'}: 출생지 7곳의 가중치 키`, combo(d, r) === want(d, r), combo(d, r));
 });
 
 test('RN-3 [출생 · 켠 사본 / 끈 사본] 실제 환생하기 경로, 같은 생애 시드 짝 비교', () => {
