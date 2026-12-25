@@ -1,0 +1,20 @@
+// FK48 줄(작업 로그) → 비교표(Markdown). 사용: node analyze.js <로그 폴더>
+'use strict';
+const fs = require('fs'), path = require('path'); const dir = process.argv[2], R = {};
+for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.log'))) for (const l of fs.readFileSync(path.join(dir, f), 'utf8').split('\n')) { const i = l.indexOf('FK48 {'); if (i < 0) continue; const o = JSON.parse(l.slice(i + 5)); (R[o.v] = R[o.v] || {})[o.c] = o; }
+const FOCI = ['training', 'work', 'family', 'rest', 'dungeon'], KO = { training: '수련', work: '일', family: '가족', rest: '휴식', dungeon: '던전' };
+const NAME = v => v === 'auto' ? '자동(FK-1 판)' : v === 'old_auto' ? '자동(옛 판)' : v === 'burn1' ? '우연 비교군 1' : v === 'burn2' ? '우연 비교군 2' : (v.startsWith('new_') ? '유지 ' : '한 번 ') + KO[v.slice(4)];
+const VS = ['auto', 'old_auto', 'burn1', 'burn2', ...FOCI.map(f => 'new_' + f), ...FOCI.map(f => 'old_' + f)].filter(v => R[v]);
+const pick = (v, mode) => Object.values(R[v]).filter(o => !mode || o.c.startsWith(mode + '/'));
+const stat = (v, k, mode) => { let n = 0, a = 0, b = 0; for (const o of pick(v, mode)) { n += o.n; if (k.startsWith('death.')) { const x = o.death[k.slice(6)] || 0; a += x; b += x; } else { a += o.m[k][0]; b += o.m[k][1]; } } const m = a / n; return { n, m, se: Math.sqrt(Math.max(0, b / n - m * m) / n), sum: a }; };
+const M = [['age', '평균 수명', 1, 2], ['death.natural', '자연사 %', 100, 2], ['death.hp', '체력 사망 %', 100, 2], ['death.event', '사건 사망 %', 100, 2], ['falna', '팔나 %', 100, 2], ['lv2', '최고 Lv.2+ %', 100, 2], ['lv4', '최고 Lv.4+ %', 100, 2], ['lv6', '최고 Lv.6+ %', 100, 3], ['dun', '생애당 던전 사건', 1, 3], ['adv', '던전 사건을 겪은 생애 %', 100, 2]];
+const table = (mode) => { console.log(`\n### ${mode || '네 모드 합계'} (변형마다 ${stat('auto', 'age', mode).n}생애)\n\n| 변형 | ${M.map(m => m[1]).join(' | ')} |\n|---|${M.map(() => '---|').join('')}`);
+  for (const v of VS) console.log(`| ${NAME(v)} | ` + M.map(([k, , s, d]) => { const x = stat(v, k, mode), a = stat('auto', k, mode); if (v === 'auto') return (x.m * s).toFixed(d); const dd = x.m - a.m, z = dd ? dd / Math.hypot(x.se, a.se) : 0; return `${(x.m * s).toFixed(d)} (${dd >= 0 ? '+' : ''}${(dd * s).toFixed(d)}, z ${z.toFixed(1)})`; }).join(' | ') + ' |'); };
+console.log('## 완주 · 불변식 · 기준선'); console.log('\n| 변형 | 구성 | 완주 생애 | 불변식 통과 구성 | 실행 예외 | 비모험자 던전 노출 | 기준선과 같은 출력 / 생애 | 초점이 걸린 추첨 / 12세 뒤 추첨 |\n|---|---|---|---|---|---|---|---|');
+for (const v of VS) { const p = pick(v); console.log(`| ${NAME(v)} | ${p.length} | ${p.reduce((a, o) => a + o.done, 0)} | ${p.filter(o => o.inv === true && !o.invF.length).length} | ${p.reduce((a, o) => a + o.rt + o.guard, 0)} | ${stat(v, 'badD').sum} | ${p.filter(o => o.sameTr).length} / ${p.filter(o => o.sameLife).length} | ${stat(v, 'act').sum} / ${stat(v, 'draws').sum} |`); }
+table(); if (process.argv[3] !== 'short') for (const m of ['physical', 'calendar', 'off', 'newborn_parent_familia']) table(m);
+console.log('\n## 직접 효과(자동 생애의 같은 추첨 상태에서 계산, 난수 무관) — 생애당 기대 사건 수\n\n| 초점 | 초점 사건: 없음 → 있음 | 던전 사건: 없음 → 있음 | 유지 판에서 실제 뽑힌 초점 사건 | 유지 판 던전 사건 |\n|---|---|---|---|---|');
+for (const k of FOCI) { const g = (v, x) => stat(v, x).m.toFixed(3), T = k === 'rest' ? 'tag_dungeon' : 'tag_' + k; console.log(`| ${KO[k]} | ${k === 'rest' ? '해당 사건 없음' : g('auto', 'p0_' + k) + ' → ' + g('auto', 'p1_' + k)} | ${g('auto', 'd0')} → ${g('auto', 'dF_' + k)} | ${R['new_' + k] ? (k === 'rest' ? '-' : `${g('new_' + k, T)} (자동 ${g('auto', T)})`) : '-'} | ${R['new_' + k] ? g('new_' + k, 'dun') : '-'} |`); }
+console.log('\n## 마지막 레벨 분포(네 모드 합계)\n\n| 변형 | ' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => 'Lv.' + l).join(' | ') + ' |\n|---|' + '---|'.repeat(10));
+for (const v of VS) { const L = Array(10).fill(0); for (const o of pick(v)) for (const l in o.lv) L[l] += o.lv[l]; console.log(`| ${NAME(v)} | ${L.join(' | ')} |`); }
+console.log('\n## 던전 사건 직업별(네 모드 합계)\n'); for (const v of VS) { const J = {}; for (const o of pick(v)) for (const j in o.dJob) J[j] = (J[j] || 0) + o.dJob[j]; console.log(`- ${NAME(v)}: ${JSON.stringify(J)}`); }
