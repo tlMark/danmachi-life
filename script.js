@@ -5184,6 +5184,81 @@ function ptTrackShow(on) {
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }
 
+// PT4(2026-12-23, 루카 플레이 피드백 — "파밀리아 일원이 상단 여행을 바로 갈 수 있는 것은 그렇다, 주신에 따라 다를 것 같다")
+// travelPermit : 상단 동행 사건(travel_offer)의 "합류한다"를 무소속에게만 그대로(판정 없이) 보이고, 파밀리아 소속에게는 "주신에게 허락을 구한다"(판정)로 바꾼다.
+//   소속마다 보이는 허락 선택지는 정확히 하나 → 보이는 선택지 수는 켜기 전과 같은 2개. "지금의 생활을 지킨다"는 그대로 마지막.
+//   성공 확률 = p + 레벨 × per(레벨이 높을수록 파밀리아가 오래 비우게 두기 어렵다). Lv.1 기준 너그러움 90% · 다정함 70% · 신중함 50% · 엄격함 25%.
+//   신중함은 notFamiliaIn 으로 "나머지 전부"라 목록에 없는 파밀리아가 생겨도 선택지가 빠지지 않는다.
+//   허락하면 켜기 전과 같은 결과, 거절되면 변화 없음(once 사건이라 그 생애에 다시 나오지 않는 것도 그대로).
+// 등급: 주신별 묶음 · 확률 · 문구는 모두 게임 고유 규칙(원작에서 확인한 값 아님). 문구에 신의 이름 · 대사를 쓰지 않는다(원작 인물은 스쳐 지나가는 정도만 — 루카 2026-12-11).
+// 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 켜면 허락 선택지를 고를 때만 기존 chooseBody 판정 난수 1회가 쓰인다(새 난수 지점 없음).
+const PT4_GATES = { travelPermit: true, promoTiming: true };   // 2026-12-24 활성화(루카 결정 카드 '둘 다 켜기', ChatGPT PT4 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT4_OFF
+const PT4_DATA = Object.freeze({
+    eventId: 'travel_offer', per: -0.04,
+    tiers: Object.freeze([
+        { p: 0.94, familiaIn: ['hermes', 'soma'], label: '주신에게 말하고 상단에 합류한다', fail: '하필 파밀리아에 일손이 모자란 때였다. 이번에는 남아 달라는 말에 짐을 풀었다.' },
+        { p: 0.74, familiaIn: ['demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '주신은 먼 길을 걱정하며 고개를 저었다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.54, notFamiliaIn: ['hermes', 'soma', 'demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia', 'freya', 'ares', 'kali'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '맡은 일을 오래 비울 수 없다는 대답이 돌아왔다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.29, familiaIn: ['freya', 'ares', 'kali'], label: '주신에게 어렵게 허락을 청한다', fail: '주신은 곁을 떠나는 것을 허락하지 않았다. 멀어지는 상단을 바라보기만 했다.' }
+    ])
+});
+let pt4Applied = false;   // S 밖
+function applyPT4Gates(G = PT4_GATES) {
+    if (pt4Applied) return false;
+    pt4Applied = true;
+    if (!G.travelPermit) return true;
+    const e = EVENTS.find(x => x && x.id === PT4_DATA.eventId), go = e && e.choices[0];
+    if (!go || e.choices.length !== 2 || go.cond || go.chance) throw new Error('PT4: 상단 동행 사건 구조가 다름');
+    const permits = PT4_DATA.tiers.map(t => ({
+        label: t.label,
+        cond: t.familiaIn ? { hasFamilia: true, familiaIn: [...t.familiaIn] } : { hasFamilia: true, notFamiliaIn: [...t.notFamiliaIn] },
+        chance: { p: t.p, stat: 'level', per: PT4_DATA.per, ok: { text: '주신의 허락을 얻어 길을 나섰다. ' + go.text, fx: p3n1Copy(go.fx) }, fail: { text: t.fail, fx: {} } }
+    }));
+    go.cond = { hasFamilia: false };
+    e.choices.splice(1, 0, ...permits);
+    return true;
+}
+applyPT4Gates();
+
+// PT4 문구(2026-12-23, 루카 플레이 피드백 — "저기서 연장자는 대체 무슨 존재인가요?"): mentor 의 '연장자'와 b4_promotion 의 '윗사람'이 누구인지 지금 일 · 소속으로 드러낸다.
+//   화면 본문만 바꾼다(PT-1 과 같은 방식): 사건 데이터 · 조건 · 효과 · 상태 · 난수 그대로라 관문 없이 넣는다. 정해진 인물이 아니라 이름 없는 사람이고 원작 인물이 아니다. 문구는 모두 게임 고유.
+const PT4_WHO = Object.freeze({
+    mentor: Object.freeze({ adventurer: '은퇴를 앞둔 고참 모험자', supporter: '평생 짐을 져 온 고참 서포터', blacksmith: '이름난 공방의 노장인', merchant: '거래로 알게 된 노상인', farmer: '이웃 밭의 나이 든 농부', healer: '치료소를 오래 지켜 온 노치유사', guild_staff: '퇴직을 앞둔 선배 직원', soldier: '제대를 앞둔 고참 병사', waitstaff: '가게를 오래 지켜 온 주방장' }),
+    mentorElse: '동네에서 오래 존경받아 온 어르신',
+    boss: Object.freeze({ blacksmith: '공방 주인', merchant: '상점 주인', farmer: '농장 주인', healer: '치료소 원장', guild_staff: '길드 상관', soldier: '부대장', waitstaff: '가게 주인', supporter: '늘 짐을 맡기던 파티의 대장' }),
+    bossFamilia: '파밀리아 간부', lateAge: 45, lateYears: 5
+});
+function pt4MentorText() {   // 읽기만
+    const w = Object.prototype.hasOwnProperty.call(PT4_WHO.mentor, S.job) ? PT4_WHO.mentor[S.job] : PT4_WHO.mentorElse;
+    const who = (S.familia && (S.job === 'adventurer' || S.job === 'supporter') ? '같은 파밀리아의 ' : '') + w;
+    return S.phase >= PT4_WHO.lateAge ? `배움에는 늦은 때가 없다며, ${who}${josa(who, '이가')} 평생 쌓은 경험을 전해 주겠다고 했다.` : `당신의 성실함을 눈여겨본 ${who}${josa(who, '이가')} 자신의 경험을 전해 주겠다고 했다.`;
+}
+function pt4PromotionText(e) {   // 읽기만. 자격이 생긴 지 lateYears 년이 넘었으면 '이제야'
+    const R = S.b4JobRank, N = R && W3B4_DATA.rankNames[R.job]; if (!N || R.offer == null) return e.text;
+    const y = S.age - R.since, inFam = !!S.familia && (R.job === 'supporter' || (R.job !== 'soldier' && JOB_FAMILIA[S.familia.id] === R.job));
+    const who = inFam ? PT4_WHO.bossFamilia : (PT4_WHO.boss[R.job] || '윗사람');
+    return `${JOB_LABELS[R.job] || R.job} 일을 한 지 ${y}년, ${who}${josa(who, '이가')} ${y - W3B4_DATA.rankYears[R.offer] > PT4_WHO.lateYears ? '이제야 ' : ''}'${N[R.offer]}' 자리를 맡아 달라고 했다.`;
+}
+{   // 기존 화면 문구 함수 감싸기(파일 중간 줄을 바꾸지 않기 위해). 실패하면 원래 문구.
+    const m0 = ptEventText, p0 = b4EventText;
+    ptEventText = function (e) { try { if (e && e.id === 'mentor' && S) return pt4MentorText(); } catch (_) {} return m0.apply(this, arguments); };
+    b4EventText = function (e) { try { if (e && e.id === 'b4_promotion' && S) return pt4PromotionText(e); } catch (_) {} return p0.apply(this, arguments); };
+}
+
+// PT4 promoTiming(2026-12-23, 같은 피드백 — 서포터 25년째에 첫 승진): 승진 제안이 기다린 햇수만큼 뽑힐 가중치를 올린다(20 → 해마다 +PT4_PROMO.perYear, 최대 maxYears 년치).
+//   자격 연수(0 · 3 · 8년) · 직급 이름 · 보상은 그대로. 그해에 새로 만든 후보 레코드의 w 만 고친다(EVENTS · S 그대로, 난수 호출 수 그대로 — PT3-G 와 같은 방식).
+//   길드 등록이 먼저인 해(PT3-G)에는 후보에서 빠지므로 그대로 등록이 먼저다. 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 감싸지 않는다. 값은 게임 고유 규칙.
+const PT4_PROMO = Object.freeze({ id: 'b4_promotion', perYear: 80, maxYears: 5 });
+function pt4PromoWait() { const R = S && S.b4JobRank; return R && R.offer != null ? Math.max(0, S.age - R.since - W3B4_DATA.rankYears[R.offer]) : 0; }
+if (PT4_GATES.promoTiming) {
+    const k0 = pt3gKeep;
+    pt3gKeep = function (rec) {
+        const keep = k0.apply(this, arguments);
+        if (keep && rec && rec.id === PT4_PROMO.id) rec.w += PT4_PROMO.perYear * Math.min(PT4_PROMO.maxYears, pt4PromoWait());
+        return keep;
+    };
+}
+
 // PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
 // floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,
 //           층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 원작 일반 설정이나 권 · 쪽 근거 없음 → 미확인.
