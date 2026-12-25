@@ -23,9 +23,10 @@ test('LK-11a 실제 EVENTS 81개 전부 형식 통과(제외 0) · 구조 동일
   // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 사건 105 → 111(b4_sc_ 6)
   // 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT W15 QA1 1차 통과 뒤) 의도적 시험 변경: 사건 111 → 112(w15_irregular)
   // 2026-12-23 PT3-H 활성화(루카 카드 "둘 다 켜고 기준선 갱신", ChatGPT PT3-H r2 보강 1차 통과 뒤) 의도적 시험 변경: 사건 112 → 113(pt3h_upper_irregular)
-  check('LK-11a 113개 · 전부 ok', n === 113 && res.every(r => r.ok), res.filter(r => !r.ok));
+  // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기', ChatGPT PT3-E 1차 통과 뒤) 의도적 시험 변경: 사건 113 → 119(학구 사건 6개, applyPT3EGates 가 등록)
+  check('LK-11a 119개 · 전부 ok', n === 119 && res.every(r => r.ok), res.filter(r => !r.ok));
   check('LK-11b null 조건 0', res.filter(r => r.nul).length === 0);
-  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 113);
+  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 119);
   const same = T.G(`EVENTS.every(e => { const c = e.cond, sn = eventCondSnapshot(c).snap; if (c === undefined) return Object.keys(sn).length === 0 && Object.getPrototypeOf(sn) === null;
     const ks = Object.keys(c); if (Object.getPrototypeOf(sn) !== null || Object.keys(sn).join() !== ks.join()) return false;
     return ks.every(k => { const a = c[k], b = sn[k]; if (Array.isArray(a)) return Array.isArray(b) && b !== a && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
