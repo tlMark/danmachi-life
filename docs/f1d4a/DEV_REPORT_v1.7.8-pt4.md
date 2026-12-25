@@ -232,3 +232,9 @@ main 병합 준비다. **main 에는 아직 넣지 않았고, 새 기준선도 �
 - 로그: `logs/pt4/qa2/lt_r1b_full9_file.log` · `lt_r1b_full9_inline.log`.
 - 다시 돌리지 않은 것: p1_verify · 48,000생애 · Windows · 다른 재연 시험(게임 파일이 같고, 바뀐 시험은 p1_verify 미등록). p1_verify 명령 자체는 역사적 비교 42건으로 exit 1 이며, 기준선과 실패 목록이 같고 신규 실패는 0 이다(§9). Codex 미요청.
 - 별도 승인 사항: main 병합 · 수집 규칙판 변경 · 배포.
+
+## 11. main 병합 준비 (2026-12-25, 루카 결정 카드 14:50Z "병합·배포 + 수집 규칙판 변경")
+- ChatGPT 1차 통과(cb26518, 14:49Z, 차단 0 · 수정 0 · 참고 2). Codex 미요청.
+- 수집 규칙판 0949957 → dfdf72b: `lt_collect.js` · `wrangler.jsonc` · lt_r2 예시와 SETUP · 시험 2개(의도적 시험 변경). 게임 결과와 무관하다.
+- 로컬 확인: lt_r2_collect 57/57(file · inline), lt_r34 29/29, lt_r2_worker 47/47, lt_snapshot_wf 28/28. 로그 `logs/pt4/merge_prep/`.
+- 게임 파일과 main(b474cd3)이 전체 검증 때(§9)와 같아, CI 는 바뀐 파일과 관련된 항목만 다시 돈다.
