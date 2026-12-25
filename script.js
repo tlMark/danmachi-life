@@ -5015,9 +5015,9 @@ let w15HazardApplied = false;
 }
 // EL(2026-12-24, 루카 플레이 피드백 — 엘프의 숲 '엘리' 생애): 사는 곳과 맞지 않는 사건 글 · 쓴 돈 · 소식 속 동기를 화면에서 바로잡는다.
 //   표시 전용이다: 사건 데이터 · 조건 · 가중치 · 효과 · 상태 판정 · 난수를 바꾸지 않는다(S 쓰기 0 · 난수 0). 연표 기록(logHistory)에는 화면과 같은 글이 남는다. 사인(S.cause)은 원래 글 그대로다.
-//   글은 모두 게임 고유(원작 문구 아님). 도시로 보는 곳: 오라리오 · 라키아 · 멜렌 · 텔스큐라 = 원래 글 그대로 / 숲: 엘프의 숲 / 마을: 극동 · 용의 계곡 부근(게임 고유 분류).
+//   글은 모두 게임 고유(원작 문구 아님). 도시로 보는 곳: 오라리오 · 라키아 · 멜렌 · 텔스큐라 = 원래 글 그대로 / 숲: 엘프의 숲 / 마을: 극동(게임 고유 분류) / 분류하지 않아 원래 글: 용의 계곡 부근.
 //   열쇠는 events.js 의 원래 글(정확히 같은 글자)이고, 다르면 원래 글을 그대로 쓴다. 열쇠가 실제 사건 글과 맞는지는 tests/el_text_test.js 가 본다.
-const EL_PLACE_OF = Object.freeze({ elven_forest: 'forest', far_east: 'village', unknown: 'village' });
+const EL_PLACE_OF = Object.freeze({ elven_forest: 'forest', far_east: 'village' });   // 용의 계곡 부근(unknown)은 마을이라는 근거가 부족해 넣지 않는다 = 원래 사건 글(ChatGPT 1차 수정 1)
 const EL_RETIRED = '위험한 현장을 떠난 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.';
 const EL_PLACE = Object.freeze({
     forest: Object.freeze({
@@ -5182,55 +5182,6 @@ function ptTrackShow(on) {
 {
     const p = $('timebar-progress');
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
-}
-
-// PT5(2026-12-24, 루카 플레이 피드백 — "레벨에 비해 위업이 맞지 않달까요", 결정 카드 '뺀다(Lv.4부터 중층 이하)' 12:44Z)
-// easyFeat : Lv.4 이상이면 층이 상층 · 중층으로 적힌 던전 사건(W15_PLACE)에서 얻는 위업을 쌓지 않는다. 돈 · 힘 · 체력 · 도달 층 등 다른 결과와 판정은 그대로.
-//   층이 적히지 않은 던전 사건(w3_guild_quest · high_excelia · w15_irregular 등)과 던전 밖 사건(wargame · city_disaster 등)은 대상이 아니다.
-//   이미 쌓은 위업은 줄이지 않는다. 레벨업 조건 · 계산(tryLevelUp)은 그대로. 선택지 힌트에서도 '위업'을 뺀다(얻지 못하는 것을 보이지 않게).
-// 등급: '낮은 층의 일은 높은 레벨에게 위업이 되지 않는다'는 방향은 원작 추론(권 · 쪽 미확인), Lv.4 라는 경계와 층 묶음은 게임 고유 규칙.
-// 관문 꺼짐: 켜는 것은 측정 뒤 루카 결정. 꺼지면 함수를 감싸지 않으므로 사건 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
-const PT5_GATES = { easyFeat: false };
-const PT5_DATA = Object.freeze({ minLevel: 4, places: Object.freeze(['upper', 'middle']) });
-function pt5EasyFeat(s) {   // 읽기만. 지금 사건이 이 사람에게 위업이 되지 않는 쉬운 사건인지
-    const id = s && s.currentEventId;
-    return !!s && s.level >= PT5_DATA.minLevel && typeof id === 'string' && Object.prototype.hasOwnProperty.call(W15_PLACE, id) && PT5_DATA.places.includes(W15_PLACE[id]);
-}
-if (PT5_GATES.easyFeat) {
-    const a0 = applyEffects, h0 = fxHintParts;
-    applyEffects = function (fx, token) {
-        return a0.call(this, fx && Number(fx.feat) > 0 && pt5EasyFeat(S) ? { ...fx, feat: 0 } : fx, token);
-    };
-    fxHintParts = function (fx) {
-        const out = h0.apply(this, arguments);
-        return pt5EasyFeat(S) ? out.filter(x => x !== '위업') : out;
-    };
-}
-
-// PT6(2026-12-24, 루카 플레이 피드백 — "발리스가 0인데 약을 사먹는다는 선택지는 좀 그런 거 아닐까요?", 결정 카드 '못 고르게 한다' 14:37Z)
-// needMoney : 고르면 바로 돈이 나가는 선택지(fx.valis < 0)와 값을 치르는 거래 판정(PT6_DATA.deals)은 가진 돈이 그 값보다 적으면 보이지 않는다.
-//   값은 실제로 내는 돈이다(18세 전 집안 분담 뒤). 고향에서 어른과 함께 사는 18세 전 아이는 모자란 돈을 집에서 내 주므로 막지 않는다.
-//   남는 선택지가 하나도 없으면(모임 · 부모님 안부) 기존 규칙(E-1.2 ⑩)대로 그해 후보에서 빠진다.
-//   예외: 감기(sick)의 약은 막지 않는다 — 돈이 없으면 얻어 먹는 것으로 글을 바꿨다(EL). 판정에 실패해 잃는 돈(벌금 · 손해)은 값이 아니므로 대상이 아니다.
-// 등급: 게임 고유 규칙. 관문 꺼짐: 켜는 것은 측정 뒤 루카 결정. 꺼지면 함수를 감싸지 않으므로 사건 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
-const PT6_GATES = { needMoney: false };
-const PT6_DATA = Object.freeze({ exempt: Object.freeze(['sick']), deals: Object.freeze(['hieroglyph_unlock', 'craft_drop_weapon']) });
-function pt6Cost(ch, e) {   // 읽기만. 고르려면 있어야 하는 돈(없으면 0)
-    if (!e || PT6_DATA.exempt.includes(e.id)) return 0;
-    const deal = PT6_DATA.deals.includes(e.id) && ch.chance && ch.chance.ok && ch.chance.ok.fx, v = Number((deal || ch.fx || {}).valis);
-    return v < 0 ? Math.abs(b2fChildShare('valis', v)) : 0;
-}
-function pt6HomePays(s) {   // 고향에서 부모나 돌봐 주는 어른과 사는 18세 전 아이
-    return s.age < B2F_DATA.adultAge && !!s.location && !!s.origin && s.location.regionId === s.origin.id && (b2fLivingParents().length > 0 || !!(s.household && s.household.guardian));
-}
-if (PT6_GATES.needMoney) {
-    const v0 = choiceVerdict;
-    choiceVerdict = function (ch, e) {
-        const r = v0.apply(this, arguments);
-        if (!r.ok || !S) return r;
-        const need = pt6Cost(ch, e);
-        return need > Math.max(0, Number(S.valis) || 0) && !pt6HomePays(S) ? { ok: false, reason: 'money_short' } : r;
-    };
 }
 
 // PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")

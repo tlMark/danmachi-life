@@ -32,6 +32,15 @@ test('EL-1 [합성] 숲 · 마을 · 도시', () => {
   check('EL-1b 숲 폭우: 결과 줄도 숲 글 · 효과 그대로', r.result === '집들이 물에 잠기는 것을 막는 데 보탬이 되었다.' && T.G('S.bond') >= 3, r);
   T.G(at('far_east', 'far_east')); r = show(T, 'unexpected_rain'); check('EL-1c 극동 폭우: 마을 글', /마을을 덮쳤다/.test(r.text) && /도랑/.test(r.labels[0]), r);
   for (const c of ['orario', 'rakia', 'melen', 'telskyura']) { T.G(at(c, c)); r = show(T, 'unexpected_rain'); check(`EL-1d ${c}: 원래 글`, /도시를 덮쳤다/.test(r.text) && /배수로/.test(r.labels[0]), r); }
+  // 2026-12-25 ChatGPT 1차 수정 1: 용의 계곡 부근(unknown)은 마을로 분류하지 않는다. 숲 · 마을 글이 있는 사건 전부에서 본문 · 보이는 선택지 · 결과를 data 원문과 글자까지 대조한다.
+  const keys = p => JSON.parse(T.G(`JSON.stringify(Object.keys(EL_PLACE.${p}))`)), F = keys('forest'), V = keys('village');
+  const RAW = id => JSON.parse(T.G(`JSON.stringify((() => { const e = EVENTS.find(x => x.id === '${id}'); return { text: e.text, labels: e.choices.map(c => c.label), res: e.choices.flatMap(c => [c.text, c.chance && c.chance.ok.text, c.chance && c.chance.fail.text]).filter(Boolean) }; })())`));
+  check('EL-1f 지역 표는 엘프의 숲 · 극동뿐(unknown 없음) · 숲 글 사건 7 · 마을 글 사건 5', T.G('JSON.stringify(EL_PLACE_OF)') === '{"elven_forest":"forest","far_east":"village"}' && F.length === 7 && V.length === 5, { F, V });
+  for (const [region, own] of [['unknown', []], ['orario', []], ['rakia', []], ['melen', []], ['telskyura', []], ['far_east', V], ['elven_forest', F]]) for (const id of F) {
+    T.G(at(region, region)); const s = show(T, id), w = RAW(id), text = s.text.replace(/^\d+세/, ''), same = text === w.text && s.labels.length > 0 && s.labels.every(l => w.labels.includes(l)) && w.res.includes(s.result);
+    if (own.includes(id)) check(`EL-1g ${region} ${id}: 지역 글`, text !== w.text && !/도시|배수로|시장|거리마다|광장/.test([text, ...s.labels].join()), s);
+    else check(`EL-1g ${region} ${id}: 원래 글 그대로`, same, { s, w });
+  }
   T.G(at('elven_forest', 'orario')); r = show(T, 'unexpected_rain'); check('EL-1e 숲 출신이라도 오라리오에 살면 원래 글', /도시를 덮쳤다/.test(r.text), r);
 });
 test('EL-2 [합성] 오라리오 밖 입단', () => {

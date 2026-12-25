@@ -46,7 +46,7 @@ jobs:
           done
           step A_digest10 node logs/v178_f1/tools/digest10.js "$(pwd)" wout/digest10.json
           step A_digest10_strict node tests/digest10_strict.js wout/digest10.json $BL/digest10.json "기준선 $BL"
-          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test w1_test w2_luck_test b2_reflect_test b2_gates_test b2_gates_mutation b2_focus_draw_test b2_focus_draw_mutation b2_family_test b2_family_mutation b2f_qa1_test b2f_legacy_flow_test b2h_test b2m_test w3b4_test el_text_test pt5_test pt6_test; do step B_$t node tests/$t.js; done   # 14회차(2026-12-09 B2F 활성화): b2_family_mutation · b2f_qa1 · b2f_legacy_flow 추가. 13회차(2026-12-08 B2 활성화, 루카 Windows 시험 승인 2026-12-09): w1 · w2 · b2 시험 추가
+          for t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test w1_test w2_luck_test b2_reflect_test b2_gates_test b2_gates_mutation b2_focus_draw_test b2_focus_draw_mutation b2_family_test b2_family_mutation b2f_qa1_test b2f_legacy_flow_test b2h_test b2m_test w3b4_test el_text_test; do step B_$t node tests/$t.js; done   # 14회차(2026-12-09 B2F 활성화): b2_family_mutation · b2f_qa1 · b2f_legacy_flow 추가. 13회차(2026-12-08 B2 활성화, 루카 Windows 시험 승인 2026-12-09): w1 · w2 · b2 시험 추가
           step C_browser_file node tests/browser_test.js 24
           BROWSER_LOAD=inline step C_browser_inline node tests/browser_test.js 24
           step C_origin_bias_browser_file node tests/origin_bias_browser_test.js
@@ -80,10 +80,8 @@ jobs:
           BROWSER_LOAD=http step C_av_browser_http node tests/av_browser_test.js
           step C_av_rules_browser_file node tests/av_rules_browser_test.js
           BROWSER_LOAD=inline step C_av_rules_browser_inline node tests/av_rules_browser_test.js
-          step C_el_browser_file node tests/el_browser_test.js   # 2026-12-25 EL 글 · 쓴 돈 · 동기 표시, PT5 · PT6 켠 사본(관문 꺼짐 제출)
+          step C_el_browser_file node tests/el_browser_test.js   # 2026-12-25 EL 글 · 쓴 돈 · 동기 표시
           BROWSER_LOAD=inline step C_el_browser_inline node tests/el_browser_test.js
-          step C_pt56_on_browser_file node tests/pt56_on_browser_test.js
-          BROWSER_LOAD=inline step C_pt56_on_browser_inline node tests/pt56_on_browser_test.js
           step C_ui1_timer_browser_file node tests/ui1_auto_toggle_timer_browser_test.js   # 2026-12-24 UI-1 타이머(소재와 함께 지연 문제가 있었던 시험)
           BROWSER_LOAD=inline step C_ui1_timer_browser_inline node tests/ui1_auto_toggle_timer_browser_test.js
           step B_hs15_skip_test node tests/hs15_skip_test.js   # 2026-12-16 #15 무거운 장면 빼기(관문 꺼짐, 켠 동작은 격리 사본)
