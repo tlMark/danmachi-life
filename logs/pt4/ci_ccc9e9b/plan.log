@@ -1,0 +1,315 @@
+﻿2026-12-24T09:51:08.4489313Z Current runner version: '2.338.2'
+2026-12-24T09:51:08.4516160Z ##[group]Runner Image Provisioner
+2026-12-24T09:51:08.4517074Z Hosted Compute Agent
+2026-12-24T09:51:08.4517670Z Version: 20261111.635
+2026-12-24T09:51:08.4518326Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-24T09:51:08.4519062Z Build Date: 2026-11-11T01:49:01Z
+2026-12-24T09:51:08.4519725Z Worker ID: {0dc2ad06-241d-47bd-b36d-00ec74dd805f}
+2026-12-24T09:51:08.4520776Z Region: us-east-1
+2026-12-24T09:51:08.4521311Z Cloud: AWS
+2026-12-24T09:51:08.4521797Z ##[endgroup]
+2026-12-24T09:51:08.4523167Z ##[group]Operating System
+2026-12-24T09:51:08.4523757Z Ubuntu
+2026-12-24T09:51:08.4524327Z 24.04.5
+2026-12-24T09:51:08.4524823Z LTS
+2026-12-24T09:51:08.4525296Z ##[endgroup]
+2026-12-24T09:51:08.4525911Z ##[group]Runner Image
+2026-12-24T09:51:08.4526510Z Image: ubuntu-24.04
+2026-12-24T09:51:08.4527405Z Version: 20261129.29.1
+2026-12-24T09:51:08.4528892Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-24T09:51:08.4530906Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-24T09:51:08.4531839Z ##[endgroup]
+2026-12-24T09:51:08.4533085Z ##[group]GITHUB_TOKEN Permissions
+2026-12-24T09:51:08.4535689Z Contents: read
+2026-12-24T09:51:08.4536295Z Metadata: read
+2026-12-24T09:51:08.4536800Z Packages: read
+2026-12-24T09:51:08.4537325Z ##[endgroup]
+2026-12-24T09:51:08.4539226Z Secret source: Actions
+2026-12-24T09:51:08.4540468Z Cache mode: write
+2026-12-24T09:51:08.4541399Z Prepare workflow directory
+2026-12-24T09:51:08.4871451Z Prepare all required actions
+2026-12-24T09:51:08.4946858Z Getting action download info
+2026-12-24T09:51:08.7672644Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-24T09:51:09.9107556Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-24T09:51:10.1168980Z Complete job name: plan
+2026-12-24T09:51:10.1825898Z ##[group]Run actions/checkout@v4
+2026-12-24T09:51:10.1826677Z with:
+2026-12-24T09:51:10.1827131Z   fetch-depth: 0
+2026-12-24T09:51:10.1827648Z   repository: tlMark/danmachi-life
+2026-12-24T09:51:10.1831450Z   token: ***
+2026-12-24T09:51:10.1831896Z   ssh-strict: true
+2026-12-24T09:51:10.1832333Z   ssh-user: git
+2026-12-24T09:51:10.1832844Z   persist-credentials: true
+2026-12-24T09:51:10.1833326Z   clean: true
+2026-12-24T09:51:10.1833785Z   sparse-checkout-cone-mode: true
+2026-12-24T09:51:10.1834279Z   fetch-tags: false
+2026-12-24T09:51:10.1834715Z   show-progress: true
+2026-12-24T09:51:10.1835178Z   lfs: false
+2026-12-24T09:51:10.1835610Z   submodules: false
+2026-12-24T09:51:10.1836038Z   set-safe-directory: true
+2026-12-24T09:51:10.1836500Z   allow-unsafe-pr-checkout: false
+2026-12-24T09:51:10.1837179Z ##[endgroup]
+2026-12-24T09:51:13.6325970Z Syncing repository: tlMark/danmachi-life
+2026-12-24T09:51:13.6329089Z ##[group]Getting Git version info
+2026-12-24T09:51:13.6330718Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-24T09:51:13.6332804Z [command]/usr/bin/git version
+2026-12-24T09:51:13.8765309Z git version 2.56.1
+2026-12-24T09:51:13.8779143Z ##[endgroup]
+2026-12-24T09:51:13.8791714Z Temporarily overriding HOME='/home/runner/work/_temp/5195e348-bf47-4eac-b799-0c0edee0091c' before making global git config changes
+2026-12-24T09:51:13.8792800Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T09:51:13.8796166Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T09:51:13.9146883Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-24T09:51:13.9149808Z ##[group]Initializing the repository
+2026-12-24T09:51:13.9154345Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T09:51:14.0290587Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-24T09:51:14.0291636Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-24T09:51:14.0292456Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-24T09:51:14.0292874Z hint: call:
+2026-12-24T09:51:14.0293173Z hint:
+2026-12-24T09:51:14.0293545Z hint: 	git config --global init.defaultBranch <name>
+2026-12-24T09:51:14.0293878Z hint:
+2026-12-24T09:51:14.0294201Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-24T09:51:14.0297860Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-24T09:51:14.0298356Z hint:
+2026-12-24T09:51:14.0298647Z hint: 	git branch -m <name>
+2026-12-24T09:51:14.0298964Z hint:
+2026-12-24T09:51:14.0299316Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-24T09:51:14.0299843Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-24T09:51:14.0306506Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-24T09:51:14.0368108Z ##[endgroup]
+2026-12-24T09:51:14.0368756Z ##[group]Disabling automatic garbage collection
+2026-12-24T09:51:14.0370942Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-24T09:51:14.0395560Z ##[endgroup]
+2026-12-24T09:51:14.0396123Z ##[group]Setting up auth
+2026-12-24T09:51:14.0400886Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T09:51:14.0428375Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T09:51:14.3373620Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T09:51:14.3400582Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T09:51:14.3560435Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T09:51:14.3584015Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T09:51:14.3735494Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T09:51:14.3762113Z ##[endgroup]
+2026-12-24T09:51:14.3762677Z ##[group]Fetching the repository
+2026-12-24T09:51:14.3774800Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-24T09:51:15.6090576Z From https://github.com/tlMark/danmachi-life
+2026-12-24T09:51:15.6091543Z  * [new branch]      claude/affectionate-allen-za239g -> origin/claude/affectionate-allen-za239g
+2026-12-24T09:51:15.6092259Z  * [new branch]      claude/project-thread-0jthwi -> origin/claude/project-thread-0jthwi
+2026-12-24T09:51:15.6093080Z  * [new branch]      claude/project-thread-14jhlr -> origin/claude/project-thread-14jhlr
+2026-12-24T09:51:15.6093688Z  * [new branch]      claude/project-thread-2z4gxa -> origin/claude/project-thread-2z4gxa
+2026-12-24T09:51:15.6094383Z  * [new branch]      claude/project-thread-3cjxqw -> origin/claude/project-thread-3cjxqw
+2026-12-24T09:51:15.6094983Z  * [new branch]      claude/project-thread-4ray1u -> origin/claude/project-thread-4ray1u
+2026-12-24T09:51:15.6095594Z  * [new branch]      claude/project-thread-9izlmc -> origin/claude/project-thread-9izlmc
+2026-12-24T09:51:15.6096241Z  * [new branch]      claude/project-thread-9wo6d2 -> origin/claude/project-thread-9wo6d2
+2026-12-24T09:51:15.6096915Z  * [new branch]      claude/project-thread-e8c4ey -> origin/claude/project-thread-e8c4ey
+2026-12-24T09:51:15.6097591Z  * [new branch]      claude/project-thread-eg5bnz -> origin/claude/project-thread-eg5bnz
+2026-12-24T09:51:15.6098294Z  * [new branch]      claude/project-thread-fdccka -> origin/claude/project-thread-fdccka
+2026-12-24T09:51:15.6099165Z  * [new branch]      claude/project-thread-h1ce2v -> origin/claude/project-thread-h1ce2v
+2026-12-24T09:51:15.6099835Z  * [new branch]      claude/project-thread-k0k6i0 -> origin/claude/project-thread-k0k6i0
+2026-12-24T09:51:15.6100749Z  * [new branch]      claude/project-thread-m6w6j8 -> origin/claude/project-thread-m6w6j8
+2026-12-24T09:51:15.6101350Z  * [new branch]      claude/project-thread-n6jenn -> origin/claude/project-thread-n6jenn
+2026-12-24T09:51:15.6101965Z  * [new branch]      claude/project-thread-o4ojy3 -> origin/claude/project-thread-o4ojy3
+2026-12-24T09:51:15.6102542Z  * [new branch]      claude/project-thread-ojb508 -> origin/claude/project-thread-ojb508
+2026-12-24T09:51:15.6103200Z  * [new branch]      claude/project-thread-tpjne1 -> origin/claude/project-thread-tpjne1
+2026-12-24T09:51:15.6103689Z  * [new branch]      claude/project-thread-wqe6pr -> origin/claude/project-thread-wqe6pr
+2026-12-24T09:51:15.6104292Z  * [new branch]      claude/project-thread-xff2vv -> origin/claude/project-thread-xff2vv
+2026-12-24T09:51:15.6104808Z  * [new branch]      claude/project-thread-yi9cth -> origin/claude/project-thread-yi9cth
+2026-12-24T09:51:15.6105242Z  * [new branch]      main       -> origin/main
+2026-12-24T09:51:15.6106479Z [command]/usr/bin/git branch --list --remote origin/claude/project-thread-wqe6pr
+2026-12-24T09:51:15.6142260Z   origin/claude/project-thread-wqe6pr
+2026-12-24T09:51:15.6148379Z [command]/usr/bin/git rev-parse refs/remotes/origin/claude/project-thread-wqe6pr
+2026-12-24T09:51:15.6167059Z ccc9e9b77dc9dbab9beaabc5bd9dce33ccb1902b
+2026-12-24T09:51:15.6204808Z ##[endgroup]
+2026-12-24T09:51:15.6205378Z ##[group]Determining the checkout info
+2026-12-24T09:51:15.6206026Z ##[endgroup]
+2026-12-24T09:51:15.6209730Z [command]/usr/bin/git sparse-checkout disable
+2026-12-24T09:51:15.6265941Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T09:51:15.6287319Z ##[group]Checking out the ref
+2026-12-24T09:51:15.6290966Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-wqe6pr refs/remotes/origin/claude/project-thread-wqe6pr
+2026-12-24T09:51:16.1576397Z Switched to a new branch 'claude/project-thread-wqe6pr'
+2026-12-24T09:51:16.1582530Z branch 'claude/project-thread-wqe6pr' set up to track 'origin/claude/project-thread-wqe6pr'.
+2026-12-24T09:51:16.1606945Z ##[endgroup]
+2026-12-24T09:51:16.1652338Z [command]/usr/bin/git log -1 --format=%H
+2026-12-24T09:51:16.1674067Z ccc9e9b77dc9dbab9beaabc5bd9dce33ccb1902b
+2026-12-24T09:51:16.1889013Z ##[group]Run actions/setup-node@v4
+2026-12-24T09:51:16.1889300Z with:
+2026-12-24T09:51:16.1889557Z   node-version: 22.23.4
+2026-12-24T09:51:16.1889798Z   always-auth: false
+2026-12-24T09:51:16.1890245Z   check-latest: false
+2026-12-24T09:51:16.1892371Z   token: ***
+2026-12-24T09:51:16.1892582Z ##[endgroup]
+2026-12-24T09:51:16.4141230Z Attempting to download 22.23.4...
+2026-12-24T09:51:16.4709052Z (node:2093) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T09:51:16.4709726Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T09:51:16.9894429Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-24T09:51:17.5469504Z Extracting ...
+2026-12-24T09:51:17.5577897Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/081cd2e2-391e-46ac-97a2-cac2b97facba -f /home/runner/work/_temp/d0bc0b06-ce37-4bfb-836b-a42bf4dfd92c
+2026-12-24T09:51:18.5855554Z Adding to the cache ...
+2026-12-24T09:51:19.5771103Z ##[group]Environment details
+2026-12-24T09:51:20.1425261Z node: v22.23.4
+2026-12-24T09:51:20.1425762Z npm: 10.9.9
+2026-12-24T09:51:20.1426025Z yarn: 1.22.22
+2026-12-24T09:51:20.1426647Z ##[endgroup]
+2026-12-24T09:51:20.1575800Z ##[group]Run set -eu
+2026-12-24T09:51:20.1576262Z [36;1mset -eu[0m
+2026-12-24T09:51:20.1576615Z [36;1mnode --check tests/ci/p1_ci.js && node --check tests/ci/run48k_part.js[0m
+2026-12-24T09:51:20.1577139Z [36;1mecho "===== CI 도구 자체 시험(tests/ci/*_test.js) ====="[0m
+2026-12-24T09:51:20.1577532Z [36;1mfor t in tests/ci/*_test.js; do node "$t" || { echo "CI 도구 시험 실패: $t"; exit 1; }; done[0m
+2026-12-24T09:51:20.1577892Z [36;1mTRG=.github/p1-fast.trigger[0m
+2026-12-24T09:51:20.1578167Z [36;1mgit fetch -q origin main[0m
+2026-12-24T09:51:20.1578470Z [36;1mMODE=${IN_MODE:-}; BASE=${IN_BASE:-}; USE_TRG=no[0m
+2026-12-24T09:51:20.1578841Z [36;1m# push 의 직전 커밋(before): 있고 HEAD 의 조상이면 이번 push 로 들어온 변경만 본다[0m
+2026-12-24T09:51:20.1579148Z [36;1mPUSHBASE=""[0m
+2026-12-24T09:51:20.1579781Z [36;1mif [ "$EV_NAME" = push ] && [ -n "${EV_BEFORE:-}" ] && ! [[ "$EV_BEFORE" =~ ^0+$ ]] && git cat-file -e "$EV_BEFORE^{commit}" 2>/dev/null && git merge-base --is-ancestor "$EV_BEFORE" HEAD; then PUSHBASE=$EV_BEFORE; fi[0m
+2026-12-24T09:51:20.1580932Z [36;1mif [ "$EV_NAME" = push ]; then[0m
+2026-12-24T09:51:20.1581325Z [36;1m  if [ -n "$PUSHBASE" ] && git diff --name-only "$PUSHBASE" HEAD | grep -qx "$TRG"; then USE_TRG=yes; fi[0m
+2026-12-24T09:51:20.1581933Z [36;1m  if [ -z "$PUSHBASE" ] && [ -f $TRG ] && git diff --name-only "$(git merge-base origin/main HEAD)" HEAD | grep -qx "$TRG"; then USE_TRG=yes; fi[0m
+2026-12-24T09:51:20.1582374Z [36;1mfi[0m
+2026-12-24T09:51:20.1582735Z [36;1mecho "event=$EV_NAME before=${EV_BEFORE:-} pushbase=${PUSHBASE:-(없음)} trigger 파일 따름=$USE_TRG"[0m
+2026-12-24T09:51:20.1583137Z [36;1mif [ "$USE_TRG" = yes ]; then[0m
+2026-12-24T09:51:20.1583492Z [36;1m  MODE=$(sed -n 's/^mode=//p' $TRG | tail -1); BASE=$(sed -n 's/^base=//p' $TRG | tail -1)[0m
+2026-12-24T09:51:20.1583839Z [36;1mfi[0m
+2026-12-24T09:51:20.1584048Z [36;1mMODE=${MODE:-changed}[0m
+2026-12-24T09:51:20.1584355Z [36;1m[ -n "$BASE" ] || BASE=${PUSHBASE:-$(git merge-base origin/main HEAD)}[0m
+2026-12-24T09:51:20.1584762Z [36;1mecho "mode=$MODE base=$BASE head=$(git rev-parse HEAD)"[0m
+2026-12-24T09:51:20.1585183Z [36;1mgit diff --name-only "$BASE" HEAD > changed.txt || { echo "diff 실패 → 전체"; MODE=full; }[0m
+2026-12-24T09:51:20.1585621Z [36;1mFILES=""; [ "$USE_TRG" = yes ] && FILES=$(sed -n 's/^files=//p' $TRG | tail -1)[0m
+2026-12-24T09:51:20.1586151Z [36;1mif [ "$MODE" != full ] && [ -n "$FILES" ]; then echo "trigger 의 files= 목록을 바뀐 파일로 씀(시험 · 시연용): $FILES"; printf '%s\n' ${FILES//,/ } > changed.txt; fi[0m
+2026-12-24T09:51:20.1586632Z [36;1mecho "===== 바뀐 파일 $(wc -l < changed.txt)개 ====="; cat changed.txt[0m
+2026-12-24T09:51:20.1587124Z [36;1mif [ "$MODE" = full ]; then echo script.js > sel_in.txt; else cp changed.txt sel_in.txt; fi[0m
+2026-12-24T09:51:20.1587534Z [36;1mnode tests/ci/p1_ci.js select sel_in.txt > sel.json[0m
+2026-12-24T09:51:20.1588178Z [36;1m[ "$MODE" = full ] && node -e 'const f="sel.json",j=JSON.parse(require("fs").readFileSync(f));j.reasons=["mode=full → 전체"];j.run48k=true;require("fs").writeFileSync(f,JSON.stringify(j))'[0m
+2026-12-24T09:51:20.1588777Z [36;1mnode tests/ci/p1_ci.js plan sel.json 16 > matrix.json[0m
+2026-12-24T09:51:20.1589491Z [36;1mnode -e 'const j=JSON.parse(require("fs").readFileSync("sel.json"));console.log("===== 선택: "+j.mode+" · 항목 "+j.steps.length+"개 · 48k "+(j.run48k?"실행":"안 함")+" =====");j.reasons.forEach(r=>console.log(r));console.log("항목: "+j.steps.join(" "))'[0m
+2026-12-24T09:51:20.1590791Z [36;1mnode -e 'const j=JSON.parse(require("fs").readFileSync("matrix.json"));console.log("===== 분할 작업 "+j.include.length+"개 =====");j.include.forEach(x=>console.log(x.name+" 예상 "+Math.round(x.est/60)+"분 · 항목 "+x.steps.split(" ").length+(x.cmp?" · 구성 "+x.cmp:"")))'[0m
+2026-12-24T09:51:20.1591542Z [36;1mecho "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"[0m
+2026-12-24T09:51:20.1591878Z [36;1mecho "sel=$(cat sel.json)" >> "$GITHUB_OUTPUT"[0m
+2026-12-24T09:51:20.1592503Z [36;1mecho "any=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("matrix.json")).include.length?"yes":"no")')" >> "$GITHUB_OUTPUT"[0m
+2026-12-24T09:51:20.1593217Z [36;1mecho "run48k=$(node -e 'process.stdout.write(JSON.parse(require("fs").readFileSync("sel.json")).run48k?"yes":"no")')" >> "$GITHUB_OUTPUT"[0m
+2026-12-24T09:51:20.4759084Z shell: /usr/bin/bash -e {0}
+2026-12-24T09:51:20.4759399Z env:
+2026-12-24T09:51:20.4759615Z   IN_MODE: 
+2026-12-24T09:51:20.4759848Z   IN_BASE: 
+2026-12-24T09:51:20.4760359Z   EV_NAME: push
+2026-12-24T09:51:20.4760625Z   EV_BEFORE: 27179c976884821427d89e439e7cc326690a1ece
+2026-12-24T09:51:20.4760918Z ##[endgroup]
+2026-12-24T09:51:20.5241232Z ===== CI 도구 자체 시험(tests/ci/*_test.js) =====
+2026-12-24T09:51:20.5426101Z PASS S1 등록 237항목 · 중복 없음
+2026-12-24T09:51:22.6436067Z PASS S2 script.js → 전체 · 48k
+2026-12-24T09:51:22.6436947Z PASS S2 core/ → 전체
+2026-12-24T09:51:22.6437300Z PASS S2 검증 틀 → 전체(48k 는 안 함)
+2026-12-24T09:51:22.6439205Z PASS S2 style.css → 브라우저 · 비교 83개 전부 포함
+2026-12-24T09:51:22.6440183Z PASS S2 문서 → 없음
+2026-12-24T09:51:22.6549433Z PASS S3 자기 시험 파일 → 그 항목
+2026-12-24T09:51:22.6706554Z PASS S4 조각 경로(path.join 의 문자열 조각) → 그 파일을 의존으로 잡음
+2026-12-24T09:51:22.6719874Z PASS S5 전체 계획: 237항목 모두 · 비교 외 중복 0 · 비교 구성 작업 10개
+2026-12-24T09:51:22.6722946Z PASS S5 05 → 02 · 03 동반(04 없음)
+2026-12-24T09:51:22.6723867Z PASS S5 06 → 04 동반(02 없음)
+2026-12-24T09:51:22.6725355Z PASS S5 짝 항목(103 → 104)은 전체 · 104만 고른 계획 모두에서 같은 작업
+2026-12-24T09:51:22.6736374Z PASS S6 정상(기준선 실패만) → 통과
+2026-12-24T09:51:22.6740647Z PASS S6 새 실패 → 실패
+2026-12-24T09:51:22.6745158Z PASS S6 기준선 실패가 통과 → 실패(기준선과 다름)
+2026-12-24T09:51:22.6747761Z PASS S6 결과 누락 → 실패
+2026-12-24T09:51:22.6751200Z PASS S6 준비 · 기록 실패(종료 3) → 실패
+2026-12-24T09:51:22.6753070Z PASS S6 비교 구성 누락 → 실패
+2026-12-24T09:51:22.6755128Z PASS S6 비교 구성 모두 → 통과
+2026-12-24T09:51:22.6776652Z PASS S7 48k 도구 변경 → 48k 다시(p1_ci.js 는 아님)
+2026-12-24T09:51:22.6777015Z RESULT: ALL PASS
+2026-12-24T09:51:22.7463037Z PASS R1 정상: 종료 0 · exit=0 줄 · 실패 줄 없음
+2026-12-24T09:51:22.7464972Z PASS R1 tr 로그 형식(출력 + "\nexit=0\n") · life JSON
+2026-12-24T09:51:22.7710409Z PASS R2 생성 실패: 종료 3 · spawn_error
+2026-12-24T09:51:22.8068051Z PASS R3 비정상 종료 코드: 종료 4 · abnormal_exit
+2026-12-24T09:51:22.8426814Z PASS R4 신호 종료: 종료 4 · signal SIGKILL · exit=null
+2026-12-24T09:51:22.8829364Z PASS R5 출력 누락: 종료 5 · missing_output · 파일 이름
+2026-12-24T09:51:22.9272796Z PASS R6 섞임: 종료 4 · 두 실패 줄
+2026-12-24T09:51:22.9478573Z PASS R7 모르는 구성: 종료 2
+2026-12-24T09:51:22.9478994Z RESULT: ALL PASS
+2026-12-24T09:51:23.0803077Z event=push before=27179c976884821427d89e439e7cc326690a1ece pushbase=27179c976884821427d89e439e7cc326690a1ece trigger 파일 따름=yes
+2026-12-24T09:51:23.0842035Z mode=full base=27179c976884821427d89e439e7cc326690a1ece head=ccc9e9b77dc9dbab9beaabc5bd9dce33ccb1902b
+2026-12-24T09:51:23.0893901Z ===== 바뀐 파일 43개 =====
+2026-12-24T09:51:23.0899117Z .github/p1-fast.trigger
+2026-12-24T09:51:23.0899462Z docs/f1d4a/DEV_REPORT_v1.7.8-pt4.md
+2026-12-24T09:51:23.0899818Z logs/pt4/act/pt3_on_file.log
+2026-12-24T09:51:23.0900284Z logs/pt4/act/pt3_on_inline.log
+2026-12-24T09:51:23.0900653Z logs/pt4/act/sc18_branch_file.log
+2026-12-24T09:51:23.0900950Z logs/pt4/act/sc18_branch_inline.log
+2026-12-24T09:51:23.0901243Z logs/pt4/act/sc18_branch_seed_search/h1.txt
+2026-12-24T09:51:23.0901642Z logs/pt4/act/sc18_branch_seed_search/h2.txt
+2026-12-24T09:51:23.0901986Z logs/pt4/act/sc18_branch_seed_search/mock_2801_3200.txt
+2026-12-24T09:51:23.0902368Z logs/pt4/act/sc18_branch_seed_search/mock_scan.js
+2026-12-24T09:51:23.0902691Z logs/pt4/act/sc18_branch_seed_search/n1.txt
+2026-12-24T09:51:23.0903006Z logs/pt4/act/sc18_branch_seed_search/n2.txt
+2026-12-24T09:51:23.0903326Z logs/pt4/act/sc18_branch_seed_search/n3.txt
+2026-12-24T09:51:23.0903626Z logs/pt4/act/sc18_branch_seed_search/n4.txt
+2026-12-24T09:51:23.0903973Z logs/pt4/act/sc18_branch_seed_search/n5.txt
+2026-12-24T09:51:23.0904287Z logs/pt4/act/sc18_branch_seed_search/neg_pos.js
+2026-12-24T09:51:23.0904588Z logs/pt4/ci_4f4618e/merge.log
+2026-12-24T09:51:23.0904872Z logs/pt4/ci_4f4618e/plan.log
+2026-12-24T09:51:23.0905345Z logs/pt4/ci_4f4618e/run48k__calendar_.log
+2026-12-24T09:51:23.0905683Z logs/pt4/ci_4f4618e/run48k__newborn_parent_familia_.log
+2026-12-24T09:51:23.0906042Z logs/pt4/ci_4f4618e/run48k__off_.log
+2026-12-24T09:51:23.0906413Z logs/pt4/ci_4f4618e/run48k__physical_.log
+2026-12-24T09:51:23.0906854Z logs/pt4/ci_4f4618e/shard__cmp-calendar_20261104_.log
+2026-12-24T09:51:23.0907247Z logs/pt4/ci_4f4618e/shard__cmp-newborn_parent_familia_20261104_.log
+2026-12-24T09:51:23.0907632Z logs/pt4/ci_4f4618e/shard__cmp-off_20261104_.log
+2026-12-24T09:51:23.0908055Z logs/pt4/ci_4f4618e/shard__cmp-off_314159_.log
+2026-12-24T09:51:23.0908357Z logs/pt4/ci_4f4618e/shard__cmp-off_777_.log
+2026-12-24T09:51:23.0908741Z logs/pt4/ci_4f4618e/shard__cmp-off_8675309_.log
+2026-12-24T09:51:23.0909088Z logs/pt4/ci_4f4618e/shard__cmp-physical_20261104_.log
+2026-12-24T09:51:23.0909428Z logs/pt4/ci_4f4618e/shard__cmp-physical_314159_.log
+2026-12-24T09:51:23.0909790Z logs/pt4/ci_4f4618e/shard__cmp-physical_777_.log
+2026-12-24T09:51:23.0910363Z logs/pt4/ci_4f4618e/shard__cmp-physical_8675309_.log
+2026-12-24T09:51:23.0910717Z logs/pt4/ci_4f4618e/shard__core06_.log
+2026-12-24T09:51:23.0911016Z logs/pt4/ci_4f4618e/shard__part1_.log
+2026-12-24T09:51:23.0911306Z logs/pt4/ci_4f4618e/shard__part2_.log
+2026-12-24T09:51:23.0911615Z logs/pt4/ci_4f4618e/shard__part3_.log
+2026-12-24T09:51:23.0911915Z logs/pt4/ci_4f4618e/shard__part4_.log
+2026-12-24T09:51:23.0912218Z logs/pt4/ci_4f4618e/shard__part5_.log
+2026-12-24T09:51:23.0912498Z logs/pt4/ci_4f4618e/windows_false.log
+2026-12-24T09:51:23.0912789Z logs/pt4/ci_4f4618e/windows_true.log
+2026-12-24T09:51:23.0913079Z tests/ci/p1_ci.js
+2026-12-24T09:51:23.0913313Z tests/ci/p1_ci_test.js
+2026-12-24T09:51:23.0913612Z tests/sc18_branch_browser_test.js
+2026-12-24T09:51:25.2744009Z ===== 선택: all · 항목 237개 · 48k 실행 =====
+2026-12-24T09:51:25.2744439Z mode=full → 전체
+2026-12-24T09:51:25.2766006Z 항목: 01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare 05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 05i_b2_byte_compare 05j_b2f_byte_compare 05k_b2h_byte_compare 05l_w3b4_byte_compare 05o_sc18_byte_compare 05q_fi0_byte_compare 05r_w15_byte_compare 05s_pt3_byte_compare 05t_pt3h_byte_compare 06_digest10_strict 06m_digest10_strict_main 06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 06i_digest10_strict_b2 06j_digest10_strict_b2f 06k_digest10_strict_b2h 06l_digest10_strict_w3b4 06o_digest10_strict_sc18 06q_digest10_strict_fi0 06r_digest10_strict_w15 06s_digest10_strict_pt3 06t_digest10_strict_pt3h 07_verify_run_selftest 10_followup_pf_test 10_followup_halt_test 10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test 10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test 10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test 10_b1a_hint_test 10_b1a_speed_test 10_b1a_life_test 10_devabil_test 10_w1_test 10_w1_chance_test 10_w1_rollback_test 10_b1b_screens_test 10_b1b_seed_test 10_b1b_birth_test 10_b1b_heavy_test 10_b1b_source_test 10_b1b_storage_test 10_w2_luck_test 10_w2_gate_combo_test 10_b2_reflect_test 10_b2_gates_test 10_b2_family_test 10_b2_focus_draw_test 10_engine_p2_test 10_eventcond_test 10_n2_rollback_test 10_region_p3_test 10_b2f_qa1_test 10_b2f_legacy_flow_test 10_b2h_test 10_b2m_test 10_w3b4_test 10_sc18_test 10_sc18_qa1_test 11_f1_mutation 12_jobsince_mutation 13_recruit_2bb_mutation 14_d3_wiring_mutation 15_b1_text_mutation 16_p3n1_gates_mutation 17_c8_sites_mutation 18_c8_step2_mutation 19_b1a_hint_mutation 19s_b1a_speed_mutation 19l_b1a_life_mutation 19w_w1_mutation 19c_w1_chance_mutation 19r_w1_rollback_mutation 19b_b1b_screens_mutation 19f_b1b_features_mutation 19l2_w2_luck_mutation 19b2r_b2_reflect_mutation 19b2g_b2_gates_mutation 19b2f_b2_family_mutation 19b2d_b2_focus_draw_mutation 19b2h_b2h_mutation 19b2m_b2m_mutation 19w3b4_w3b4_mutation 19s14_s14_mutation 19sc18_sc18_mutation 20_browser_file 21_browser_inline 22_a34_browser_file 23_a34_browser_inline 24_a1_browser_file 25_a1_browser_inline 26_p8_browser_file 27_p8_browser_inline 28_n4c_browser_file 29_n4c_browser_inline 32_p8_flow_browser_file 33_p8_flow_browser_inline 34_n4b_browser_file 35_n4b_browser_inline 36_origin_bias_browser_file 37_origin_bias_browser_inline 38_d9_browser_file 39_d9_browser_inline 43_p6_browser_file 44_p6_browser_inline 45_p3n1_browser_file 46_p3n1_browser_inline 47_b1a_browser_file 48_b1a_browser_inline 49_b1b_browser_file 50_b1b_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 53_b2_focus_browser_file 54_b2_focus_browser_inline 55_b2_act_browser_file 56_b2_act_browser_inline 57_b2f_act_browser_file 58_b2f_act_browser_inline 59_n2_array_realm_browser_file 60_n2_array_realm_browser_inline 61_n2_browser_rollback_file 62_n2_browser_rollback_inline 63_b2h_browser_file 64_b2h_browser_inline 65_b2m_browser_file 66_b2m_browser_inline 67_w3b4_browser_file 68_w3b4_browser_inline 30_rng_sites_test 31_rng_timer_test 40_cmp_physical 41_cmp_off 42_cmp_cal_newborn 69_pt1_browser_file 70_pt1_browser_inline 71_u1_browser_file 72_u1_browser_inline 73_u2_browser_file 74_u2_browser_inline 75_u2_temperament_file 76_u2_temperament_inline 77_u3_browser_file 78_u3_browser_inline 79_u4_browser_file 80_u4_browser_inline 81_s14_browser_file 82_s14_browser_inline 83_sc18_browser_file 84_sc18_browser_inline 85_sc18_off_evidence 86_sc18_act_browser_file 87_sc18_act_browser_inline 10_w4_magic_test 88_w4_browser_file 89_w4_browser_inline 90_sc18_branch_browser_file 91_sc18_branch_browser_inline 10_hs15_skip_test 10_w14_gender_test 92_hs15_browser_file 93_hs15_browser_inline 94_w14_browser_file 95_w14_browser_inline 10_w15_test 96_w15_browser_file 97_w15_browser_inline 98_w15_hazard_qa1 99_w15_hazard_browser_file 100_w15_hazard_browser_inline 101_pt2_timebar_browser_file 102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline 05u_pt4_byte_compare 06u_digest10_strict_pt4 10_pt4_test 107_pt4_browser_file 108_pt4_browser_inline
+2026-12-24T09:51:25.2939514Z ===== 분할 작업 16개 =====
+2026-12-24T09:51:25.2940328Z core06 예상 25분 · 항목 23
+2026-12-24T09:51:25.2941300Z cmp-physical_20261104 예상 26분 · 항목 1 · 구성 physical/20261104
+2026-12-24T09:51:25.2941753Z cmp-physical_777 예상 16분 · 항목 1 · 구성 physical/777
+2026-12-24T09:51:25.2942246Z cmp-physical_314159 예상 27분 · 항목 1 · 구성 physical/314159
+2026-12-24T09:51:25.2942709Z cmp-physical_8675309 예상 15분 · 항목 1 · 구성 physical/8675309
+2026-12-24T09:51:25.2943093Z cmp-off_20261104 예상 20분 · 항목 1 · 구성 off/20261104
+2026-12-24T09:51:25.2943443Z cmp-off_777 예상 20분 · 항목 1 · 구성 off/777
+2026-12-24T09:51:25.2943900Z cmp-off_314159 예상 20분 · 항목 1 · 구성 off/314159
+2026-12-24T09:51:25.2944310Z cmp-off_8675309 예상 20분 · 항목 1 · 구성 off/8675309
+2026-12-24T09:51:25.2944772Z cmp-calendar_20261104 예상 23분 · 항목 1 · 구성 calendar/20261104
+2026-12-24T09:51:25.2945321Z cmp-newborn_parent_familia_20261104 예상 23분 · 항목 1 · 구성 newborn_parent_familia/20261104
+2026-12-24T09:51:25.2945738Z part1 예상 27분 · 항목 84
+2026-12-24T09:51:25.2945984Z part2 예상 27분 · 항목 30
+2026-12-24T09:51:25.2946256Z part3 예상 27분 · 항목 33
+2026-12-24T09:51:25.2946505Z part4 예상 27분 · 항목 32
+2026-12-24T09:51:25.2946784Z part5 예상 27분 · 항목 32
+2026-12-24T09:51:25.3467439Z Post job cleanup.
+2026-12-24T09:51:25.4424269Z (node:2327) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T09:51:25.4425229Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T09:51:25.4618463Z Post job cleanup.
+2026-12-24T09:51:25.5311948Z [command]/usr/bin/git version
+2026-12-24T09:51:25.5343347Z git version 2.56.1
+2026-12-24T09:51:25.5369693Z Temporarily overriding HOME='/home/runner/work/_temp/7e9c44b7-90bd-4eab-96b8-7e474e1d08e6' before making global git config changes
+2026-12-24T09:51:25.5371133Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T09:51:25.5372266Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T09:51:25.5399921Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T09:51:25.5424550Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T09:51:25.5601735Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T09:51:25.5626928Z http.https://github.com/.extraheader
+2026-12-24T09:51:25.5638662Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T09:51:25.5672360Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T09:51:25.5882160Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T09:51:25.5913761Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T09:51:25.6219813Z Evaluate and set job outputs
+2026-12-24T09:51:25.6242431Z Set output 'matrix'
+2026-12-24T09:51:25.6244432Z Set output 'any'
+2026-12-24T09:51:25.6244954Z Set output 'run48k'
+2026-12-24T09:51:25.6255876Z Set output 'sel'
+2026-12-24T09:51:25.6256471Z Cleaning up orphan processes
+2026-12-24T09:51:25.6535175Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

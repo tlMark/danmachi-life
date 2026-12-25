@@ -113,7 +113,7 @@ test('W-4 [합성 · 켬] 승진: 문턱 · 수락 · 거절 · 전직', () => {
   let r = at(0); check('W-4a 0년: 제안 없음 · 직급 0', !r.ready && r.R.rank === 0, r);
   r = at(2); check('W-4b 2년: 제안 없음', !r.ready, r);
   r = at(3); check('W-4c 3년: 제안(숙련) 표지', r.ready && r.R.offer === 1, r);
-  check('W-4d 제안 본문에 연수 · 직급 이름', T.G("b4EventText(EVENTS.find(e => e.id === 'b4_promotion'))").includes("3년, 윗사람이 '숙련 대장장이' 자리를"));
+  check('W-4d 제안 본문에 연수 · 직급 이름', T.G("b4EventText(EVENTS.find(e => e.id === 'b4_promotion'))").includes("3년, 공방 주인이 '숙련 대장장이' 자리를"));
   T.G("S.flags.push('b4_promo_no')"); r = at(4); check('W-4e 거절: 직급 그대로 · 표지 정리 · 같은 직급 다시 묻지 않음', r.R.rank === 0 && r.R.asked === 1 && !r.ready && !T.S().flags.some(f => /^b4_promo/.test(f)), r);
   r = at(8); check('W-4f 8년: 다음 직급(공방 장인) 제안', r.ready && r.R.offer === 2, r);
   T.G("S.flags.push('b4_promo_yes')"); r = at(9); check('W-4g 수락: 직급 2 기록', r.R.rank === 2 && !r.ready, r);
@@ -205,7 +205,7 @@ test('W-5 [실제 경로 · 켠 사본(모두 켬)] 생애 끝까지: 사건 표
     T.G('startLife()'); life(T); lives++;
     for (const x of T.G('__ev')) { if (/^(w3_|b4_)/.test(x.id)) { shown[x.id] = (shown[x.id] || 0) + 1; if (T.G(`(EVENT_AREA[${JSON.stringify(x.id)}] || []).includes('dungeon')`) && !x.adv) dunNonAdv.push({ seed, x }); } }
     const L = logs(T); if (L.some(t => /^(동료|일이 끝난 뒤|함께 입단했던|같은 해에)/.test(t) || /동료 .+ 함께 던전/.test(t))) cmpLines++;
-    if (L.some(t => /일을 한 지 \d+년, 윗사람이 '/.test(t))) promoLines++;
+    if (L.some(t => /일을 한 지 \d+년, .+[이가] (이제야 )?'/.test(t))) promoLines++;
     if (!T.G('S.cause')) bad.push({ seed, t: 'not ended' });
   }
   console.log('INFO W-5 표시 횟수 ' + JSON.stringify(shown) + ` · 동료 문구 생애 ${cmpLines} · 승진 문구 생애 ${promoLines} / ${lives}`);
