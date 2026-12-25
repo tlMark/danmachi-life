@@ -54,7 +54,8 @@ async function playTo(page, target, onTurn) {
   check('U3-3 [정적] 호출은 u2RenderPanel 끝 1곳 + 칩 클릭 · 선택 상자 change 뿐(renderStats 등 기존 줄 무변경)', hooks.length === 2 && fnText(src, 'u2RenderPanel').includes("if (typeof u3RenderBar === 'function') u3RenderBar();"), hooks);
   let base = null; try { base = execFileSync('git', ['-C', path.join(__dirname, '..'), 'show', 'ca006ab:script.js'], { encoding: 'utf8', maxBuffer: 64 << 20 }); } catch (_) {}
   if (base) {
-    const same = ['say', 'sayDomOnly', 'applyChoiceHint', 'choiceHint', 'b2FocusRefresh', 'showEvent'].map(n => [n, fnText(src, n) === fnText(base, n) && fnText(src, n) !== null]);
+    const srcR = require('./lib_rn_auto_approved.js').stripRnAutoScript(src);   // 2026-12-24 RN-AUTO(자동 예약을 자기 사건 단추에 묶음) 승인 변경만 되돌려 비교(의도적 시험 변경)
+    const same = ['say', 'sayDomOnly', 'applyChoiceHint', 'choiceHint', 'b2FocusRefresh', 'showEvent'].map(n => [n, fnText(srcR, n) === fnText(base, n) && fnText(srcR, n) !== null]);
     check('U3-4 [정적] 기록 · 선택지 · 초점 함수(say · sayDomOnly · applyChoiceHint · choiceHint · b2FocusRefresh · showEvent)가 main ca006ab 와 같음', same.every(x => x[1]), same);
   } else check('U3-4 [정적] main ca006ab 를 읽지 못함(얕은 복제면 git fetch --unshallow)', false, 'git show 실패');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');

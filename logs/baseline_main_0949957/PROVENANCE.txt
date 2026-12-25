@@ -1,0 +1,15 @@
+PT3-H 활성화 기준선 — 0949957 (루카 결정 카드 2026-12-23 07:54Z "둘 다 켜고 기준선 갱신", ChatGPT PT3-H r2 보강 1차 통과 2026-12-23 07:53Z 뒤)
+기준 커밋: 0949957 (9a39927 기준선 구성 + PT3H_GATES { levelCap, upperBoss } 모두 true). 그 밖의 관문은 9a39927 과 같다.
+포함된 의도적 변경(수치는 모두 게임 고유 규칙): 레벨 상한 9(원작에 알려진 최고 Lv.9 에 맞춘 게임 고유 상한, events.js MAX_LEVEL 12 는 그대로) / 상층 터주급 토벌 의뢰(floor_boss_upper) Lv.2 까지만 / 새 던전 사건 pt3h_upper_irregular(Lv.3 이상 상층 이레귤러 해결 의뢰, 가중치 3 · 쉬는 해 8 · 생애 최대 2회 기본값).
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 9a39927 기준선과 다르다. 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 3885428781(이전 3233159962), 777 = 301817761(이전 2652638538) — r2 측정 사본 '둘 다 켬' 값과 같음.
+  digest10: 9a39927 와 0/10 같다(digest10_strict FAIL 10건 = 의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/pt3_feedback/pt3h/act/base/d10_vs_9a39927.txt
+  48k: 16구성 모두 exit=0 · allInvariantsPassed true(logs/pt3_feedback/pt3h/act/base/48k_run.out).
+  끈 사본 대조: 0949957 사본의 PT3H_GATES 줄만 false 로 바꾸면(tests/lib_pt3_gates.js PT3H_OFF) tr_20261104 · tr_777 이 9a39927 기준선과 바이트 동일(logs/pt3_feedback/pt3h/act/base/off_cmp.txt).
+기존 기준선(logs/v178_f1 · baseline_main_* 20개, 9a39927 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: "git archive 0949957 | tar -x" 로 꺼낸 깨끗한 사본 두 개에서 실행(logs/pt3_feedback/pt3h/act/base/mkbase_0949957.sh = mkbase_9a39927.sh 의 REV 만 바꿈). 실행 기록: rev=0949957 start=2026-12-23T07:55:32Z node=v22.23.5 tr end=2026-12-23T08:16:53Z digest10 exit=0 end=2026-12-23T09:06:57Z run48k exit=0 end=2026-12-23T09:20:03Z ALLDONE
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44, Ubuntu 24.04.5, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = 9a39927 기준선의 역사적 비교 실패 38개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05s_pt3 · 06s_pt3) = 40개. 새 05t · 06t 는 통과 예상. 첫 CI p1_verify 결과로 확인한다.
+사용처: tests/p1_verify.sh 05t_pt3h_byte_compare · 06t_digest10_strict_pt3h, .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL) · p1-diag.yml. 05s · 06s 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).

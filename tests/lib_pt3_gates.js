@@ -1,0 +1,24 @@
+// PT3 활성화(루카 결정 카드 2026-12-21 "넷 다 켜고 기준선 갱신", ChatGPT PT3 재검수 1차 통과 뒤) 공용 시험 도구.
+// 활성화 뒤 디스크의 PT3_GATES · PT3C_GATES · PT3D_GATES · PT3G_GATES 는 모두 true 다. 꺼진 동작 · 활성화 전 기준(602675e 이하)과의
+// 비교가 필요한 시험은 이 패치로 관문을 끈 격리 사본을 만든다(의도적 시험 변경). 디스크의 게임 파일은 바꾸지 않는다. lib_w15_gates.js 의 W15_OFF 와 같은 방식.
+'use strict';
+const fs = require('fs'), path = require('path');
+const GAME_ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
+const OFF_LINES = {
+  PT3_GATES: 'const PT3_GATES = { floors: false, timeline: false };',
+  PT3C_GATES: 'const PT3C_GATES = { weights: false, talentFit: false, roles: false };',
+  PT3D_GATES: 'const PT3D_GATES = { originRace: false };',
+  PT3G_GATES: 'const PT3G_GATES = { registerOnAdventurer: false };',
+  PT3H_GATES: 'const PT3H_GATES = { levelCap: false, upperBoss: false };'   // 2026-12-22 PT3-H 추가, 2026-12-23 활성화(루카 결정 카드 "둘 다 켜고 기준선 갱신") 뒤 패치 1개
+};
+function gateLine(name, root = GAME_ROOT) {   // 주석 앞까지(관문 객체 줄)만
+  const m = fs.readFileSync(path.join(root, 'script.js'), 'utf8').match(new RegExp('const ' + name + ' = \\{[^}]*\\};', 'g')) || [];
+  if (m.length !== 1) throw new Error(name + ' 줄 1회 일치 아님: ' + m.length);
+  return m[0];
+}
+function pt3OffPatch(names = Object.keys(OFF_LINES), root = GAME_ROOT) {
+  return names.map(n => [n, gateLine(n, root)]).filter(([n, cur]) => cur !== OFF_LINES[n]).map(([n, cur]) => ['script.js', cur, OFF_LINES[n]]);
+}
+const PT3_ALL_OFF = pt3OffPatch();   // 끔 = PT3 활성화 전(602675e 기준선) 구성
+const PT3H_OFF = pt3OffPatch(['PT3H_GATES']);   // PT3-H 만 끔 = PT3-H 활성화 전(9a39927 기준선) 구성(2026-12-23)
+module.exports = { PT3_ALL_OFF, PT3H_OFF, pt3OffPatch, gateLine, OFF_LINES };

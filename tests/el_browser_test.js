@@ -46,14 +46,14 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   check(`EL-B2 [실제 진행] 숲에서 뜬 입단 사건 ${joins}건 모두 '오라리오까지 찾아가'`, joins > 0 && joinBad.length === 0, joinBad);
   check(`EL-B3 [실제 진행] 쓴 돈 표시 ${pays}건 = 실제로 줄어든 발리스`, pays > 0 && payBad.length === 0, payBad);
   check(`EL-B7 [실제 진행] 동기 처음 알게 된 줄 ${meet}건 · '가족 · 관계' 칸에 동기 이름(${cmp}번 확인)`, meet > 0 && cmp > 0 && cmpBad.length === 0, cmpBad);
-  // 루카가 플레이한 '클로에' 생애(시드 445921692): 3세 감기까지 사진대로 고른다
+  // 루카가 플레이한 '클로에' 생애(시드 445921692): 어린 시절 감기까지 사진대로 고른다(PT3 가 켜진 main b474cd3 에서는 같은 시드의 감기가 3세가 아니라 4세 — 의도적 시험 변경 2026-12-25)
   await open(); await page.fill('#life-seed', '445921692'); await page.click('#btn-start'); await page.waitForSelector('#screen-play.active');
   const cloe = await page.evaluate(() => {
     for (let i = 0; i < 20 && S.currentEventId !== 'sick'; i++) { const bs = [...document.querySelectorAll('#choices button')]; (bs.find(b => /아이|친구/.test(b.textContent)) || bs[0]).click(); }
     const b = document.querySelector('#choices button'); return { id: S.currentEventId, age: S.age, valis: S.valis, label: b.textContent, hint: b.dataset.hint };
   });
   if (process.env.SHOT) await page.screenshot({ path: path.join(process.env.SHOT, 'cloe_sick.png') });
-  check('EL-B8 [실제 진행] 클로에 3세 · 0발리스 감기: 부모님이 구해 온 약 · 돈은 집에서', cloe.id === 'sick' && cloe.age === 3 && cloe.valis === 0 && cloe.label === '부모님이 구해 온 약을 먹는다' && /돈은 집에서/.test(cloe.hint), cloe);
+  check('EL-B8 [실제 진행] 클로에 4세 · 0발리스 감기: 부모님이 구해 온 약 · 돈은 집에서', cloe.id === 'sick' && cloe.age === 4 && cloe.valis === 0 && cloe.label === '부모님이 구해 온 약을 먹는다' && /돈은 집에서/.test(cloe.hint), cloe);
   const syn = async (id, set) => page.evaluate(([id, set]) => { S.cause = ''; S.pendingFollowup = null; (0, eval)(set); document.getElementById('choices').innerHTML = ''; showEvent(EVENTS.find(e => e.id === id)); return [...document.querySelectorAll('#choices button')].map(b => b.textContent); }, [id, set]);
   if (await page.evaluate(() => !document.getElementById('screen-play').classList.contains('active'))) await page.evaluate(() => switchScreen('screen-play'));
   const l1 = await syn('unexpected_rain', "S.location = { ...S.location, regionId: 'elven_forest' }; S.age = 20; S.phase = 20; S.valis = 1950; S.hp = 80");
