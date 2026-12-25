@@ -166,8 +166,9 @@ test('EN-12 조건 키·값 정적 검사', () => {
     // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신(병합은 따로)", ChatGPT SC18 QA1 1차 통과 뒤) 의도적 시험 변경: 던전 사건 19 → 20(b4_sc_expedition_lead). 계약은 그대로.
     // 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT W15 QA1 1차 통과 뒤) 의도적 시험 변경: 던전 사건 20 → 21(w15_irregular). 계약은 그대로.
     // 2026-12-23 PT3-H 활성화 의도적 시험 변경: 던전 사건 21 → 22(pt3h_upper_irregular). 계약은 그대로.
-    check('EN-12c dungeonReach: P4 판정 키 — 던전 사건 22건(17 + W3/B4 2 + #18 1 + W15 1 + PT3-H 1)에만 정확히 true, 선택지 조건 허용 목록 밖', MK.includes('dungeonReach') && DUN.length === 22
-      && T.G('EVENTS').every(e => DUN.includes(e.id) ? (e.cond && e.cond.dungeonReach === true) : !('dungeonReach' in (e.cond || {})))
+    // 2026-12-25 PT3-E 활성화(루카 결정 카드) 의도적 시험 변경: 던전 사건 22 → 23(pt3e_practice). 실습은 멜렌의 배에서 교사 인솔로 다녀오는 하루 일정이라 위치 키 dungeonReach 를 쓰지 않는다 = 위치 규칙의 예외 1건(루카 결정 카드 2026-12-25 '당일 실습만 예외로 허용')
+    check('EN-12c dungeonReach: P4 판정 키 — 던전 사건 23건(17 + W3/B4 2 + #18 1 + W15 1 + PT3-H 1 + PT3-E 실습 1) 가운데 실습 1건을 뺀 22건에만 정확히 true, 선택지 조건 허용 목록 밖', MK.includes('dungeonReach') && DUN.length === 23
+      && T.G('EVENTS').every(e => e.id === 'pt3e_practice' ? (!('dungeonReach' in e.cond) && e.cond.canEnterDungeon === true && e.cond.job.join() === 'student') : DUN.includes(e.id) ? (e.cond && e.cond.dungeonReach === true) : !('dungeonReach' in (e.cond || {})))
       && T.G('EVENTS').every(e => (e.choices || []).every(ch => !ch.cond || !('dungeonReach' in ch.cond))) && !T.G('CHOICE_COND_KEYS').includes('dungeonReach'), DUN.length); }
 });
 
