@@ -1,5 +1,5 @@
-// RN-1 켠 측정 사본 — 실제 Chromium 자동 플레이(극동 출생 르나르, 루카 요청 2026-12-24). 관문 꺼짐 제출이라 p1_verify 에는 등록하지 않는다(활성화 때 등록 검토).
-// 표기: [켠 사본] 임시 폴더에서 RN_GATES 줄만 켬. [끈 사본] 디스크 그대로. [실제 화면 조작] 출생지 칸 · 시드 칸 · 환생하기 · 첫 선택지 클릭. [관찰] page.evaluate 로 읽기만.
+// RN-1 켠 측정 사본 — 실제 Chromium 자동 플레이(극동 출생 르나르, 루카 요청 2026-12-24). 2026-12-25 활성화로 디스크 = 켬, p1_verify 111 · 112 로 등록.
+// 표기: [켠 사본] 디스크 그대로. [끈 사본] 임시 폴더에서 RN_GATES 줄만 끔. [실제 화면 조작] 출생지 칸 · 시드 칸 · 환생하기 · 첫 선택지 클릭. [관찰] page.evaluate 로 읽기만.
 // 사용: node tests/rn_browser_test.js — BROWSER_LOAD=file(기본) | inline. RN_OUT=경로 이면 생애 지문을 쓰고, RN_CMP=경로 이면 다른 적재 방식과 같아야 한다.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -11,7 +11,7 @@ function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'rnon-' : 'rnoff-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'av.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction'); fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
-  const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'); if (s.split(OFFL).length !== 2) throw new Error('RN 관문 줄(꺼짐) 1회 아님'); if (on) fs.writeFileSync(p, s.replace(OFFL, ON));
+  const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'); if (s.split(ON).length !== 2) throw new Error('RN 관문 줄(켬) 1회 아님'); if (!on) fs.writeFileSync(p, s.replace(ON, OFFL));
   return dir;
 }
 function inlineHtml(dir) {
@@ -46,7 +46,7 @@ async function playToEnd(page) {
 }
 (async () => {
   // 켜면 르나르, 끄면 다른 종족이 되는 극동 시드를 Mock DOM 으로 미리 찾는다(난수 규칙은 같다). 결과 확인은 아래 실제 화면에서.
-  const born = (on, seed) => { const T = makeCtx({ patch: on ? [['script.js', OFFL, ON]] : [], seed: 7, timers: 'sync' }); T.el('birth-origin').value = 'far_east'; T.el('life-seed').value = String(seed); T.el('btn-start').click(); return T.S().race.id; };
+  const born = (on, seed) => { const T = makeCtx({ patch: on ? [] : [['script.js', ON, OFFL]], seed: 7, timers: 'sync' }); T.el('birth-origin').value = 'far_east'; T.el('life-seed').value = String(seed); T.el('btn-start').click(); return T.S().race.id; };
   const seeds = []; for (let s = 1; s < 2000 && seeds.length < 3; s++) if (born(true, s) === 'renard' && born(false, s) !== 'renard') seeds.push(s);
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`환경: ${os.type()} ${os.release()} · Node ${process.version} · Chromium ${browser.version()} · 적재 ${LOAD}`);

@@ -1,6 +1,6 @@
-// RN-1 시험 — 극동 출생의 르나르 비율(루카 요청 2026-12-24 "극동에서 르나르가 더 자주 태어나게"). 관문 RN_GATES 꺼짐으로 제출.
+// RN-1 시험 — 극동 출생의 르나르 비율(루카 요청 2026-12-24 "극동에서 르나르가 더 자주 태어나게"). 관문 RN_GATES 꺼짐으로 제출 → 2026-12-25 활성화(루카 결정 카드 "5%로 켜기")로 디스크 = 켬(의도적 시험 변경: RN-0a).
 // 표기: [정적] 소스 검사. [합성] 함수 · 가중치를 직접 읽는다(Mock DOM). [출생] 실제 '환생하기' 경로로 생애를 시작해 출생 결과만 본다.
-// 켠 동작은 격리 사본(patch)에서만 본다. 디스크 게임 파일은 바꾸지 않는다.
+// 꺼진 동작은 격리 사본(patch)에서 본다. 디스크 게임 파일은 바꾸지 않는다.
 // 사용: node tests/rn_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -18,7 +18,7 @@ const ORIGINS = ['orario', 'rakia', 'melen', 'far_east', 'telskyura', 'elven_for
 const born = (on, origin, seed) => { const T = makeCtx({ patch: gate(on), seed: 7, timers: 'sync' }); T.el('birth-origin').value = origin; T.el('life-seed').value = String(seed); T.el('btn-start').click(); return T.S(); };
 
 test('RN-0 [정적] 관문 · 블록', () => {
-  check('RN-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === OFFL && (JS.match(/const RN_GATES = /g) || []).length === 1, LINE);
+  check('RN-0a 디스크 관문 줄 = 켬(1회, 2026-12-25 활성화)', LINE === ONL && (JS.match(/const RN_GATES = /g) || []).length === 1, LINE);
   check('RN-0b 블록이 파일 끝 · Math.random 없음 · "// ── " 머리 없음 · S 대입 없음', BLK.length > 500 && !/Math\.random/.test(BLK) && !/\n\/\/ ── /.test(BLK) && !/\bS\.[A-Za-z_$][\w$.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(CODE) && !/\bS\s*=(?!=)/.test(CODE));
   check('RN-0c 등급 표기: 비율은 게임 고유 규칙 · 종족 전체 서술은 미확인', /게임 고유 규칙/.test(BLK) && /미확인/.test(BLK));
 });
@@ -40,6 +40,7 @@ test('RN-2 [합성 · 켠 사본] 가중치', () => {
   check('RN-2e 출신지 없음(null · undefined)이어도 예외 없이 weight', T.G('pt3dRaceKey(null)') === 'weight' && T.G('pt3dRaceKey(undefined)') === 'weight');
   check('RN-2f 두 번 적용해도 한 번만(두 번째는 false)', T.G('applyRNGates()') === false);
   const U = makeCtx({ patch: gate(true).concat(D_LINE !== D_OFF ? [['script.js', D_LINE, D_OFF]] : []) });
+  check('RN-2h RN_DATA.share = 0.05(루카 결정 5%)', share === 0.05);
   check('RN-2g PT3-D 관문과 독립(PT3-D 끔 + RN 켬: 극동만 바뀜)', ORIGINS.map(o => U.G(`pt3dRaceKey({ id: '${o}' })`)).join() === 'weight,weight,weight,rnw_far_east,weight,weight,weight');
 });
 
