@@ -1,0 +1,13 @@
+(node:23897) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+환경: node=v22.23.5 chromium=158.0.8127.88 os=linux root=/home/claude/danmachi-life
+PASS  0 수정 전 판 흉내 · 수정 후 판 지문이 다름(검증기가 판별로 다른 파일로 재연)  | {"bPre":"ac0868528a47","bPost":"7d568938a9ed"}
+INFO 수정 전 판 생애별 남은 예약(실행 · 실제 클릭): [{"fired":105,"clicked":52},{"fired":90,"clicked":44},{"fired":110,"clicked":55},{"fired":91,"clicked":44},{"fired":110,"clicked":55},{"fired":105,"clicked":52}]
+PASS  ① 수정 전 판 6생애 보냄 · 남은 예약이 실제로 다음 화면을 누른 생애 1개 이상(시험이 빈 표본이 아님)  | {"sent":6,"staleLives":6,"staleClicks":302,"errors":[]}
+FAIL  ① 수정 전 판 기록(남은 예약 클릭 포함) 재연 검증 → 모두 ok  | {"counts":{"replay_bad:token_kind":6},"byLife":[["replay_bad:token_kind",52],["replay_bad:token_kind",44],["replay_bad:token_kind",55],["replay_bad:token_kind",44],["replay_bad:token_kind",55],["replay_bad:token_kind",52]]}
+INFO 수정 후 판 생애별 남은 예약(실행 · 실제 클릭): [{"fired":97,"clicked":0},{"fired":102,"clicked":0},{"fired":92,"clicked":0}]
+FAIL  ② 수정 후 판: 남은 예약이 생겨도 아무것도 누르지 않음(실제 클릭 0) · 기록 모두 ok  | {"stale":[{"fired":97,"clicked":0},{"fired":102,"clicked":0},{"fired":92,"clicked":0}],"counts":{"replay_bad:token_kind":3}}
+PASS  ③ 남은 예약 클릭이 있던 수정 전 판 기록을 수정 후 판으로 바꿔 달면 → 모두 거부(ok 0)  | {"n":6,"counts":{"replay_bad:token_kind":6}}
+
+결과: 3/5 통과
+exit=1
