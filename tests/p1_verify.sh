@@ -125,7 +125,7 @@ P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_co
     95_w14_browser_inline 10_w15_test 96_w15_browser_file 97_w15_browser_inline 98_w15_hazard_qa1 99_w15_hazard_browser_file 100_w15_hazard_browser_inline 101_pt2_timebar_browser_file \
     102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 10_pt5_test 10_pt6_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
     107_ui1_timer_browser_file 108_ui1_timer_browser_inline 103_av_browser_file 104_av_browser_inline 105_av_browser_http 109_av_rules_browser_file 110_av_rules_browser_inline \
-    10_el_text_test 111_el_browser_file 112_el_browser_inline)
+    10_el_text_test 111_el_browser_file 112_el_browser_inline 113_pt56_on_browser_file 114_pt56_on_browser_inline)
 # 2026-12-21 선택 실행(CI 분할용, 루카 요청 "바뀐 것과 관련된 시험만 · 1시간 안"). P1_ONLY 가 비어 있으면 아래는 아무것도 바꾸지 않는다(기존 전체 실행 그대로).
 # P1_ONLY="<항목 이름> ..."(공백 · 쉼표 구분): 그 항목만 등록 · 실행한다. 05* 를 고르면 02 · 03 을, 06* 를 고르면 04 를 함께 넣는다(앞 단계 출력을 읽음).
 # P1_CMP_CONFIGS="physical/777,...": 고른 40 · 41 · 42 비교 항목의 구성을 이 목록으로 줄인다(한 분할 작업에 비교 항목 하나일 때만 쓴다. tests/ci/p1_plan.js 가 보장).
@@ -555,6 +555,8 @@ run 108_ui1_timer_browser_inline env BROWSER_LOAD=inline node tests/ui1_auto_tog
 run 10_el_text_test node tests/el_text_test.js   # 2026-12-24 EL 사는 곳에 맞는 사건 글 · 쓴 돈 표시 · 소식 속 동기(루카 플레이 피드백, 표시 전용)
 run 111_el_browser_file node tests/el_browser_test.js
 run 112_el_browser_inline env BROWSER_LOAD=inline node tests/el_browser_test.js
+run 113_pt56_on_browser_file node tests/pt56_on_browser_test.js   # 2026-12-25 PT5 · PT6 관문 켠 측정 사본 실제 Chromium 자동 플레이(디스크는 꺼짐)
+run 114_pt56_on_browser_inline env BROWSER_LOAD=inline node tests/pt56_on_browser_test.js
 # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
 run 06_digest10_strict node tests/digest10_strict.js "$L/04_digest10.json" logs/v178_f1/digest10_vs_s3.json
 # 같은 04 실행 결과를 현재 main 기준선(f63c851)과 엄격 대조(판정 규칙은 06 과 같고 기준 파일만 다름)
