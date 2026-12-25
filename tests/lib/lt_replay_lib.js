@@ -111,9 +111,11 @@ async function applySettings(page, st) {
   }, st);
 }
 
-// ── 재연(계약 v3) ── opts: inject({ at, kind }) · override · strict(기본 true)
+// ── 재연(계약 v5 = v4 + 초점 입력 조건) ── opts: inject({ at, kind }) · override · strict(기본 true) · rule('v5' 기본 | 'v4' | 'v3', 대조용)
+//   v5(2026-12-24, ChatGPT PT4 활성화 QA1 수정 1): 실제 화면에서 고를 수 없는 초점 입력을 거부한다. 선택 칸이 잠김(다가오는 해 12세 미만) focus_locked · 그 직업의 선택지에 없는 값 focus_option · 이미 고른 값 focus_same.
+//   화면의 초점 칩과 선택 상자는 이 세 경우에 change 를 만들지 않으므로 정상 기록에는 나오지 않는다. v4 는 이런 입력이 결과에 영향이 없으면 그대로 받아들였다.
 async function replay(browser, seed, start, log, opts = {}) {
-  const strict = opts.strict !== false, rule = opts.rule || 'v4';
+  const strict = opts.strict !== false, rule = opts.rule || 'v5';
   const { ctx, page, errors } = await newPage(browser);
   await applySettings(page, Object.assign({}, start, opts.override || {}));
   await page.evaluate(() => { window.__lt.replay = true; });
@@ -125,6 +127,7 @@ async function replay(browser, seed, start, log, opts = {}) {
     if (opts.inject && opts.inject.at === k) await page.evaluate(kind => {
       if (kind === 'click') { const b = document.querySelector('#choices button'); if (b) b.click(); }
       else if (kind === 'auto') { const a = document.getElementById('auto'); a.checked = !a.checked; }
+      else if (kind === 'focus') { const s = document.getElementById('b2-focus'); if (s) { const o = [...s.options].find(x => x.value !== s.value); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } } }   // 잠김 여부를 보지 않는 조작(lt_r1b 와 같음)
     }, opts.inject.kind);
     const e = log[k];
     bad = await page.evaluate(async ([e, strict, rule]) => {
@@ -161,7 +164,9 @@ async function replay(browser, seed, start, log, opts = {}) {
       } else if (!strict) while (L.rng < e.r) Math.random();
       if (strict && e.h && L.h() !== e.h) return { why: 'state', t: e.t };
       if (e.t === 'a') { const u = document.getElementById('auto'); u.checked = e.v; u.dispatchEvent(new Event('change', { bubbles: true })); return null; }   // UI-1 QA1(2026-12-24): 실제 전환처럼 change 를 보낸다 — '다음 해로' 앞에서 켜면 게임이 새 예약을 하나 걸기 때문(change 처리기가 없던 이전 판에서는 전과 같음)
-      if (e.t === 'f') { const s = document.getElementById('b2-focus'); if (!s) return { why: 'no_focus' }; s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
+      if (e.t === 'f') { const s = document.getElementById('b2-focus'); if (!s) return { why: 'no_focus' };
+        if (strict && rule === 'v5') { if (s.disabled) return { why: 'focus_locked' }; if (![...s.options].some(o => o.value === e.v)) return { why: 'focus_option' }; if (s.value === e.v) return { why: 'focus_same' }; }
+        s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
       if (e.t === 'p') { if (!!ptTimeFlow() !== !!e.v) document.getElementById('time-flow').click(); return null; }
       if (e.t === 'z') { if (!!autoPaused !== !!e.v) document.getElementById('auto-pause').click(); return null; }
       if (e.t === 's') { const s = document.getElementById('auto-speed'); s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
