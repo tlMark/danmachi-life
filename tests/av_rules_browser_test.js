@@ -51,7 +51,7 @@ const DUNGEON_BG = /^bg_dungeon_/;
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' });
-    else await page.goto('file://' + path.join(root, 'index.html'));
+    else await page.goto(require('url').pathToFileURL(path.join(root, 'index.html')).href);
     await page.waitForFunction(() => !!window.__AV, null, { timeout: 10000 });
     if (!(await page.evaluate(() => window.__AV.cfg.sound))) await page.click('#av-sound');   // 소리 켬(클릭이 재생 잠금도 푼다)
     await page.evaluate(on => setHeavySoft(on), !!heavyOn);

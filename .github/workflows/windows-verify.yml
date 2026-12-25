@@ -6,7 +6,7 @@ name: windows-verify
 on:
   workflow_dispatch:
   push:
-    branches: ['claude/affectionate-allen-za239g']
+    branches: ['claude/affectionate-allen-za239g', 'claude/project-thread-9izlmc']
     paths: ['.github/workflows/windows-verify.yml', '.github/windows-verify.trigger']
 jobs:
   verify:
@@ -75,6 +75,13 @@ jobs:
           BROWSER_LOAD=inline step C_u2_browser_inline node tests/u2_panel_browser_test.js
           step C_u4_browser_file node tests/u4_screens_browser_test.js
           BROWSER_LOAD=inline step C_u4_browser_inline node tests/u4_screens_browser_test.js
+          step C_av_browser_file node tests/av_browser_test.js   # 2026-12-24 소재 연결(av.js, 표시 전용) — 루카 요청 Windows 확인
+          BROWSER_LOAD=inline step C_av_browser_inline node tests/av_browser_test.js
+          BROWSER_LOAD=http step C_av_browser_http node tests/av_browser_test.js
+          step C_av_rules_browser_file node tests/av_rules_browser_test.js
+          BROWSER_LOAD=inline step C_av_rules_browser_inline node tests/av_rules_browser_test.js
+          step C_ui1_timer_browser_file node tests/ui1_auto_toggle_timer_browser_test.js   # 2026-12-24 UI-1 타이머(소재와 함께 지연 문제가 있었던 시험)
+          BROWSER_LOAD=inline step C_ui1_timer_browser_inline node tests/ui1_auto_toggle_timer_browser_test.js
           step B_hs15_skip_test node tests/hs15_skip_test.js   # 2026-12-16 #15 무거운 장면 빼기(관문 꺼짐, 켠 동작은 격리 사본)
           step C_hs15_browser_file node tests/hs15_browser_test.js
           BROWSER_LOAD=inline step C_hs15_browser_inline node tests/hs15_browser_test.js

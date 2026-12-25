@@ -10,7 +10,7 @@
   const LT_CONFIG = Object.freeze({
     hosts: Object.freeze(['lifeindunmanchu.augusti.workers.dev']),
     siteKey: '0x4AAAAAAG9asPu63V8Y6pRO',   // Turnstile 사이트 키(공개값, 위젯 lifeinorario). 2026-12-23 루카 카드 "지금 켜기". 빈 값으로 되돌리면 기능 전체가 꺼진다.
-    ruleset: '602675e',   // 현재 기준선 id(logs/baseline_main_602675e). 기준선이 바뀌면 함께 바꾼다.
+    ruleset: '0949957',   // 현재 기준선 id(logs/baseline_main_0949957). 기준선이 바뀌면 함께 바꾼다. 2026-12-25 PT3 · PT3-H 병합 때 602675e → 0949957(루카 결정 카드)
     api: '/api/lt/v1',
     files: Object.freeze(['index.html', 'style.css', 'data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js', 'lt_collect.js']),
     turnstileJs: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
@@ -44,7 +44,7 @@
     if (t.includes('gen === lifeGen')) return 'resume'; if (t.includes('relocateButtons')) return 'relocate'; if (t.includes('stayButton')) return 'stay';
     if (t.includes('ptTimeFlow')) return 'flow'; if (t.includes("querySelectorAll('button')")) return 'event'; if (t.includes('isConnected && b.click')) return 'nextyear'; return 'other'; };
   const settings = () => { const val = id => { const e = document.getElementById(id); return !e ? null : e.type === 'checkbox' ? !!e.checked : e.value; };
-    return { reflect: val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null }; };
+    return { reflect: typeof reflectionOff === 'function' ? !reflectionOff() : val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null }; };
 
   const prep0 = b1bPrepareSeed;
   b1bPrepareSeed = function () {
