@@ -39,12 +39,12 @@ test('QA-0 [정적] 전제', () => {
   const gameSrc = FILES.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   const refs = gameSrc.split('\n').map(l => l.replace(/\/\/.*$/, '').trimEnd()).filter(l => l.includes('w15HazardApplied'));
   check('QA-0c w15HazardApplied 는 선언 1줄 + 즉시 실행 블록 안 1줄뿐(게임 파일 9개 전체, 다른 곳에서 읽거나 되돌리지 않음)', refs.length === 2 && /^let w15HazardApplied = false;$/.test(refs[0]) && /if \(w15HazardApplied\) return; w15HazardApplied = true;/.test(refs[1]), refs);
-  { const U = require('./lib_ui1_approved.js'); check('QA-0d UI-1 · LT-R3/R4 되돌림(의도적 시험 변경) = main a0f892f script.js 와 SHA-256 같음', require('crypto').createHash('sha256').update(require('./lib_lt_r4_approved.js').stripLtR4Script(U.stripUi1Script(JS))).digest('hex') === U.UI1_BASE_SHA256); }   // 2026-12-24 LT-R3 · R4 되돌림도 함께(main 2c5aae8 합침)
+  { const U = require('./lib_ui1_approved.js'); check('QA-0d UI-1 · LT-R3/R4 되돌림(의도적 시험 변경) = main a0f892f script.js 와 SHA-256 같음', require('crypto').createHash('sha256').update(require('./lib_lt_r4_approved.js').stripLtR4Script(U.stripUi1Script(require('./lib_rn_auto_approved.js').stripRnAutoScript(JS)))).digest('hex') === U.UI1_BASE_SHA256); }   // 2026-12-24 LT-R3 · R4 되돌림도 함께(main 2c5aae8 합침)
 });
 
 test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = main c895218', () => {
   if (!hasBase) { if (process.env.W15_ALLOW_NO_BASE === '1') { console.log('SKIP QA-1 BASE 없음(W15_ALLOW_NO_BASE=1)'); return; } check('QA-1 BASE(main c895218 사본) 있음', false, BASE || '(지정 없음)'); return; }
-  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_ui1_approved.js').UI1_OFF, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_lt_r4_approved.js').ltR4Off(ROOT)] });   // 2026-12-23 UI-1(루카 화면 의견, 표시 전용)도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)   // 2026-12-24 LT-R3 · R4(성찰 끄기 줄 · 파일 끝 실제 열 블록, 표시 전용 · 관문 꺼짐)도 되돌려 비교(의도적 시험 변경)
+  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_ui1_approved.js').UI1_OFF, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_lt_r4_approved.js').ltR4Off(ROOT), ...require('./lib_rn_auto_approved.js').RN_AUTO_OFF] });   // 2026-12-23 UI-1(루카 화면 의견, 표시 전용)도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)   // 2026-12-24 LT-R3 · R4(성찰 끄기 줄 · 파일 끝 실제 열 블록, 표시 전용 · 관문 꺼짐)도 되돌려 비교(의도적 시험 변경)
   const cmp = expr => [A.G(expr), B.G(expr)];
   { const [a, b] = cmp(`${SER}(EVENTS)`); check('QA-1a [정적] EVENTS 전체(조건 · 선택지 · 결과 · 함수 소스까지) 같음', a === b, { lenA: a.length, lenB: b.length }); }
   { const [a, b] = cmp(`${SER}([EVENT_AREA, MATCH_KEYS, typeof CHOICE_COND_KEYS === 'undefined' ? null : CHOICE_COND_KEYS])`); check('QA-1b [정적] EVENT_AREA · MATCH_KEYS · CHOICE_COND_KEYS 같음', a === b); }
