@@ -1,0 +1,25 @@
+INFO HS-3 시드 120 · 디스크=이전 120 · 켬(안 고름)=꺼짐 120(난수 120) · 꺼짐에서 목록 사건 겪은 생애 37(elf_touch,conscript,ares_mobilization,neglect,ritual) · 고름 생애 목록 사건 0 · 고름으로 결과가 달라진 생애 41
+PASS HS-0a 디스크 관문 줄 = 켜짐(1회, 루카 카드 2026-12-16 "권장대로 켜기")
+PASS HS-0b 블록이 파일 끝(마지막 블록 — 2026-12-16 W14 블록 표지 앞까지) · Math.random 낱말 없음
+PASS HS-0c 추첨 후보 filter 한 곳만 바뀜(nextYear, 조건 스냅숏 직후 같은 줄 · 기존 return 줄은 바이트 그대로)
+PASS HS-0d 블록의 S 대입 없음(S. 대입 · delete S. · S = 없음)
+PASS HS-0e 꺼지면 확인란 · 감싸기를 만들지 않음(if (HS15_GATES.skip) 안에서만 대입)
+PASS HS-0f hs15Skip 첫 줄 = 관문 꺼지면 false
+PASS HS-0g 블록 안 문구가 원작 설정이라고 적지 않음 · 분류는 게임 고유 규칙 표기
+PASS HS-1a 목록 = 6개(전쟁 3 · 침해 1 · 방임 1 · 절망 1) · 중복 없음
+PASS HS-1b 모두 실제 EVENTS 에 있음
+PASS HS-1c 흑룡 습격(hero_sacrifice · 영웅 달성 유일 경로) · 던전 사건 · 시스템 사건은 목록에 없음
+PASS HS-2a 끈 사본: 생애를 골라 둬도 hs15Skip = false · 기록 없음
+PASS HS-2b 켠 사본 · 고르지 않음(시뮬레이터 경로): hs15Skip = false
+PASS HS-2c 켠 사본 · 이 생애 고름: 목록 6개만 true(순서 무관)
+PASS HS-2d S · 난수 불변, 뺀 사건은 S 밖(hs15SkippedThisLife)에 기록
+PASS HS-2e 다음 생애(lifeGen +1)에는 고름 · 기록이 이어지지 않음
+PASS HS-2f 환생하기 처리기의 b1bPrepareBirth 감싸기 → 다음 생애 세대에 고름(hs15Gen = lifeGen + 1)
+PASS HS-2g 확인란 꺼짐이면 고르지 않음(hs15Gen = -1)
+PASS HS-3a 디스크(켜짐 · 확인란 안 고름) = filter 줄을 되돌린 이전 코드: 결과 · 사건 기록 · 난수 호출 수 같음
+PASS HS-3b 켠 사본 · 고르지 않음 = 꺼짐(결과 · 사건 기록 · 난수 같음) — 기본 꺼진 확인란으로 켜도 기준선이 바뀌지 않음
+PASS HS-3c 켠 사본 · 고름: 목록 사건 0(모든 생애)
+PASS HS-3d 꺼짐에서 목록 사건을 겪은 생애가 있음(시험이 비어 있지 않음, 3종 이상)
+PASS HS-3e 고름으로 결과가 바뀐 생애 ≥ 목록 사건을 겪었던 생애의 절반(실제로 빠짐)
+PASS HS-3f 뺀 사건 기록(S 밖)은 목록 안의 id 만, 꺼짐에서 겪은 생애는 기록 1개 이상
+RESULT: PASS 23/23 (hs15_skip_test)
