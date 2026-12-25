@@ -83,7 +83,7 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   function root() { return ROOT; }
   const W = await import(pathToFileURL(path.join(ROOT, 'lt_r2', 'worker', 'index.js')).href);
   const SCHEMA = path.join(ROOT, 'lt_r2', 'worker', 'schema.sql');
-  const mkEnv = () => ({ DB: fakeD1(SCHEMA), TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', ACCEPT_RULESETS: '0949957', ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev', ADMIN_TOKEN: 't' });
+  const mkEnv = () => ({ DB: fakeD1(SCHEMA), TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', ACCEPT_RULESETS: 'dfdf72b', ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev', ADMIN_TOKEN: 't' });
 
   // E1 file:// · inline 에서는 아무것도 하지 않음
   for (const LOAD of ['file', 'inline']) {
@@ -149,7 +149,7 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
     check('E4 보내기 → Turnstile 1회 · submit 1회 · 접수 번호 · 삭제 코드 표시 · D1 1건', net.ts === 1 && net.api.filter(p => p.endsWith('/submit')).length === 1 && /접수 번호: [0-9a-f]{12}/.test(t) && !!sentCode && rs.length === 1, { net, rows: rs.length, t: (t || '').slice(0, 80) });
     const r = rs[0] || {}; const inputs = JSON.parse(r.inputs || '[]'); const settings = JSON.parse(r.settings || '{}');
     // 2026-12-24: 헛돈 자동 고르기 줄(t=d, 이주 선택)은 계약상 sc 없이 tid · tk 로 적는다. 무작위 시드 생애에 d 가 있으면 이 확인만 가끔 실패하던 것을 종류별로 정확히 본다(재현 시드 329568237)
-    check('E4 저장 기록: 시드 · 규칙 · build 12자리 · 사망 기록 나이 · 입력 기록(재연 계약 v4 형식)', r.seed === pre.seed && r.ruleset === '0949957' && /^[0-9a-f]{12}$/.test(r.build) && r.age === pre.age && inputs.length > 0 && inputs.every(e => 'r' in e && (e.t === 'd' ? !('sc' in e) && Number.isInteger(e.tid) && e.tk === 'relocate' : 'sc' in e)) && settings.auto === true, { seed: r.seed, pre, build: r.build, n: inputs.length });
+    check('E4 저장 기록: 시드 · 규칙 · build 12자리 · 사망 기록 나이 · 입력 기록(재연 계약 v4 형식)', r.seed === pre.seed && r.ruleset === 'dfdf72b' && /^[0-9a-f]{12}$/.test(r.build) && r.age === pre.age && inputs.length > 0 && inputs.every(e => 'r' in e && (e.t === 'd' ? !('sc' in e) && Number.isInteger(e.tid) && e.tk === 'relocate' : 'sc' in e)) && settings.auto === true, { seed: r.seed, pre, build: r.build, n: inputs.length });
     check('E4 저장 기록에 이름 · 성찰 문장 · 삭제 코드 원문 없음', !/player-name|reflections/.test(JSON.stringify(r)) && !(sentCode && JSON.stringify(r).includes(sentCode.split('.')[1])));
     // E14b 보낸 내용 = 실제 POST 본문, 미리보기와 build · ts 밖에는 같은 값
     { const post = net.posts.filter(x => x.path.endsWith('/submit')).slice(-1)[0] || {}; const shown = await page.evaluate(() => { const t = document.querySelector('#lt-card .lt-pre-sent'); return t ? t.textContent : null; });
