@@ -14,7 +14,7 @@ const JS = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
 const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
 const DISK = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 격리 사본으로 바꾼다
 const ACT = 'const B2_GATES = { market: true, school: true, treatment: true, focus: true };';
-const ON = [['script.js', DISK, 'const B2_GATES = { market: false, school: false, treatment: false, focus: true };']];
+const ON = [['script.js', DISK, 'const B2_GATES = { market: false, school: false, treatment: false, focus: true };'], ...require('./lib_pt3_gates.js').PT3E_OFF];   // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기') 의도적 시험 변경: 학구는 진학 카드(b2_school)가 있어야 하므로 school 을 끈 사본에서는 학구도 끈다
 const SPY = `globalThis.__log = []; globalThis.__force = null; (function () { const g0 = getRandomItemByWeight; getRandomItemByWeight = function (items) {
   const isDraw = Array.isArray(items) && items.length > 0 && items[items.length - 1] && items[items.length - 1].none === true;
   if (isDraw) __log.push({ age: S.age, ui: b2FocusUi, now: b2FocusNow(), w: items.filter(x => !x.none).map(x => [x.id, x.w, b2FocusCat && b2FocusCat.get(x.id) ? [...b2FocusCat.get(x.id)] : []]) });

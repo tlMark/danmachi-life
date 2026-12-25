@@ -8,7 +8,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { pathToFileURL } = require('url');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file', SHOT = process.env.PT4_SHOT || '';
-const POS = [1, 4, 12];   // 첫 버튼 규칙에서 소속이 있을 때 상단 동행 사건이 실제로 뜨는 시드(탐색: PT4_SCAN=1-12, 2026-12-23: 1 헤르메스 허락 · 4 데메테르 허락 · 12 가네샤 거절)
+const POS = [21, 4, 12];   // 2026-12-25 PT3-E 활성화(결과가 바뀜) 의도적 시험 변경: 1 → 21(1 은 무소속으로 바뀜. 탐색 PT4_SCAN=13-48: 21 소마 허락). 이전 기록: 첫 버튼 규칙에서 소속이 있을 때 상단 동행 사건이 실제로 뜨는 시드(탐색: PT4_SCAN=1-12, 2026-12-23: 1 헤르메스 허락 · 4 데메테르 허락 · 12 가네샤 거절)
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt4on-' : 'pt4off-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
