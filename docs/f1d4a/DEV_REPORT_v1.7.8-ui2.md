@@ -61,6 +61,10 @@ p1-fast 51639111057, mode=full: 48k 32/32 기준선과 같음. p1_verify 는 역
 - 따라서 RN-AUTO 가 main 에 들어간 뒤 다시 합쳐 전체 실행을 통과해야 병합할 수 있다.
 작성자 실행(logs/ui2/merged2/, 모두 exit 0): w15_hazard_qa1 34 · rng_sites 140 · lt_r2_collect 63 · lt_r34 file 29 / inline 29 · lt_snapshot_wf 28 · u4_screens 34 · w14_browser 16 · w14_gender 38 · b2_focus_browser 21 · p1_ci 21.
 
+### 5.4 main b9edf73(RN-AUTO, PR 30)와 합친 판 — 전체 실행 대기 중
+RN-AUTO 가 main 에 들어와 다시 합쳤다. 게임 파일 충돌은 없고 w15_hazard_qa1 되돌림 두 줄만 겹쳤다. 이 전체 실행이 통과하기 전에는 main 병합을 하지 않는다.
+작성자 실행(logs/ui2/merged3/, 모두 exit 0): b1b_browser file 17 / inline 16(§5.3 의 B1BB-12 포함) · w15_hazard_qa1 34 · rng_sites 140 · lt_r2_collect 63 · lt_r34 29 · u3_log 40 · u4_screens 34 · w14_browser 16 · b2_focus_browser 21 · b2_focus_draw 53 · ui1 타이머 59 · av_browser 18 · pt1 30 · p1_ci 21.
+
 ## 6. 10항목 자기 검토
 1. 요청 반영: 두 줄 · 이성 고정 모두 반영.
 2. 결과: 초점을 고르지 않은 생애와 기준선은 그대로. 초점을 고른 생애만 의도적으로 바뀜(§7.2).

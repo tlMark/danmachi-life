@@ -51,7 +51,7 @@ const DUNGEON_BG = /^bg_dungeon_/;
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push('console.error: ' + m.text()); });
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' });
-    else await page.goto('file://' + path.join(root, 'index.html'));
+    else await page.goto(require('url').pathToFileURL(path.join(root, 'index.html')).href);
     await page.waitForFunction(() => !!window.__AV, null, { timeout: 10000 });
     await page.evaluate(on => setHeavySoft(on), !!heavyOn);   // 2026-12-24 소리를 켜기 전에 정한다: 켠 뒤에 정하면 시작 화면 배경음 기록이 가끔 heavy=false 로 먼저 남아 R-40 이 들쭉날쭉했다(게임 쪽 문제 아님)
     if (!(await page.evaluate(() => window.__AV.cfg.sound))) await page.click('#av-sound');   // 소리 켬(클릭이 재생 잠금도 푼다)

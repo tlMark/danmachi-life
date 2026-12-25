@@ -727,6 +727,7 @@
       'body.av-bg-on #stats,body.av-bg-on #abil{background:#2e3854;border-color:#2e3854}',
       'body.av-bg-on #stats div,body.av-bg-on #abil div{background:#161d31}',
       'body.av-bg-on .entry{border-left-color:#3a4560}',
+      'body.av-bg-on .entry.event{border-left-color:#e5a822}',   // 2026-12-24 사건 줄 금색 선 유지(결과 줄과 구별, 화면 수정 스레드 지적)
       'body.av-bg-on #player-name,body.av-bg-on .help-row #life-seed,body.av-bg-on #auto-speed,body.av-bg-on select{background:#121828;color:#ece6d6;border-color:#4a5676}',
       'body.av-bg-on .u2-card{background:rgba(26,33,53,.92);border-color:#34405e}',
       'body.av-bg-on .u2-tab{background:#1a2135;border-color:#34405e}',
