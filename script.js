@@ -1986,17 +1986,17 @@ function showReflection(p, skipped) {
     const line = (text, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = text; box.appendChild(d); return d; };
     line(`잠시 멈춤 — ${S.age}세`, 'reflect-title');
     reflectionSummary().forEach(t => line(t, 'reflect-summary'));
-    line(p.q, 'reflect-question');
-    const input = document.createElement('input');
-    input.type = 'text'; input.maxLength = REFLECTION_TEXT_MAX; input.className = 'reflect-input'; input.placeholder = '한 줄 남기기(최대 120자)';
-    box.appendChild(input);
-    ptDecorateReflection(box, input, p);   // PT-1: 이 아이에 대해 더 보기 · 예시 답(읽기 전용, 파일 끝)
+    const question = line(p.q, 'reflect-question');
+    const noteLine = line('어떤 답을 골라도 생애 결과는 바뀌지 않습니다. 고른 말은 끝 화면의 \'남긴 말\'에 모입니다.', 'reflect-note');
+    ptDecorateReflection(box, question);   // PT-1: 이 아이에 대해 더 보기(읽기 전용, 파일 끝)
     $('log').appendChild(box);
-    if (box.scrollIntoView) box.scrollIntoView({ block: 'nearest' });
-    const button = (label, kind, fn) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; (b.dataset || (b.dataset = {})).reflection = kind; b.onclick = fn; $('choices').appendChild(b); };
-    button('적어 두기', 'write', () => closeReflection(token, p, input.value));
+    if (box.scrollIntoView) { box.scrollIntoView({ block: 'nearest' }); if (noteLine.scrollIntoView) noteLine.scrollIntoView({ block: 'nearest' }); }   // 카드가 길어도 질문이 보이게
+    const button = (label, kind, fn, host) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = label; (b.dataset || (b.dataset = {})).reflection = kind; b.onclick = fn; (host || $('choices')).appendChild(b); return b; };
+    // UI-1(루카 2026-12-23): 답은 선택지로 고른다. '직접 적기'도 선택지 하나 — 누르면 바로 아래에 글 칸과 '적어 두기'가 열린다(해는 넘어가지 않음).
+    const leave = raw => { const t = reflectionText(raw); if (t && reflectionResume === token) line(`남긴 말: ${t}`, 'reflect-answer'); return closeReflection(token, p, raw); };
+    ptReflectionAnswers(p, button, leave);   // 답 단추들 · 직접 적기(파일 끝 쪽) — 난수 지점의 줄 번호를 옮기지 않으려고 따로 둔다
     button('마음에 담기', 'keep', () => closeReflection(token, p, null));
-    if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); closeReflection(token, p, null); });
+    if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); try { const rs = $('reflect-show'); if (rs) rs.checked = false; } catch (_) {} closeReflection(token, p, null); });   // LT-R3(2026-12-24): 시작 화면 확인란도 함께 끈다(표시 전용, S · 난수 무관) — 전에는 확인란이 켜진 채로 남아 다음 생애의 기록 설정(reflect)이 실제와 달라 재연 검증에서 걸렀다
     return true;
 }
 function closeReflection(token, p, raw) {
@@ -2121,11 +2121,11 @@ function showEvent(e) {
         b.onclick = () => clickEventChoice(show, e, ch);   // P2 보완 4: 클릭 시 참조 재검증 후 choose()
         $('choices').appendChild(b);
     });
-    if ($('auto').checked) scheduleAuto(() => {
-        const bs = $('choices').querySelectorAll('button');
+    if ($('auto').checked) { const own = [...$('choices').querySelectorAll('button')]; scheduleAuto(() => {   // 2026-12-24 RN-AUTO: 이 사건의 단추를 기억
+        const bs = [...$('choices').querySelectorAll('button')].filter(x => own.includes(x)); if (!bs.length) return;   // 사람이 먼저 골라 화면이 바뀌었으면 남은 예약은 아무것도 누르지 않는다(난수 0) — 다음 화면을 대신 누르던 문제
         const def = [...bs].find(x => x.dataset && x.dataset.auto === 'default');   // F1D4A P-8(P8-D): 기본 선택이 있으면 그것(난수 0)
         if (def) def.click(); else if (bs.length) bs[Math.floor(Math.random() * bs.length)].click();
-    }, 800);
+    }, 800); }
     return true;   // E-1.3: 정상 표시
 }
 
@@ -2914,6 +2914,32 @@ function recordLifeOnce(s) {
     b1bLastRecord = { gen: lifeGen, out };
     return out;
 }
+// UI-1 줄 정리(루카 2026-12-23): 끝 화면 목록(추모관 · 도감 · 출처)을 줄마다 이름표 · 내용 · 등급 · 근거로 나눠 그린다. 글(textContent)은 한 글자도 바꾸지 않는다 — 이음표(· — 괄호)는 화면에서만 숨긴다.
+//   브라우저 밖(시험 하네스의 Mock DOM)에서는 예전처럼 글만 넣는다. 표시 전용 · S 쓰기 0 · 난수 0.
+function b1bRowParts(t) {
+    let m = /^(.+?)( · )(.+)( — )(원작 확정|추론|미확인|게임 고유)(?:(\()(.*)(\)))?$/.exec(t);
+    if (m) return ['src', [['k', m[1]], ['sep', m[2]], ['v', m[3]], ['sep', m[4]], ['g', m[5]], ...(m[6] ? [['sep', m[6]], ['why', m[7]], ['sep', m[8]]] : [])]];
+    m = /^(\d+\. .+?)( · )(.+?)( — )(.+)$/.exec(t);
+    if (m) return ['past', [['name', m[1]], ['sep', m[2]], ['v', m[3]], ['sep', m[4]], ['why', m[5]]]];
+    m = /^([^:·]+ \d+\/\d+)(: )(.+)$/.exec(t);
+    if (m) return ['kv', [['k', m[1]], ['sep', m[2]], ['v', m[3]]]];
+    return ['plain', [['v', t]]];
+}
+function b1bListEl(cls, text) {
+    const pre = b1bEl('pre', cls, text);
+    try {
+        if (typeof Node === 'undefined' || !(pre instanceof Node)) return pre;
+        const f = document.createDocumentFragment();
+        String(text).split('\n').forEach((t, i) => {
+            if (i) f.appendChild(document.createTextNode('\n'));
+            const [kind, parts] = b1bRowParts(t), row = b1bEl('span', 'b1b-row b1b-row-' + kind);
+            for (const [c, x] of parts) { const e = b1bEl('span', 'b1b-c-' + c, x); if (c === 'g') e.dataset.g = x; row.appendChild(e); }
+            f.appendChild(row);
+        });
+        pre.textContent = ''; pre.appendChild(f); pre.classList.add('b1b-rows');
+    } catch (_) { pre.textContent = text; }
+    return pre;
+}
 function b1bEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function pastLifeLine(r, i) { return `${i + 1}. ${r.name ? b1bText(r.name, 12) + ' · ' : ''}${b1bText(r.origin)} ${b1bText(r.race)} · 향년 ${Number(r.age) || 0}세 · ${Number(r.maxLevel) >= 1 ? 'Lv.' + Number(r.maxLevel) : '팔나 없음'}${r.texture ? ' · ' + b1bText(r.texture) : ''} — ${b1bText(r.cause, 50)}`; }
 function collectionLines(col, fresh) {
@@ -2939,12 +2965,12 @@ function renderB1bResult(s) {
         box.appendChild(btn);
         const bonds = bondListLines(s);
         box.appendChild(b1bEl('div', 'b1b-head', `이번 삶의 인연 (${bonds.length}명)`));
-        box.appendChild(b1bEl('pre', 'b1b-list', bonds.length ? bonds.join('\n') : '가까운 인연 없이 살았다.'));
+        box.appendChild(b1bListEl('b1b-list', bonds.length ? bonds.join('\n') : '가까운 인연 없이 살았다.'));
         const stored = !!(saved && saved.col);   // QA1 수정 1: 저장소 객체가 있는지가 아니라 이번 쓰기가 성공했는지
         box.appendChild(b1bEl('div', 'b1b-head', `도감 · 업적 수집 (환생 ${col.lives}번)`));
-        box.appendChild(b1bEl('pre', 'b1b-list', collectionLines(col, fresh).join('\n') + (stored ? '' : '\n(이 브라우저에 저장할 수 없어 이번 생애만 셉니다)')));
+        box.appendChild(b1bListEl('b1b-list', collectionLines(col, fresh).join('\n') + (stored ? '' : '\n(이 브라우저에 저장할 수 없어 이번 생애만 셉니다)')));
         box.appendChild(b1bEl('div', 'b1b-head', `전생 기록 · 추모관 (최근 ${Math.min(10, past.length)} / ${past.length})`));
-        box.appendChild(b1bEl('pre', 'b1b-list', (past.slice(0, 10).map(pastLifeLine).join('\n') || '기록 없음') + (saved && saved.past ? '' : '\n(이 브라우저에 전생 기록을 저장할 수 없어 이번 생애만 보여 줍니다)')));
+        box.appendChild(b1bListEl('b1b-list', (past.slice(0, 10).map(pastLifeLine).join('\n') || '기록 없음') + (saved && saved.past ? '' : '\n(이 브라우저에 전생 기록을 저장할 수 없어 이번 생애만 보여 줍니다)')));
     } catch (_) {}
 }
 // 시작 화면: 지난 생애 목록(추모관)과 기록 지우기(두 번 눌러야 지움 — 확인 창을 띄우지 않는다).
@@ -2955,7 +2981,7 @@ function renderB1bStart() {
         const past = b1bRead(PAST_LIVES_KEY, []), col = mergeCollection(b1bRead(COLLECTION_KEY, {}), null).col;
         if (!Array.isArray(past) || !past.length) return;
         box.appendChild(b1bEl('div', 'b1b-head', `추모관 — 지난 생애 ${past.length}개 · 업적 ${col.endings.length}/${gachaData.endings.length}`));
-        box.appendChild(b1bEl('pre', 'b1b-list', past.slice(0, 10).map(pastLifeLine).join('\n')));
+        box.appendChild(b1bListEl('b1b-list', past.slice(0, 10).map(pastLifeLine).join('\n')));
         const del = b1bEl('button', 'b1b-clear', '전생 기록 지우기'); del.type = 'button'; let armed = false;
         del.addEventListener('click', () => {
             if (!armed) { armed = true; del.textContent = '한 번 더 누르면 전생 기록 · 도감을 지웁니다'; return; }
@@ -3109,7 +3135,7 @@ function renderB1bSources(s) {
         box.innerHTML = '';
         const lines = sourceLines(s); if (!lines.length) return;
         box.appendChild(b1bEl('div', 'b1b-head', '출처 표기 — 원작 확정 / 추론 / 미확인 / 게임 고유'));
-        box.appendChild(b1bEl('pre', 'b1b-list', lines.join('\n')));
+        box.appendChild(b1bListEl('b1b-list', lines.join('\n')));
     } catch (_) {}
 }
 
@@ -3536,11 +3562,45 @@ function ptSetTimeFlow(on) {
     ptFlowMemory = !!on;
     try { if (typeof localStorage !== 'undefined') { if (on) localStorage.setItem(PT_FLOW_KEY, '1'); else localStorage.removeItem(PT_FLOW_KEY); } } catch (_) {}
     ptRenderFlowButton();
+    if (!ptAutoOn()) clearAutoTimers();   // UI-1 QA1: 켜든 끄든 먼저 걸린 예약은 취소한다(멈춘 뒤 해가 넘어가거나 예약이 겹치지 않게). 자동 결정 중에는 그 예약을 건드리지 않는다
     if (on) ptKickFlow(); else if (!($('auto') && $('auto').checked)) ptProgress(0);   // PT-2: 멈추면 막대 숨김
     return ptFlowMemory;
 }
+// UI-1(루카 2026-12-23): 시간 단추 하나로 — 자동 결정이 켜져 있으면 그것까지 함께 멈추고(기존 일시정지 경로), 꺼져 있으면 저절로 넘기기를 켜고 끈다.
+//   따로 있던 '일시정지' 단추는 화면에서 숨긴다(요소 · setAutoPaused 는 그대로: 재연 입력 z 와 시험이 쓴다). 난수 · S 쓰기 0.
+function ptAutoOn() { const a = $('auto'); return !!(a && a.checked); }
+function ptRunning() { return ptAutoOn() ? !autoPaused : ptTimeFlow(); }
+function ptToggleRun() {
+    if (ptAutoOn()) { setAutoPaused(!autoPaused); if (autoPaused) ptProgress(0); ptRenderFlowButton(); return; }
+    ptSetTimeFlow(!ptTimeFlow());
+}
+function ptOnAutoChange() {   // 멈춘 채 자동 결정을 끄면: 아직 울리지 않은 예약과 미뤄 둔 자동 고르기를 모두 버리고, 멈춘 상태를 그대로 지킨다
+    if (!ptAutoOn() && autoPaused) {
+        clearAutoTimers(); setAutoPaused(false);
+        if (ptTimeFlow()) { const b = $('time-flow'); if (b && b.click) b.click(); }   // 단추를 거쳐 끈다(재연 기록 p 가 남도록)
+    } else if (ptAutoOn()) ptKickAuto();
+    ptRenderFlowButton();
+}
+// UI-1 QA1: '다음 해로'가 떠 있을 때 자동 결정을 켜면 남은 예약을 버리고 하나만 새로 건다(난수 0). 사건 선택지에서는 예전처럼 사람이 고른 다음부터 자동으로 고른다.
+function ptKickAuto() {
+    try {
+        const c = $('choices'); if (!c || !c.querySelectorAll) return;
+        const bs = [...c.querySelectorAll('button')]; if (bs.length !== 1 || bs[0].textContent !== '다음 해로') return;
+        const b = bs[0]; clearAutoTimers();
+        scheduleAuto(() => b.isConnected && b.click(), 600); ptProgress(autoDelay(600));
+    } catch (_) {}
+}
+// 저절로 넘기기의 기다리는 시간: 방금 나온 글(마지막 기록 2줄)이 길수록 더 기다린다(기본 1.5초 + 글자당 0.05초, 최대 7초). 속도 배율은 scheduleAuto 가 곱한다.
+function ptReadMs() {
+    try {
+        const kids = [...$('log').querySelectorAll('.entry')].slice(-2);
+        const n = kids.reduce((a, e) => a + (e.classList.contains('reflection') ? 0 : e.textContent.length), 0);
+        return Math.min(7000, PT_FLOW_BASE_MS + 50 * n);
+    } catch (_) { return PT_FLOW_BASE_MS; }
+}
 function ptRenderFlowButton() {
-    try { const b = $('time-flow'); if (!b) return; const on = ptTimeFlow(); b.textContent = on ? '⏸ 시간 멈추기' : '▶ 시간 흐르게'; if (b.setAttribute) b.setAttribute('aria-pressed', on ? 'true' : 'false'); } catch (_) {}
+    try { const b = $('time-flow'); if (!b) return; const on = ptRunning(); b.textContent = on ? '⏸ 멈추기' : '▶ 저절로 넘기기'; if (b.setAttribute) b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const bar = $('timebar'); if (bar && bar.classList) bar.classList.toggle('pt-on', ptAutoOn() || ptTimeFlow()); } catch (_) {}   // 속도 칸은 저절로 넘기기 · 자동 결정을 켰을 때만 보인다(style.css)
 }
 // 막대 채우기(표시 전용). ms 동안 0 → 100%. 일시정지 · 멈춤이면 그대로 둔다.
 function ptProgress(ms) {
@@ -3557,8 +3617,9 @@ function ptAfterNextYearButton(b) {
     try {
         if ($('auto').checked) { ptProgress(autoDelay(600)); return; }
         if (!ptTimeFlow()) { ptProgress(0); return; }
-        ptProgress(autoDelay(PT_FLOW_BASE_MS));
-        scheduleAuto(() => { if (b.isConnected && !$('auto').checked && ptTimeFlow()) b.click(); }, PT_FLOW_BASE_MS);
+        const readMs = ptReadMs();
+        ptProgress(autoDelay(readMs));
+        scheduleAuto(() => { if (b.isConnected && !$('auto').checked && ptTimeFlow()) b.click(); }, readMs);
     } catch (_) {}
 }
 // 시간 흐름을 켰을 때 이미 '다음 해로'가 떠 있으면 바로 예약한다.
@@ -3578,7 +3639,12 @@ function ptRenderTimebar() {
 }
 {   // 진행 화면 위 시간 막대의 버튼(없으면 아무것도 하지 않음)
     const fb = $('time-flow');
-    if (fb && fb.addEventListener) { ptRenderFlowButton(); fb.addEventListener('click', () => ptSetTimeFlow(!ptTimeFlow())); }
+    if (fb && fb.addEventListener) { ptRenderFlowButton(); fb.addEventListener('click', ptToggleRun); }
+    const au = $('auto'); if (au && au.addEventListener) au.addEventListener('change', ptOnAutoChange);
+    try {
+        const h = document.querySelector('#timebar .help'), tip = '켜면 \'다음 해로\'를 누르지 않아도 해가 저절로 넘어갑니다. 선택이 필요한 사건과 성찰 카드에서는 멈춰 기다립니다. \'자동 결정\'을 켰을 때는 그것도 이 단추로 함께 멈춥니다. 켜면 옆에 빠르기를 고르는 칸이 나옵니다.';
+        if (h && h.setAttribute) { h.setAttribute('data-tip', tip); h.setAttribute('aria-label', tip); }
+    } catch (_) {}
 }
 // 성찰 카드 보조 정보: 이 아이에 대해 더 알 수 있게(읽기 전용).
 const PT_ASPIRATION_LABELS = { adventurer: '모험자' };
@@ -3609,36 +3675,46 @@ function ptReflectionDetails() {
     } catch (_) {}
     return out;
 }
-// 질문마다 예시 답(누르면 입력 칸에 넣기만 한다 — 저장은 '적어 두기'를 눌러야).
+// 질문마다 고를 수 있는 답(UI-1, 2026-12-23: 예시 칩 → 선택지). 읽기 전용 · 난수 0, 글은 게임 고유.
 function ptReflectionExamples(p) {
     try {
         const id = p && p.id;
         if (id === 'r5') return ['친구', '반짝이는 돌멩이', '모험자 이야기책', '따뜻한 저녁밥'];
         if (id === 'r15') return ['모험자가 되어 던전에 가고 싶다', '가족 곁에서 조용히 살고 싶다', '기술을 배워 내 가게를 열고 싶다', '아직 모르겠다'];
         if (id === 'r30') {
-            const names = (S.relations || []).filter(r => r && r.alive !== false && r.name).slice(0, 3).map(r => r.name);
-            return [...names, '아직 떠오르는 사람이 없다'];
+            const names = bondListLines({ relations: (S.relations || []).filter(r => r && r.alive !== false) }).map(t => String(t).replace(/\(.*$/, '').trim()).filter(Boolean);
+            return [...new Set(names)].slice(0, 3).concat([ '아직 떠오르는 사람이 없다']);
         }
         if (id === 'r50') {
             const ms = (S.milestones || []).slice(0, 2).map(m => `${m.age}세, ${m.label}`);
-            return [...ms, '평범했던 어느 오후', '처음 오라리오에 닿은 날'];
+            return [...ms, '평범했던 어느 오후', '소중한 사람을 처음 만난 날'];
         }
         return ['함께한 사람들의 기억', '손에 익힌 기술', '아이들에게 들려준 이야기'];
     } catch (_) { return []; }
 }
-function ptDecorateReflection(box, input, p) {
+// 성찰 카드의 답 단추: 고를 수 있는 답 + '직접 적기'(누르면 글 칸과 '적어 두기'가 열림). showReflection 에서만 부른다.
+function ptReflectionAnswers(p, button, leave) {
+    ptReflectionExamples(p).forEach(t => button(t, 'answer', () => leave(t)));
+    const row = document.createElement('div'); row.className = 'reflect-write';
+    let input = null;
+    button('직접 적기', 'open', () => {
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'text'; input.maxLength = REFLECTION_TEXT_MAX; input.className = 'reflect-input'; input.placeholder = '한 줄 남기기(최대 120자)';
+            row.appendChild(input);
+            const save = button('적어 두기', 'write', () => leave(input.value), row);
+            input.onkeydown = ev => { if (ev && ev.key === 'Enter' && !ev.isComposing) save.click(); };
+        }
+        if (input.focus) input.focus();
+    });
+    $('choices').appendChild(row);
+}
+function ptDecorateReflection(box, before) {
     try {
-        const det = document.createElement('details'); det.className = 'reflect-more'; det.open = true;
+        const det = document.createElement('details'); det.className = 'reflect-more'; det.open = !(typeof matchMedia === 'function' && matchMedia('(max-width: 899px)').matches);   // 좁은 화면은 접어 두어 질문이 바로 보이게
         const sum = document.createElement('summary'); sum.textContent = '이 아이에 대해 더 보기'; det.appendChild(sum);
         ptReflectionDetails().forEach(t => { const d = document.createElement('div'); d.className = 'reflect-detail'; d.textContent = t; det.appendChild(d); });
-        box.insertBefore(det, input.previousSibling);   // 질문 줄 앞
-        const ex = ptReflectionExamples(p);
-        if (ex.length) {
-            const row = document.createElement('div'); row.className = 'reflect-examples';
-            const lab = document.createElement('span'); lab.textContent = '예시: '; row.appendChild(lab);
-            ex.forEach(t => { const c = document.createElement('button'); c.type = 'button'; c.className = 'reflect-chip'; c.textContent = t; c.onclick = () => { input.value = t; if (input.focus) input.focus(); }; row.appendChild(c); });
-            box.appendChild(row);
-        }
+        box.insertBefore(det, before);   // 질문 줄 앞
     } catch (_) {}
 }
 // ── D-FALNA_I0 안 B(루카 결정 카드 2026-12-11 "B: I0 + 숨은 기반으로 이월"): 팔나 최초 수여 때 보이는 능력치는 I0 에서 시작하고, ──
@@ -4181,6 +4257,20 @@ function u2RenderPanel() {
 // 여기서는 기록 위 '올해의 초점' 칩 줄과 '지금 있는 곳'만 만든다. 칩을 누르면 기존 #b2-focus 선택 상자의 값을 바꾸고 change 이벤트를 보낸다(사람이 상자에서 고른 것과 같은 경로).
 // S 를 읽기만 하고 쓰지 않으며 난수를 쓰지 않는다. 선택 상자가 없으면(B2 초점 관문 꺼짐) 칩을 만들지 않는다.
 function u3El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+// UI-1(루카 2026-12-23 "이런 걸 알려주는 뭔가가 필요해 보이네요"): 고른 초점이 무엇을 하는지 한 줄로. 배율은 B2_DATA 값을 그대로 읽는다(표시 전용).
+function u3FocusNote(sel) {
+    const D = B2_DATA, once = ' 다음에 나올 사건을 한 번 고를 때만 쓰이고, 그 뒤 자동으로 돌아갑니다.';
+    if (sel.disabled) return `올해의 초점은 ${D.focusFrom}세부터 쓸 수 있습니다. 고른 쪽의 사건이 더 잘 나오게 합니다.`;
+    const more = t => `${t} 나올 비중이 ${D.focusMul}배가 됩니다.${once}`;
+    switch (sel.value) {
+        case 'training': return more('능력치가 오를 수 있는 사건이');
+        case 'work': return S && S.job === 'child' ? '아직 직업이 없어, 지금은 골라도 달라지는 것이 없습니다.' : more('지금 직업의 일과 관련된 사건이');
+        case 'family': return more('가족 · 연인과 관련된 사건이');
+        case 'dungeon': return more('던전 사건이');
+        case 'rest': return S && ['adventurer', 'supporter'].includes(S.job) ? `던전 사건이 나올 비중이 ${D.focusRestDungeon}배로 줄어듭니다.${once}` : '던전 사건을 줄이는 초점이라, 던전에 가지 않는 지금은 달라지는 것이 없습니다.';
+        default: return '자동은 아무 쪽도 밀어 주지 않습니다. 하나를 고르면 그쪽 사건이 더 잘 나옵니다.';
+    }
+}
 function u3RenderBar() {
     try {
         if (typeof document === 'undefined' || !S) return;
@@ -4188,7 +4278,7 @@ function u3RenderBar() {
         if (!main || !log) return;
         let bar = document.getElementById('u3-bar');
         if (!bar) { bar = u3El('div', 'u3-bar'); bar.id = 'u3-bar'; main.insertBefore(bar, log); }
-        bar.innerHTML = '';
+        bar.innerHTML = ''; let focusNote = '';
         const sel = document.getElementById('b2-focus');
         if (sel && sel.options && sel.options.length) {
             const box = u3El('div', 'u3-focus'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', '올해의 초점');
@@ -4204,10 +4294,11 @@ function u3RenderBar() {
                 });
                 seg.appendChild(c);
             }
-            box.appendChild(seg); bar.appendChild(box);
+            box.appendChild(seg); bar.appendChild(box); focusNote = u3FocusNote(sel);
         }
         const here = S.location && S.location.regionId;
         if (here) { const w = u3El('div', 'u3-where'); w.appendChild(u3El('span', 'u3-lab', '지금 있는 곳')); w.appendChild(u3El('b', '', regionName(here))); bar.appendChild(w); }
+        if (focusNote) bar.appendChild(u3El('div', 'u3-note', focusNote));
         bar.style.display = bar.childNodes.length ? '' : 'none';
     } catch (_) {}
 }
@@ -4435,7 +4526,7 @@ if (typeof renderB1bSources === 'function' && !renderB1bSources.__s14) {
         const r = s14BaseSources(s);
         try {
             const box = document.getElementById('b1b-source'), lines = s14ResultLines(s);
-            if (box && lines.length) { box.appendChild(b1bEl('div', 'b1b-head', '문구별 출처 — 업적 · 소지품 · 겪은 사건')); box.appendChild(b1bEl('pre', 'b1b-list s14-list', lines.join('\n'))); }
+            if (box && lines.length) { box.appendChild(b1bEl('div', 'b1b-head', '문구별 출처 — 업적 · 소지품 · 겪은 사건')); box.appendChild(b1bListEl('b1b-list s14-list', lines.join('\n'))); }
         } catch (_) {}
         return r;
     };
@@ -5147,6 +5238,81 @@ function applyPT3EGates(G = PT3E_GATES, O = PT3E_OPTIONS) {
 applyPT3EGates();
 // PT3-E 끝
 
+// PT4(2026-12-23, 루카 플레이 피드백 — "파밀리아 일원이 상단 여행을 바로 갈 수 있는 것은 그렇다, 주신에 따라 다를 것 같다")
+// travelPermit : 상단 동행 사건(travel_offer)의 "합류한다"를 무소속에게만 그대로(판정 없이) 보이고, 파밀리아 소속에게는 "주신에게 허락을 구한다"(판정)로 바꾼다.
+//   소속마다 보이는 허락 선택지는 정확히 하나 → 보이는 선택지 수는 켜기 전과 같은 2개. "지금의 생활을 지킨다"는 그대로 마지막.
+//   성공 확률 = p + 레벨 × per(레벨이 높을수록 파밀리아가 오래 비우게 두기 어렵다). Lv.1 기준 너그러움 90% · 다정함 70% · 신중함 50% · 엄격함 25%.
+//   신중함은 notFamiliaIn 으로 "나머지 전부"라 목록에 없는 파밀리아가 생겨도 선택지가 빠지지 않는다.
+//   허락하면 켜기 전과 같은 결과, 거절되면 변화 없음(once 사건이라 그 생애에 다시 나오지 않는 것도 그대로).
+// 등급: 주신별 묶음 · 확률 · 문구는 모두 게임 고유 규칙(원작에서 확인한 값 아님). 문구에 신의 이름 · 대사를 쓰지 않는다(원작 인물은 스쳐 지나가는 정도만 — 루카 2026-12-11).
+// 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 켜면 허락 선택지를 고를 때만 기존 chooseBody 판정 난수 1회가 쓰인다(새 난수 지점 없음).
+const PT4_GATES = { travelPermit: true, promoTiming: true };   // 2026-12-24 활성화(루카 결정 카드 '둘 다 켜기', ChatGPT PT4 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT4_OFF
+const PT4_DATA = Object.freeze({
+    eventId: 'travel_offer', per: -0.04,
+    tiers: Object.freeze([
+        { p: 0.94, familiaIn: ['hermes', 'soma'], label: '주신에게 말하고 상단에 합류한다', fail: '하필 파밀리아에 일손이 모자란 때였다. 이번에는 남아 달라는 말에 짐을 풀었다.' },
+        { p: 0.74, familiaIn: ['demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '주신은 먼 길을 걱정하며 고개를 저었다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.54, notFamiliaIn: ['hermes', 'soma', 'demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia', 'freya', 'ares', 'kali'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '맡은 일을 오래 비울 수 없다는 대답이 돌아왔다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.29, familiaIn: ['freya', 'ares', 'kali'], label: '주신에게 어렵게 허락을 청한다', fail: '주신은 곁을 떠나는 것을 허락하지 않았다. 멀어지는 상단을 바라보기만 했다.' }
+    ])
+});
+let pt4Applied = false;   // S 밖
+function applyPT4Gates(G = PT4_GATES) {
+    if (pt4Applied) return false;
+    pt4Applied = true;
+    if (!G.travelPermit) return true;
+    const e = EVENTS.find(x => x && x.id === PT4_DATA.eventId), go = e && e.choices[0];
+    if (!go || e.choices.length !== 2 || go.cond || go.chance) throw new Error('PT4: 상단 동행 사건 구조가 다름');
+    const permits = PT4_DATA.tiers.map(t => ({
+        label: t.label,
+        cond: t.familiaIn ? { hasFamilia: true, familiaIn: [...t.familiaIn] } : { hasFamilia: true, notFamiliaIn: [...t.notFamiliaIn] },
+        chance: { p: t.p, stat: 'level', per: PT4_DATA.per, ok: { text: '주신의 허락을 얻어 길을 나섰다. ' + go.text, fx: p3n1Copy(go.fx) }, fail: { text: t.fail, fx: {} } }
+    }));
+    go.cond = { hasFamilia: false };
+    e.choices.splice(1, 0, ...permits);
+    return true;
+}
+applyPT4Gates();
+
+// PT4 문구(2026-12-23, 루카 플레이 피드백 — "저기서 연장자는 대체 무슨 존재인가요?"): mentor 의 '연장자'와 b4_promotion 의 '윗사람'이 누구인지 지금 일 · 소속으로 드러낸다.
+//   화면 본문만 바꾼다(PT-1 과 같은 방식): 사건 데이터 · 조건 · 효과 · 상태 · 난수 그대로라 관문 없이 넣는다. 정해진 인물이 아니라 이름 없는 사람이고 원작 인물이 아니다. 문구는 모두 게임 고유.
+const PT4_WHO = Object.freeze({
+    mentor: Object.freeze({ adventurer: '은퇴를 앞둔 고참 모험자', supporter: '평생 짐을 져 온 고참 서포터', blacksmith: '이름난 공방의 노장인', merchant: '거래로 알게 된 노상인', farmer: '이웃 밭의 나이 든 농부', healer: '치료소를 오래 지켜 온 노치유사', guild_staff: '퇴직을 앞둔 선배 직원', soldier: '제대를 앞둔 고참 병사', waitstaff: '가게를 오래 지켜 온 주방장' }),
+    mentorElse: '동네에서 오래 존경받아 온 어르신',
+    boss: Object.freeze({ blacksmith: '공방 주인', merchant: '상점 주인', farmer: '농장 주인', healer: '치료소 원장', guild_staff: '길드 상관', soldier: '부대장', waitstaff: '가게 주인', supporter: '늘 짐을 맡기던 파티의 대장' }),
+    bossFamilia: '파밀리아 간부', lateAge: 45, lateYears: 5
+});
+function pt4MentorText() {   // 읽기만
+    const w = Object.prototype.hasOwnProperty.call(PT4_WHO.mentor, S.job) ? PT4_WHO.mentor[S.job] : PT4_WHO.mentorElse;
+    const who = (S.familia && (S.job === 'adventurer' || S.job === 'supporter') ? '같은 파밀리아의 ' : '') + w;
+    return S.phase >= PT4_WHO.lateAge ? `배움에는 늦은 때가 없다며, ${who}${josa(who, '이가')} 평생 쌓은 경험을 전해 주겠다고 했다.` : `당신의 성실함을 눈여겨본 ${who}${josa(who, '이가')} 자신의 경험을 전해 주겠다고 했다.`;
+}
+function pt4PromotionText(e) {   // 읽기만. 자격이 생긴 지 lateYears 년이 넘었으면 '이제야'
+    const R = S.b4JobRank, N = R && W3B4_DATA.rankNames[R.job]; if (!N || R.offer == null) return e.text;
+    const y = S.age - R.since, inFam = !!S.familia && (R.job === 'supporter' || (R.job !== 'soldier' && JOB_FAMILIA[S.familia.id] === R.job));
+    const who = inFam ? PT4_WHO.bossFamilia : (PT4_WHO.boss[R.job] || '윗사람');
+    return `${JOB_LABELS[R.job] || R.job} 일을 한 지 ${y}년, ${who}${josa(who, '이가')} ${y - W3B4_DATA.rankYears[R.offer] > PT4_WHO.lateYears ? '이제야 ' : ''}'${N[R.offer]}' 자리를 맡아 달라고 했다.`;
+}
+{   // 기존 화면 문구 함수 감싸기(파일 중간 줄을 바꾸지 않기 위해). 실패하면 원래 문구.
+    const m0 = ptEventText, p0 = b4EventText;
+    ptEventText = function (e) { try { if (e && e.id === 'mentor' && S) return pt4MentorText(); } catch (_) {} return m0.apply(this, arguments); };
+    b4EventText = function (e) { try { if (e && e.id === 'b4_promotion' && S) return pt4PromotionText(e); } catch (_) {} return p0.apply(this, arguments); };
+}
+
+// PT4 promoTiming(2026-12-23, 같은 피드백 — 서포터 25년째에 첫 승진): 승진 제안이 기다린 햇수만큼 뽑힐 가중치를 올린다(20 → 해마다 +PT4_PROMO.perYear, 최대 maxYears 년치).
+//   자격 연수(0 · 3 · 8년) · 직급 이름 · 보상은 그대로. 그해에 새로 만든 후보 레코드의 w 만 고친다(EVENTS · S 그대로, 난수 호출 수 그대로 — PT3-G 와 같은 방식).
+//   길드 등록이 먼저인 해(PT3-G)에는 후보에서 빠지므로 그대로 등록이 먼저다. 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 감싸지 않는다. 값은 게임 고유 규칙.
+const PT4_PROMO = Object.freeze({ id: 'b4_promotion', perYear: 80, maxYears: 5 });
+function pt4PromoWait() { const R = S && S.b4JobRank; return R && R.offer != null ? Math.max(0, S.age - R.since - W3B4_DATA.rankYears[R.offer]) : 0; }
+if (PT4_GATES.promoTiming) {
+    const k0 = pt3gKeep;
+    pt3gKeep = function (rec) {
+        const keep = k0.apply(this, arguments);
+        if (keep && rec && rec.id === PT4_PROMO.id) rec.w += PT4_PROMO.perYear * Math.min(PT4_PROMO.maxYears, pt4PromoWait());
+        return keep;
+    };
+}
+
 // PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
 // floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,
 //           층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 원작 일반 설정이나 권 · 쪽 근거 없음 → 미확인.
@@ -5296,3 +5462,50 @@ function applyPT3HGates(G = PT3H_GATES) {
     return true;
 }
 applyPT3HGates();
+
+// [LT-R4 실제 플레이 생명표 열] 설계 D-LT_REAL_PLAY_LIFE_TABLE r7 §8, 게임 고유 운영 규칙 · 원작 통계 아님. (블록 머리에 "// ── " 를 쓰지 않는다 — W15-0b)
+// 관문 LT_REAL_GATES.show 꺼짐이면 아무것도 하지 않는다(G-6: 실제 열 표시 · 스냅숏 병합은 루카 승인). 표시 전용 — S · 난수 · 사망 판정 무관.
+// 자료 LT_REAL_TABLE_DATA 는 재연 검증을 통과한 기록의 무리별 · 나이별 사망 건수만 담는다(lt_r3/aggregate.js 가 이 한 줄만 바꿈, 스냅숏 PR).
+// 표본 기준(LT-6): 무리 n ≥ 200 이어야 표를 보인다(못 넘으면 '자료 모으는 중(n/200)'), 구간 시작 생존 수 lx ≥ 30 미만 칸은 '표본 부족'. 구간 사망률 95% 범위는 Wilson.
+const LT_REAL_GATES = { show: false };
+const LT_REAL_MIN_N = 200, LT_REAL_MIN_LX = 30;
+const LT_REAL_TABLE_DATA = Object.freeze({"base":"실제 플레이 — 재연 검증 통과 · 무작위 시드 · 같은 시드 1건, 규칙판 602675e","ruleset":"602675e","asOf":null,"lives":0,"groups":{},"side":{"typed":0,"again":0}});
+function ltRealTableData() { return LT_REAL_TABLE_DATA; }
+function ltWilson(k, n, z = 1.96) {   // 이항 비율 k/n 의 Wilson 점수 구간 [낮음, 높음]
+    if (!(n > 0)) return [0, 0];
+    const p = k / n, z2 = z * z, den = 1 + z2 / n, mid = (p + z2 / (2 * n)) / den, half = (z / den) * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n));
+    return [Math.max(0, mid - half), Math.min(1, mid + half)];
+}
+function ltRealRender() {
+    if (typeof document === 'undefined' || !LT_REAL_GATES.show || !W15_GATES.record) return;
+    const box = document.getElementById('w15-death'), rec = w15Last;
+    if (!box || !rec) return;
+    const old = document.getElementById('lt-real'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+    const T = ltRealTableData(), g = T && T.groups && T.groups[rec.group], n = g ? g.n : 0, label = W15_LABEL.group[rec.group];
+    const det = el('details', 'w15-table lt-real'); det.id = 'lt-real';
+    const src = `출처: 실제 플레이 — 익명 통계에 동의한 플레이어의 생애 ${Number(T.lives || 0).toLocaleString('ko-KR')}건(재연 검증 통과, 규칙판 ${T.ruleset}${T.asOf ? `, 집계일 ${T.asOf}` : ''}). 원작 통계가 아니며, 보낸 사람만의 결과라 치우칠 수 있다(끝까지 플레이한 생애만 · 동의한 사람만). 모의 표와 합치지 않는다.`;
+    if (n < LT_REAL_MIN_N) {
+        det.appendChild(el('summary', null, `실제 플레이 생명표 — ${label}: 자료 모으는 중(${n}/${LT_REAL_MIN_N})`));
+        det.appendChild(el('p', 'w15-src', src));
+        box.appendChild(det); return;
+    }
+    const before = w15DiedBefore(g, rec.age);
+    box.appendChild(el('p', 'w15-pos lt-real-pos', `실제 플레이에서는 같은 무리 1,000명 중 약 ${Math.round(1000 * before / n)}명이 ${rec.age}세가 되기 전에 세상을 떠났다.`));
+    det.appendChild(el('summary', null, `실제 플레이 생명표 — ${label} (${n.toLocaleString('ko-KR')}명)`));
+    const tb = el('table'); const hr = el('tr'); for (const h of ['나이', '살아 있던 수(1,000명 기준)', '이 구간 사망률', '95% 범위', '그중 사고 · 사건']) hr.appendChild(el('th', null, h)); tb.appendChild(hr);
+    for (const r of w15BandRows(g)) {
+        if (!r.lx) continue;
+        const tr = el('tr'), last = r.hi >= 9999, few = r.lx < LT_REAL_MIN_LX, ci = ltWilson(r.dx, r.lx);
+        const cells = [last ? `${r.lo}세 이상` : `${r.lo} ~ ${r.hi}세`, Math.round(1000 * r.lx / n)].concat(few ? ['표본 부족', '—', '—'] : [(100 * r.qx).toFixed(1) + '%', `${(100 * ci[0]).toFixed(1)} ~ ${(100 * ci[1]).toFixed(1)}%`, r.dx ? Math.round(100 * r.ex / r.dx) + '%' : '—']);
+        for (const v of cells) tr.appendChild(el('td', null, v));
+        tb.appendChild(tr);
+    }
+    det.appendChild(tb);
+    det.appendChild(el('p', 'w15-src', src));
+    box.appendChild(det);
+}
+if (LT_REAL_GATES.show) {   // 관문이 꺼져 있으면 감싸지도 않는다(w15Render 원본 그대로)
+    const w15Render0 = w15Render;
+    w15Render = function (s) { const r = w15Render0.apply(this, arguments); try { ltRealRender(); } catch (_) {} return r; };
+}
