@@ -140,9 +140,9 @@ echo "pt3g: $(grep -n 'const PT3G_GATES' "$COPY/script.js")"
 PT3HFROM=$(grep -o 'const PT3H_GATES = {[^}]*};' "$COPY/script.js"); PT3HTO=${PT3H:-'const PT3H_GATES = { levelCap: false, upperBoss: false };'}
 [ -z "$PT3HFROM" ] || [ "$PT3HFROM" = "$PT3HTO" ] || node -e "$PATCH" "$COPY/script.js" "$PT3HFROM" "$PT3HTO" || exit 3
 echo "pt3h: $(grep -n 'const PT3H_GATES' "$COPY/script.js")"
-# 2026-12-25 PT5(Lv.4 이상 상층 · 중층 위업 제외) · PT6(돈이 모자라면 돈 드는 선택지 숨김): 디스크 기본값은 둘 다 꺼짐. pt5 · pt6 · pt56 변형만 켠다(측정 사본만).
-if [ -n "${PT5:-}" ]; then node -e "$PATCH" "$COPY/script.js" 'const PT5_GATES = { easyFeat: false };' "$PT5" || exit 3; fi
-if [ -n "${PT6:-}" ]; then node -e "$PATCH" "$COPY/script.js" 'const PT6_GATES = { needMoney: false };' "$PT6" || exit 3; fi
+# 2026-12-25 PT5 · PT6: 활성화(루카 카드 "둘 다 켠다") 뒤 디스크 기본값은 둘 다 켬. PT5 · PT6 를 정하지 않은 변형은 끈다(= 활성화 전 측정 구성 유지). pt56 변형 = 새 디스크 구성(깨끗한 사본과 같아야 함, 대조).
+PT5FROM=$(grep -o 'const PT5_GATES = {[^}]*};' "$COPY/script.js"); PT5TO=${PT5:-'const PT5_GATES = { easyFeat: false };'}; [ "$PT5FROM" = "$PT5TO" ] || node -e "$PATCH" "$COPY/script.js" "$PT5FROM" "$PT5TO" || exit 3
+PT6FROM=$(grep -o 'const PT6_GATES = {[^}]*};' "$COPY/script.js"); PT6TO=${PT6:-'const PT6_GATES = { needMoney: false };'}; [ "$PT6FROM" = "$PT6TO" ] || node -e "$PATCH" "$COPY/script.js" "$PT6FROM" "$PT6TO" || exit 3
 echo "pt5: $(grep -n 'const PT5_GATES' "$COPY/script.js") · pt6: $(grep -n 'const PT6_GATES' "$COPY/script.js")"
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")"; echo "b2h: $(grep -n 'const B2H_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"

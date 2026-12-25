@@ -25,6 +25,7 @@ LATER_OFF.push(...require('./lib_pt3_gates.js').PT3_ALL_OFF, ...require('./lib_p
 // 2026-12-24 theology 문구 정정(루카 카드 "문구만 공개 강의로", 결과 불변) 의도적 시험 변경: 화면 글자 대조(E-3)를 위해 승인 문구를 옛 문구로 되돌린다(tests/lib_theology_text.js thOff)
 LATER_OFF.push(...require('./lib_theology_text.js').thOff());
 LATER_OFF.push(...require('./lib_el_approved.js').elOff());   // 2026-12-24 EL(루카 플레이 피드백, 표시 전용 글) 의도적 시험 변경: EL 블록을 되돌려 비교(E-3 화면 글자 대조)
+LATER_OFF.push(...require('./lib_pt56_gates.js').PT56_OFF);   // 2026-12-25 PT5 · PT6 활성화 의도적 시험 변경: BASE 에 없는 두 관문을 끄고 비교
 const NOBLK = [['script.js', BLK, 'const SC_GATES = { officer: false, branch: false };\nconst SC_DATA = { memberRoles: [] };\nfunction scGradeEntries() { return {}; }\n']];
 const h = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 function run(opts, seed) {

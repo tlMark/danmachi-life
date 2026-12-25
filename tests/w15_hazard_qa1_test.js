@@ -20,7 +20,7 @@ const onLine = (r, n, t, h) => `const W15_GATES = { record: ${r}, narrative: ${n
 const gate = (r, n, t, h) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const HZ = gate(false, false, false, true), ALL = gate(true, true, true, true);
 const OFFP = gate(false, false, false, false);
-const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(PT3X);   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
+const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(PT3X, require('./lib_pt56_gates.js').PT56_OFF);   // 2026-12-25 PT5 · PT6 활성화(루카 카드 '둘 다 켠다') 의도적 시험 변경: 두 관문도 끈다   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
 const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, hazard: true };';
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
