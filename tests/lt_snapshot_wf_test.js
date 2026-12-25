@@ -42,7 +42,7 @@ const runStep = (val) => { const out = path.join(TMP, 'gh_output'); fs.writeFile
 const cur = (/ruleset: '([0-9a-f]+)'/.exec(fs.readFileSync(path.join(ROOT, 'lt_collect.js'), 'utf8')) || [])[1];
 { const r = runStep(''); check('D1 빈 입력 → lt_collect.js 규칙판으로 통과 · rs= 한 줄', r.code === 0 && r.output === 'rs=' + cur + '\n', r); }
 { const r = runStep(cur); check('D2 허용 규칙판(' + cur + ') → 통과', r.code === 0 && r.output === 'rs=' + cur + '\n', r); }
-{ const r = runStep('0949957'); check('D3 형식은 맞지만 허용 목록 밖(0949957) → 거부 · 출력 없음', r.code !== 0 && r.output === '', { code: r.code, out: r.output }); }
+{ const r = runStep('9a39927'); check('D3 형식은 맞지만 허용 목록 밖(9a39927) → 거부 · 출력 없음', r.code !== 0 && r.output === '', { code: r.code, out: r.output }); }   // 2026-12-25 규칙판이 0949957 로 바뀌어 예시를 9a39927(쓰지 않는 옛 기준선)로(의도적 시험 변경)
 const C = CANARY;
 const evil = [
   ['큰따옴표 닫고 명령', `602675e"; touch ${C}; echo "`],

@@ -1,0 +1,15 @@
+PT3 외부 플레이 피드백 반영 활성화 기준선 — 9a39927 (루카 결정 카드 2026-12-21 "넷 다 켜고 기준선 갱신", ChatGPT PT3 재검수 1차 통과 2026-12-21 05:42Z 뒤)
+기준 커밋: 9a39927 (602675e 기준선 구성 + PT3-A 출생지 수정(결과 불변) + PT3_GATES { floors, timeline } · PT3C_GATES { weights, talentFit, roles } · PT3D_GATES { originRace } · PT3G_GATES { registerOnAdventurer } 모두 true). 그 밖의 관문은 602675e 와 같다.
+포함된 의도적 변경(수치는 모두 게임 고유 규칙): 깊은 층 사건 성공 도달 층 25 · 30 · 37 · 37 / 골라이아스 Lv.3 이하 · 제노스 13층 + Lv.2 · 길드 등록 Lv.1 · w200 / 생산계 파밀리아 가중치 45 · 25 · 12 · 재능 맞춤 ×1.5 · ×2 / 가네샤 · 아스트레아 항쟁 역할 선택지 / 엘프의 숲 → 엘프 · 텔스큐라 → 아마조네스 90% / 모험자가 된 뒤 등록 후보가 있는 해에는 등록이 그해 사건.
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 602675e 기준선과 다르다. 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 3233159962(이전 1223938537), 777 = 2652638538(이전 632278167).
+  digest10: 602675e 와 0/10 같다(digest10_strict FAIL 10건 = 의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/pt3_feedback/act/base/d10_vs_602675e.txt
+  48k: 16구성 모두 exit=0 · allInvariantsPassed true(logs/pt3_feedback/act/base/48k_run.out).
+  끈 사본 대조: 9a39927 사본의 PT3 관문 4줄을 모두 false 로 바꾸면(tests/lib_pt3_gates.js PT3_ALL_OFF) tr_20261104 · tr_777 이 602675e 기준선과 바이트 동일(logs/pt3_feedback/act/base/off_cmp.txt).
+기존 기준선(logs/v178_f1 · baseline_main_* 19개, 602675e 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: "git archive 9a39927 | tar -x" 로 꺼낸 깨끗한 사본 두 개에서 실행(logs/pt3_feedback/act/base/mkbase_9a39927.sh = mkbase_602675e.sh 의 SRC · REV 만 바꿈). 실행 기록: rev=9a39927 start=2026-12-21T05:44:24Z node=v22.23.5 tr end=2026-12-21T05:59:43Z digest10 exit=0 end=2026-12-21T06:29:19Z run48k exit=0 end=2026-12-21T06:39:09Z ALLDONE 
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.23.5, Linux 6.18.44, Ubuntu 24.04.5, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = 602675e 기준선의 역사적 비교 실패 36개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05r_w15 · 06r_w15) = 38개. 새 05s · 06s 는 통과 예상. 첫 CI p1_verify 결과로 확인한다.
+사용처: tests/p1_verify.sh 05s_pt3_byte_compare · 06s_digest10_strict_pt3, .github/workflows/linux-verify.yml(p1verify 실패 목록 · run48k 해시 비교) · windows-verify.yml(BL) · p1-diag.yml. 05r · 06r 이하 기존 항목은 재정의하지 않는다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).

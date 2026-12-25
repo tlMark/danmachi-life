@@ -48,7 +48,8 @@ async function open(browser, dir) {
     check(`SCB-0 [디스크 · ${LOAD}] 관문 켬 · 새 사건 6 · 출처 표 6(게임 고유) · 전쟁유희 역할 ["member","officer","captain"]`, r.g && r.ev === 6 && r.tbl === 6 && r.wr === '["member","officer","captain"]' && errors.length === 0, { r, errors });
     await page.context().close();
   }
-  const SEEDS = (process.env.SC18_SEEDS || '11,17,25,45').split(',');
+  // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 시드 11 · 17 은 PT3 켠 뒤 간부 제안이 없는 생애가 됨(CI 50778929974 SCB-4) → 시드 1~60 실제 화면 조사(logs/pt3_feedback/act/local/sc18_seed_scan.log)에서 간부 · 단장 제안이 나오는 23 · 21 로 바꿈. 이전: '11,17,25,45'
+  const SEEDS = (process.env.SC18_SEEDS || '23,21,25,45').split(',');
   const shown = {}; let roleText = 0, branchText = 0, summ = 0, josaBad = [];
   for (const seed of SEEDS) {
     const { page, errors } = await open(browser, dir);
