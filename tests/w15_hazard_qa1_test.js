@@ -20,7 +20,7 @@ const onLine = (r, n, t, h) => `const W15_GATES = { record: ${r}, narrative: ${n
 const gate = (r, n, t, h) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const HZ = gate(false, false, false, true), ALL = gate(true, true, true, true);
 const OFFP = gate(false, false, false, false);
-const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(require('./lib_pt3_gates.js').PT3X_OFF, require('./lib_pt4_approved.js').pt4Off(ROOT), require('./lib_theology_text.js').thOff());   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
+const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(require('./lib_pt3_gates.js').PT3X_OFF, require('./lib_pt3e_approved.js').pt3eOff(ROOT), require('./lib_pt4_approved.js').pt4Off(ROOT), require('./lib_theology_text.js').thOff());   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
 const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, hazard: true };';
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
@@ -43,7 +43,7 @@ test('QA-0 [정적] 전제', () => {
   const refs = gameSrc.split('\n').map(l => l.replace(/\/\/.*$/, '').trimEnd()).filter(l => l.includes('w15HazardApplied'));
   check('QA-0c w15HazardApplied 는 선언 1줄 + 즉시 실행 블록 안 1줄뿐(게임 파일 9개 전체, 다른 곳에서 읽거나 되돌리지 않음)', refs.length === 2 && /^let w15HazardApplied = false;$/.test(refs[0]) && /if \(w15HazardApplied\) return; w15HazardApplied = true;/.test(refs[1]), refs);
   // 2026-12-24(PT3 · PT3-H · theology 와 UI-1 을 합친 판): PT3 변경 · theology 문구도 승인 값일 때만 되돌린 뒤 비교한다(의도적 시험 변경). claude/project-thread-eg5bnz 49ceb5c 와 같은 방식(FX2 제외)
-  let BACK = JS; for (const [f, x, y] of [...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF])   /* 2026-12-25 PT4 블록도 되돌림 */ if (f === 'script.js') { if (BACK.split(x).length !== 2) throw new Error('되돌림 1회 일치 아님: ' + x.slice(0, 60)); BACK = BACK.replace(x, () => y); }
+  let BACK = JS; for (const [f, x, y] of [...require('./lib_pt3e_approved.js').pt3eOff(ROOT), ...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF])   /* 2026-12-25 PT4 블록도 되돌림 */ if (f === 'script.js') { if (BACK.split(x).length !== 2) throw new Error('되돌림 1회 일치 아님: ' + x.slice(0, 60)); BACK = BACK.replace(x, () => y); }
   { const U = require('./lib_ui1_approved.js'); check('QA-0d UI-1 · LT-R3/R4 · RN-AUTO 되돌림(의도적 시험 변경) = main a0f892f script.js 와 SHA-256 같음', require('crypto').createHash('sha256').update(require('./lib_lt_r4_approved.js').stripLtR4Script(U.stripUi1Script(require('./lib_rn_auto_approved.js').stripRnAutoScript(BACK)))).digest('hex') === U.UI1_BASE_SHA256); }
 });
 

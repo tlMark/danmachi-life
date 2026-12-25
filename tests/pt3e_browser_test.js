@@ -13,6 +13,7 @@ function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt3eon-' : 'pt3eoff-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'lt_collect.js']) if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(dir, f));
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction');   // 2026-12-25 새 main(소재 연결) 합침: 사본에도 av.js · 소재(링크)를 둔다(pt4_browser 와 같은 방식)
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), m = s.match(/const PT3E_GATES = \{[^}]*\};/g) || [];
   if (m.length !== 1) throw new Error('PT3E 관문 줄 1회 아님');
   fs.writeFileSync(p, s.replace(m[0], `const PT3E_GATES = { academy: ${on}, practice: false };`));

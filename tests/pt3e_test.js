@@ -1,5 +1,5 @@
-// PT3-E 시험 — 학구 진로(설계 docs/f1d4a/D-PT3E_ACADEMY_r1.md 권장안, 외부 플레이 피드백 4). 관문 PT3E_GATES { academy, practice } 꺼짐으로 제출.
-// 켠 동작은 격리 사본(patch)에서 본다. 디스크 게임 파일은 바꾸지 않는다.
+// PT3-E 시험 — 학구 진로(설계 docs/f1d4a/D-PT3E_ACADEMY_r1.md 권장안, 외부 플레이 피드백 4). 관문 PT3E_GATES { academy, practice } 꺼짐으로 제출 → 2026-12-25 활성화(루카 결정 카드 '권장값 그대로 켜기', ChatGPT PT3-E 1차 통과 뒤)로 디스크 = 둘 다 켬.
+// 꺼짐 · 한쪽만 켠 동작은 격리 사본(patch)에서 본다. 디스크 게임 파일은 바꾸지 않는다.
 // 표기: [정적] 소스 · 표 검사. [합성] startLife() 뒤 나이 · 재능 등을 맞추고 실제 사건을 띄워 버튼을 누른다(Mock DOM). [흐름] 시작부터 끝까지 버튼만 누른다(상태 주입 없음).
 // 사용: node tests/pt3e_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
@@ -33,7 +33,7 @@ const seedFor = (T, dept, teach) => { for (let s = 1; s < 4000; s++) { enroll(T,
 
 test('PT3E-0 [정적]', () => {
   const blk = pt3eOff(ROOT)[0][1], code = blk.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
-  check('PT3E-0a 디스크 관문은 둘 다 꺼짐', LINE === 'const PT3E_GATES = { academy: false, practice: false };', LINE);
+  check('PT3E-0a 디스크 관문은 둘 다 켬(2026-12-25 활성화)', LINE === 'const PT3E_GATES = { academy: true, practice: true };', LINE);
   check('PT3E-0b 블록에 Math.random · rnd( · getRandomItemByWeight 없음(게임 난수 0)', !/Math\.random|\brnd\(|getRandomItemByWeight/.test(code));
   check('PT3E-0c 능력치 · 레벨 · 위업 · 사망을 직접 바꾸지 않음', !/S\.(level|abil|feat|hp|cause|excelia|hidden)\b\s*[-+]?=(?!=)/.test(code) && !/\b(feat|die|reachFloor|strength|endurance|dexterity|agility|magic)\s*:/.test(code));
   check('PT3E-0d 원작 인물 · 신을 등장시키지 않음(에이나 · 레온 · 레피야 이름 0, 발두르 · 이둔 · 브라기는 클래스 이름으로만)', !/에이나|레온|레피야/.test(blk) && !/(발두르|이둔|브라기)(?! 클래스| ·)/.test(blk.replace(/발두르 · 이둔 · 브라기 이름 확인/, '')), (blk.match(/(발두르|이둔|브라기)(?! 클래스).{0,12}/g) || []).slice(0, 5));
@@ -41,7 +41,7 @@ test('PT3E-0 [정적]', () => {
 
 test('PT3E-1 [합성] 꺼짐: 아무것도 달라지지 않음', () => {
   const same = `JSON.stringify([EVENTS, EVENT_AREA, JOB_LABELS, JOB_ROLE_CLASS, ANNUAL_ACTIVITY, gachaData.familias]) + [applyEffects, pt3gKeep, ptEventText, b4SummaryLines, sourceGradeOf].map(String).join('')`;
-  const A = makeCtx(), B = makeCtx({ patch: pt3eOff(ROOT) }), C = makeCtx({ patch: gate(false, true) });
+  const A = makeCtx({ patch: gate(false, false) }), B = makeCtx({ patch: pt3eOff(ROOT) }), C = makeCtx({ patch: gate(false, true) });
   check('PT3E-1a 사건 · 표 · 감싸는 함수가 PT3-E 블록이 없는 판과 같음', A.G(same) === B.G(same));
   check('PT3E-1b practice 만 켜면 아무 일도 없음(사건 0)', C.G(same) === B.G(same));
   A.G(CHILD()); press(A, 'b2_school', '학구에 간다');
@@ -122,6 +122,23 @@ test('PT3E-5 [흐름 · 켠 사본] 실제 생애 240번', () => {
   check('PT3E-5a 학생에게 던전 사건 · 어울리지 않는 사건 0, 학생 상태(클래스 소속 · 팔나) 어긋남 0, 학구 출신 길드 직원은 늘 오라리오, 불변식 기록 0', guild > 0 && bad.length === 0, bad.slice(0, 6));
   check('PT3E-5b 18세에 반드시 졸업(19세 이상 학생 0) · 표본 있음', late === 0 && students >= 5 && grads >= 5, { students, grads, late });
   console.log('INFO PT3E-5 ' + JSON.stringify({ lives, students, grads, shown, guildSteps: guild }));
+});
+
+test('PT3E-5D [흐름 · 디스크 그대로(둘 다 켬)] 실제 생애 64번', () => {   // 2026-12-25 활성화 구성. 301~360 과 실습이 실제로 나오는 고정 시드 4개(461~1360 탐색: 530 · 985 · 1098 · 1287)
+  let students = 0, practice = 0, bad = [];
+  for (const s of [...Array(60).keys()].map(i => 301 + i).concat(530, 985, 1098, 1287)) {
+    const T = makeCtx({ seed: s });
+    play(T, s, 700, (S) => { const id = S.currentEventId; if (S.job !== 'student') { if (id === 'pt3e_practice') bad.push([s, S.age, S.job]); return; }
+      const dungeon = (T.G('EVENT_AREA')[id] || [])[0] === 'dungeon'; if (id === 'pt3e_practice') { practice++; if (S.academy.dept !== 'combat') bad.push([s, S.academy.dept]); } if (dungeon && id !== 'pt3e_practice') bad.push([s, S.age, id]); if (S.age > 18 || !S.familia || S.familia.kind !== 'academy' || S.falnaState !== 'active') bad.push([s, S.age, 'state']); });
+    if (T.S().academy) students++; if (T.G('syncInvariantLog.length')) bad.push([s, 'sync']);
+  }
+  console.log('INFO PT3E-5D ' + JSON.stringify({ students, practice }));
+  check('PT3E-5D 학생이 겪는 던전 사건은 실습뿐이고 전투기술학과만, 학생 상태 어긋남 0 · 불변식 기록 0(표본 있음)', students >= 3 && practice >= 4 && bad.length === 0, { students, practice, bad: bad.slice(0, 5) });
+});
+
+test('PT3E-6H [정적] 하네스의 던전 예외는 실습 1건 · 학생으로 좁음', () => {
+  const H = fs.readFileSync(path.join(ROOT, 'test_runner.js'), 'utf8');
+  check('PT3E-6H 예외 2곳(사건 조건 · 실행) 모두 pt3e_practice + student 를 함께 요구, 그 밖의 예외 없음', H.split("'pt3e_practice'").length === 3 && H.includes("(id === 'pt3e_practice' && jobs.length === 1 && jobs[0] === 'student')") && H.includes("(event.id === 'pt3e_practice' && S.job === 'student' && !!S.familia && S.familia.kind === 'academy')") && H.split("'student'").length === 3);
 });
 
 test('PT3E-6 [합성] 던전 실습은 별도 관문', () => {
