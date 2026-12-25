@@ -78,6 +78,7 @@ fi
 # 10_w14_gender_test · 94/95_w14_browser = W14 성별(D-W14_GENDER_REQUEST_r1 권장안 전부, 루카 결정 카드 2026-12-16, 관문 W14_GATES.gender 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 10_hs15_skip_test · 92/93_hs15_browser = #15 무거운 장면 빼기(D-HS15_SCENE_SKIP_r1 권장안, 관문 HS15_GATES.skip 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 05o·06o = #18 특별 진로 활성화 기준선(logs/baseline_main_645796b, 루카 결정 카드 2026-12-14 "켜고 기준선 갱신(병합은 따로)" · ChatGPT SC18 QA1 재검수 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05l·06l 은 이제 역사적 비교(달라지면 실패 예상).
+# 05v·06v = RN-1 활성화 기준선(logs/baseline_main_78c9484, 극동 출생 르나르 5%, 루카 결정 카드 2026-12-25 "5%로 켜기" · ChatGPT RN-1 1차 통과). 현재 판정에 쓰는 필수 비교다. 05t·06t 는 이제 역사적 비교(달라지면 실패 예상). 05u·06u 는 작업 브랜치 PT4 묶음이 쓰는 이름이라 비워 둔다. 추가 항목.
 # 05t·06t = PT3-H 활성화 기준선(logs/baseline_main_0949957, 레벨 상한 9 · 상층 터주급 Lv.2 · 상층 이레귤러 의뢰, 루카 결정 카드 2026-12-23 "둘 다 켜고 기준선 갱신" · ChatGPT PT3-H r2 보강 1차 통과). 현재 판정에 쓰는 필수 비교다. 05s·06s 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05s·06s = PT3 피드백 반영 활성화 기준선(logs/baseline_main_9a39927, 루카 결정 카드 2026-12-21 "넷 다 켜고 기준선 갱신" · ChatGPT PT3 재검수 1차 통과). 현재 판정에 쓰는 필수 비교다. 05r·06r 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05r·06r = W15 1·2단계 활성화 기준선(logs/baseline_main_602675e, 루카 결정 카드 2026-12-18 "1·2단계 함께 켜고 기준선 갱신" · ChatGPT W15 QA1 1차 통과). 현재 판정에 쓰는 필수 비교다. 05q·06q 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
@@ -99,10 +100,10 @@ fi
 # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
 P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare \
     05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 05i_b2_byte_compare 05j_b2f_byte_compare 05k_b2h_byte_compare \
-    05l_w3b4_byte_compare 05o_sc18_byte_compare 05q_fi0_byte_compare 05r_w15_byte_compare 05s_pt3_byte_compare 05t_pt3h_byte_compare 06_digest10_strict 06m_digest10_strict_main \
+    05l_w3b4_byte_compare 05o_sc18_byte_compare 05q_fi0_byte_compare 05r_w15_byte_compare 05s_pt3_byte_compare 05t_pt3h_byte_compare 05v_rn_byte_compare 06_digest10_strict 06m_digest10_strict_main \
     06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 \
     06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 06i_digest10_strict_b2 06j_digest10_strict_b2f 06k_digest10_strict_b2h 06l_digest10_strict_w3b4 \
-    06o_digest10_strict_sc18 06q_digest10_strict_fi0 06r_digest10_strict_w15 06s_digest10_strict_pt3 06t_digest10_strict_pt3h 07_verify_run_selftest 10_followup_pf_test 10_followup_halt_test \
+    06o_digest10_strict_sc18 06q_digest10_strict_fi0 06r_digest10_strict_w15 06s_digest10_strict_pt3 06t_digest10_strict_pt3h 06v_digest10_strict_rn 07_verify_run_selftest 10_followup_pf_test 10_followup_halt_test \
     10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test \
     10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test \
     10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test \
@@ -214,6 +215,18 @@ sc18cmp() {   # #18 특별 진로 활성화 기준선(645796b) 로그와의 바�
         echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
         echo "  SC18 기준  $(sha256sum < "$SC18B/tr_$s.log" | cut -d' ' -f1)  (저장소) $SC18B/tr_$s.log"
         if cmp "$L/${n}_tr_$s.log" "$SC18B/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
+    done
+    return $bad
+}
+RNB=logs/baseline_main_78c9484
+rncmp() {   # RN-1 활성화 기준선(78c9484) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3hcmp 와 같은 방식, 별개 판정
+    local bad=0
+    for s in 20261104 777; do
+        local n=02; [ "$s" = 777 ] && n=03
+        echo "seed $s"
+        echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
+        echo "  RN 기준    $(sha256sum < "$RNB/tr_$s.log" | cut -d' ' -f1)  (저장소) $RNB/tr_$s.log"
+        if cmp "$L/${n}_tr_$s.log" "$RNB/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
     done
     return $bad
 }
@@ -442,6 +455,7 @@ run 05q_fi0_byte_compare fi0cmp
 run 05r_w15_byte_compare w15cmp
 run 05s_pt3_byte_compare pt3cmp
 run 05t_pt3h_byte_compare pt3hcmp
+run 05v_rn_byte_compare rncmp
 vr_bg regress9 regress9
 vr_bg f1_mutation run 11_f1_mutation node tests/f1_mutation.js
 vr_bg mut3 mut3
@@ -578,5 +592,6 @@ run 06q_digest10_strict_fi0 node tests/digest10_strict.js "$L/04_digest10.json" 
 run 06r_digest10_strict_w15 node tests/digest10_strict.js "$L/04_digest10.json" "$W15B/digest10.json" 'W15 1·2단계 활성화 602675e 기준'
 run 06s_digest10_strict_pt3 node tests/digest10_strict.js "$L/04_digest10.json" "$PT3B/digest10.json" 'PT3 활성화 9a39927 기준'
 run 06t_digest10_strict_pt3h node tests/digest10_strict.js "$L/04_digest10.json" "$PT3HB/digest10.json" 'PT3-H 활성화 0949957 기준'
+run 06v_digest10_strict_rn node tests/digest10_strict.js "$L/04_digest10.json" "$RNB/digest10.json" 'RN-1 활성화 78c9484 기준'
 vr_finish
 exit $?
