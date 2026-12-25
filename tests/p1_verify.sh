@@ -124,7 +124,8 @@ P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_co
     89_w4_browser_inline 90_sc18_branch_browser_file 91_sc18_branch_browser_inline 10_hs15_skip_test 10_w14_gender_test 92_hs15_browser_file 93_hs15_browser_inline 94_w14_browser_file \
     95_w14_browser_inline 10_w15_test 96_w15_browser_file 97_w15_browser_inline 98_w15_hazard_qa1 99_w15_hazard_browser_file 100_w15_hazard_browser_inline 101_pt2_timebar_browser_file \
     102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 10_rn_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
-    107_ui1_timer_browser_file 108_ui1_timer_browser_inline 103_av_browser_file 104_av_browser_inline 105_av_browser_http 109_av_rules_browser_file 110_av_rules_browser_inline)
+    107_ui1_timer_browser_file 108_ui1_timer_browser_inline 103_av_browser_file 104_av_browser_inline 105_av_browser_http 109_av_rules_browser_file 110_av_rules_browser_inline \
+    111_rn_browser_file 112_rn_browser_inline)
 # 2026-12-21 선택 실행(CI 분할용, 루카 요청 "바뀐 것과 관련된 시험만 · 1시간 안"). P1_ONLY 가 비어 있으면 아래는 아무것도 바꾸지 않는다(기존 전체 실행 그대로).
 # P1_ONLY="<항목 이름> ..."(공백 · 쉼표 구분): 그 항목만 등록 · 실행한다. 05* 를 고르면 02 · 03 을, 06* 를 고르면 04 를 함께 넣는다(앞 단계 출력을 읽음).
 # P1_CMP_CONFIGS="physical/777,...": 고른 40 · 41 · 42 비교 항목의 구성을 이 목록으로 줄인다(한 분할 작업에 비교 항목 하나일 때만 쓴다. tests/ci/p1_plan.js 가 보장).
@@ -538,7 +539,7 @@ run 10_pt3b_test node tests/pt3b_test.js   # 2026-12-20 PT3-B 외부 플레이 �
 run 10_pt3cd_test node tests/pt3cd_test.js   # 2026-12-20 PT3-C · D 외부 플레이 피드백 3 · 5 · 6(파밀리아 비중 · 적성 · 역할 선택지 · 출생지별 종족, 관문 꺼짐)
 run 10_pt3g_test node tests/pt3g_test.js   # 2026-12-20 PT3-G 길드 등록 시점(ChatGPT PT3 1차 "별도 의도적 변경", 관문 PT3G_GATES 꺼짐, 켠 동작은 격리 사본)
 run 10_pt3h_test node tests/pt3h_test.js   # 2026-12-22 PT3-H 레벨 상한 9 · 상층 터주급 Lv.2(루카 카드 '9로 낮춤(게임 고유 상한)', 관문 PT3H_GATES 꺼짐, 켠 동작은 격리 사본)
-run 10_rn_test node tests/rn_test.js   # 2026-12-24 RN-1 극동 출생 르나르 비율(루카 요청, 관문 RN_GATES 꺼짐, 켠 동작은 격리 사본)
+run 10_rn_test node tests/rn_test.js   # 2026-12-24 RN-1 극동 출생 르나르 비율(루카 요청, 2026-12-25 활성화 — 디스크 = 켬, 꺼진 동작은 격리 사본)
 run 103_pt3_on_browser_file env PT3ON_OUT="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js   # 2026-12-20 PT3 관문 4줄 켠 측정 사본 실제 Chromium 자동 플레이(ChatGPT PT3 1차)
 run 104_pt3_on_browser_inline env BROWSER_LOAD=inline PT3ON_CMP="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js
 run 105_pt3h_browser_file node tests/pt3h_browser_test.js   # 2026-12-22 PT3-H 켠 사본 Chromium(레벨 상한 9 · 상층 터주급 Lv.2, 관문 꺼짐 제출)
@@ -548,6 +549,8 @@ run 104_av_browser_inline env BROWSER_LOAD=inline node tests/av_browser_test.js
 run 105_av_browser_http env BROWSER_LOAD=http node tests/av_browser_test.js
 run 109_av_rules_browser_file node tests/av_rules_browser_test.js   # 2026-12-24 소재 연결 ChatGPT 1차: 던전 소재 조합 · #15 최종 선택 · 되돌림 도구
 run 110_av_rules_browser_inline env BROWSER_LOAD=inline node tests/av_rules_browser_test.js
+run 111_rn_browser_file node tests/rn_browser_test.js   # 2026-12-25 RN-1 활성화 판 Chromium(극동 출생 르나르, 루카 결정 카드 "5%로 켜기")
+run 112_rn_browser_inline env BROWSER_LOAD=inline node tests/rn_browser_test.js
 run 107_ui1_timer_browser_file node tests/ui1_auto_toggle_timer_browser_test.js   # 2026-12-24 UI-1 QA1: 자동 결정 켜고 끄기 × 시간 단추 × 실제 타이머(예약 · 취소 · 실행). 103~106 은 다른 묶음(av · PT3)이 쓰는 번호라 비워 둠
 run 108_ui1_timer_browser_inline env BROWSER_LOAD=inline node tests/ui1_auto_toggle_timer_browser_test.js
 # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
