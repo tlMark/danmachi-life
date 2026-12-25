@@ -66,11 +66,12 @@ RN-AUTO 가 main 에 들어와 다시 합쳤다. 게임 파일 충돌은 없고 
 GitHub p1-fast 51733163766(대상 e12dec0, mode=full, 등록 · 실행 227): 명령 자체는 역사적 비교 36건으로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 48k 32/32(네 모드 각 8/8). §5.3 에서 실패한 49_b1b_browser_file 도 exit 0. 로그 logs/ui2/ci_e12dec0/. 함께 시작된 linux-verify 51733163764 는 같은 내용의 중복이라 취소했다(결과 없음).
 작성자 실행(logs/ui2/merged3/, 모두 exit 0): b1b_browser file 17 / inline 16(§5.3 의 B1BB-12 포함) · w15_hazard_qa1 34 · rng_sites 140 · lt_r2_collect 63 · lt_r34 29 · u3_log 40 · u4_screens 34 · w14_browser 16 · b2_focus_browser 21 · b2_focus_draw 53 · ui1 타이머 59 · av_browser 18 · pt1 30 · p1_ci 21.
 
-### 5.5 main b474cd3(PT3 · PT3-H, PR 31, 기준선 0949957)와 합친 판 4fba729 — 전체 실행 대기 중
-PT3 묶음이 main 에 들어와 다시 합쳤다. script.js 는 사건 추첨 두 줄이 겹쳐, 후보 줄은 PT3-G 연결(.filter(pt3gKeep))을, 추첨 줄은 FK-1 설명을 남겼다. w15_hazard_qa1 은 PT3 · 학구 문구 · RN-AUTO · LT-R3/R4 · UI-2 · UI-1 을 차례로 되돌려 비교한다. 이 전체 실행이 통과하기 전에는 main 병합을 하지 않는다.
+### 5.5 main b474cd3(PT3 · PT3-H, PR 31, 기준선 0949957)와 합친 판 4fba729 — 전체 실행 결과
+PT3 묶음이 main 에 들어와 다시 합쳤다. script.js 는 사건 추첨 두 줄이 겹쳐, 후보 줄은 PT3-G 연결(.filter(pt3gKeep))을, 추첨 줄은 FK-1 설명을 남겼다. w15_hazard_qa1 은 PT3 · 학구 문구 · RN-AUTO · LT-R3/R4 · UI-2 · UI-1 을 차례로 되돌려 비교한다.
+- GitHub p1-fast 51755952962(대상 4fba729, mode=full, 등록 · 실행 239): 명령 자체는 역사적 비교 40건으로 exit 1, 실패 목록이 기준선 0949957 과 동일 · 신규 실패 0, 48k 32/32(네 모드 각 8/8). 로그 logs/ui2/ci_4fba729/. 함께 시작된 linux-verify 51755952988 은 중복이라 취소했다(결과 없음).
 - 초점을 고르지 않은 3,000생애 × 시드 20261104 · 777 출력이 **새 기준선 0949957** 과 같다(기준선 로그 끝의 exit=0 줄만 다름). 기준선 갱신은 필요 없다.
 - 작성자 실행 24개(logs/ui2/merged4/) 가운데 22개 exit 0: w15_hazard_qa1 34 · rng_sites 140 · pt3b 20 · pt3cd 21 · pt3g 13 · pt3h 29 · eventcond 66 · b2_focus_draw 53 · b2_gates 50 · w14_gender 38 · p1_ci 21 · pt3_on_browser file 10 · pt3h_browser 7 · lt_r2_collect 63 · lt_r34 29 · b2_focus_browser 21 · w14_browser 16 · u4_screens 34 · u3_log 40 · b1b_browser 18 · ui1 타이머 59 · pt1 30.
-- 나머지 2개(n3a 77/78 · n3b 80/81)는 exit 1. 이 컨테이너가 얕은 복제라 옛 커밋(605fdf4 · e6f8a51)을 읽지 못한 항목 하나씩이며, 결과는 GitHub 전체 실행에서 확인한다.
+- 나머지 2개(n3a 77/78 · n3b 80/81)는 exit 1. 이 컨테이너가 얕은 복제라 옛 커밋(605fdf4 · e6f8a51)을 읽지 못한 항목 하나씩이며, 위 GitHub 전체 실행에서는 둘 다 exit 0 이다.
 - 생명표 집계 참고: 재연은 받은 기록의 게임판(build)으로 하므로 FK-1 전후 기록이 섞이지 않는다. 다만 집계(aggregate.js)는 규칙판(ruleset) 0949957 단위라, FK-1 배포 전후에 초점을 고른 생애가 한 표에 함께 들어간다. 나눌지는 생명표 쪽에서 정할 일이다(이 변경에서는 손대지 않음).
 
 ## 6. 10항목 자기 검토
