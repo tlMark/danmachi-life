@@ -1,0 +1,30 @@
+(node:6387) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+환경: node=v22.23.5 chromium=158.0.8127.88 os=linux root=/home/claude/danmachi-life — 배포 주소 흉내(route) · Mock D1(node:sqlite) · Turnstile 흉내(합성)
+PASS  A 실제 생애 6개를 게임 쪽 기록기로 보냄 → 내보내기 6건 · 페이지 오류 0  | {"n":6,"errors":[]}
+PASS  A 성찰 카드 '다음부터 띄우지 않기' → 성찰 꺼짐 · 시작 화면 확인란도 꺼짐(전에는 켜진 채 남아 다음 생애 기록 설정이 실제와 달랐음)  | {"off":true,"box":false,"refl":1}
+PASS  A 받은 기록의 build = 흉내 배포 폴더의 지문(lt_r3/build_map 계산이 브라우저 buildId 와 같음)  | {"build":"7dee6773a129","got":["7dee6773a129"]}
+PASS  B 실제로 보낸 6건 재연 검증 → 모두 ok(보정 없이)  | {"ok":6}
+PASS  B 수정 전 판 기록 흉내(성찰 꺼짐인데 reflect:true) → ok_reflect 로 인정(지문 · 사망 기록 일치) · 그 밖 판정 없음  | {"n":2,"counts":{"ok_reflect":2}}
+PASS  B 손댄 기록 거부: 나이 바꿈(3세 사망으로)  | "mismatch:age"
+PASS  B 손댄 기록 거부: 끝 지문 바꿈  | "mismatch:end_digest"
+PASS  B 손댄 기록 거부: 무리 바꿈  | "mismatch:grp"
+PASS  B 손댄 기록 거부: 입력 기록 하나 뺌  | "replay_bad:not_ended"
+PASS  B 손댄 기록 거부: 시드 바꿈  | "replay_bad:auto_pick"
+PASS  B 손댄 기록 거부: 모르는 게임판  | "unknown_build"
+PASS  B 손댄 기록 거부: 깨진 입력 기록  | "malformed"
+PASS  C 실제 기록 집계: 무리별 n 합 = 검증 통과 · 무작위 시드 · 같은 시드 1건 수  | {"summary":{"received":6,"otherRuleset":0,"notVerified":0,"verified":6,"duplicateSeed":0,"typed":0,"again":0,"heldDays":0,"heldLives":0,"badGroup":0,"used":6},"lives":6}
+PASS  C 같은 시드 두 번째(다른 날)는 버림 · 지정 시드 · 다시 하기는 따로 · 다른 규칙판 제외 · 검증 실패 제외  | {"received":53,"otherRuleset":1,"notVerified":1,"verified":51,"duplicateSeed":1,"typed":1,"again":1,"heldDays":1,"heldLives":40,"badGroup":0,"used":8}
+PASS  C 몰린 날(다른 날 중앙값의 10배 초과) 보류 → 그날 40건 본표 제외 · 보류한 날 1  | {"received":53,"otherRuleset":1,"notVerified":1,"verified":51,"duplicateSeed":1,"typed":1,"again":1,"heldDays":1,"heldLives":40,"badGroup":0,"used":8}
+PASS  C 사고 · 사건 사망은 e 에도 셈 · 나이 열쇠는 W15 와 같음(120 넘으면 10년 묶음)  | {"n":1,"d":{"19":1},"e":{"19":1}}
+PASS  C 공개 자료: 칸은 base · ruleset · asOf · lives · groups(n · d · e) · side 뿐 · 전송 번호 · 접수 번호 · 시드 · 지문 · 받은 날(집계일과 같은 날짜 문자열은 집계일로 봄) · 종족 · 성별 · 사건 id 문자열 없음  | {"leaks":[]}
+PASS  C script.js 안 LT_REAL_TABLE_DATA 한 줄만 바뀜(줄 수 같음 · 다른 줄 같음)  | null
+PASS  C 줄이 없으면 바꾸지 않고 실패
+PASS  D file 저장소 그대로: 관문 꺼짐 · 실제 열 없음 · w15Render 감싸지 않음 · 모의 생명표는 그대로  | {"gate":false,"box":false,"wrapped":false,"w15":true}
+PASS  D file 켠 사본 · 저장소 자료(0건): '자료 모으는 중(0/200)' · 출처 문구(실제 플레이 · 원작 통계 아님 · 치우침 · 합치지 않음)  | {"has":true,"sum":"실제 플레이 생명표 — 팔나 없이 산 사람: 자료 모으는 중(0/200)","src":"출처: 실제 플레이 — 익명 통계에 동의한 플레이어의 생애 0건(재연 검증 통과, 규칙판 602675e). 원작 통계가 아니며, 보낸 사람만의 결과라 치우칠 수 있다(끝까지 플레이한 생애만 · 동의한 사람만). 모의 표와 합치지 않는다."}
+PASS  D file 켠 사본 · 합성 303명: 표 보임 · 머리 5칸(95% 범위 포함) · lx<30 칸 '표본 부족' · Wilson 값 · 1,000명 중 문장 · 모의 표와 따로 · 다시 그려도 1개  | {"sum":"실제 플레이 생명표 — 팔나 없이 산 사람 (303명)","last":["200세 이상","7","표본 부족","—","—"],"r15":["15 ~ 19세","1000","0.3%","0.1 ~ 1.8%","100%"],"pos":"실제 플레이에서는 같은 무리 1,000명 중 약 465명이 74세가 되기 전에 세상을 떠났다.","errs":[]}
+PASS  D inline 저장소 그대로: 관문 꺼짐 · 실제 열 없음 · w15Render 감싸지 않음 · 모의 생명표는 그대로  | {"gate":false,"box":false,"wrapped":false,"w15":true}
+PASS  D inline 켠 사본 · 저장소 자료(0건): '자료 모으는 중(0/200)' · 출처 문구(실제 플레이 · 원작 통계 아님 · 치우침 · 합치지 않음)  | {"has":true,"sum":"실제 플레이 생명표 — 팔나를 받았지만 모험자는 아니었던 사람: 자료 모으는 중(0/200)","src":"출처: 실제 플레이 — 익명 통계에 동의한 플레이어의 생애 0건(재연 검증 통과, 규칙판 602675e). 원작 통계가 아니며, 보낸 사람만의 결과라 치우칠 수 있다(끝까지 플레이한 생애만 · 동의한 사람만). 모의 표와 합치지 않는다."}
+PASS  D inline 켠 사본 · 합성 303명: 표 보임 · 머리 5칸(95% 범위 포함) · lx<30 칸 '표본 부족' · Wilson 값 · 1,000명 중 문장 · 모의 표와 따로 · 다시 그려도 1개  | {"sum":"실제 플레이 생명표 — 팔나를 받았지만 모험자는 아니었던 사람 (303명)","last":["200세 이상","7","표본 부족","—","—"],"r15":["15 ~ 19세","1000","0.3%","0.1 ~ 1.8%","100%"],"pos":"실제 플레이에서는 같은 무리 1,000명 중 약 333명이 70세가 되기 전에 세상을 떠났다.","errs":[]}
+
+결과: 25/25 통과

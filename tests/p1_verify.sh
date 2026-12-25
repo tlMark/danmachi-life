@@ -125,6 +125,7 @@ P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_co
     89_w4_browser_inline 90_sc18_branch_browser_file 91_sc18_branch_browser_inline 10_hs15_skip_test 10_w14_gender_test 92_hs15_browser_file 93_hs15_browser_inline 94_w14_browser_file \
     95_w14_browser_inline 10_w15_test 96_w15_browser_file 97_w15_browser_inline 98_w15_hazard_qa1 99_w15_hazard_browser_file 100_w15_hazard_browser_inline 101_pt2_timebar_browser_file \
     102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
+    107_ui1_timer_browser_file 108_ui1_timer_browser_inline 103_av_browser_file 104_av_browser_inline 105_av_browser_http 109_av_rules_browser_file 110_av_rules_browser_inline \
     05u_pt4_byte_compare 06u_digest10_strict_pt4 10_pt4_test 107_pt4_browser_file 108_pt4_browser_inline)
 # 2026-12-21 선택 실행(CI 분할용, 루카 요청 "바뀐 것과 관련된 시험만 · 1시간 안"). P1_ONLY 가 비어 있으면 아래는 아무것도 바꾸지 않는다(기존 전체 실행 그대로).
 # P1_ONLY="<항목 이름> ..."(공백 · 쉼표 구분): 그 항목만 등록 · 실행한다. 05* 를 고르면 02 · 03 을, 06* 를 고르면 04 를 함께 넣는다(앞 단계 출력을 읽음).
@@ -556,6 +557,13 @@ run 103_pt3_on_browser_file env PT3ON_OUT="$OUT/pt3on_file.json" node tests/pt3_
 run 104_pt3_on_browser_inline env BROWSER_LOAD=inline PT3ON_CMP="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js
 run 105_pt3h_browser_file node tests/pt3h_browser_test.js   # 2026-12-22 PT3-H 켠 사본 Chromium(레벨 상한 9 · 상층 터주급 Lv.2, 관문 꺼짐 제출)
 run 106_pt3h_browser_inline env BROWSER_LOAD=inline node tests/pt3h_browser_test.js
+run 103_av_browser_file node tests/av_browser_test.js   # 2026-12-23 소재 연결(av.js, 표시 전용 · 결과 불변)
+run 104_av_browser_inline env BROWSER_LOAD=inline node tests/av_browser_test.js
+run 105_av_browser_http env BROWSER_LOAD=http node tests/av_browser_test.js
+run 109_av_rules_browser_file node tests/av_rules_browser_test.js   # 2026-12-24 소재 연결 ChatGPT 1차: 던전 소재 조합 · #15 최종 선택 · 되돌림 도구
+run 110_av_rules_browser_inline env BROWSER_LOAD=inline node tests/av_rules_browser_test.js
+run 107_ui1_timer_browser_file node tests/ui1_auto_toggle_timer_browser_test.js   # 2026-12-24 UI-1 QA1: 자동 결정 켜고 끄기 × 시간 단추 × 실제 타이머(예약 · 취소 · 실행). 103~106 은 다른 묶음(av · PT3)이 쓰는 번호라 비워 둠
+run 108_ui1_timer_browser_inline env BROWSER_LOAD=inline node tests/ui1_auto_toggle_timer_browser_test.js
 run 10_pt4_test node tests/pt4_test.js   # 2026-12-23 PT4 상단 여행 주신 허락 · 승진 시기(관문 PT4_GATES 꺼짐, 켠 동작은 격리 사본) · 연장자 · 승진 문구
 run 107_pt4_browser_file node tests/pt4_browser_test.js   # 2026-12-23 PT4 켠 사본 Chromium(관문 꺼짐 제출)
 run 108_pt4_browser_inline env BROWSER_LOAD=inline node tests/pt4_browser_test.js

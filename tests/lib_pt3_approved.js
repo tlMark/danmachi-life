@@ -23,7 +23,9 @@ const BLOCK_MARK = '\n\n// PT3-B(2026-12-20', BLOCK_SHA256 = 'ae9ac0602dc5b68a87
 function pt3Block(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8'), i = src.indexOf(BLOCK_MARK);
   if (i < 0 || src.indexOf(BLOCK_MARK, i + 1) >= 0) throw new Error('lib_pt3_approved: PT3 블록 표지가 정확히 1회가 아님');
-  const blk = src.slice(i), h = crypto.createHash('sha256').update(blk, 'utf8').digest('hex');
+  // 2026-12-25 main(PR 29 LT-R4 블록, 파일 끝) 과 합침: PT3 블록 뒤에 LT-R4 블록이 오면 그 표지 앞까지 + 줄바꿈 1개가 PT3 블록(SHA 값 그대로, 의도적 시험 변경)
+  const LT4 = '\n\n// [LT-R4 실제 플레이 생명표 열]', j = src.indexOf(LT4, i);
+  const blk = j >= 0 ? src.slice(i, j) + '\n' : src.slice(i), h = crypto.createHash('sha256').update(blk, 'utf8').digest('hex');
   if (h !== BLOCK_SHA256) throw new Error('lib_pt3_approved: PT3 블록이 승인 값과 다름 ' + h);
   return blk;
 }

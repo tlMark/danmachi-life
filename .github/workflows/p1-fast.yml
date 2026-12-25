@@ -4,7 +4,7 @@
 #   - 보통 push(trigger 파일이 안 바뀜): mode=changed, 바뀐 파일 = 이번 push 로 들어온 커밋들(github.event.before..HEAD).
 #     before 가 없거나(새 브랜치 · 강제 push) 조상이 아니면 origin/main 과의 merge-base 부터.
 #   - 이번 push 에서 .github/p1-fast.trigger 가 바뀌면 그 안의 줄을 따른다:
-#     "mode=full"(전체 220항목을 나눠 실행) · "mode=changed" · "base=<커밋>"(비교 시작점) · "files=a,b"(바뀐 파일 목록을 직접 지정 — 시연용)
+#     "mode=full"(전체 222항목을 나눠 실행) · "mode=changed" · "base=<커밋>"(비교 시작점) · "files=a,b"(바뀐 파일 목록을 직접 지정 — 시연용)
 #   - push 마다 그 push 의 변경만 검증하므로 앞 실행을 취소하지 않는다(cancel-in-progress: false).
 # 판정(merge 작업): 고른 항목의 실패 목록이 현재 기준선 실패 목록(linux-verify.yml 의 BL 과 같은 파일) 중 고른 항목 부분과 같고, 빠진 결과가 없을 때만 성공.
 name: p1-fast

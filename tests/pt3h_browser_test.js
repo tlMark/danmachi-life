@@ -13,6 +13,7 @@ const ON = 'const PT3H_GATES = { levelCap: true, upperBoss: true };', OFFL = 'co
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt3hon-' : 'pt3hoff-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));   // LT-R2 병합 뒤 lt_collect.js 도 복사
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction');   // 2026-12-23 소재 연결(junction: Windows 관리자 권한 없이도 됨, Linux 는 무시): 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   { const p = path.join(dir, 'script.js'); const s = fs.readFileSync(p, 'utf8'); const m = s.match(/const PT3H_GATES = \{[^}]*\};/g) || []; if (m.length !== 1) throw new Error('PT3H 관문 줄 1회 아님'); const to = on ? ON : OFFL; if (m[0] !== to) fs.writeFileSync(p, s.replace(m[0], to)); }
   return dir;

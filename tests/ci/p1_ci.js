@@ -21,7 +21,7 @@ const TIMES = path.join(__dirname, 'p1_step_times.json');
 // 바뀌면 전체를 돌리는 파일(모든 시험이 게임 코드를 불러오거나 검증 틀 자체)
 const FULL_TRIGGERS = [/^script\.js$/, /^data\.js$/, /^events\.js$/, /^core\//, /^test_runner\.js$/, /^tests\/p1_verify\.sh$/, /^tests\/lib\/verify_run\.sh$/];
 // 화면 파일: 브라우저 시험 · Chromium 비교(40~42) 전부 + 이 파일을 읽는 항목
-const SCREEN_FILES = [/^index\.html$/, /^style\.css$/];
+const SCREEN_FILES = [/^index\.html$/, /^style\.css$/, /^av\.js$/, /^assets\//];   // av.js · assets/ 는 index.html 의 불러오기 줄로 모든 브라우저 시험에 실린다(2026-12-23 소재 연결, 파일 이름으로는 따라갈 수 없음)
 // 48k(깨끗한 사본) 를 다시 돌려야 하는 파일
 const RUN48K_TRIGGERS = [/^script\.js$/, /^data\.js$/, /^events\.js$/, /^core\//, /^test_runner\.js$/, /^logs\/v178_f1\/tools\//, /^tests\/ci\/run48k_part\.js$/];
 

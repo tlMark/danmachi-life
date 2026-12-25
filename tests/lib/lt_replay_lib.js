@@ -163,7 +163,7 @@ async function replay(browser, seed, start, log, opts = {}) {
         else while (L.rng < e.r) Math.random();
       } else if (!strict) while (L.rng < e.r) Math.random();
       if (strict && e.h && L.h() !== e.h) return { why: 'state', t: e.t };
-      if (e.t === 'a') { document.getElementById('auto').checked = e.v; return null; }
+      if (e.t === 'a') { const u = document.getElementById('auto'); u.checked = e.v; u.dispatchEvent(new Event('change', { bubbles: true })); return null; }   // UI-1 QA1(2026-12-24): 실제 전환처럼 change 를 보낸다 — '다음 해로' 앞에서 켜면 게임이 새 예약을 하나 걸기 때문(change 처리기가 없던 이전 판에서는 전과 같음)
       if (e.t === 'f') { const s = document.getElementById('b2-focus'); if (!s) return { why: 'no_focus' };
         if (strict && rule === 'v5') { if (s.disabled) return { why: 'focus_locked' }; if (![...s.options].some(o => o.value === e.v)) return { why: 'focus_option' }; if (s.value === e.v) return { why: 'focus_same' }; }
         s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
@@ -185,8 +185,10 @@ async function replay(browser, seed, start, log, opts = {}) {
     if (!ok) bad = { why: 'not_ended', at: log.length };
   }
   const sch = await page.evaluate(() => window.__lt.sch.map(t => ({ id: t.id, kind: t.kind, dl: t.dl, used: t.used, disc: t.disc })));
+  let probe = null;   // LT-R3 검증기: 재연이 끝난 화면에서 사망 기록 · 종족 · 성별을 읽는다(opts.probe 가 있을 때만, 기존 호출은 그대로)
+  if (opts.probe && !bad) probe = await page.evaluate(opts.probe).catch(e => ({ error: String(e && e.message || e) }));
   await ctx.close();
-  return { bad, dig, errors, sch };
+  return { bad, dig, errors, sch, probe };
 }
 
   return { INSTALL, newPage, applySettings, replay };

@@ -12,6 +12,7 @@ const POS = [1, 4, 12];   // 첫 버튼 규칙에서 소속이 있을 때 상단
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'pt4on-' : 'pt4off-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction');   // 2026-12-25 새 main(소재 연결) 합침: 사본에도 av.js · 소재(링크)를 둔다(의도적 시험 변경, pt3h_browser 와 같은 방식)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), m = s.match(/const PT4_GATES = \{[^}]*\};/g) || [];
   if (m.length !== 1) throw new Error('PT4 관문 줄 1회 아님');
