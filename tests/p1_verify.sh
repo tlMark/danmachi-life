@@ -78,7 +78,7 @@ fi
 # 10_w14_gender_test · 94/95_w14_browser = W14 성별(D-W14_GENDER_REQUEST_r1 권장안 전부, 루카 결정 카드 2026-12-16, 관문 W14_GATES.gender 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 10_hs15_skip_test · 92/93_hs15_browser = #15 무거운 장면 빼기(D-HS15_SCENE_SKIP_r1 권장안, 관문 HS15_GATES.skip 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 05o·06o = #18 특별 진로 활성화 기준선(logs/baseline_main_645796b, 루카 결정 카드 2026-12-14 "켜고 기준선 갱신(병합은 따로)" · ChatGPT SC18 QA1 재검수 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05l·06l 은 이제 역사적 비교(달라지면 실패 예상).
-# 05v·06v = RN-1 활성화 기준선(logs/baseline_main_78c9484, 극동 출생 르나르 5%, 루카 결정 카드 2026-12-25 "5%로 켜기" · ChatGPT RN-1 1차 통과). 현재 판정에 쓰는 필수 비교다. 05u·06u 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
+# 05v·06v = RN-1 활성화 + PT4 합친 판 기준선(logs/baseline_main_036e9d7, 극동 출생 르나르 5%, 루카 결정 카드 2026-12-25 "5%로 켜기" · ChatGPT RN-1 1차 통과). 현재 판정에 쓰는 필수 비교다. 05u·06u 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05u·06u = PT4 활성화 기준선(logs/baseline_main_dfdf72b, 상단 여행 주신 허락 · 승진 시기, 루카 결정 카드 2026-12-24 "둘 다 켜기" · ChatGPT PT4 1차 통과). 현재 판정에 쓰는 필수 비교다. 05t·06t 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05t·06t = PT3-H 활성화 기준선(logs/baseline_main_0949957, 레벨 상한 9 · 상층 터주급 Lv.2 · 상층 이레귤러 의뢰, 루카 결정 카드 2026-12-23 "둘 다 켜고 기준선 갱신" · ChatGPT PT3-H r2 보강 1차 통과). 현재 판정에 쓰는 필수 비교다. 05s·06s 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05s·06s = PT3 피드백 반영 활성화 기준선(logs/baseline_main_9a39927, 루카 결정 카드 2026-12-21 "넷 다 켜고 기준선 갱신" · ChatGPT PT3 재검수 1차 통과). 현재 판정에 쓰는 필수 비교다. 05r·06r 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
@@ -220,8 +220,8 @@ sc18cmp() {   # #18 특별 진로 활성화 기준선(645796b) 로그와의 바�
     done
     return $bad
 }
-RNB=logs/baseline_main_78c9484
-rncmp() {   # RN-1 활성화 기준선(78c9484) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3hcmp 와 같은 방식, 별개 판정
+RNB=logs/baseline_main_036e9d7
+rncmp() {   # RN-1 활성화 기준선(036e9d7) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3hcmp 와 같은 방식, 별개 판정
     local bad=0
     for s in 20261104 777; do
         local n=02; [ "$s" = 777 ] && n=03
@@ -611,6 +611,6 @@ run 06r_digest10_strict_w15 node tests/digest10_strict.js "$L/04_digest10.json" 
 run 06s_digest10_strict_pt3 node tests/digest10_strict.js "$L/04_digest10.json" "$PT3B/digest10.json" 'PT3 활성화 9a39927 기준'
 run 06t_digest10_strict_pt3h node tests/digest10_strict.js "$L/04_digest10.json" "$PT3HB/digest10.json" 'PT3-H 활성화 0949957 기준'
 run 06u_digest10_strict_pt4 node tests/digest10_strict.js "$L/04_digest10.json" "$PT4B/digest10.json" 'PT4 활성화 dfdf72b 기준'
-run 06v_digest10_strict_rn node tests/digest10_strict.js "$L/04_digest10.json" "$RNB/digest10.json" 'RN-1 활성화 78c9484 기준'
+run 06v_digest10_strict_rn node tests/digest10_strict.js "$L/04_digest10.json" "$RNB/digest10.json" 'RN-1 활성화 036e9d7 기준'
 vr_finish
 exit $?
