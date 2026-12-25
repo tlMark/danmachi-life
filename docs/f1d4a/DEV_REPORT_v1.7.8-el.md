@@ -108,4 +108,7 @@
 - 작성자 실행(로컬): 시드 20261104 · 777 × 3,000생애가 새 기준선 dfdf72b 와 바이트 동일. el_text 114/114, pt4_test 37/37, w15_hazard_qa1 33/33, sc18_off_evidence 5/5, eventcond 67/67, w3b4 59/59. Chromium file · inline: el 8/8, pt4 8/8, b1a 17/17, sc18_act 12/12, sc18_branch 47/47.
 - 의도적 시험 변경: 옛 판과 비교하는 두 시험(`w15_hazard_qa1` · `sc18_off_evidence`)이 PT4 와 EL 을 함께 되돌림. `pt4_test` PT4-5d 의 '다른 사건 문구 그대로'는 EL 블록만 뺀 사본에서 봄. `p1_ci_test` 247항목(main 244 + EL 3).
 - 작업 브랜치 기록: PT5 · PT6 활성화 판(70ac41a)을 잠시 올렸다가, 이 판에서 게임 · 시험 · 문서 모두 다시 뺐다.
-- GitHub 전체 실행: @@CI247@@
+- GitHub 전체 실행: 작업 모두 성공(d57cd9e).
+  - p1-fast 51816257841: 등록 247항목 모두 실행. p1_verify 명령 자체는 역사적 비교 42건으로 exit 1 이고, 실패 목록은 기준선 dfdf72b 와 같음 · **신규 실패 0**. 48,000생애 32/32 기준선과 같음. §11 에서 고친 `b1a_browser` 도 이 전체 실행에 들어 있다.
+  - Windows 51816257819: 줄바꿈 두 설정 모두 성공, 항목 103개씩 모두 exit 0.
+  - 로그 `logs/el/qa1/main_2b33950/ci`.
