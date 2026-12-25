@@ -12,7 +12,7 @@ if (game.split(G).length !== 2) throw new Error('JB1_GATES 줄이 정확히 1회
 game = game.replace(G, `const JB1_GATES = { again: ${again}, wait: ${wait} };`);
 const sb = { console, Math: math, document: makeDocument(), window: { scrollTo() {} }, setTimeout(f) { if (typeof f === 'function') f(); return 0; }, clearTimeout() {}, Number, String, Boolean, Array, Object, Set, Map, Date, JSON, Intl, __out: null };
 const drv = rd('tests/lib/driver_core.js');
-// JB1_POLICY=adv : 진로 · 입단 사건에서 언제나 입단을 고르는 합성 정책(모험자를 바라는 플레이어 흉내, 나머지는 무작위). 실제 플레이 통계가 아니다.
+// JB1_POLICY=adv : 진로 · 입단 사건에서 언제나 입단을 고르는 합성 정책(모험자를 바라는 플레이어 흉내, 나머지는 무작위, 재도전이 숨은 해에는 지금처럼 지낸다). 실제 플레이 통계가 아니다.
 // 속도: 화면만 그리는 함수는 비우고, 적재 뒤 바뀌지 않는 사건 조건의 스냅숏은 한 번만 만든다. JB1_FULL=1 이면 원래 함수 그대로(결과가 같은지 대조용).
 const fast = process.env.JB1_FULL === '1' ? '' : `
 ;(function () { for (const f of ['b2FocusRefresh', 'u4RenderBirth', 'u3RenderBar', 'u2Ensure', 'u2RenderPanel', 'renderStats']) if (eval('typeof ' + f) === 'function') eval(f + ' = function () {}');
@@ -28,7 +28,7 @@ const run = `
       const cur = S.currentEventId;
       if (cur && !S.pendingFollowup) (ev[cur] ||= []).push(S.age);
       const pk = driverChoose(us, S.pendingFollowup); if (!pk.button) throw new Error(pk.message || 'stall');
-      if (${process.env.JB1_POLICY === 'adv'} && !S.pendingFollowup && WANT[cur]) { const w = us.find(b => b.textContent === WANT[cur]); if (w) pk.button = w; }
+      if (${process.env.JB1_POLICY === 'adv'} && !S.pendingFollowup && WANT[cur]) { const w = us.find(b => b.textContent === WANT[cur]); if (w) pk.button = w; else if (cur === 'jb1_work_again' && S.age <= 35) pk.button = us.find(b => b.textContent === '아직은 지금처럼 지낸다') || pk.button; }
       if (cur === 'career_choice') L.cc = pk.button.textContent;
       if (cur === 'jb1_work_again') (L.jb ||= []).push(pk.button.textContent);
       pk.button.onclick();

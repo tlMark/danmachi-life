@@ -5029,12 +5029,13 @@ function ptTrackShow(on) {
 // JB1(2026-12-24, 루카 플레이 피드백 — "직업이나 진로 선택지가 한 번 뜨고 이후에 안 떠서 … 그냥 플레이 했습니다"): 직업을 정하지 못한 채 유년기로 남은 인물에게 일을 고를 기회를 다시 준다.
 //   원인: career_choice(13 ~ 19세, once)에서 입단에 떨어지면 그 사건은 소진되고, join · join_hard(once)도 '얼마 전 거절당한 기억' 때문에 지원조차 못 한 채 소진된다. 그 뒤 직업을 얻을 길은 25세부터의 career_pivot 뿐이었다.
 // again : 직업이 없는 동안(job child) jb1_work_again 이 되풀이해 나온다. 일자리 효과는 career_choice 와 같은 값. 입단은 latejoin 과 같은 35세까지, 떨어지면 기존 후속 선택(서포터 / 지금 생활)이 이어진다.
+//         입단에 지원할 수 없는 해(쉬는 기간 · 생애 지원 상한)에는 입단 재도전 선택지만 숨기고 일자리는 그대로 고를 수 있다(QA1, ChatGPT 1차 수정 2026-12-25).
 //         직업이 없는 인물에게는 '현재 직업을 유지한다'가 있는 career_pivot 을 내지 않는다.
-// wait  : 입단 거절 뒤 쉬는 기간(RECRUIT_TUNING.rejectCooldownYears)에는 입단을 고를 수 있는 사건(join · join_hard · career_choice · 다시 고르기)을 미룬다. 기간이 끝나도 그 사건의 나이 범위 안일 때만 미루므로 기회가 사라지지 않는다.
+// wait  : 입단 거절 뒤 쉬는 기간(RECRUIT_TUNING.rejectCooldownYears)에는 입단을 고를 수 있는 사건(join · join_hard · career_choice)을 미룬다. 기간이 끝나도 그 사건의 나이 범위 안일 때만 미루므로 기회가 사라지지 않는다.
 // 결과가 바뀌므로 관문 꺼짐. 꺼지면 사건 데이터 · 판정 · 난수 모두 그대로. 나이 · 가중치 · 간격 · 횟수 · 문구는 모두 게임 고유 규칙(원작 근거 아님).
 const JB1_GATES = { again: false, wait: false };
 const JB1_DATA = Object.freeze({
-    after: 'career_choice', pivotId: 'career_pivot', waitIds: Object.freeze(['join', 'join_hard', 'career_choice', 'jb1_work_again']),
+    after: 'career_choice', pivotId: 'career_pivot', waitIds: Object.freeze(['join', 'join_hard', 'career_choice']),
     event: { id: 'jb1_work_again', w: 60, cool: 3, maxTimes: 14, cond: { cage: [16, 400], age: [0, 60], job: ['child'] }, text: '주변 사람들은 저마다 제 일을 찾았는데, 아직 정해 둔 일이 없다. 더 늦기 전에 마땅한 일자리를 알아보기로 했다.', choices: [
         { label: '길드의 견습 직원 자리에 지원한다', cond: { inRecruitAreaOf: 'guild' }, text: '늦깎이 견습으로 들어가 모험자 등록과 의뢰 접수부터 차근차근 배웠다.', fx: { job: 'guild_staff', organization: 'guild', valis: 500, bond: 2 } },
         { label: '주점 ‘풍요의 여주인’에 일자리를 묻는다', cond: { inRecruitAreaOf: 'hostess' }, text: '마침 일손이 모자라다기에 그날부터 앞치마를 두르고 홀 일을 배웠다.', fx: { job: 'waitstaff', organization: 'hostess' } },
@@ -5055,6 +5056,8 @@ function jb1Hold(e) {   // 이번 해 후보에서 뺄 사건인가. 읽기만(S
     const last = S.application.history.filter(h => !h.direct && h.outcome === 'rejected').pop(), cage = jb1WaitCage(e.id);
     return !!cage && last.at + GameCore.Recruit.RECRUIT_TUNING.rejectCooldownYears <= cage[1];
 }
+let jb1Rejoin = null;     // S 밖. 다시 고르기 사건의 입단 재도전 선택지(참조)
+function jb1RejoinHidden(ch) { return !!jb1Rejoin && ch === jb1Rejoin && !!S && !!S.application && recruitBlockReason() !== null; }   // 읽기만. 표시(visibleChoices)와 선택(chooseBody)이 함께 쓰는 choiceVerdict 한 곳에서 판정
 let jb1Applied = false;   // S 밖
 function applyJB1Gates(G = JB1_GATES) {
     if (jb1Applied) return false;
@@ -5064,6 +5067,9 @@ function applyJB1Gates(G = JB1_GATES) {
         const D = p3n1Copy(JB1_DATA.event), i = EVENTS.findIndex(x => x && x.id === JB1_DATA.after);
         if (i < 0 || EVENTS.some(x => x && x.id === D.id)) throw new Error('JB1: 사건 구조가 다름');
         EVENTS.splice(i + 1, 0, D); EVENT_AREA[D.id] = ['surface'];
+        jb1Rejoin = D.choices.find(c => c.fx && c.fx.recruit);
+        const v0 = choiceVerdict;
+        choiceVerdict = function (ch, e) { return jb1RejoinHidden(ch) ? { ok: false, reason: 'cond_unmet' } : v0.apply(this, arguments); };
     }
     const m0 = match;
     match = function (c, event) { return !jb1Hold(event) && m0.apply(this, arguments); };

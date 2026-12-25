@@ -1,7 +1,7 @@
 PASS JB1-0a 디스크 관문 줄 = 꺼짐(1회)
 PASS JB1-0b 블록에 Math.random · S 대입 없음
 PASS JB1-1a 사건 데이터 = JB1 을 뺀 판
-PASS JB1-1b match 를 감싸지 않음
+PASS JB1-1b match · choiceVerdict 를 감싸지 않음
 PASS JB1-1c 직업 없이도 career_pivot 이 나옴(지금 동작)
 PASS JB1-1d 쉬는 기간에도 입단 사건이 나옴(지금 동작)
 PASS JB1-2a 사건 1개 추가 · career_choice 바로 뒤 · 지상 사건
@@ -40,7 +40,26 @@ PASS JB1-5a supporter: 직업만 바뀜(소속 · 팔나 그대로) · 근속 �
 PASS JB1-5b 지금처럼 지낸다: 직업 없음 그대로 · 사건은 소진되지 않음
 PASS JB1-5c 입단에 떨어지면 서포터 / 지금 생활 후속 선택이 이어짐
 PASS JB1-5d 입단에 붙으면 소속과 직업이 생김
+PASS JB1-7a 15세 거절 → 16세: 사건은 후보에 남음 · 판정이 S 와 난수를 바꾸지 않음
+PASS JB1-7b 실제 버튼: 일자리 7개 + 지금처럼 = 8개, 입단 재도전만 없음
+PASS JB1-7c 14세 거절 → 15세 선택지 표시: 일자리 7개 · 입단 재도전 숨김 · S · 난수 그대로
+PASS JB1-7d 14세 거절 → 16세(쉬는 기간 끝): 입단 재도전이 다시 보임
+PASS JB1-7e 쉬는 기간에 일자리를 누르면 직업이 바뀌고 다음 해 단추가 나옴
+PASS JB1-7f 다음 해로 진행
+PASS JB1-7g 숨은 재도전을 직접 불러도 거부(지원 기록 그대로)
+PASS JB1-7h 생애 지원 상한을 다 쓴 뒤에도 재도전만 숨음
+PASS JB1-7i 쉬는 기간의 join · join_hard · career_choice: 그대로 나옴
+PASS JB1-7a 15세 거절 → 16세: 사건은 후보에 남음 · 판정이 S 와 난수를 바꾸지 않음
+PASS JB1-7b 실제 버튼: 일자리 7개 + 지금처럼 = 8개, 입단 재도전만 없음
+PASS JB1-7c 14세 거절 → 15세 선택지 표시: 일자리 7개 · 입단 재도전 숨김 · S · 난수 그대로
+PASS JB1-7d 14세 거절 → 16세(쉬는 기간 끝): 입단 재도전이 다시 보임
+PASS JB1-7e 쉬는 기간에 일자리를 누르면 직업이 바뀌고 다음 해 단추가 나옴
+PASS JB1-7f 다음 해로 진행
+PASS JB1-7g 숨은 재도전을 직접 불러도 거부(지원 기록 그대로)
+PASS JB1-7h 생애 지원 상한을 다 쓴 뒤에도 재도전만 숨음
+PASS JB1-7i 쉬는 기간의 join · join_hard · career_choice: 미룸
+PASS JB1-8a choiceVerdict 를 감싸지 않음
 PASS JB1-6a 다시 고르기 사건이 실제로 나오고 일을 얻음
 PASS JB1-6b 직업이 있는데 나오거나, 직업 없이 career_pivot 이 나오거나, 멈춘 생애 0
 PASS JB1-6c 동기화 불변식 기록 0
-RESULT: PASS 45/45 (jb1)
+RESULT: PASS 64/64 (jb1)

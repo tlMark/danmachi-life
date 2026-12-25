@@ -51,8 +51,8 @@ const PLAY = KNOCK => {
   }
   return { hits, bad, clicks, cause: S.cause || null };
 };
-const SHOW = age => {   // [합성] 직업 없는 인물에게 사건을 띄운다
-  S.age = S.phase = S.physicalAge = S.chronologicalAge = age; S.job = 'child'; S.familia = null; S.employer = null; S.pendingFollowup = null; S.location = { ...S.location, regionId: 'orario' };
+const SHOW = ([age, rejAt]) => {   // [합성] 직업 없는 인물에게 사건을 띄운다
+  S.age = S.phase = S.physicalAge = S.chronologicalAge = age; S.job = 'child'; S.familia = null; S.employer = null; S.application = { current: null, history: rejAt == null ? [] : [{ route: 'self_apply', at: rejAt, attempt: 1, familiaId: 'loki', outcome: 'rejected' }], blocked: [] }; S.pendingFollowup = null; S.location = { ...S.location, regionId: 'orario' };
   document.getElementById('choices').innerHTML = ''; showEvent(EVENTS.find(e => e.id === 'jb1_work_again'));
   return [...document.querySelectorAll('#choices button')].map(b => b.textContent);
 };
@@ -69,12 +69,21 @@ const SHOW = age => {   // [합성] 직업 없는 인물에게 사건을 띄운�
   await start(A.page, 1); await start(B.page, 1);
   check('JB1B-1 [끈 사본] 다시 고르기 사건이 없음', await B.page.evaluate(() => !EVENTS.some(e => e.id === 'jb1_work_again')));
   for (const [age, n] of [[20, 9], [40, 8]]) {
-    const v = await A.page.evaluate(SHOW, age);
+    const v = await A.page.evaluate(SHOW, [age, null]);
     const box = await A.page.evaluate(() => [...document.querySelectorAll('#choices button')].every(b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0 && b.scrollWidth <= b.clientWidth + 1; }));
     check(`JB1B-2 [합성 · 켠 사본] ${age}세: 버튼 ${n}개 · 입단 선택지 ${age <= 35 ? '있음' : '없음'} · 글자 넘침 없음`, v.length === n && v.includes('다시 파밀리아의 문을 두드린다') === (age <= 35) && box, v);
     if (SHOT) await A.page.locator('#choices').screenshot({ path: path.join(SHOT, `age${age}_${LOAD}.png`) });
   }
-  await A.page.evaluate(SHOW, 20); await A.page.locator('#choices button', { hasText: '상점에서 장사를 배운다' }).click();
+  {   // QA1(2026-12-25): 입단 거절 뒤 쉬는 기간
+    const rest = await A.page.evaluate(SHOW, [16, 15]);
+    if (SHOT) await A.page.locator('#choices').screenshot({ path: path.join(SHOT, `rest16_${LOAD}.png`) });
+    check('JB1B-6 [합성 · 켠 사본] 15세 거절 → 16세: 일자리 7개 + 지금처럼, 입단 재도전만 없음', rest.length === 8 && !rest.includes('다시 파밀리아의 문을 두드린다'), rest);
+    await A.page.locator('#choices button', { hasText: '대장간에서 기술을 배운다' }).click();
+    check('JB1B-7 [합성 · 켠 사본] 쉬는 기간에 일자리를 누르면 직업이 바뀌고 다음 해로 이어짐', await A.page.evaluate(() => S.job === 'blacksmith' && [...document.querySelectorAll('#choices button')].some(b => b.textContent === '다음 해로')));
+    const back = await A.page.evaluate(SHOW, [17, 15]);
+    check('JB1B-8 [합성 · 켠 사본] 쉬는 기간이 끝나면 입단 재도전이 다시 보임', back.length === 9 && back.includes('다시 파밀리아의 문을 두드린다'), back);
+  }
+  await A.page.evaluate(SHOW, [20, null]); await A.page.locator('#choices button', { hasText: '상점에서 장사를 배운다' }).click();
   check('JB1B-3 [합성 · 켠 사본] 버튼을 누르면 직업이 상인으로 바뀌고 다음 해로 이어짐', await A.page.evaluate(() => S.job === 'merchant' && [...document.querySelectorAll('#choices button')].some(b => b.textContent === '다음 해로')));
   const pos = [];
   for (const seed of POS) { await load(A.page, onDir); await start(A.page, seed); pos.push({ seed, ...(await A.page.evaluate(PLAY, KNOCK)) }); }

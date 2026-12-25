@@ -11,7 +11,7 @@ const LINE = (JS.match(/const JB1_GATES = \{[^}]*\};/g) || [])[0];
 const gate = (again, wait) => { const to = `const JB1_GATES = { again: ${again}, wait: ${wait} };`; return LINE === to ? [] : [['script.js', LINE, to]]; };
 const CODE = J.jb1Block(JS).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 const EV = id => `EVENTS.find(e => e.id === '${id}')`, NEW = EV('jb1_work_again');
-const at = (age, job = 'child', phase = age) => `startLife(); S.age = S.chronologicalAge = ${age}; S.phase = S.physicalAge = ${phase}; S.familia = null; S.employer = null; S.hp = 50; S.job = '${job}'; S.application = { current: null, history: [], blocked: [] };`;
+const at = (age, job = 'child', phase = age) => `startLife(); document.getElementById('choices').innerHTML = ''; S.age = S.chronologicalAge = ${age}; S.phase = S.physicalAge = ${phase}; S.familia = null; S.employer = null; S.hp = 50; S.job = '${job}'; S.application = { current: null, history: [], blocked: [] };`;
 const rej = age => `S.application.history.push({ route: 'self_apply', at: ${age}, attempt: 1, familiaId: 'loki', outcome: 'rejected' });`;
 const ok = (T, id) => T.G(`match(${EV(id)}.cond, ${EV(id)})`);
 const orario = "S.location = { ...S.location, regionId: 'orario' };";
@@ -22,7 +22,7 @@ test('JB1-0 [정적] 관문 · 블록', () => {
 });
 test('JB1-1 [합성 · 끔] 지금 동작 그대로', () => {
   const T = makeCtx({ patch: gate(false, false) }), O = makeCtx({ patch: J.jb1Off(ROOT) }), ser = 'JSON.stringify([EVENTS, EVENT_AREA])';
-  check('JB1-1a 사건 데이터 = JB1 을 뺀 판', T.G(ser) === O.G(ser)); check('JB1-1b match 를 감싸지 않음', T.G('match.toString()') === O.G('match.toString()'));
+  check('JB1-1a 사건 데이터 = JB1 을 뺀 판', T.G(ser) === O.G(ser)); check('JB1-1b match · choiceVerdict 를 감싸지 않음', T.G('match.toString() + choiceVerdict') === O.G('match.toString() + choiceVerdict'));
   T.G(at(30)); check('JB1-1c 직업 없이도 career_pivot 이 나옴(지금 동작)', ok(T, 'career_pivot') === true);
   T.G(at(15) + rej(14)); check('JB1-1d 쉬는 기간에도 입단 사건이 나옴(지금 동작)', T.G(`${EV('join')}.cond.cage[1]`) === 22 && T.G(`match({ cage: [12, 22] }, ${EV('join')})`) === true);
 });
@@ -71,6 +71,25 @@ test('JB1-5 [합성 · 켠 사본] 실제 showEvent · choose', () => {
   check('JB1-5c 입단에 떨어지면 서포터 / 지금 생활 후속 선택이 이어짐', r.follow === 'recruit_after_fail' && r.job === 'child' && !r.fam, r);
   r = pick('/파밀리아/', force('accepted')); check('JB1-5d 입단에 붙으면 소속과 직업이 생김', !!r.fam && r.job !== 'child', r);
 });
+// QA1(ChatGPT 1차 수정 2026-12-25): 쉬는 기간에도 일자리는 고를 수 있고 입단 재도전만 숨는다. 관문을 각각 · 함께 켠 사본 모두 확인
+const BTN = T => T.buttons().map(b => b.textContent), JOBS7 = 7, REJOIN = '다시 파밀리아의 문을 두드린다';
+for (const [name, a, w] of [['again만', true, false], ['둘 다', true, true]]) test(`JB1-7 [합성 · 켠 사본 ${name}] 쉬는 기간`, () => {
+  const T = makeCtx({ patch: gate(a, w) }), show = age => { T.G(at(age) + orario + rej(14)); const s0 = T.G(`(() => { const c = JSON.stringify(S); visibleChoices(${NEW}); return c === JSON.stringify(S); })()`), n0 = T.calls(); const m = ok(T, 'jb1_work_again'); T.G(`visibleChoices(${NEW})`); const pure = s0 && T.calls() === n0; const shown = T.G(`showEvent(${NEW})`); return { m, shown, pure, btn: BTN(T), rng: T.calls() - n0 }; };
+  // 사건은 16세부터라 실제 생애에서는 15세에 나오지 않는다. 7a · 7b 는 실제 조건(15세 거절 → 16세), 7c 는 검수 요청 상태(14세 거절 → 15세)에서 showEvent 를 직접 불러 선택지 표시만 본다
+  T.G(at(16) + orario + rej(15)); const n1 = T.calls(), v = T.G(`(() => { const c = JSON.stringify(S); const r = { m: match(${NEW}.cond, ${NEW}), lab: visibleChoices(${NEW}).map(x => x.label) }; r.same = c === JSON.stringify(S); return r; })()`);
+  check('JB1-7a 15세 거절 → 16세: 사건은 후보에 남음 · 판정이 S 와 난수를 바꾸지 않음', v.m === true && v.same && T.calls() === n1, v);
+  T.G(`showEvent(${NEW})`); const b = BTN(T); check('JB1-7b 실제 버튼: 일자리 7개 + 지금처럼 = 8개, 입단 재도전만 없음', b.length === JOBS7 + 1 && !b.includes(REJOIN), b);
+  const f15 = show(15); check('JB1-7c 14세 거절 → 15세 선택지 표시: 일자리 7개 · 입단 재도전 숨김 · S · 난수 그대로', f15.shown === true && f15.pure && f15.rng === 0 && f15.btn.length === JOBS7 + 1 && !f15.btn.includes(REJOIN), f15);
+  const f16 = show(16); check('JB1-7d 14세 거절 → 16세(쉬는 기간 끝): 입단 재도전이 다시 보임', f16.m === true && f16.btn.length === JOBS7 + 2 && f16.btn.includes(REJOIN), f16.btn);
+  T.G(at(16) + orario + rej(15) + `showEvent(${NEW});`); T.buttons().find(x => /상점/.test(x.textContent)).onclick();
+  const nx = BTN(T); check('JB1-7e 쉬는 기간에 일자리를 누르면 직업이 바뀌고 다음 해 단추가 나옴', T.G('S.job') === 'merchant' && T.G('S.jobSince') === 16 && nx.length === 1 && nx[0] === '다음 해로', nx);
+  T.buttons()[0].onclick(); check('JB1-7f 다음 해로 진행', T.G('S.age') >= 17 || T.G('!!S.cause'), T.G('S.age'));
+  T.G(at(16) + orario + rej(15) + `S.currentEventId = 'jb1_work_again'; chooseBody(${NEW}.choices.find(c => c.fx.recruit));`);
+  check('JB1-7g 숨은 재도전을 직접 불러도 거부(지원 기록 그대로)', T.G('S.application.history.length') === 1 && T.G('S.application.blocked.length') === 0 && T.G('S.job') === 'child');
+  T.G(at(30) + rej(17) + rej(19) + rej(21) + rej(23)); const cap = T.G(`visibleChoices(${NEW}).map(x => x.label)`); check('JB1-7h 생애 지원 상한을 다 쓴 뒤에도 재도전만 숨음', !cap.includes(REJOIN) && cap.length >= 6, cap);
+  T.G(at(15) + rej(14)); const hold = ['join', 'join_hard', 'career_choice'].map(id => T.G(`jb1Hold(${EV(id)})`)); check(`JB1-7i 쉬는 기간의 join · join_hard · career_choice: ${w ? '미룸' : '그대로 나옴'}`, hold.every(x => x === w), hold);
+});
+test('JB1-8 [합성 · wait만] 선택지 판정 그대로', () => { const T = makeCtx({ patch: gate(false, true) }), O = makeCtx({ patch: J.jb1Off(ROOT) }); check('JB1-8a choiceVerdict 를 감싸지 않음', T.G('choiceVerdict.toString()') === O.G('choiceVerdict.toString()')); });
 test('JB1-6 [생애] 끝까지 — 켠 사본에서 직업 없는 인물이 일을 얻음', () => {
   const T = makeCtx({ seed: 20261104, patch: gate(true, true) }); let shown = 0, got = 0, bad = 0, lives = 0;
   for (let i = 0; i < 120; i++) {
