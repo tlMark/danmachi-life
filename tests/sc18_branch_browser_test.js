@@ -14,12 +14,13 @@ const { pathToFileURL } = require('url');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: PT3 켠 뒤 시드 63(어드바이저) · 53(대장장이 음성) · 48(치료사 부분 음성)은 해당 직업 자격 단계가 없는 생애가 됨(CI 50778929974 SBR-1~4 · 6 · 6b) → 같은 탐색 도구(search.js · neg.js · neg2.js)로 다시 찾은 115 · 95 · 694 로 바꿈(logs/pt3_feedback/act/local/sc18_branch_seed_search/). 판정 식 무변경.
+// 2026-12-25 PT5 · PT6 활성화(루카 카드 '둘 다 켠다') 의도적 시험 변경: 켠 뒤 시드 25(대장장이 양성) · 63(식당 직원 음성)은 자격 단계가 없는 생애가 됨 → Mock DOM 탐색(logs/pt5_pt6/act/seed_search)으로 찾아 Chromium 으로 확인한 133 · 127 로 바꿈. 판정 식 무변경.
 const POS = [   // [갈래 id, 직업, 시드, 선택 규칙]
-  ['babel_exhibitor', 'blacksmith', 25, 'first'], ['clinic_head', 'healer', 45, 'first'], ['advisor', 'guild_staff', 115, 'first'],
+  ['babel_exhibitor', 'blacksmith', 133, 'first'], ['clinic_head', 'healer', 45, 'first'], ['advisor', 'guild_staff', 115, 'first'],
   ['trading_house', 'merchant', 352, 'first'], ['tavern_owner', 'waitstaff', 35, 'hostess'],
 ];
 const NEG = [   // [직업, 시드, 선택 규칙, 막는 조건] — 최상위 직급 · 근속 10년을 채운 해마다 scBranchOk 가 false 였던 실제 생애(Chromium 158 탐색, logs/v178_sc/act/branch/seed_search.txt)
-  ['blacksmith', 95, 'first', '헤파이스토스 파밀리아 아님'], ['merchant', 5, 'first', '발리스 10000 미만'], ['waitstaff', 63, 'hostess', '오라리오 밖 또는 발리스 5000 미만'],
+  ['blacksmith', 95, 'first', '헤파이스토스 파밀리아 아님'], ['merchant', 5, 'first', '발리스 10000 미만'], ['waitstaff', 127, 'hostess', '오라리오 밖 또는 발리스 5000 미만'],
 ];
 // 치료사 · 길드 직원은 시드 1 ~ 4830(첫 버튼 규칙)에서 '자격 해에 조건 미충족'인 실제 생애가 나오지 않았다(치료사는 그 무렵 인연 50 이상, 길드 직원은 오라리오에 머묾).
 // r6 QA1 재검수(2026-12-15): 치료사는 선택 규칙 'mix'(시드 · 클릭 횟수로 버튼을 고름, 재현됨)로 실제 음성을 찾았다 → NEG_PART(SBR-6b).
