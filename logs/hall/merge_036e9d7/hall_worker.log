@@ -1,0 +1,60 @@
+(node:4230) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS  A1 콘솔용 표 만들기 글 = 설명 있는 글(같은 표 · 색인)
+PASS  A2 HALL_ENABLED 값 없음 → 404 · 저장 0
+PASS  A2 HALL_ENABLED 0 → 404 · 저장 0
+PASS  A2 HALL_ENABLED true → 404 · 저장 0
+PASS  A3 표가 없는 지금 배포(관문 없음)에서도 통계 상태 응답 그대로
+PASS  B1 접수 · 번호 12자리
+PASS  B2 같은 생애 다시 → duplicate
+PASS  B3 같은 시드 · 다른 선택(지문 다름)은 따로 받음
+PASS  B4 거부: 모르는 칸
+PASS  B4 거부: 카드 모르는 칸
+PASS  B4 거부: 카드 빠진 칸
+PASS  B4 거부: 카드 긴 글
+PASS  B4 거부: __proto__ 칸
+PASS  B4 거부: 레벨 글자
+PASS  B4 거부: 입력 형식
+PASS  B4 거부: 토큰 없음
+PASS  B4 거부: 이름 빠짐
+PASS  B5 이름 거부: "금칙어"
+PASS  B5 이름 거부: "금 칙.어"
+PASS  B5 이름 거부: "ＢＡＤword"
+PASS  B5 이름 거부: "a​b"
+PASS  B5 이름 거부: "‮abc"
+PASS  B5 이름 거부: " 앞칸"
+PASS  B5 이름 거부: ""
+PASS  B5 이름 거부: "열세글자가넘는이름입니다요"
+PASS  B5 이름 거부: "줄\n바꿈"
+PASS  B5 이름 거부: "ㅤ"
+PASS  B6 규칙이 다른 판 → 409
+PASS  B7 사람 확인 실패 → 403
+PASS  B8 다른 사이트 · Origin 없음 → 403
+PASS  B9 하루 상한 → 429 · 통계 접수 수와 따로
+PASS  C1 검증 전 목록 0 · 다시 보기 404 · 신고해도 쌓이지 않음
+PASS  C2 검증 뒤 3건 · 이름은 승인 전 null · 전송 번호 · 해시 · 이름 상태가 응답에 없음
+PASS  C3 이름 승인
+PASS  C3a 이름 거절 → 저장된 이름도 지움
+PASS  C4 분야 age → acb
+PASS  C4 분야 level → ba
+PASS  C4 분야 deep → ba
+PASS  C4 분야 hero → b
+PASS  C4 분야 feats → ab
+PASS  C4 분야 fast2 → ba
+PASS  C4 분야 notalent → a
+PASS  C5 모르는 분야 · 음수 자리 · SQL 글자 → 400
+PASS  C6 규칙이 바뀌면 이전 판으로 옮겨짐
+PASS  C7 다시 보기 자료: 재연에 필요한 칸만
+PASS  D1 신고 2건: 아직 보임
+PASS  D2 신고 3건: 자동 숨김 · 다시 보기도 막힘
+PASS  D3 운영자가 문제없음으로 확인하면 신고로 다시 숨지 않음
+PASS  D4 운영자 숨김
+PASS  D5 신고 이유 · 칸 검사
+PASS  E1 비밀 토큰 없음 · 틀림 · 빈 설정 → 401
+PASS  E2 모르는 결정 → 400
+PASS  E3 remove 는 기록을 지움
+PASS  F1 틀린 코드: 같은 응답 · 안 지움
+PASS  F2 맞는 코드: 지움
+PASS  G1 소스가 IP · User-Agent 를 읽지 않고 로그를 남기지 않음
+
+결과: 56/56 통과

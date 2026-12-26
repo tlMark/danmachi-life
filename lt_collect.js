@@ -12,13 +12,35 @@
     siteKey: '0x4AAAAAAG9asPu63V8Y6pRO',   // Turnstile 사이트 키(공개값, 위젯 lifeinorario). 2026-12-23 루카 카드 "지금 켜기". 빈 값으로 되돌리면 기능 전체가 꺼진다.
     ruleset: '036e9d7',   // 현재 기준선 id(logs/baseline_main_036e9d7). 기준선이 바뀌면 함께 바꾼다. 2026-12-26 RN-1 병합 때 dfdf72b → 036e9d7(루카 결정 카드). 2026-12-25 PT4 병합 때 0949957 → dfdf72b(루카 결정 카드). 2026-12-25 PT3 · PT3-H 병합 때 602675e → 0949957(루카 결정 카드)
     api: '/api/lt/v1',
-    files: Object.freeze(['index.html', 'style.css', 'data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js', 'lt_collect.js']),
+    files: Object.freeze(['index.html', 'style.css', 'data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js', 'core/hall.js', 'lt_collect.js']),
     turnstileJs: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
   });
   const CONSENT_KEY = 'danmachi.ltConsent', INTRO_KEY = 'danmachi.ltIntroSeen', SENT_KEY = 'danmachi.ltSent';   // SENT_KEY: 이 브라우저에 남긴 삭제 코드 목록(§8.3a, 보내지 않음)
   let active = false;
-  try { active = typeof location !== 'undefined' && location.protocol === 'https:' && LT_CONFIG.hosts.includes(location.hostname) && !!LT_CONFIG.siteKey && typeof document !== 'undefined' && typeof b1bPrepareSeed === 'function' && typeof scheduleAuto === 'function' && typeof endLife === 'function'; } catch (_) { active = false; }
-  if (typeof window !== 'undefined') window.LT_COLLECT = Object.freeze({ active, ruleset: LT_CONFIG.ruleset });
+  try { active = typeof location !== 'undefined' && location.protocol === 'https:' && LT_CONFIG.hosts.includes(location.hostname) && !!LT_CONFIG.siteKey && typeof document !== 'undefined' && typeof b1bPrepareSeed === 'function' && typeof scheduleAuto === 'function' && typeof endLife === 'function' && !(window.HALL && window.HALL.replayFrame); } catch (_) { active = false; }
+  // 순수 도구(끝 지문 · 게임판 지문): 명예의 전당 다시 보기(core/hall.js)와 함께 쓴다. 꺼져 있어도 부르기 전에는 아무 일도 하지 않는다.
+  const fnv = (h, s) => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
+  const stable = v => JSON.stringify(v, function (k, x) {
+    if (typeof x === 'function') return undefined;
+    if (x instanceof Map) return { __map: [...x.entries()] };
+    if (x instanceof Set) return { __set: [...x.values()] };
+    if (x && typeof x === 'object' && !Array.isArray(x)) { const o = {}; for (const kk of Object.keys(x).sort()) o[kk] = x[kk]; return o; }
+    return x;
+  });
+  function digestOf(rng) {
+    const s = S, w = typeof w15LastRecord === 'function' ? w15LastRecord() : null;
+    const end = [s.age, s.chronologicalAge, Number.isFinite(s.physicalAge) ? +s.physicalAge.toFixed(3) : null, s.phase, s.race, s.gender == null ? null : s.gender, s.level, s.maxLevel, s.job, s.familia ? s.familia.id : null,
+      Math.round((s.hp || 0) * 1000), s.valis, s.bond, s.power, s.feat, s.cause, s.deepestFloor == null ? null : s.deepestFloor, s.eventCounts, w, Array.isArray(s.logHistory) ? s.logHistory.length : null, rng];
+    const full = JSON.parse(stable(s)); if (Array.isArray(full.reflections)) full.reflections = full.reflections.map(r => ({ ...r, text: null }));
+    return { end: fnv(2166136261, stable(end)).toString(16), full: fnv(2166136261, stable(full)).toString(16) };
+  }
+  async function buildId() {
+    const parts = [];
+    for (const f of LT_CONFIG.files) { const r = await fetch(f, { cache: 'no-cache', credentials: 'same-origin' }); if (!r.ok) throw new Error('build'); parts.push(f + '\n' + await r.text()); }
+    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('\n\u0000\n')));
+    return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
+  }
+  if (typeof window !== 'undefined') window.LT_COLLECT = Object.freeze({ active, ruleset: LT_CONFIG.ruleset, digest: digestOf, buildId, token: async box => { if (!active) throw new Error('off'); await loadTurnstile(); return tokenFrom(box); } });
   if (!active) return;
 
   // ── 동의 상태 ──
@@ -29,14 +51,6 @@
 
   // ── 기록기(재연 계약 v4, tests/lt_r1e 와 같은 형식) ──
   const L = { rng: 0, log: [], start: null, recording: false, inAuto: false, sid: 0, cbR0: 0, curTid: null, curTk: null, lastFk: null, hBefore: null, viaKey: null, viaChip: null, seed: null, seedMode: 'random', againFlag: false };
-  const fnv = (h, s) => { for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; };
-  const stable = v => JSON.stringify(v, function (k, x) {
-    if (typeof x === 'function') return undefined;
-    if (x instanceof Map) return { __map: [...x.entries()] };
-    if (x instanceof Set) return { __set: [...x.values()] };
-    if (x && typeof x === 'object' && !Array.isArray(x)) { const o = {}; for (const kk of Object.keys(x).sort()) o[kk] = x[kk]; return o; }
-    return x;
-  });
   const autoOn = () => { const a = document.getElementById('auto'); return !!(a && a.checked); };
   const h = () => { try { const p = S && S.pendingFollowup; return fnv(2166136261, stable([S ? S.age : null, S ? Math.round((S.hp || 0) * 1000) : null, S ? S.valis : null, L.rng, S ? S.currentEventId : null,
     p ? p.kind + ':' + p.phase : null, typeof b2FocusUi !== 'undefined' ? b2FocusUi : null, autoOn(), S && Array.isArray(S.logHistory) ? S.logHistory.length : null])).toString(16); } catch (e) { return 'err'; } };
@@ -106,21 +120,7 @@
   const pre = ev => { try { const t = ev.target, lb = t && t.closest ? t.closest('label') : null, id = lb && lb.control ? lb.control.id : t && t.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } } catch (_) {} };
   document.addEventListener('pointerdown', pre, true); document.addEventListener('keydown', pre, true);
 
-  function digest() {
-    const s = S, w = typeof w15LastRecord === 'function' ? w15LastRecord() : null;
-    const end = [s.age, s.chronologicalAge, Number.isFinite(s.physicalAge) ? +s.physicalAge.toFixed(3) : null, s.phase, s.race, s.gender == null ? null : s.gender, s.level, s.maxLevel, s.job, s.familia ? s.familia.id : null,
-      Math.round((s.hp || 0) * 1000), s.valis, s.bond, s.power, s.feat, s.cause, s.deepestFloor == null ? null : s.deepestFloor, s.eventCounts, w, Array.isArray(s.logHistory) ? s.logHistory.length : null, L.rng];
-    const full = JSON.parse(stable(s)); if (Array.isArray(full.reflections)) full.reflections = full.reflections.map(r => ({ ...r, text: null }));
-    return { end: fnv(2166136261, stable(end)).toString(16), full: fnv(2166136261, stable(full)).toString(16) };
-  }
   const hex = n => { const a = new Uint8Array(n / 2); crypto.getRandomValues(a); return [...a].map(x => x.toString(16).padStart(2, '0')).join(''); };
-  async function buildId() {
-    const parts = [];
-    for (const f of LT_CONFIG.files) { const r = await fetch(f, { cache: 'no-cache', credentials: 'same-origin' }); if (!r.ok) throw new Error('build'); parts.push(f + '\n' + await r.text()); }
-    const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('\n\u0000\n')));
-    return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
-  }
-
   // ── 생애 끝: 보낼 기록을 만들고(메모리에만) 카드를 그린다 ──
   let pending = null;   // { payload(토큰 빼고), sent, codes }
   const ee0 = endLife;
@@ -129,11 +129,13 @@
     try {
       if (L.recording && S && S.cause && L.seed != null) {
         L.recording = false;
-        const d = digest(), w = typeof w15LastRecord === 'function' ? w15LastRecord() : null;
+        const d = digestOf(L.rng), w = typeof w15LastRecord === 'function' ? w15LastRecord() : null;
         if (w) pending = { payload: { v: 1, id: hex(32), del: hex(32), build: null, ruleset: LT_CONFIG.ruleset, seed: L.seed >>> 0, seedMode: L.seedMode, settings: L.start || {}, inputs: L.log.slice(), endDigest: d.end, fullDigest: d.full, rng: L.rng,
           death: { kind: w.kind, cat: w.cat, place: w.place, age: w.age, phase: w.phase, maxLevel: w.maxLevel, career: w.career, group: w.group, deep: w.deep, evId: w.evId }, race: String(S.race), sex: S.gender == null ? null : String(S.gender) }, sent: false };
         else pending = null;
         renderCard();
+        // 명예의 전당 다시 보기 자료: 이 브라우저에만 남긴다(전송 번호 · 삭제 코드는 넘기지 않음). 실패해도 통계 · 게임에 영향 없음
+        if (window.HALL && window.HALL.keepReplay) window.HALL.keepReplay({ ruleset: LT_CONFIG.ruleset, seed: L.seed >>> 0, seedMode: L.seedMode, settings: L.start || {}, inputs: L.log.slice(), endDigest: d.end, fullDigest: d.full, rng: L.rng }).catch(() => {});
       }
     } catch (_) {}
     return r;
