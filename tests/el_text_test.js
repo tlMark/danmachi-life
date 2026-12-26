@@ -114,4 +114,68 @@ test('EL-6 [실제 생애] 블록을 뺀 사본과 결과 · 난수가 같음', 
   }
   check(`EL-6a ${N}시드 상태(연표 글 제외) · 난수 호출 수 같음`, same === N, same); check('EL-6b 실제 생애에서 쓴 돈 표시가 나옴', pays > 0, pays); check(`EL-6c 엘프의 숲에 있을 때 뜬 사건 ${forest}건에 도시 글 없음`, forest > 0 && wrong.length === 0, wrong);
 });
+// 2026-12-26 ChatGPT 재검수 수정 1: 숲 · 마을 글이 있는 사건 전부에서 본문 · 선택지 · 결과(성공 · 실패 갈래 포함)를 기대 문자열과 글자까지 대조하고, 결과 글이 바뀌어도 효과 · 상태 · 난수가 EL 을 뺀 사본과 같은지 본다.
+// 기대 문자열은 게임의 EL_PLACE 에서 읽지 않고 여기에 따로 적는다. 여기에 없는 글은 원문 그대로여야 한다.
+const FIRE = '도시 외곽에서 화재가 번져 주민들이 대피하기 시작했다. 불길은 바람을 타고 주거 구역으로 향하고 있었다.', RAIN = '갑작스러운 폭우가 도시를 덮쳤다. 배수로가 넘치기 전에 주변을 정리해야 했다.', LOST = '시장 한복판에서 길을 잃고 울고 있는 아이를 발견했다. 아이는 보호자의 이름조차 제대로 말하지 못했다.';
+const EXPECT = {
+  forest: {
+    market: { text: { '시장 골목에서 모험자들의 무용담을 엿들었다.': '숲 어귀에 들른 행상에게서 모험자들의 무용담을 엿들었다.' } },
+    seasonal_fair: { text: { '계절 축제가 열려 거리마다 노점과 놀이판이 들어섰다. 사람들 사이에서 오랜만에 여유를 느낄 수 있었다.': '계절 축제가 열려 숲속 공터에 노점과 놀이판이 들어섰다. 사람들 사이에서 오랜만에 여유를 느낄 수 있었다.' } },
+    street_performance: { text: { '광장에서 악사와 이야기꾼들이 사람들을 모으고 있었다. 잠시 발걸음을 멈추자 하루의 피로가 가시는 듯했다.': '숲속 공터에서 악사와 이야기꾼들이 사람들을 모으고 있었다. 잠시 발걸음을 멈추자 하루의 피로가 가시는 듯했다.' } },
+    unexpected_rain: { text: { [RAIN]: '갑작스러운 폭우가 숲을 덮쳤다. 개울이 넘치기 전에 주변을 정리해야 했다.' }, label: { '배수로의 낙엽과 쓰레기를 치운다': '개울을 막은 낙엽과 나뭇가지를 치운다' }, result: { '침수 피해를 줄이는 데 보탬이 되었다.': '집들이 물에 잠기는 것을 막는 데 보탬이 되었다.' } },
+    city_disaster: { text: { [FIRE]: '숲 가장자리에서 불이 번져 주민들이 대피하기 시작했다. 불길은 바람을 타고 집들이 모인 곳으로 향하고 있었다.' }, result: { '다치지는 않았지만 며칠 동안 도시의 피해 소식을 들어야 했다.': '다치지는 않았지만 며칠 동안 숲의 피해 소식을 들어야 했다.' } },
+    lost_child: { text: { [LOST]: '숲길에서 길을 잃고 울고 있는 아이를 발견했다. 아이는 보호자의 이름조차 제대로 말하지 못했다.' }, label: { '주변 상인들과 함께 아이를 찾는다': '이웃들과 함께 아이의 가족을 찾는다' }, result: { '상인들의 협력으로 아이의 가족을 찾아냈다.': '이웃들의 도움으로 아이의 가족을 찾아냈다.' } },
+    charity_work: { text: { '도시 빈민가에서 식량과 의약품을 나누는 자원봉사자를 모집하고 있었다.': '흉작을 겪은 이웃 마을에 식량과 의약품을 나눌 일손을 모으고 있었다.' } }
+  },
+  village: {
+    market: { text: { '시장 골목에서 모험자들의 무용담을 엿들었다.': '마을 장터에서 모험자들의 무용담을 엿들었다.' } },
+    unexpected_rain: { text: { [RAIN]: '갑작스러운 폭우가 마을을 덮쳤다. 도랑이 넘치기 전에 주변을 정리해야 했다.' }, label: { '배수로의 낙엽과 쓰레기를 치운다': '도랑을 막은 낙엽과 흙을 치운다' } },
+    city_disaster: { text: { [FIRE]: '마을 외곽에서 불이 번져 주민들이 대피하기 시작했다. 불길은 바람을 타고 집들이 모인 곳으로 향하고 있었다.' }, result: { '다치지는 않았지만 며칠 동안 도시의 피해 소식을 들어야 했다.': '다치지는 않았지만 며칠 동안 마을의 피해 소식을 들어야 했다.' } },
+    lost_child: { text: { [LOST]: '마을 장터에서 길을 잃고 울고 있는 아이를 발견했다. 아이는 보호자의 이름조차 제대로 말하지 못했다.' } },
+    charity_work: { text: { '도시 빈민가에서 식량과 의약품을 나누는 자원봉사자를 모집하고 있었다.': '흉작을 겪은 이웃 마을에 식량과 의약품을 나눌 일손을 모으고 있었다.' } }
+  }
+};
+const FALNA = "S.falnaState = 'active'; S.flags.push('falna');", fam = id => `S.familia = gachaData.familias.find(f => f.id === '${id}'); ${FALNA}`;
+const WHO = { 무소속: '', 팔나: FALNA, 가네샤: fam('ganesha'), 아스트레아: fam('astraea') };   // 조건이 붙은 선택지까지 모두 보이게 하는 처지(합성 주입)
+test('EL-9 [합성] 지역 글: 본문 · 선택지 · 결과 전부 대조 · 효과 같음', () => {
+  const T = makeCtx(), O = makeCtx({ patch: elOff() }), get = c => JSON.parse(T.G(`JSON.stringify(${c})`));
+  const EV = Object.fromEntries(Object.keys(EXPECT.forest).map(id => [id, get(`EVENTS.find(e => e.id === '${id}')`)]));
+  // A. 게임 표에서 지역별로 바뀌는 글을 본문 · 선택지 · 결과로 나눠 뽑아, 위 기대표와 빠짐없이 같은지 본다.
+  const kind = (e, t) => t === e.text ? 'text' : e.choices.some(c => c.label === t) ? 'label' : 'result', sort = o => Object.fromEntries(Object.entries(o).sort(([a], [b]) => a < b ? -1 : 1));
+  for (const P of ['forest', 'village']) {
+    const got = {}; for (const [id, m] of Object.entries(get(`EL_PLACE.${P}`))) for (const [a, b] of Object.entries(m)) ((got[id] ||= {})[kind(EV[id], a)] ||= {})[a] = b;
+    check(`EL-9a ${P}: 게임 표의 본문 · 선택지 · 결과 대체 = 기대표(빠짐 · 남음 0)`, JSON.stringify(sort(got)) === JSON.stringify(sort(EXPECT[P])), got);
+    const ids = Object.keys(got).filter(id => got[id].result).sort(), want = P === 'forest' ? 'city_disaster,lost_child,unexpected_rain' : 'city_disaster';
+    check(`EL-9b ${P}: 결과 글을 바꾸는 사건 = ${want}`, ids.join() === want, ids);
+  }
+  // B ~ D. 처지 × 보이는 선택지 × 판정 성공/실패를 모두 눌러, 화면 값은 기대 문자열과, 상태는 EL 을 뺀 사본과 견준다.
+  const step = (C, region, who, id, n, r) => {
+    C.G(`${at(region, region, WHO[who])} globalThis.__n = 0; Math.random = () => { globalThis.__n++; return ${r}; };`);
+    C.G(`S.pendingFollowup = null; document.getElementById('choices').innerHTML = ''; document.getElementById('log').innerHTML = ''; showEvent(EVENTS.find(e => e.id === '${id}'))`);
+    const labels = C.buttons().map(b => b.textContent); if (n >= labels.length) return null;
+    const before = snap(C.S(), ['logHistory']); C.buttons()[n].click(); const kids = C.el('log').kids;
+    return { labels, text: kids[0].html.replace(/<[^>]*>/g, '').replace(/^\d+세/, ''), result: kids[1] ? kids[1].html : '', before, after: snap(C.S(), ['logHistory']), rng: C.G('__n'), hist: JSON.parse(C.G('JSON.stringify(S.logHistory)')) };
+  };
+  // startLife() 가 쓸 난수는 두 사본에 같은 순서로 준다. 선택지를 띄운 뒤의 난수(판정)는 step 이 성공 · 실패 값으로 고정한다.
+  const init = C => C.G('{ let k = 7; Math.random = () => { k = (k * 16807) % 2147483647; return k / 2147483647; }; }');
+  for (const [region, P] of [['elven_forest', 'forest'], ['far_east', 'village']]) for (const id of Object.keys(EV)) {
+    const e = EV[id], X = EXPECT[P][id] || {}, tr = (k, t) => (X[k] && X[k][t]) || t, seen = new Set(), bad = [], fxBad = []; let paths = 0, moved = 0;
+    for (const who of Object.keys(WHO)) for (const r of [0, 0.999999]) for (let n = 0; ; n++) {
+      init(T); init(O); const a = step(T, region, who, id, n, r), b = step(O, region, who, id, n, r); if (!a || !b) { if (a || b) bad.push(['선택지 수 다름', who, n]); break; }
+      paths++;
+      const c = e.choices.filter(c => c.label === b.labels[n]), outs = c.flatMap(c => c.chance ? [r === 0 ? c.chance.ok.text : c.chance.fail.text] : [c.text]);   // 같은 이름의 선택지(팔나 유무)는 글이 같다
+      outs.forEach(t => seen.add(b.labels[n] + '|' + t));
+      // EL 을 뺀 사본 = 원문, EL = 기대 문자열
+      if (b.text !== e.text || !outs.includes(b.result)) bad.push(['원문 사본', who, n, b.text, b.result]);
+      if (a.text !== tr('text', e.text) || a.labels.join('|') !== b.labels.map(l => tr('label', l)).join('|') || a.result !== tr('result', b.result)) bad.push([who, n, a.text, a.labels, a.result]);
+      if (a.before !== b.before || a.after !== b.after || a.rng !== b.rng) fxBad.push([who, n, r, a.rng, b.rng]);
+      const back = h => ({ ...h, text: '' }); if (a.hist.length !== b.hist.length || JSON.stringify(a.hist.map(back)) !== JSON.stringify(b.hist.map(back))) fxBad.push(['연표 줄 구성', who, n]);
+      if (a.after !== a.before) moved++;
+    }
+    const all = e.choices.filter(c => !(c.cond && (c.cond.atSiteOf || c.cond.locationIn))).flatMap(c => (c.chance ? [c.chance.ok.text, c.chance.fail.text] : [c.text]).map(t => c.label + '|' + t)), miss = all.filter(k => !seen.has(k));
+    check(`EL-9c ${region} ${id}: 본문 · 선택지 · 결과가 기대 문자열과 같음(${paths}번 누름, 결과 ${seen.size}가지)`, bad.length === 0, bad.slice(0, 3));
+    check(`EL-9d ${region} ${id}: 이 지역에서 고를 수 있는 선택지 · 판정 갈래를 모두 봄`, miss.length === 0 && seen.size === new Set(all).size, miss);
+    check(`EL-9e ${region} ${id}: 효과 뒤 상태(연표 글 제외) · 난수 호출 수 · 연표 줄 구성이 EL 을 뺀 사본과 같음`, fxBad.length === 0 && moved === paths, { fxBad: fxBad.slice(0, 3), moved, paths });
+  }
+});
 R.finish('el_text_test');
