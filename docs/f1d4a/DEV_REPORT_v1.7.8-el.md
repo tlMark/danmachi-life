@@ -138,4 +138,10 @@ GitHub(이번 시험 변경): p1-fast 51897418482 성공. 바뀐 시험과 관�
 2차 재검수 대상은 §13 의 eda5c00 이고, 이 절은 그 뒤 병합 준비다. EL 블록 SHA-256 과 `el_text_test` 는 eda5c00 과 같다. 충돌은 `p1_verify.sh` · `p1_ci_test.js` · 실행 표시 파일에서만 났다.
 - 작성자 실행(로컬, `logs/el/main_11b81a8`): 시드 20261104 · 777 × 3,000생애가 기준선 036e9d7 과 바이트 동일. el_text 160/160, pt4 37/37, rn 21/21, w15_hazard_qa1 33/33, sc18_off_evidence 5/5, eventcond 67/67, w3b4 59/59. Chromium file · inline: el 8/8, b1a 17/17, rn 5/5.
 - 의도적 시험 변경: `p1_ci_test` 252항목(main 249 + EL 3).
-- GitHub 전체 실행: @@CI252@@
+- GitHub 전체 실행: p1-fast 51900895255(05a3897) 성공. 등록 252항목을 모두 실행했고, 실패는 역사적 비교 44건으로 기준선 036e9d7 의 예상 목록과 같으며 신규 실패 0. 48,000생애 네 작업 성공. Windows 51900895269 는 §15 를 적을 때 실행 중이다.
+
+## 15. 새 main(20c84f1, UI-2 · FK-1)과 합친 판(2026-12-26)
+main 이 화면 수정(PR 34)으로 다시 바뀌어 한 번 더 합쳤다. 기준선은 036e9d7 그대로다. EL 블록과 `el_text_test` 는 eda5c00 과 같다. 충돌은 실행 표시 파일과 `w15_hazard_qa1_test.js` 에서만 났다.
+- 의도적 시험 변경: `w15_hazard_qa1` QA-0d · QA-0e · QA-1 이 main 의 UI-2 되돌림과 함께 EL 블록도 되돌려 비교한다(판정 식은 그대로).
+- 작성자 실행(로컬, `logs/el/main_20c84f1`): 시드 20261104 · 777 × 3,000생애가 기준선 036e9d7 과 바이트 동일. el_text 160/160, pt4 37/37, rn 21/21, w15_hazard_qa1 34/34, sc18_off_evidence 5/5, w14_gender 38/38, b2_focus_draw 53/53, `p1_ci_test` 통과(등록 252). Chromium file: el 8/8, b1a 17/17, w14 16/16, u3_log 40/40. inline 은 이 판에서 로컬 **미실행**(GitHub 전체에 포함).
+- GitHub 전체 실행: @@CI15@@
