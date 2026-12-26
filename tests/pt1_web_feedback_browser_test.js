@@ -41,7 +41,7 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
   // ① 도움말 툴팁 · 이름 자리표시
   let page = await open(browser, errors);
   const tips = await page.evaluate(() => [...document.querySelectorAll('.help')].map(h => [h.closest('.help-row, .opt-row, .timebar-row') ? 'ok' : 'loose', (h.getAttribute('data-tip') || '').length, h.tabIndex]));
-  check('PT1-1 도움말 7개(시드 · 성찰 · 무거운 장면 요약 · 무거운 장면 빼기 · 연인 성별 · 시간 흐름 · 자동 결정) 모두 글 · 키보드 초점', tips.length === 7 &&   // 2026-12-17 W14 활성화로 '연인 성별' 도움말 1개 추가(의도적 시험 변경)   // 2026-12-16 #15 활성화로 '무거운 장면 빼기' 도움말 1개 추가(의도적 시험 변경)
+  check('PT1-1 도움말 6개(시드 · 성찰 · 무거운 장면 요약 · 무거운 장면 빼기 · 시간 흐름 · 자동 결정) 모두 글 · 키보드 초점', tips.length === 6 &&   // 2026-12-24 UI-2 연인 성별 칸 삭제로 7 → 6(의도적 시험 변경)   // 2026-12-17 W14 활성화로 '연인 성별' 도움말 1개 추가(의도적 시험 변경)   // 2026-12-16 #15 활성화로 '무거운 장면 빼기' 도움말 1개 추가(의도적 시험 변경)
     tips.every(t => t[0] === 'ok' && t[1] > 20 && t[2] === 0), tips);
   await page.focus('.help-row .help');
   const tipShown = await page.evaluate(() => getComputedStyle(document.querySelector('.help-row .help'), '::after').display);
@@ -149,7 +149,7 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
     // 초점 안내 줄: 상태별 문구(합성: S.job · 선택값만 바꿔 읽고 되돌림)
     const notes = await q.evaluate(() => { const sel = document.getElementById('b2-focus'), j = S.job, out = {}; const f = (job, v, dis) => { S.job = job; return u3FocusNote({ value: v, disabled: !!dis }); };
       out.off = f(j, 'auto', true); out.auto = f(j, 'auto'); out.train = f(j, 'training'); out.dun = f('adventurer', 'dungeon'); out.restA = f('adventurer', 'rest'); out.restN = f('farmer', 'rest'); out.workC = f('child', 'work'); S.job = j; u3RenderBar(); out.shown = (document.querySelector('#u3-bar .u3-note') || {}).textContent; return out; });
-    check('UI1-6 [합성] 올해의 초점 안내: 배율은 B2_DATA 값 · 효과 없는 경우를 그대로 알림 · 화면에 표시', notes.off.includes('12세') && notes.train.includes('1.5배') && notes.dun.includes('던전 사건') && notes.restA.includes('0.7배') && notes.restN.includes('달라지는 것이 없') && notes.workC.includes('달라지는 것이 없') && !!notes.shown, notes);
+    check('UI1-6 [합성] 올해의 초점 안내: 배율은 B2_DATA 값 · 효과 없는 경우를 그대로 알림 · 화면에 표시', notes.off.includes('12세') && notes.train.includes('1.5배') && notes.train.includes('바꾸기 전까지') && notes.dun.includes('던전 사건') && notes.restA.includes('0.7배') && notes.restN.includes('달라지는 것이 없') && notes.workC.includes('달라지는 것이 없') && !!notes.shown, notes);
     const rows = await q.evaluate(() => { const t = ['사건 · 축제가 열렸다 — 미확인(괴물제(2차 자료 N-F1 · 판단 S-1))', '종족 · 휴먼 — 게임 고유', '겪은 사건 43종 — 원작 확정 0 · 추론 0', '1. 벨 · 오라리오 휴먼 · 향년 20세 — <b>끝</b>', '업적 0/8: ??? · ???', '그냥 줄'].join('\n'); const e = b1bListEl('b1b-list', t); return { same: e.textContent === t, kinds: [...e.querySelectorAll('.b1b-row')].map(r => r.className.split('-').pop()), g: [...e.querySelectorAll('.b1b-c-g')].map(x => x.textContent), b: e.querySelectorAll('b').length }; });
     check('UI1-7 [합성] 끝 화면 목록: 줄을 나눠 그려도 글(textContent)은 그대로 · 등급 꼬리표 · <b> 0', rows.same && rows.kinds.join() === 'src,src,plain,past,kv,plain' && rows.g.join() === '미확인,게임 고유' && rows.b === 0, rows);
     await q.evaluate(() => { ptSetTimeFlow(false); setAutoSpeed(1); }); await q.context().close(); }
@@ -187,7 +187,7 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
     PT_FEEDBACK.url = 'https://docs.google.com/forms/d/e/TEST/viewform'; PT_FEEDBACK.entryInfo = 'entry.222';
     renderPtFeedback(S);
     const box = document.getElementById('pt-feedback'), btn = box.querySelector('button.pt-feedback-open'), a = box.querySelector('a.pt-feedback-link');
-    out.note = (box.querySelector('.b1b-note') || {}).textContent || ''; out.btn = !!btn; out.frameBefore = box.querySelectorAll('iframe').length; out.href = a && a.href; out.target = a && a.target;
+    out.note = (box.querySelector('.b1b-note') || {}).textContent || ''; out.noteBreak = out.note.includes('(구글 설문지).\n게임은') && getComputedStyle(box.querySelector('.b1b-note')).whiteSpace.includes('pre-line'); out.btn = !!btn; out.frameBefore = box.querySelectorAll('iframe').length; out.href = a && a.href; out.target = a && a.target;
     btn.click(); const f = box.querySelector('iframe.pt-feedback-frame'); out.frameSrc = f && f.getAttribute('src'); out.frames = box.querySelectorAll('iframe').length;
     btn.click(); out.framesAfterClose = box.querySelectorAll('iframe').length;
     out.info = decodeURIComponent((out.href.split('entry.222=')[1] || ''));
@@ -196,7 +196,7 @@ const stateKey = () => JSON.stringify({ ...S, logHistory: S.logHistory.map(h => 
     return out;
   });
   check('PT1-21 [합성 주입] 설문지 주소 없음 → 아무것도 그리지 않음 · 구글 설문지 주소가 아니면 거부', fb.emptyHtml === '' && fb.badHtml === '', fb);
-  check('PT1-22 [합성 주입] 단추를 누를 때만 사이트 안 설문(iframe, embedded=true) · 다시 누르면 닫힘 · 새 창 링크 · 안내는 게임이 넣는 정보 범위만(이메일 언급 없음)', !fb.note.includes('이메일') && fb.note.includes('넣지 않습니다') && fb.btn && fb.frameBefore === 0 && fb.frames === 1 && /embedded=true/.test(fb.frameSrc) && /usp=pp_url&entry\.222=/.test(fb.frameSrc) && fb.framesAfterClose === 0 && fb.target === '_blank', fb);
+  check('PT1-22 [합성 주입] 단추를 누를 때만 사이트 안 설문(iframe, embedded=true) · 다시 누르면 닫힘 · 새 창 링크 · 안내는 게임이 넣는 정보 범위만(이메일 언급 없음) · 첫 문장 뒤 줄바꿈', fb.noteBreak && !fb.note.includes('이메일') && fb.note.includes('넣지 않습니다') && fb.btn && fb.frameBefore === 0 && fb.frames === 1 && /embedded=true/.test(fb.frameSrc) && /usp=pp_url&entry\.222=/.test(fb.frameSrc) && fb.framesAfterClose === 0 && fb.target === '_blank', fb);
   check('PT1-23 [합성 주입] 미리 채운 정보: 시드 · 생애 요약 포함, 플레이어 이름 미포함 · 브라우저는 종류 이름만(판 번호 · 운영체제 · 기기 문자열 없음)', fb.info.startsWith('시드: ') && fb.info.includes('생애: ') && !fb.info.includes('비밀이름') && /\n브라우저: (Chrome|Edge|Firefox|Safari|기타)$/.test(fb.info) && !/Mozilla|Windows|Macintosh|Mac OS|Linux|X11|Android|iPhone|HeadlessChrome\/\d/.test(fb.info), fb.info);
   await page.context().close();
   check('PT1-18 페이지 오류 · console.error 0', errors.length === 0, errors);
