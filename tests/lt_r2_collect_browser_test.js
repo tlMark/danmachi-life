@@ -126,7 +126,7 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   await playLife(page, { auto: false });
   { const t = await cardText(page); check('E3 처음 끝 화면: 참여 안내 1회(기본 끔) · 요청 0', /익명 통계 참여 안내/.test(t || '') && net.api.length === 0 && net.ts === 0, { t: (t || '').slice(0, 40), net }); }
   { const n = await page.evaluate(() => { const c = document.getElementById('lt-card'); const d = c && c.querySelector('.lt-notice'); return { short: [...c.querySelectorAll(':scope > .lt-note')].map(x => x.textContent)[0] || '', items: d ? [...d.querySelectorAll('.lt-note b')].map(b => b.textContent) : [], set: !!document.querySelector('#lt-settings .lt-notice'), tech: /기록 형식 번호, 게임 안 무작위 값을 쓴 횟수, 삭제 확인용 값/.test(d ? d.textContent : '') }; });
-    check('E3b G-4 확정 문구: 짧은 판 그대로 · 자세히 보기 6항목(삭제 코드 분실 포함) · 설정 줄에도 자세히 보기', n.short === "원하시면 끝난 생애의 결과를 이름 없이 모아 '실제 플레이 생명표'를 만드는 데 보탤 수 있습니다. 기본으로 설정된 것은 '보내지 않음'이고, 참여해도 매 생애마다 물어봅니다." && n.items.length === 6 && n.items.some(x => /잃어버리면/.test(x)) && n.set && n.tech, n); }
+    check('E3b G-4 확정 문구: 짧은 판 그대로 · 자세히 보기 6항목(삭제 코드 분실 포함) · 설정 줄에도 자세히 보기', n.short === "원하시면 끝난 생애의 결과를 이름 없이 모아 '실제 플레이 생명표'를 만드는 데 보탤 수 있습니다.\n기본으로 설정된 것은 '보내지 않음'이고, 참여해도 매 생애마다 물어봅니다." && n.items.length === 6 && n.items.some(x => /잃어버리면/.test(x)) && n.set && n.tech, n); }
   await toStart(page); await playLife(page, { auto: true });
   { const t = await cardText(page); check('E3 두 번째 생애(끔 · 안내 본 뒤): 카드 없음 · 요청 0', !t && net.api.length === 0 && net.ts === 0, { t, net }); }
   // E4 매번 묻기
@@ -256,8 +256,10 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   // E17 UI-1(2026-12-23): 성찰 답 선택지 · 직접 적기 · 시간 단추 하나 — 답 글은 기록에 없고, 기록은 계약 v4 로 그대로 재연된다
   for (const seed of [7, 31337, 2026]) { const env4 = mkEnv(); const h = await hostPage(browser, W, env4); const q = h.page;
     await q.evaluate(() => { localStorage.setItem('danmachi.ltConsent', 'ask'); localStorage.setItem('danmachi.ltIntroSeen', '1'); });
-    await q.fill('#life-seed', String(seed)); await q.evaluate(() => { const r = document.getElementById('reflect-show'); if (!r.checked) r.click(); setAutoSpeed(0.25); const sp = document.getElementById('auto-speed'); sp.value = '0.25'; }); await q.click('#btn-start');
-    const secret = '비밀글 가나다 ' + seed, answers = []; let nCard = 0, did = 0;
+    await q.fill('#life-seed', String(seed)); await q.evaluate(() => { const r = document.getElementById('reflect-show'); if (!r.checked) r.click(); setAutoSpeed(0.25); const sp = document.getElementById('auto-speed'); sp.value = '0.25'; });
+    const w14 = { 7: 'same', 31337: 'any', 2026: 'opposite' }[seed]; if (w14 !== 'opposite') await q.evaluate(v => { w14SetPref(v); }, w14);   // 2026-12-24 연인 성별 고정: 7 · 31337 은 고정 전 기록처럼 옛 값으로 만들어, 새 판에서도 그 값대로 재연되는지 본다
+    await q.click('#btn-start');
+    const secret = '비밀글 가나다 ' + seed, answers = []; let nCard = 0, did = 0, foc = 0;
     const st = () => q.evaluate(() => ({ end: !!(S && S.cause), age: S ? S.age : 0, open: !!document.querySelector('#choices [data-reflection="open"]'), n: document.querySelectorAll('#choices button').length }));
     for (let g = 0; g < 6000; g++) {
       const c = await st(); if (c.end) break;
@@ -265,6 +267,7 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
         if (nCard % 2) { await q.click('#choices [data-reflection="open"]'); await q.fill('#choices .reflect-input', secret); if (nCard % 4 === 1) await q.press('#choices .reflect-input', 'Enter'); else await q.click('#choices [data-reflection="write"]'); }
         else { const b = q.locator('#choices [data-reflection="answer"]').first(); answers.push(await b.textContent()); await b.click(); }
         continue; }
+      if (!foc && c.age >= 12 && await q.isVisible('#u3-bar .u3-chip[data-focus="training"]:not(:disabled)')) { foc = c.age; await q.click('#u3-bar .u3-chip[data-focus="training"]'); continue; }   // 2026-12-24 FK-1: 초점을 한 번만 고르고 끝까지 둔다
       if (!did && c.age >= 8) { did = 1;   // 저절로 넘기기 켬 → 자동 결정 켬 → 단추로 멈춤 · 이어 감 · 멈춤 → 멈춘 채 자동 끔 → 손으로
         await q.click('#time-flow'); await q.check('#auto'); await q.evaluate(() => { const b = document.querySelector('#choices button'); if (b) b.click(); });
         await q.waitForTimeout(700); await q.click('#time-flow'); await q.waitForTimeout(400); await q.click('#time-flow'); await q.waitForTimeout(500);
@@ -279,10 +282,12 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
       await q.evaluate(() => { const b = document.querySelector('#choices button:not([data-reflection])'); if (b) b.click(); });
     }
     await q.waitForSelector('#screen-result.active'); await q.waitForTimeout(150);
-    const texts = await q.evaluate(() => S.reflections.map(r => r.text));
+    const texts = await q.evaluate(() => S.reflections.map(r => r.text)), love = await q.evaluate(() => [S.gender, ...S.relations.filter(r => r.subType === 'romance_candidate').map(r => r.gender)]);
     await q.click('#lt-card button:has-text("보내기")'); await q.waitForFunction(() => /보냈습니다/.test((document.getElementById('lt-card') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
     const r = (await rows(env4))[0] || {}, inputs = JSON.parse(r.inputs || '[]'), body = (h.net.posts.find(x => x.path.endsWith('/submit')) || {}).body || '';
     check(`E17 시드 ${seed} 성찰 답이 화면에는 남고 보낸 본문에는 없음(쓴 글 · 고른 답 · '직접 적기')`, texts.includes(secret) && !!body && ![secret, '직접 적기', '적어 두기', ...answers].some(t => body.includes(t)), { texts, answers, nCard, hit: [secret, '직접 적기', '적어 두기', ...answers].filter(t => body.includes(t)) });
+    check(`E17 시드 ${seed} 기록의 연인 성별 설정 = ${w14}`, JSON.parse(r.settings || '{}').w14 === w14); console.log(`INFO E17 시드 ${seed} 주인공 · 연인 성별 ${JSON.stringify(love)}`);
+    { const e = await q.evaluate(() => ({ ui: b2FocusUi, age: S.age })), f = inputs.filter(x => x.t === 'f'); check(`E17 시드 ${seed} 초점 유지(FK-1): ${foc}세에 한 번 고른 수련이 끝(${e.age}세)까지 유지 · 기록의 초점 입력 1개`, foc >= 12 && e.age > foc + 2 && e.ui === 'training' && f.length === 1 && f[0].v === 'training', { foc, e, f }); }
     for (const LOAD of ['file', 'inline']) { const rr = await require('./lib/lt_replay_lib').make(ROOT, LOAD).replay(browser, r.seed, JSON.parse(r.settings || '{}'), inputs);
       check(`E17 시드 ${seed} ${LOAD} 재연: 거부 없음 · endDigest · fullDigest 같음(시간 단추 입력 ${inputs.filter(e => 'pza'.includes(e.t)).map(e => e.t + (e.v ? 1 : 0)).join(' ')})`, !rr.bad && rr.dig && rr.dig.end === r.end_digest && rr.dig.full === r.full_digest, { bad: rr.bad, at: rr.bad && inputs.slice(Math.max(0, rr.bad.at - 2), rr.bad.at + 1) }); }
     check(`E17 시드 ${seed} 페이지 오류 0`, h.errors.length === 0, h.errors.slice(0, 2));

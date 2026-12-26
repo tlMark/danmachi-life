@@ -2049,7 +2049,7 @@ function nextYear() {
             yearCondSnaps.set(e, cs.snap); if (hs15Skip(e, cs.snap)) return false;   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다 · #15 장면 빼기(파일 끝, 관문 HS15_GATES.skip 꺼지면 언제나 false = 이전과 같음)
             return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩: 보이는 선택지 0개 사건은 추첨 전에 제외
         }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; }).filter(pt3gKeep);   // PT3-G: 관문 꺼짐 = 모두 남김(후보 · 가중치 그대로)
-        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // B2 QA1b: 초점은 그해 추첨 1번에만 쓰고 자동으로 돌린다(S · 난수 0)
+        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // FK-1: 초점은 플레이어가 바꿀 때까지 유지, 여기서는 화면 칸만 맞춘다(S · 난수 0)
         if (!e.none) {
             // E-1.2 ⑫: 표시 전 재검사(정상 흐름에서는 ⑩ 과 같은 결과). 실패하면 진단을 남기고 "사건 없음"과 똑같이 처리한다.
             const recSnap = eventCondSnapByCand.get(e);   // LUCK-12: ⑩ 에서 만든 같은 스냅숏을 다시 쓴다(원본 e.cond 를 다시 읽지 않음). 없으면 fail-closed
@@ -3391,7 +3391,7 @@ function b2fGuardianWeight(e) {   // OR-3: 신이 거둔 아이(성인 전) → 
 }
 
 // ── B2 QA1b 올해의 초점 연도 · 생애 범위 · 직업별 선택지(ChatGPT B2 재검수 2026-12-07 수정 요청, D-B2_REQUEST_r1 B2-4) ──
-// 화면에서 고른 초점은 '다음 추첨 1번(= 다가오는 그해)'에만 쓰고, 추첨 직후 자동으로 돌린다. 나이가 고른 때 + 1 을 넘으면(사건 없이 해가 지난 경우 포함) 쓰지 않는다.
+// FK-1(루카 2026-12-24 "플레이어가 바꾸기 전까지 내비두는 게 맞는 것 같아요"): 고른 초점은 플레이어가 바꿀 때까지 해마다 쓴다(예전: 추첨 1번 뒤 자동으로 돌림). 직업이 바뀌어 고를 수 없게 되면 자동으로.
 // 같은 해 안의 흐름(후속 선택 대기 · 재개, 성찰 카드, 팔나 수여 카드)은 추첨 전에 돌아오므로 초점을 지우지 않는다. 새 생애(startLife)는 자동으로 초기화한다.
 // 선택 칸은 다가오는 해의 나이가 12세 이상일 때(지금 나이 11세 이상) 켜진다. 직업별 선택지: 비모험자 자동 · 수련 · 일 · 가족 · 휴식 / 모험자 자동 · 던전 · 수련 · 휴식 · 가족.
 // 모두 S 밖 변수만 쓰고 난수를 부르지 않는다. 관문이 꺼지면 선택 칸이 없고 b2FocusUi 는 언제나 'auto' → 결과 불변.
@@ -3399,10 +3399,10 @@ const B2_FOCUS_ALLOWED = Object.freeze({ adventurer: Object.freeze(['auto', 'dun
 function b2FocusAllowed() { return S && S.job === 'adventurer' ? B2_FOCUS_ALLOWED.adventurer : B2_FOCUS_ALLOWED.other; }
 function b2FocusValid() {   // 읽기만(S · 모듈 변수 불변)
     if (!S || b2FocusUi === 'auto' || !Number.isInteger(b2FocusAge) || !Number.isInteger(S.age)) return false;
-    return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);
+    return b2FocusAllowed().includes(b2FocusUi);   // FK-1: 나이 제한 없음(바꿀 때까지 유지)
 }
 function b2FocusReset() { b2FocusUi = 'auto'; b2FocusAge = null; if (b2FocusSelect) { try { b2FocusSelect.value = 'auto'; } catch (_) {} } }
-function b2FocusAfterDraw() { if (b2FocusUi !== 'auto' || b2FocusAge !== null) b2FocusReset(); b2FocusRefresh(); }
+function b2FocusAfterDraw() { b2FocusRefresh(); }   // FK-1: 추첨 뒤에도 초점을 지우지 않는다
 function b2FocusRefresh() {   // 화면 칸 맞추기: 직업별 선택지 · 켜짐 여부 · 허용되지 않거나 지난 선택은 자동으로
     const sel = b2FocusSelect; if (!sel || typeof document === 'undefined') return;
     try {
@@ -3770,7 +3770,7 @@ function renderPtFeedback(s) {
         const info = ptFeedbackInfo(s), url = ptFeedbackUrl(info);
         if (!url) return;
         const head = document.createElement('div'); head.className = 'b1b-head'; head.textContent = '의견 · 오류 보내기'; box.appendChild(head);
-        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지). 게임은 이번 생애의 시드 · 요약 · 화면 설정 · 브라우저 종류만 미리 채우며, 플레이어 이름과 성찰 글은 넣지 않습니다.'; box.appendChild(note);
+        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지).\n게임은 이번 생애의 시드 · 요약 · 화면 설정 · 브라우저 종류만 미리 채우며, 플레이어 이름과 성찰 글은 넣지 않습니다.'; box.appendChild(note);
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pt-feedback-open'; btn.textContent = '의견 · 오류 남기기'; box.appendChild(btn);
         const frameUrl = url + (url.includes('?') ? '&' : '?') + 'embedded=true';
         btn.addEventListener('click', () => {   // 사이트 안 설문(iframe). 누를 때만 불러온다(끝 화면마다 구글에 접속하지 않음)
@@ -4259,7 +4259,7 @@ function u2RenderPanel() {
 function u3El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 // UI-1(루카 2026-12-23 "이런 걸 알려주는 뭔가가 필요해 보이네요"): 고른 초점이 무엇을 하는지 한 줄로. 배율은 B2_DATA 값을 그대로 읽는다(표시 전용).
 function u3FocusNote(sel) {
-    const D = B2_DATA, once = ' 다음에 나올 사건을 한 번 고를 때만 쓰이고, 그 뒤 자동으로 돌아갑니다.';
+    const D = B2_DATA, once = ' 바꾸기 전까지 해마다 계속 적용됩니다.';
     if (sel.disabled) return `올해의 초점은 ${D.focusFrom}세부터 쓸 수 있습니다. 고른 쪽의 사건이 더 잘 나오게 합니다.`;
     const more = t => `${t} 나올 비중이 ${D.focusMul}배가 됩니다.${once}`;
     switch (sel.value) {
@@ -4709,7 +4709,8 @@ function hs15Groups(ids) { return HS15_DATA.groups.filter(g => g.events.some(id 
 // 무엇: 출생 때 주인공 성별(S.gender: 'female' | 'male', 제노스는 null)을 정하고, 연인 · 자녀 성별을 기록해 화면 · 기록에만 보여 준다(1단계 = 표시 · 기록).
 //   정하는 법: 출생 직후 파생 시드(S.lineageSeed — 출신 · 종족 · 재능 · 가족 구성의 해시)로 50 : 50. 게임 난수열(페이지 난수 함수)을 부르지 않는다 → 생애 결과 · 난수열 불변이 목표.
 //   아마조네스는 항상 여성 = 게임 기존 규칙(종족 설명 · 부모 규칙과 같음. 원작 근거 권 · 쪽이 확보되기 전까지 이 등급으로 표시). 제노스는 성별을 두지 않는다(게임 고유 규칙).
-//   연인 성별: 시작 화면 '연인 성별'(상관없음 = 파생 시드 50 : 50 · 이성 · 동성, S 밖 설정, 환생하기 때 그 생애에 적용). 자녀 성별: 파생 시드 50 : 50.
+//   연인 성별: 언제나 이성(2026-12-24 루카 요청 — 시작 화면의 고르는 칸을 없앰). 주인공에게 성별이 없는 제노스만 파생 시드 50 : 50. 자녀 성별: 파생 시드 50 : 50.
+//     '상관없음 · 동성'은 그 전에 모은 플레이 기록을 원래 값대로 재연할 때만 쓴다(w14SetPref, 화면에서는 부르지 않음).
 //   무작위 이름(이름 칸을 비운 경우)은 성별 목록에서 다시 고른다(이름 표 게임 고유, 원작 인물 이름 없음). 직접 쓴 이름은 그대로.
 //   사건 조건 · 확률 · 수치, 팔나 · 능력치 · 레벨업, 사망 · 은퇴 판정, 소속 · 직업 · 가족 · 연애 상태 전이는 바꾸지 않는다(성별은 그 어디에도 조건으로 쓰지 않는다).
 //   lifeDigest 입력(test_runner.js 나이 · 레벨 · 직업 · 소속 · hp · 발리스 · 인연 · 힘 · 사인 · 사건)에 들어가지 않는다. 비율 50 : 50 은 게임 고유 규칙.
@@ -4725,12 +4726,13 @@ const W14_DATA = Object.freeze({
         male: Object.freeze(['알렌', '카일', '노아', '루크', '테오', '레온', '단테', '오린', '하이스', '바르트', '로이', '펠릭스', '도란', '케이', '에반']),
     }),
 });
-let w14PrefMemory = null, w14LifePref = { gen: -1, pref: 'any' };
-function w14CleanPref(v) { return W14_DATA.prefs.some(p => p[0] === v) ? v : 'any'; }
-function w14StoredPref() { if (w14PrefMemory !== null) return w14PrefMemory; try { return typeof localStorage !== 'undefined' ? w14CleanPref(localStorage.getItem(W14_PREF_KEY)) : 'any'; } catch (_) { return 'any'; } }
-function w14SetPref(v) { w14PrefMemory = w14CleanPref(v); try { if (typeof localStorage !== 'undefined') { if (w14PrefMemory !== 'any') localStorage.setItem(W14_PREF_KEY, w14PrefMemory); else localStorage.removeItem(W14_PREF_KEY); } } catch (_) {} return w14PrefMemory; }
-function w14Prepare() { w14LifePref = { gen: lifeGen + 1, pref: W14_GATES.gender ? w14StoredPref() : 'any' }; return w14LifePref.pref; }   // 환생하기 처리기에서만(startLife 가 lifeGen 을 1 올리기 전)
-function w14PrefNow() { return w14LifePref.gen === lifeGen ? w14LifePref.pref : 'any'; }   // 시뮬레이터 · 시험 하네스(startLife 직접)는 언제나 '상관없음'
+const W14_PARTNER = 'opposite';
+let w14PrefMemory = null, w14LifePref = { gen: -1, pref: W14_PARTNER };
+function w14CleanPref(v) { return W14_DATA.prefs.some(p => p[0] === v) ? v : W14_PARTNER; }
+function w14StoredPref() { return w14PrefMemory !== null ? w14PrefMemory : W14_PARTNER; }
+function w14SetPref(v) { w14PrefMemory = w14CleanPref(v); return w14PrefMemory; }   // 옛 기록 재연 전용(저장하지 않음)
+function w14Prepare() { w14LifePref = { gen: lifeGen + 1, pref: W14_GATES.gender ? w14StoredPref() : W14_PARTNER }; return w14LifePref.pref; }   // 환생하기 처리기에서만(startLife 가 lifeGen 을 1 올리기 전)
+function w14PrefNow() { return w14LifePref.gen === lifeGen ? w14LifePref.pref : W14_PARTNER; }   // 시뮬레이터 · 시험 하네스(startLife 직접)도 이성
 function w14Hash(tag) {   // FNV 의 낮은 비트는 입력 글자의 낮은 비트와 선형이라 섞기(murmur3 fmix32)를 한 번 더 한다
     let h = GameCore.Lineage.fnv((Number(S && S.lineageSeed) >>> 0), 'w14:' + tag) >>> 0;
     h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16;
@@ -4765,24 +4767,9 @@ function w14PartnerGender(rel) {
     return w14Pick('partner:' + (rel && rel.id));
 }
 function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
-{   // 관문이 꺼지면 설정 칸 · 감싸기 모두 만들지 않는다 → 화면 · 호출 그대로.
+{   // 관문이 꺼지면 감싸기를 만들지 않는다 → 화면 · 호출 그대로.
     if (W14_GATES.gender) {
-        try {
-            const anchor = typeof document !== 'undefined' ? ($('heavy-skip') || $('heavy-soft')) : null, row = anchor && anchor.closest ? anchor.closest('.opt-row') : null;
-            if (row && row.parentNode && typeof document.createElement === 'function') {
-                const tip = '연인이 생길 때 상대의 성별입니다. 상관없음이면 반반으로 정해집니다. 주인공의 성별은 태어날 때 정해지며 고를 수 없습니다(아마조네스는 언제나 여성). 성별은 표시와 기록에만 쓰이고 삶의 결과는 바뀌지 않습니다.';
-                const r = document.createElement('div'); r.className = 'opt-row w14-row';
-                const lab = document.createElement('label'); lab.className = 'auto'; lab.appendChild(document.createTextNode('연인 성별 '));
-                const sel = document.createElement('select'); sel.id = 'w14-partner';
-                for (const [v, t] of W14_DATA.prefs) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
-                sel.value = w14StoredPref();
-                lab.appendChild(sel);
-                const h = document.createElement('span'); h.className = 'help'; h.tabIndex = 0; h.setAttribute('role', 'note'); h.setAttribute('aria-label', tip); h.setAttribute('data-tip', tip); h.textContent = '?';
-                r.appendChild(lab); r.appendChild(h);
-                row.parentNode.insertBefore(r, row.nextSibling);
-                sel.addEventListener('change', () => { sel.value = w14SetPref(sel.value); });
-            }
-        } catch (_) {}
+        try { if (typeof localStorage !== 'undefined') localStorage.removeItem(W14_PREF_KEY); } catch (_) {}   // 예전에 고른 값은 쓰지 않으므로 지운다
         const pb0 = b1bPrepareBirth, hi0 = b2hInit, rp0 = GameCore.Relations.createRomanticPartner, ch0 = GameCore.Relations.createChild;
         const bl0 = bondListLines, u2p0 = u2RenderPanel, u4r0 = u4RenderResult;
         b1bPrepareBirth = function () { const r = pb0.apply(this, arguments); w14Prepare(); return r; };   // 환생하기 처리기 안 — 처리기를 새로 달지 않는다

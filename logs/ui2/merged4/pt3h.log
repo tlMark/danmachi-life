@@ -1,0 +1,32 @@
+INFO PT3H-4 {"shownHigh":0,"shownLow":4,"over":0,"years":180,"irrLow":0,"irrHigh":0}
+PASS PT3H-0a 디스크 관문 줄 = 켬(1회, 2026-12-23 활성화)
+PASS PT3H-0b tryLevelUp 연결은 상한 줄 1곳(pt3hLevelCap), MAX_LEVEL 을 직접 비교하는 줄 없음 · 위업/능력치 조건 그대로
+PASS PT3H-0c 블록이 파일 끝 · Math.random 낱말 없음 · "// ── " 머리 없음 · showEvent · eventCondSnapshot 호출 없음
+PASS PT3H-0d 블록에 S 대입 · delete S. 없음(바꾸는 것은 floor_boss_upper 조건의 max.level · 새 사건 추가뿐)
+PASS PT3H-0e 등급 표기: 원작 상한이 아니라 "알려진 최고 레벨에 맞춘 게임 고유 규칙"으로 적음
+PASS PT3H-0f events.js MAX_LEVEL = 12 그대로(상한 변경은 관문 함수로만)
+PASS PT3H-1a pt3hLevelCap() = MAX_LEVEL = 12
+PASS PT3H-1b Lv.9 에서 레벨업 됨(→ Lv.10)
+PASS PT3H-1c Lv.12 에서는 레벨업 안 됨
+PASS PT3H-1d floor_boss_upper 조건에 max 없음 · min.level 1 · 새 사건 pt3h_upper_irregular 없음 · EVENT_AREA 에도 없음
+PASS PT3H-1e Lv.5 모험자에게 floor_boss_upper 조건 충족(꺼짐 = 지금처럼 나옴)
+PASS PT3H-2a pt3hLevelCap() = 9 · MAX_LEVEL 은 12 그대로
+PASS PT3H-2b Lv.8 → Lv.9 레벨업은 그대로(위업 8 소모 · 공식 불변)
+PASS PT3H-2c Lv.9 에서는 조건을 넘쳐도 레벨업 안 됨 · 위업 소모 없음
+PASS PT3H-2d upperBoss 꺼짐이면 floor_boss_upper 조건 그대로
+PASS PT3H-3a 조건 max.level = 2 · 나머지 조건 그대로(min.level 1 · 나이 15~55 · 모험자 · 팔나)
+PASS PT3H-3b Lv.1 · 2 충족, Lv.3 · 7 불충족
+PASS PT3H-3c levelCap 꺼짐이면 상한 12 그대로
+PASS PT3H-3d 다시 불러도 한 번만 적용(applyPT3HGates() = false)
+PASS PT3H-4a 레벨 9 초과 0
+PASS PT3H-4b Lv.3 이상에서 floor_boss_upper 표시 0(Lv.1~2 표시는 있음 — 사건 자체는 살아 있음)
+PASS PT3H-4c pt3h_upper_irregular 는 Lv.3 미만에서 0
+PASS PT3H-5a 사건 1개 · floor_boss_upper 바로 뒤 · EVENT_AREA dungeon · 가중치 3 · 쉬는 해 8 · Lv.3 이상 · 모험자 · 팔나 · 던전 출입 조건 · 선택지 3
+PASS PT3H-5b 장소 upper · 출처 등급 게임 고유(original) · 위업(feat) 효과 없음
+PASS PT3H-5c Lv.2 불충족 · Lv.3 · 9 충족
+PASS PT3H-5d 비모험자(상인)에게는 불충족(던전 사건 비노출)
+PASS PT3H-5e W15 신참 이레귤러 보정 대상 아님
+PASS PT3H-6a TEXT_SOURCE_GRADES · W15_PLACE 에 pt3h_upper_irregular
+PASS PT3H-6b 문구에 원작 인물 · 파벌 이름 없음(로키 · 프레이야 · 헤스티아 · 가네샤 · 벨 · 아이즈 등)
+RESULT: PASS 29/29 (pt3h_test)
+exit=0
