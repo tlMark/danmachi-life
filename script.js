@@ -953,7 +953,7 @@ function pickFamiliaCandidate(forcedId, opts) {
     const pool = gachaData.familias.filter(f => f.id !== 'civilian' && !exclude.includes(f.id)).map(f => {
         const bias = (FAMILIA_BIAS[S.origin.id] || {})[f.id] || 1;
         const parentBias = (S.parentFamilia && S.parentFamilia.id === f.id) ? PARENT_FAMILIA_BIAS : 1;   // 부모 소속 파밀리아 추천(임의 가중치)
-        return { ...f, w: f.weight * bias * parentBias };
+        return { ...f, w: f.weight * bias * parentBias * pt3cTalentMul(f.id) };   // PT3-C talentFit: 관문 꺼짐 = 1
     });
     return forcedId ? pool.find(f => f.id === forcedId) : getRandomItemByWeight(pool, 'w');
 }
@@ -1451,7 +1451,7 @@ function tryLevelUp() {
     const level = Number.isFinite(S.level) ? Math.max(1, S.level) : 1;
     const feat = Number.isFinite(S.feat) ? Math.max(0, S.feat) : 0;
     const validStats = ABIL.map(([k]) => Number.isFinite(S.abil[k]) ? Math.max(0, S.abil[k]) : 0);
-    if (level >= MAX_LEVEL || feat < level) return false;
+    if (level >= pt3hLevelCap() || feat < level) return false;   // PT3-H levelCap: 관문 꺼짐 = MAX_LEVEL(12) 그대로
     if (Math.max(...validStats) < LEVELUP_ABIL) return false;
     const sum = validStats.reduce((total, value) => total + value, 0);
     S.feat = Math.max(0, feat - level);
@@ -1732,8 +1732,8 @@ function startLife() {
     lastRollbackFailure = null; rollbackFailureUnrecorded = false; lastRollbackReport = null; clearAutoTimers();   // 새 게임: 정지 해제는 여기서만. 이전 생애의 자동 진행 타이머는 세대 불일치로 무효
     // v1.7.8-2i(U3): 깊이는 검사만 하고 바꾸지 않는다(모듈 로드 시 1회 0).
     if (syncDepth !== 0) syncInvariantLog.push({ kind: 'sync_depth_nonzero_at_life_start', value: syncDepth });
-    const origin = getRandomItemByWeight(gachaData.origins);
-    const race = getRandomItemByWeight(gachaData.races);
+    const origin = b1bBirthOrigin(getRandomItemByWeight(gachaData.origins));   // PT3-A: 고른 출생지를 출생 문구 · 거주지 · 위치 · 보정 모두에 쓴다(추첨 난수 1회는 그대로, 시뮬레이터 경로는 추첨값)
+    const race = getRandomItemByWeight(gachaData.races, pt3dRaceKey(origin));   // PT3-D: 관문 꺼짐 = 'weight'(같은 목록 · 같은 호출 1회)
     const talent = getRandomItemByWeight(gachaData.talents);
     S = { age: 0, chronologicalAge: 0, physicalAge: 0, phase: 0, hp: 70, power: 0,
           potential: 0, excelia: 0, feat: 0, level: 0, hidden: 0, bond: 0, valis: 0,
@@ -2048,7 +2048,7 @@ function nextYear() {
             if (!cs.ok) { noteEventCondMalformed(e, cs.reason); return false; }
             yearCondSnaps.set(e, cs.snap); if (hs15Skip(e, cs.snap)) return false;   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다 · #15 장면 빼기(파일 끝, 관문 HS15_GATES.skip 꺼지면 언제나 false = 이전과 같음)
             return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩: 보이는 선택지 0개 사건은 추첨 전에 제외
-        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });
+        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; }).filter(pt3gKeep);   // PT3-G: 관문 꺼짐 = 모두 남김(후보 · 가중치 그대로)
         const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // B2 QA1b: 초점은 그해 추첨 1번에만 쓰고 자동으로 돌린다(S · 난수 0)
         if (!e.none) {
             // E-1.2 ⑫: 표시 전 재검사(정상 흐름에서는 ⑩ 과 같은 결과). 실패하면 진단을 남기고 "사건 없음"과 똑같이 처리한다.
@@ -4418,7 +4418,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         festival: ['unverified', '몬스터 필리아 = 괴물 축제(2차 자료 N-F1 · 사용자 판단 S-1)'], sea: ['unverified', '바다의 몬스터 · 멜렌(출신지 등급 2차 자료)'],
         elf_touch: ['unverified', '종족 성향(종족 등급 미조사)'], pallum_scorn: ['unverified', '종족 성향(종족 등급 미조사)'], amazon_duel: ['unverified', '종족 성향(종족 등급 미조사)'],
         neglect: ['original', '주신 방임(게임 구성)'], god_gone: ['unverified', '송환 → 팔나 봉인은 사용자 제시 원작 U-2, \'규칙을 어겨\'(송환 사유)는 근거 미기록'], purple_moth: ['unverified', '퍼플 모스(등록부 미조사)'],
-        theology: ['original', '합격률 문구 G-25 게임 고유, 학구는 미조사'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
+        theology: ['original', '합격률 문구 G-25 게임 고유 · 외부인 공개 강의 청강 선발 설정도 게임 고유(루카 2026-12-23, 학구 원작 근거 아님)'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
         high_excelia: ['unverified', '위업 · 상위 엑세리아(C5-15 미확인, 3권 2차 인용)'], curse_awaken: ['original', '저주 설명 요약 G-28 게임 고유'], blacksmith_forge: ['unverified', '단야 어빌리티(발전 어빌리티 등급 검증 대기)'],
         have_child: ['original', '가족 장면'], hero_sacrifice: ['unverified', '흑룡(2차 자료 V-1 · V-2), 습격 사건은 게임 구성'], guild_advisor: ['unverified', '길드 어드바이저(2차 자료 N-G10 지지)'],
         buy_pyonkichi: ['unverified', '바벨 헤파이스토스 매장 · 말단 작품 · 염가 상자 구매는 원작 2권(사용자 제시 스크린샷, C8 시설 표), \'메탈 래빗의 모피로 만든 경갑\'은 근거 미기록'], magic_sword_crozzo: ['unverified', '마검(사용자 제시 4권: 만들 수 있으나 팔지 않음), 가격 G-24 게임 고유'],
@@ -4442,7 +4442,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
         b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)'],
         ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)
-        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
+        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'], pt3h_upper_irregular: ['original', '상층 이레귤러 해결 의뢰(PT3-H, 루카 2026-12-23 요청 · 게임 고유 규칙, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
     }),
     endings: Object.freeze({
         minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['original', '골라이아스 · 17계층은 원작(G-07 · G-08), 도전 · 반파 · 도주 결말 줄거리는 게임 구성'],
@@ -4480,7 +4480,7 @@ if (typeof say === 'function' && !say.__s14) {
             const c = String(cls || '');
             // 팔나 수여 줄(noteFamiliaJoined)은 입단 사건 안에서 나와 currentEventId 가 있으므로 일반 사건 분기보다 먼저 본다(S14 QA1 수정 1).
             if (/\bevent\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '팔나 수여(팔나 규칙 C-5, 항목별 등급은 고증 등록부)' });
-            else if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));
+            else if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId)); else if (/\blevelup\b/.test(c) && typeof text === 'string' && /승화/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '사건 밖 랭크업 줄(위업 → 승화, 팔나 규칙 · 항목별 등급은 고증 등록부)' });   // PT3 활성화 때 사건 밖 랭크업 줄이 꼬리표 없이 남던 것(S14-9) — 표시 전용
             else if (/\bevent\b/.test(c) && S && S.origin && typeof text === 'string' && text.indexOf('<b>' + S.origin.label + '</b>에서') === 0) {   // 출생 줄: 출신지 등급(B1b SOURCE_GRADES) + 종족은 미조사
                 const g = sourceGradeOf('origins', S.origin.id); s14Tag(s14LastEntry(), { grade: g.grade, label: g.label, basis: `출신지 ${g.basis} · 종족은 등급 미조사` });
             }
@@ -4826,7 +4826,7 @@ function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
 // 연결: endLife 를 감싸 시작 때 S.currentEventId(사망 사건, endLife 가 지우기 전)를 읽어 두고, 결과 화면 그리기(u4RenderResult)를 감싸 기록 · 칸을 만든다. 관문이 꺼지면 아무것도 감싸지 않는다.
 const W15_GATES = { record: true, narrative: true, table: true, hazard: true };   // 2026-12-18 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT QA1 1차 통과 뒤). 이전: 2026-12-17 관문 끈 채 제출(LT-1 루카 카드 '1단계 먼저'). record · narrative · table 은 켬 · 끔 결과 동일이 목표. hazard 는 2단계(결과 변경, 사전 승인 — D-W15B r2)
 const W15_PLACE = Object.freeze({   // 사건 → 장소(게임 고유 분류. 사건 문구에 적힌 층 기준)
-    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper',
+    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper', pt3h_upper_irregular: 'upper',
     encounter_goliath: 'middle', mid_floor_expedition: 'middle', buy_elemental_cloth: 'middle',
     deep_floor_survey: 'lower', expedition: 'deep', daedalus_orb: 'knossos',
 });
@@ -5025,6 +5025,254 @@ function ptTrackShow(on) {
     const p = $('timebar-progress');
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }
+
+// PT4(2026-12-23, 루카 플레이 피드백 — "파밀리아 일원이 상단 여행을 바로 갈 수 있는 것은 그렇다, 주신에 따라 다를 것 같다")
+// travelPermit : 상단 동행 사건(travel_offer)의 "합류한다"를 무소속에게만 그대로(판정 없이) 보이고, 파밀리아 소속에게는 "주신에게 허락을 구한다"(판정)로 바꾼다.
+//   소속마다 보이는 허락 선택지는 정확히 하나 → 보이는 선택지 수는 켜기 전과 같은 2개. "지금의 생활을 지킨다"는 그대로 마지막.
+//   성공 확률 = p + 레벨 × per(레벨이 높을수록 파밀리아가 오래 비우게 두기 어렵다). Lv.1 기준 너그러움 90% · 다정함 70% · 신중함 50% · 엄격함 25%.
+//   신중함은 notFamiliaIn 으로 "나머지 전부"라 목록에 없는 파밀리아가 생겨도 선택지가 빠지지 않는다.
+//   허락하면 켜기 전과 같은 결과, 거절되면 변화 없음(once 사건이라 그 생애에 다시 나오지 않는 것도 그대로).
+// 등급: 주신별 묶음 · 확률 · 문구는 모두 게임 고유 규칙(원작에서 확인한 값 아님). 문구에 신의 이름 · 대사를 쓰지 않는다(원작 인물은 스쳐 지나가는 정도만 — 루카 2026-12-11).
+// 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 켜면 허락 선택지를 고를 때만 기존 chooseBody 판정 난수 1회가 쓰인다(새 난수 지점 없음).
+const PT4_GATES = { travelPermit: true, promoTiming: true };   // 2026-12-24 활성화(루카 결정 카드 '둘 다 켜기', ChatGPT PT4 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT4_OFF
+const PT4_DATA = Object.freeze({
+    eventId: 'travel_offer', per: -0.04,
+    tiers: Object.freeze([
+        { p: 0.94, familiaIn: ['hermes', 'soma'], label: '주신에게 말하고 상단에 합류한다', fail: '하필 파밀리아에 일손이 모자란 때였다. 이번에는 남아 달라는 말에 짐을 풀었다.' },
+        { p: 0.74, familiaIn: ['demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '주신은 먼 길을 걱정하며 고개를 저었다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.54, notFamiliaIn: ['hermes', 'soma', 'demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia', 'freya', 'ares', 'kali'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '맡은 일을 오래 비울 수 없다는 대답이 돌아왔다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.29, familiaIn: ['freya', 'ares', 'kali'], label: '주신에게 어렵게 허락을 청한다', fail: '주신은 곁을 떠나는 것을 허락하지 않았다. 멀어지는 상단을 바라보기만 했다.' }
+    ])
+});
+let pt4Applied = false;   // S 밖
+function applyPT4Gates(G = PT4_GATES) {
+    if (pt4Applied) return false;
+    pt4Applied = true;
+    if (!G.travelPermit) return true;
+    const e = EVENTS.find(x => x && x.id === PT4_DATA.eventId), go = e && e.choices[0];
+    if (!go || e.choices.length !== 2 || go.cond || go.chance) throw new Error('PT4: 상단 동행 사건 구조가 다름');
+    const permits = PT4_DATA.tiers.map(t => ({
+        label: t.label,
+        cond: t.familiaIn ? { hasFamilia: true, familiaIn: [...t.familiaIn] } : { hasFamilia: true, notFamiliaIn: [...t.notFamiliaIn] },
+        chance: { p: t.p, stat: 'level', per: PT4_DATA.per, ok: { text: '주신의 허락을 얻어 길을 나섰다. ' + go.text, fx: p3n1Copy(go.fx) }, fail: { text: t.fail, fx: {} } }
+    }));
+    go.cond = { hasFamilia: false };
+    e.choices.splice(1, 0, ...permits);
+    return true;
+}
+applyPT4Gates();
+
+// PT4 문구(2026-12-23, 루카 플레이 피드백 — "저기서 연장자는 대체 무슨 존재인가요?"): mentor 의 '연장자'와 b4_promotion 의 '윗사람'이 누구인지 지금 일 · 소속으로 드러낸다.
+//   화면 본문만 바꾼다(PT-1 과 같은 방식): 사건 데이터 · 조건 · 효과 · 상태 · 난수 그대로라 관문 없이 넣는다. 정해진 인물이 아니라 이름 없는 사람이고 원작 인물이 아니다. 문구는 모두 게임 고유.
+const PT4_WHO = Object.freeze({
+    mentor: Object.freeze({ adventurer: '은퇴를 앞둔 고참 모험자', supporter: '평생 짐을 져 온 고참 서포터', blacksmith: '이름난 공방의 노장인', merchant: '거래로 알게 된 노상인', farmer: '이웃 밭의 나이 든 농부', healer: '치료소를 오래 지켜 온 노치유사', guild_staff: '퇴직을 앞둔 선배 직원', soldier: '제대를 앞둔 고참 병사', waitstaff: '가게를 오래 지켜 온 주방장' }),
+    mentorElse: '동네에서 오래 존경받아 온 어르신',
+    boss: Object.freeze({ blacksmith: '공방 주인', merchant: '상점 주인', farmer: '농장 주인', healer: '치료소 원장', guild_staff: '길드 상관', soldier: '부대장', waitstaff: '가게 주인', supporter: '늘 짐을 맡기던 파티의 대장' }),
+    bossFamilia: '파밀리아 간부', lateAge: 45, lateYears: 5
+});
+function pt4MentorText() {   // 읽기만
+    const w = Object.prototype.hasOwnProperty.call(PT4_WHO.mentor, S.job) ? PT4_WHO.mentor[S.job] : PT4_WHO.mentorElse;
+    const who = (S.familia && (S.job === 'adventurer' || S.job === 'supporter') ? '같은 파밀리아의 ' : '') + w;
+    return S.phase >= PT4_WHO.lateAge ? `배움에는 늦은 때가 없다며, ${who}${josa(who, '이가')} 평생 쌓은 경험을 전해 주겠다고 했다.` : `당신의 성실함을 눈여겨본 ${who}${josa(who, '이가')} 자신의 경험을 전해 주겠다고 했다.`;
+}
+function pt4PromotionText(e) {   // 읽기만. 자격이 생긴 지 lateYears 년이 넘었으면 '이제야'
+    const R = S.b4JobRank, N = R && W3B4_DATA.rankNames[R.job]; if (!N || R.offer == null) return e.text;
+    const y = S.age - R.since, inFam = !!S.familia && (R.job === 'supporter' || (R.job !== 'soldier' && JOB_FAMILIA[S.familia.id] === R.job));
+    const who = inFam ? PT4_WHO.bossFamilia : (PT4_WHO.boss[R.job] || '윗사람');
+    return `${JOB_LABELS[R.job] || R.job} 일을 한 지 ${y}년, ${who}${josa(who, '이가')} ${y - W3B4_DATA.rankYears[R.offer] > PT4_WHO.lateYears ? '이제야 ' : ''}'${N[R.offer]}' 자리를 맡아 달라고 했다.`;
+}
+{   // 기존 화면 문구 함수 감싸기(파일 중간 줄을 바꾸지 않기 위해). 실패하면 원래 문구.
+    const m0 = ptEventText, p0 = b4EventText;
+    ptEventText = function (e) { try { if (e && e.id === 'mentor' && S) return pt4MentorText(); } catch (_) {} return m0.apply(this, arguments); };
+    b4EventText = function (e) { try { if (e && e.id === 'b4_promotion' && S) return pt4PromotionText(e); } catch (_) {} return p0.apply(this, arguments); };
+}
+
+// PT4 promoTiming(2026-12-23, 같은 피드백 — 서포터 25년째에 첫 승진): 승진 제안이 기다린 햇수만큼 뽑힐 가중치를 올린다(20 → 해마다 +PT4_PROMO.perYear, 최대 maxYears 년치).
+//   자격 연수(0 · 3 · 8년) · 직급 이름 · 보상은 그대로. 그해에 새로 만든 후보 레코드의 w 만 고친다(EVENTS · S 그대로, 난수 호출 수 그대로 — PT3-G 와 같은 방식).
+//   길드 등록이 먼저인 해(PT3-G)에는 후보에서 빠지므로 그대로 등록이 먼저다. 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 감싸지 않는다. 값은 게임 고유 규칙.
+const PT4_PROMO = Object.freeze({ id: 'b4_promotion', perYear: 80, maxYears: 5 });
+function pt4PromoWait() { const R = S && S.b4JobRank; return R && R.offer != null ? Math.max(0, S.age - R.since - W3B4_DATA.rankYears[R.offer]) : 0; }
+if (PT4_GATES.promoTiming) {
+    const k0 = pt3gKeep;
+    pt3gKeep = function (rec) {
+        const keep = k0.apply(this, arguments);
+        if (keep && rec && rec.id === PT4_PROMO.id) rec.w += PT4_PROMO.perYear * Math.min(PT4_PROMO.maxYears, pt4PromoWait());
+        return keep;
+    };
+}
+
+// PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
+// floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,
+//           층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 원작 일반 설정이나 권 · 쪽 근거 없음 → 미확인.
+// timeline: 시간 순서 모순 보정 — 골라이아스 첫 돌파는 Lv.3 이하만, 제노스는 중층(13층) 도달 · Lv.2 이상, 길드 모험자 등록은 Lv.1 동안 · 가중치 30 → 200(모험자가 된 첫해에 거의 바로).
+//           수치 · 조건은 모두 게임 고유 규칙. 원작에서 제노스와 만나는 층은 미확인.
+// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 원작 인물 이름 · 문구 추가 없음.
+const PT3_GATES = { floors: true, timeline: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3_DATA = Object.freeze({
+    reach: Object.freeze([['deep_floor_survey', 0, 25], ['floor_lord_hunt', 0, 30], ['expedition', 0, 37], ['legend_clash', 0, 37]]),
+    goliathMaxLevel: 3, xenosMinFloor: 13, xenosMinLevel: 2, registerMaxLevel: 1, registerWeight: 200
+});
+let pt3Applied = false;   // S 밖
+function applyPT3Gates(G = PT3_GATES) {
+    if (pt3Applied) return false;
+    pt3Applied = true;
+    const D = PT3_DATA, ev = id => { const e = EVENTS.find(x => x && x.id === id); if (!e) throw new Error('PT3: 사건 없음 ' + id); return e; };
+    if (G.floors) {
+        for (const [id, ci, floor] of D.reach) {
+            const c = ev(id).choices[ci];
+            if (!c || !c.chance || !c.chance.ok || !c.chance.ok.fx) throw new Error('PT3: 성공 결과 없음 ' + id);
+            c.chance.ok.fx.reachFloor = floor;
+        }
+    }
+    if (G.timeline) {
+        const g = ev('encounter_goliath');
+        g.cond.max = { level: D.goliathMaxLevel };
+        const x = ev('xenos');
+        x.cond.floorReach = { min: D.xenosMinFloor };
+        x.cond.min = { level: D.xenosMinLevel };
+        const r = EVENTS.find(e => e && e.id === 'w3_guild_register');
+        if (r) { r.cond.max = { level: D.registerMaxLevel }; r.w = D.registerWeight; }   // W3 길드 관문이 꺼져 있으면 사건이 없으므로 건너뛴다
+    }
+    return true;
+}
+applyPT3Gates();
+
+// PT3-C(2026-12-20, 외부 플레이 피드백 3 · 5 · 6, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
+// weights   : 생산계 파밀리아 추첨 가중치를 낮춘다(헤파이스토스 90 → 45 · 데메테르 50 → 25 · 미아흐 25 → 12). 이 셋은 입단하면 모험자가 아닌 직업이 된다(JOB_FAMILIA).
+// talentFit : 일반 지원 · 스카우트 후보 추첨(pickFamiliaCandidate 가중치 줄에서 pt3cTalentMul 을 곱함)에서 재능을 본다 — 전투 · 마법 재능은 '모험자가 되는' 파밀리아 ×1.5, 단야/조합 재능은 헤파이스토스 · 미아흐 ×2. 추첨 난수 1회 · 지점은 그대로.
+// roles     : 오라리오 항쟁 · 소동 사건에 파밀리아 역할 선택지를 더한다(가네샤 = 군중 통제 · 대피 유도, 아스트레아 = 주민 보호). 팔나 · 소속이 있을 때만 보인다.
+// 수치 · 문구는 모두 게임 고유 규칙. 가네샤의 치안 역할은 원작 일반 설정(권 · 쪽 미기재 → 미확인), 본편 시점 아스트레아 파밀리아의 존속 여부는 미확인. 원작 인물 이름 없음.
+// 관문은 모두 꺼짐. 꺼지면 사건 · 데이터 · 난수 · 상태 모두 그대로.
+const PT3C_GATES = { weights: true, talentFit: true, roles: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3C_DATA = Object.freeze({
+    weights: Object.freeze({ hephaestus: 45, demeter: 25, miach: 12 }),
+    combatTalents: Object.freeze(['dev_ability_hunter', 'basic_magic', 'chantless', 'rare_skill', 'liaris', 'curse']), combatMul: 1.5,
+    craftTalents: Object.freeze(['dev_ability_craft']), craftFamilias: Object.freeze(['hephaestus', 'miach']), craftMul: 2,
+    roleMinHp: 13
+});
+let pt3cApplied = false;   // S 밖
+function pt3cTalentMul(famId) {   // 읽기만. 관문 talentFit 이 꺼지면 1
+    if (!PT3C_GATES.talentFit || !S || !S.talent) return 1;
+    const D = PT3C_DATA, t = S.talent.id;
+    const adventurerFamilia = !!(MODS.familias[famId] || {}).adv && !Object.prototype.hasOwnProperty.call(JOB_FAMILIA, famId);
+    if (D.combatTalents.includes(t) && adventurerFamilia) return D.combatMul;
+    if (D.craftTalents.includes(t) && D.craftFamilias.includes(famId)) return D.craftMul;
+    return 1;
+}
+function applyPT3CGates(G = PT3C_GATES) {
+    if (pt3cApplied) return false;
+    pt3cApplied = true;
+    const D = PT3C_DATA, ev = id => EVENTS.find(x => x && x.id === id) || null;
+    if (G.weights) for (const f of gachaData.familias) if (Object.prototype.hasOwnProperty.call(D.weights, f.id)) f.weight = D.weights[f.id];
+    if (G.roles) {
+        const hp = D.roleMinHp;
+        const ganesha = { label: '가네샤 파밀리아 단원으로서 군중을 통제하고 대피로를 연다', cond: { familia: ['ganesha'], flags: ['falna'], min: { hp: hp } },
+            chance: { p: 0.7, stat: 'power', per: 0.002, ok: { text: '동료 단원들과 길을 막아서며 사람들을 안전한 곳으로 이끌었다. 질서를 지킨 일로 도시의 신뢰를 얻었다.', fx: { bond: 4 } }, fail: { text: '밀려드는 사람들 사이에서 다쳤지만 끝까지 자리를 지켰다.', fx: { hp: -12, bond: 2 } } } };
+        const astraea = { label: '정의의 파벌 단원답게 주민들 앞을 막아선다', cond: { familia: ['astraea'], flags: ['falna'], min: { hp: hp } },
+            chance: { p: 0.65, stat: 'power', per: 0.002, ok: { text: '도망치지 못한 주민들 앞에 서서 끝까지 지켜 냈다.', fx: { bond: 5 } }, fail: { text: '주민들을 지켰지만 그 대가로 상처를 입었다.', fx: { hp: -12, bond: 3 } } } };
+        for (const id of ['clash', 'city_disaster', 'b4_city_upheaval']) {
+            const e = ev(id); if (!e) continue;   // b4_city_upheaval 은 B4 canonEvents 관문이 꺼지면 없다
+            e.choices.push({ label: ganesha.label, cond: { familia: ['ganesha'], flags: ['falna'], min: { hp: hp } }, chance: { p: ganesha.chance.p, stat: 'power', per: ganesha.chance.per, ok: { text: ganesha.chance.ok.text, fx: { bond: 4 } }, fail: { text: ganesha.chance.fail.text, fx: { hp: -12, bond: 2 } } } });
+            e.choices.push({ label: astraea.label, cond: { familia: ['astraea'], flags: ['falna'], min: { hp: hp } }, chance: { p: astraea.chance.p, stat: 'power', per: astraea.chance.per, ok: { text: astraea.chance.ok.text, fx: { bond: 5 } }, fail: { text: astraea.chance.fail.text, fx: { hp: -12, bond: 3 } } } });
+        }
+    }
+    return true;
+}
+applyPT3CGates();
+
+// PT3-D(2026-12-20, 외부 플레이 피드백 3 — 출생지별 종족, 루카 결정 2026-12-20 "종족은 90%로 강하게 기울이고")
+// 엘프의 숲 출생은 엘프, 투국 텔스큐라 출생은 아마조네스가 90%. 나머지 10%는 다른 종족들이 원래 가중치 비율대로 나눈다. 다른 출신지는 지금처럼 무작위.
+// 난수: startLife 의 종족 추첨(getRandomItemByWeight 1회)은 그대로 두고, 가중치 키만 pt3dRaceKey 가 돌려준다(새 난수 지점 없음). 직접 고른 출생지에도 같은 규칙.
+// 등급: 텔스큐라 = 아마조네스의 나라 · 엘프의 숲 = 엘프의 땅은 원작 일반 설정(권 · 쪽 미기재 → 미확인). 90% 라는 값은 게임 고유 규칙.
+// 아마조네스는 여성만(W14 기존 규칙)이므로 텔스큐라 출생은 대부분 여성이 된다. 관문은 꺼짐. 꺼지면 키 'weight' 를 돌려주고 종족 객체에 아무것도 덧붙이지 않는다.
+const PT3D_GATES = { originRace: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3D_DATA = Object.freeze({ originRace: Object.freeze({ elven_forest: 'elf', telskyura: 'amazon' }), share: 0.9 });
+// 종족 객체는 그대로 두고(S.race 가 같은 객체를 가리킨다), 출신지별 가중치를 열거되지 않는 속성(pt3w_<출신지>)으로 덧붙인다 → JSON · 화면 불변.
+let pt3dApplied = false;   // S 밖
+function applyPT3DGates(G = PT3D_GATES) {
+    if (pt3dApplied) return false;
+    pt3dApplied = true;
+    if (!G.originRace) return true;
+    for (const [oid, forced] of Object.entries(PT3D_DATA.originRace)) {
+        const others = gachaData.races.filter(r => r.id !== forced).reduce((a, r) => a + r.weight, 0), share = PT3D_DATA.share;
+        for (const r of gachaData.races) Object.defineProperty(r, 'pt3w_' + oid, { value: r.id === forced ? others * share / (1 - share) : r.weight, enumerable: false, writable: false, configurable: false });
+    }
+    return true;
+}
+function pt3dRaceKey(origin) {   // startLife 의 종족 추첨 키. 관문 꺼짐 · 대상 아닌 출신지 = 'weight'
+    try { const rn = rnRaceKey(origin); if (rn) return rn; } catch (_) {}   // RN-1(극동 르나르): 관문 꺼짐 · 극동 아님 = null → 아래 PT3-D 규칙 그대로
+    try { return (PT3D_GATES.originRace && origin && Object.prototype.hasOwnProperty.call(PT3D_DATA.originRace, origin.id)) ? 'pt3w_' + origin.id : 'weight'; } catch (_) { return 'weight'; }
+}
+applyPT3DGates();
+
+// PT3-G(2026-12-20, 외부 플레이 피드백 1 후속 — ChatGPT PT3 1차 "길드 등록 시점 수정은 별도 의도적 변경으로 분리하고 별도 측정")
+// registerOnAdventurer: 모험자가 된 뒤 길드 등록 사건(w3_guild_register)이 그해 후보에 들어오면, 후보를 등록 하나로 좁히고 가중치를 크게 한다.
+//   그해 추첨(난수 1회)은 그대로 하므로 난수 소비 횟수는 같고, '사건 없음'(가중치 5)이 뽑힐 확률은 5 / (1e9 + 5) 로 사실상 0 → 등록이 그해 사건이 된다.
+//   후보 조건 판정 · 스냅숏 재검사 · showEvent 는 원래 nextYear 경로 그대로(LUCK-12 · LUCK-16 · LUCK-19 유지). 고치는 것은 그해에 새로 만든 후보 레코드의 w 뿐(EVENTS · S 그대로).
+//   결과가 바뀌므로 관문 꺼짐. 꺼지면 pt3gKeep 은 언제나 true(후보 · 가중치 그대로).
+// 등급: 길드에 모험자로 등록해야 던전에 들어간다는 것은 2차 자료 N-G6 지지(미확인). '모험자가 된 뒤 첫 사건'이라는 시점은 게임 고유 규칙.
+const PT3G_GATES = { registerOnAdventurer: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3G_DATA = Object.freeze({ id: 'w3_guild_register', w: 1e9 });
+function pt3gKeep(rec, i, arr) {   // nextYear 후보 배열의 filter 콜백. 관문 꺼짐 · 모험자 아님 · 등록 후보 없음 = true
+    if (!PT3G_GATES.registerOnAdventurer || !S || S.job !== 'adventurer' || !arr.some(r => r && r.id === PT3G_DATA.id)) return true;
+    if (rec && rec.id === PT3G_DATA.id) { rec.w = PT3G_DATA.w; return true; }
+    return false;
+}
+
+// PT3-H(2026-12-22, 외부 플레이 피드백 추가 2건, 루카 결정 카드 '9로 낮춤(게임 고유 상한)' 2026-12-22 11:04Z)
+// levelCap  : 레벨 상한 12 → 9. 레벨업 조건 줄(tryLevelUp)의 상한만 pt3hLevelCap() 으로 바꾼다. 위업 · 능력치 조건 · 계산은 그대로.
+//             등급: 원작에서 확인된 것은 '알려진 최고 레벨 Lv.9'(고증 등록부 C5-15)이고 상한 규정은 아니다 → 9 라는 상한은 '원작에 알려진 최고 레벨에 맞춘 게임 고유 규칙'.
+// upperBoss : 상층 터주급 토벌 의뢰(floor_boss_upper)는 Lv.2 까지만 후보가 된다(높은 레벨인데 상층 터주급을 파티를 모아 토벌하는 서술이 어색하다는 피드백). 값은 게임 고유 규칙.
+//             r2(루카 2026-12-23 요청 "최대 레벨 2로 제한, 레벨 3 이상부터는 아주 가끔 상층의 이레귤러를 해결해 달라는 의뢰"): 같은 관문으로
+//             새 던전 사건 pt3h_upper_irregular(Lv.3 이상 · 가중치 3 · 쉬는 해 8)을 더한다. 위업 · 레벨 변화 없음(보수 · 인연 · 힘만), 실패는 가벼운 부상.
+//             사건 이름 · 문구 · 수치는 모두 게임 고유 규칙(원작 인물 · 고유 명칭 없음). W15 신참 이레귤러 보정 대상(W15_IRREGULAR)이 아니다.
+// 관문은 꺼짐으로 제출(켠 사본에서 먼저 측정) → 2026-12-23 활성화(루카 결정 카드 07:54Z "둘 다 켜고 기준선 갱신", ChatGPT r2 보강 1차 통과 뒤): 관문 2개 true. 활성화 전 구성은 tests/lib_pt3_gates.js PT3H_OFF 끈 사본. 꺼지면 상한 = MAX_LEVEL, 사건 데이터 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
+const PT3H_GATES = { levelCap: true, upperBoss: true };
+const PT3H_DATA = Object.freeze({ levelCap: 9, upperBossId: 'floor_boss_upper', upperBossMaxLevel: 2 });
+const PT3H_IRREGULAR_EVENT = { id: 'pt3h_upper_irregular', w: 3, cool: 8, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], age: [18, 80], min: { level: 3 } }, text: '상층에 그 층에 있을 리 없는 강한 몬스터가 나타나 하급 모험자들이 다치고 있다는 소식이 들어왔다. 길드가 상급 모험자인 당신에게 해결을 의뢰했다.', choices: [
+    { label: '직접 내려가 해결한다', chance: { p: 0.8, stat: 'power', per: 0.001, ok: { text: '상층으로 내려가 이레귤러를 처리하고, 몰려 있던 하급 모험자들을 지상까지 데려왔다.', fx: { valis: 3000, bond: 3, power: 2 } }, fail: { text: '처리는 했지만 하급 모험자들을 감싸다가 상처를 입었다.', fx: { hp: -15, valis: 1500, bond: 2 } } } },
+    { label: '파벌의 후배들을 이끌고 간다', text: '후배들을 앞세우고 뒤를 받쳐 주며 이레귤러를 정리했다. 후배들에게 좋은 경험이 되었다.', fx: { valis: 1500, bond: 4 } },
+    { label: '다른 일이 있어 정중히 거절한다', text: '의뢰를 사양했다. 며칠 뒤 다른 상급 모험자가 처리했다는 소식을 들었다.', fx: {} }] };
+let pt3hApplied = false;   // S 밖
+function pt3hLevelCap() {   // 읽기만. 관문 꺼짐 = MAX_LEVEL
+    return PT3H_GATES.levelCap ? Math.min(MAX_LEVEL, PT3H_DATA.levelCap) : MAX_LEVEL;
+}
+function applyPT3HGates(G = PT3H_GATES) {
+    if (pt3hApplied) return false;
+    pt3hApplied = true;
+    if (G.upperBoss) {
+        const e = EVENTS.find(x => x && x.id === PT3H_DATA.upperBossId);
+        if (!e) throw new Error('PT3-H: 사건 없음 ' + PT3H_DATA.upperBossId);
+        e.cond.max = Object.assign({}, e.cond.max, { level: PT3H_DATA.upperBossMaxLevel });
+        const D = p3n1Copy(PT3H_IRREGULAR_EVENT);
+        if (EVENTS.some(x => x && x.id === D.id)) throw new Error('PT3-H: 사건 중복 ' + D.id);
+        const i = EVENTS.indexOf(e); EVENTS.splice(i + 1, 0, D); EVENT_AREA[D.id] = ['dungeon'];
+    }
+    return true;
+}
+applyPT3HGates();
+
+// RN-1(2026-12-24, 루카 요청 "극동에서 르나르가 더 자주 태어나게" — 안을 만들고 생애 결과 차이를 재기)
+// 극동 출생만 르나르 비율을 RN_DATA.share 로 올린다. 나머지 종족은 원래 가중치 비율대로 남은 몫을 나눈다. 다른 출신지는 그대로.
+// 난수: PT3-D 와 같다. startLife 의 종족 추첨(getRandomItemByWeight 1회)은 그대로 두고 가중치 키만 바꾼다(새 난수 지점 없음). 직접 고른 출생지에도 같은 규칙.
+// 등급: 비율(극동 5% · 그 밖 0.4%)은 게임 고유 규칙. 원작에서 확인되는 것은 르나르인 산죠노 하루히메가 극동 귀족 출신이라는 사례(2차 자료: 일본어 위키백과)까지이고,
+//       '르나르는 극동 출신이 많다 · 희귀하다'는 종족 전체의 서술은 권 · 쪽을 찾지 못해 미확인이다(data.js 종족 설명 문구는 그대로 둔다).
+// 관문은 꺼짐으로 제출(켠 사본에서만 측정) → 2026-12-25 활성화. 꺼지면 rnRaceKey 는 null 이고 종족 객체에 아무것도 덧붙이지 않는다.
+const RN_GATES = { farEast: true };   // 2026-12-25 활성화(루카 결정 카드 05:29Z "5%로 켜기", ChatGPT RN-1 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js RN_OFF
+const RN_DATA = Object.freeze({ originId: 'far_east', raceId: 'renard', share: 0.05 });
+let rnApplied = false;   // S 밖
+function applyRNGates(G = RN_GATES) {
+    if (rnApplied) return false;
+    rnApplied = true;
+    if (!G.farEast) return true;
+    const share = RN_DATA.share, others = gachaData.races.filter(r => r.id !== RN_DATA.raceId).reduce((a, r) => a + r.weight, 0);
+    for (const r of gachaData.races) Object.defineProperty(r, 'rnw_' + RN_DATA.originId, { value: r.id === RN_DATA.raceId ? others * share / (1 - share) : r.weight, enumerable: false, writable: false, configurable: false });
+    return true;
+}
+function rnRaceKey(origin) {   // 관문 꺼짐 · 극동 아님 = null
+    return (RN_GATES.farEast && origin && origin.id === RN_DATA.originId) ? 'rnw_' + RN_DATA.originId : null;
+}
+applyRNGates();
 
 // [LT-R4 실제 플레이 생명표 열] 설계 D-LT_REAL_PLAY_LIFE_TABLE r7 §8, 게임 고유 운영 규칙 · 원작 통계 아님. (블록 머리에 "// ── " 를 쓰지 않는다 — W15-0b)
 // 관문 LT_REAL_GATES.show 꺼짐이면 아무것도 하지 않는다(G-6: 실제 열 표시 · 스냅숏 병합은 루카 승인). 표시 전용 — S · 난수 · 사망 판정 무관.

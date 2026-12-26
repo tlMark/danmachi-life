@@ -6,7 +6,7 @@
 //   - 하루 받은 건수가 다른 날 중앙값의 10배를 넘으면 그날 기록은 보류(본표 제외)하고 요약에 '보류한 날 수'를 적는다(§5.4, 날짜 · 건수 원값은 공개 자료에 넣지 않음).
 //   - 지운 기록은 내보내기에 없다(D1 에서 즉시 삭제, §8.3a).
 // 공개 자료(LT_REAL_TABLE_DATA)에는 무리별 · 나이별 건수만 넣는다: 전송 번호 · 시드 · 지문 · 입력 기록 · 종족 · 성별 · 받은 날은 넣지 않는다(LT-R4 필수 시험).
-// 사용(명령): node lt_r3/aggregate.js --export export.json --verdicts verdicts.json --ruleset 602675e --as-of 2027-01-01 [--line out.js] [--summary out.json]
+// 사용(명령): node lt_r3/aggregate.js --export export.json --verdicts verdicts.json --ruleset 036e9d7 --as-of 2027-01-01 [--line out.js] [--summary out.json]
 'use strict';
 const fs = require('fs');
 

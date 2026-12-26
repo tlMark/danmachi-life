@@ -86,7 +86,7 @@ function inlineHtml(dir) {
   const browser = await chromium.launch();
   console.log(`환경: node=${process.version} chromium=${browser.version()} os=${process.platform} root=${ROOT} — 배포 주소 흉내(route) · Mock D1(node:sqlite) · Turnstile 흉내(합성)`);
   const W = await import(pathToFileURL(path.join(ROOT, 'lt_r2', 'worker', 'index.js')).href);
-  const env = { DB: fakeD1(path.join(ROOT, 'lt_r2', 'worker', 'schema.sql')), TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', ACCEPT_RULESETS: '602675e', ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev', ADMIN_TOKEN: 'tok' };
+  const env = { DB: fakeD1(path.join(ROOT, 'lt_r2', 'worker', 'schema.sql')), TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', ACCEPT_RULESETS: '036e9d7', ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev', ADMIN_TOKEN: 'tok' };
   const DIR = servedDir();
   const ruleset = (/ruleset: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'lt_collect.js'), 'utf8')) || [])[1];
 

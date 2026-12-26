@@ -13,19 +13,21 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { pathToFileURL } = require('url');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
+// 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: PT3 켠 뒤 시드 63(어드바이저) · 53(대장장이 음성) · 48(치료사 부분 음성)은 해당 직업 자격 단계가 없는 생애가 됨(CI 50778929974 SBR-1~4 · 6 · 6b) → 같은 탐색 도구(search.js · neg.js · neg2.js)로 다시 찾은 115 · 95 · 694 로 바꿈(logs/pt3_feedback/act/local/sc18_branch_seed_search/). 판정 식 무변경.
+// 2026-12-24 PT4 활성화(루카 카드 '둘 다 켜기') 의도적 시험 변경: 승진이 빨라져 시드 35(주점 주인)는 진입하지 않고 95(대장장이 음성)는 갈래에 들어가는 생애가 됨(CI 51511555925 SBR-1~4 · 6) → 다시 찾은 106 · 3167 로 바꿈(logs/pt4/act/sc18_branch_seed_search/). 판정 식 무변경.
 const POS = [   // [갈래 id, 직업, 시드, 선택 규칙]
-  ['babel_exhibitor', 'blacksmith', 25, 'first'], ['clinic_head', 'healer', 45, 'first'], ['advisor', 'guild_staff', 63, 'first'],
-  ['trading_house', 'merchant', 352, 'first'], ['tavern_owner', 'waitstaff', 35, 'hostess'],
+  ['babel_exhibitor', 'blacksmith', 25, 'first'], ['clinic_head', 'healer', 45, 'first'], ['advisor', 'guild_staff', 115, 'first'],
+  ['trading_house', 'merchant', 352, 'first'], ['tavern_owner', 'waitstaff', 106, 'hostess'],
 ];
 const NEG = [   // [직업, 시드, 선택 규칙, 막는 조건] — 최상위 직급 · 근속 10년을 채운 해마다 scBranchOk 가 false 였던 실제 생애(Chromium 158 탐색, logs/v178_sc/act/branch/seed_search.txt)
-  ['blacksmith', 53, 'first', '헤파이스토스 파밀리아 아님'], ['merchant', 5, 'first', '발리스 10000 미만'], ['waitstaff', 63, 'hostess', '오라리오 밖 또는 발리스 5000 미만'],
+  ['blacksmith', 3167, 'first', '헤파이스토스 파밀리아 아님'], ['merchant', 5, 'first', '발리스 10000 미만'], ['waitstaff', 63, 'hostess', '오라리오 밖 또는 발리스 5000 미만'],
 ];
 // 치료사 · 길드 직원은 시드 1 ~ 4830(첫 버튼 규칙)에서 '자격 해에 조건 미충족'인 실제 생애가 나오지 않았다(치료사는 그 무렵 인연 50 이상, 길드 직원은 오라리오에 머묾).
 // r6 QA1 재검수(2026-12-15): 치료사는 선택 규칙 'mix'(시드 · 클릭 횟수로 버튼을 고름, 재현됨)로 실제 음성을 찾았다 → NEG_PART(SBR-6b).
 //   길드 직원은 실제 플레이에서 음성이 도달 불가: 입사 사건은 오라리오에서만 · 오라리오를 떠나는 유일한 사건은 직업을 '은퇴'로 바꾼다 → SBR-9 [정적 · 도달성 근거](실제 플레이 음성 아님).
 //   SBR-7 [합성 주입]은 조건 경계 보조 증거로만 남긴다(실제 플레이 음성의 대체 아님).
 const NEG_PART = [   // [직업, 시드, 선택 규칙, 막는 조건] — 자격 해 일부에서 scBranchOk false(그동안 제안 · 진입 없음), 조건이 채워진 뒤에야 제안 · 진입(logs/v178_sc/act/branch/neg2_search.txt)
-  ['healer', 48, 'mix', '인연 50 미만 · 조합 발전 어빌리티 없음'], ['healer', 152, 'mix', '인연 50 미만 · 조합 발전 어빌리티 없음'],
+  ['healer', 694, 'mix', '인연 50 미만 · 조합 발전 어빌리티 없음'], ['healer', 152, 'mix', '인연 50 미만 · 조합 발전 어빌리티 없음'],
 ];
 function inlineHtml(dir) {
   let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
