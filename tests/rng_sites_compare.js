@@ -96,11 +96,13 @@ function inlineParts(mode) {
     }
     // 2026-12-21 LT-R2(루카 카드 승인) 새 게임 파일 lt_collect.js: 배포 주소 + 사이트 키가 있을 때만 켜지고 이 시험의 가짜 주소에서는 아무것도 하지 않는다.
     // file:// 처럼 inline 에도 같은 자리에 그대로 넣는다(RNG 지점 표 밖 'other' 조각). 승인된 태그 한 개일 때만, 그 밖의 추가 태그는 전처럼 오류(의도적 시험 변경).
-    const LT_TAG = '<script src="lt_collect.js"></script>';
-    if (rest.split(LT_TAG).length === 2 && fs.existsSync(path.join(ROOT, 'lt_collect.js'))) {
-        const at = rest.indexOf(LT_TAG);
-        parts.push({ kind: 'other', text: rest.slice(0, at) + '<script>' + read('lt_collect.js') + '\n</script>' });
-        rest = rest.slice(at + LT_TAG.length);
+    // 2026-12-24 명예의 전당 core/hall.js 도 같은 방식(화면만 · 난수 0). 승인된 두 태그를 index.html 순서대로 처리한다(의도적 시험 변경).
+    for (const f of ['core/hall.js', 'lt_collect.js']) {
+        const TAG = '<script src="' + f + '"></script>';
+        if (rest.split(TAG).length !== 2 || !fs.existsSync(path.join(ROOT, f))) continue;
+        const at = rest.indexOf(TAG);
+        parts.push({ kind: 'other', text: rest.slice(0, at) + '<script>' + read(f) + '\n</script>' });
+        rest = rest.slice(at + TAG.length);
     }
     if (/<script\s+src=/.test(rest)) throw new Error('index.html: unexpected extra <script src>');
     parts.push({ kind: 'other', text: rest });

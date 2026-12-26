@@ -26,13 +26,15 @@ function inlineHtml() {
 const DUNGEON_BG = /^bg_dungeon_/;
 
 (async () => {
-  // ── R-0x [정적] 되돌림 도구 3종 ──
+  // ── R-0x [정적] 되돌림 도구 4종 ──(명예의 전당 script 한 줄은 LT-R2 문자열 사이에 들어가므로 먼저 따로 확인하고 뺀 뒤 나머지를 본다, 2026-12-26)
   {
-    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    const tools = [['PT-2', require('./lib_pt2_approved.js').PT2_INDEX, require('./lib_pt2_approved.js').stripPt2Index],
+    const { HALL_INDEX, stripHallIndex } = require('./lib_lt_r2_approved.js');
+    const raw = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), noHall = stripHallIndex(raw);
+    const tools = [['명예의 전당', [HALL_INDEX, ''], stripHallIndex, raw],
+      ['PT-2', require('./lib_pt2_approved.js').PT2_INDEX, require('./lib_pt2_approved.js').stripPt2Index],
       ['LT-R2', require('./lib_lt_r2_approved.js').LT_INDEX, require('./lib_lt_r2_approved.js').stripLtIndex],
       ['소재', require('./lib_av_approved.js').AV_INDEX, require('./lib_av_approved.js').stripAvIndex]];
-    for (const [name, [a, b], strip] of tools) {
+    for (const [name, [a, b], strip, html = noHall] of tools) {
       const once = html.split(a).length - 1;
       const stripped = strip(html), missing = html.split(a).join(''), dup = html.replace(a, () => a + a);
       check(`R-01 [정적] ${name}: 현재 index.html 에 승인 문자열 정확히 1회 · 되돌리면 그 부분만 바뀜`, once === 1 && stripped !== html && stripped === html.replace(a, () => b), { once });

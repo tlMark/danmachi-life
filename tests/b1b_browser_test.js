@@ -35,7 +35,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   await runLife();
   const r = await page.evaluate(() => { const box = document.getElementById('b1b-result'); return { kids: [...box.children].map(e => [e.tagName, e.textContent]), card: (box.querySelector('.b1b-card') || {}).textContent || '' }; });
   const heads = r.kids.filter(([t]) => t === 'DIV').map(([, x]) => x);
-  check('B1BB-2 결과 화면 머리 4개(공유 카드 · 인연 · 도감 · 전생 기록)', heads.length === 4 && heads[0] === '공유 카드' && /^이번 삶의 인연/.test(heads[1]) && /^도감 · 업적 수집/.test(heads[2]) && /^전생 기록 · 추모관/.test(heads[3]), heads);
+  check('B1BB-2 결과 화면 머리 4개(공유 카드 · 인연 · 도감 · 전생 기록)', heads.length === 4 && heads[0] === '공유 카드' && /^이번 삶의 인연/.test(heads[1]) && /^도감 · 업적 수집/.test(heads[2]) && /^지난 생애 \(/.test(heads[3]), heads);
   check('B1BB-3 공유 카드: 첫 줄에 이름 · 향년 · 사인 줄', /^\[던만추 환생 시뮬레이터\] 벨 · /.test(r.card) && /향년 \d+세/.test(r.card) && /\n사인: /.test(r.card), r.card);
   const copyBtn = r.kids.filter(([t, x]) => t === 'BUTTON' && x === '공유 카드 복사').length;
   check('B1BB-4 복사 버튼 1개', copyBtn === 1, r.kids.map(k => k[0]));
@@ -47,7 +47,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   // 두 번째 생애: 추모관 · 환생 횟수
   await page.click('#btn-retry');
   const st = await page.evaluate(() => [...document.getElementById('b1b-start').children].map(e => e.textContent));
-  if (canStore) check('B1BB-7 다시 환생하기 → 시작 화면 추모관 1개 · 지우기 버튼', /^추모관 — 지난 생애 1개/.test(st[0] || '') && st[2] === '전생 기록 지우기', st);
+  if (canStore) check('B1BB-7 다시 환생하기 → 시작 화면 추모관 1개 · 지우기 버튼', /^지난 생애 1개/.test(st[0] || '') && st[2] === '전생 기록 지우기', st);
   else check('B1BB-7 저장 불가: 시작 화면 추모관 비어 있음', st.length === 0, st);
   await runLife();
   const head2 = await page.evaluate(() => [...document.querySelectorAll('#b1b-result .b1b-head')].map(e => e.textContent));
