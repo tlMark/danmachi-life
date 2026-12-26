@@ -10,7 +10,7 @@
   const LT_CONFIG = Object.freeze({
     hosts: Object.freeze(['lifeindunmanchu.augusti.workers.dev']),
     siteKey: '0x4AAAAAAG9asPu63V8Y6pRO',   // Turnstile 사이트 키(공개값, 위젯 lifeinorario). 2026-12-23 루카 카드 "지금 켜기". 빈 값으로 되돌리면 기능 전체가 꺼진다.
-    ruleset: '602675e',   // 현재 기준선 id(logs/baseline_main_602675e). 기준선이 바뀌면 함께 바꾼다.
+    ruleset: '036e9d7',   // 현재 기준선 id(logs/baseline_main_036e9d7). 기준선이 바뀌면 함께 바꾼다. 2026-12-26 RN-1 병합 때 dfdf72b → 036e9d7(루카 결정 카드). 2026-12-25 PT4 병합 때 0949957 → dfdf72b(루카 결정 카드). 2026-12-25 PT3 · PT3-H 병합 때 602675e → 0949957(루카 결정 카드)
     api: '/api/lt/v1',
     files: Object.freeze(['index.html', 'style.css', 'data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js', 'lt_collect.js']),
     turnstileJs: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
@@ -44,7 +44,7 @@
     if (t.includes('gen === lifeGen')) return 'resume'; if (t.includes('relocateButtons')) return 'relocate'; if (t.includes('stayButton')) return 'stay';
     if (t.includes('ptTimeFlow')) return 'flow'; if (t.includes("querySelectorAll('button')")) return 'event'; if (t.includes('isConnected && b.click')) return 'nextyear'; return 'other'; };
   const settings = () => { const val = id => { const e = document.getElementById(id); return !e ? null : e.type === 'checkbox' ? !!e.checked : e.value; };
-    return { reflect: val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null }; };
+    return { reflect: typeof reflectionOff === 'function' ? !reflectionOff() : val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: typeof w14StoredPref === 'function' ? w14StoredPref() : val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null }; };
 
   const prep0 = b1bPrepareSeed;
   b1bPrepareSeed = function () {
@@ -102,7 +102,8 @@
       L.hBefore = null; L.viaChip = null; L.viaKey = null;
     } catch (_) {}
   }, true);
-  const pre = ev => { try { const id = ev.target && ev.target.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } } catch (_) {} };
+  // 누르기 직전 상태 지문. 체크 상자뿐 아니라 그 이름표 글자('자동 결정')를 눌러도 바뀌므로 label 이면 연결된 칸으로 본다(UI-1 QA1, 2026-12-24)
+  const pre = ev => { try { const t = ev.target, lb = t && t.closest ? t.closest('label') : null, id = lb && lb.control ? lb.control.id : t && t.id; if (L.recording && (id === 'auto' || id === 'b2-focus')) { L.hBefore = h(); L.viaKey = ev.type === 'keydown' ? 'keyboard' : 'mouse'; } } catch (_) {} };
   document.addEventListener('pointerdown', pre, true); document.addEventListener('keydown', pre, true);
 
   function digest() {
@@ -192,7 +193,7 @@
       if (store.get(INTRO_KEY)) return;   // 안내는 처음 한 번만. 끔이면 카드도 없음
       store.set(INTRO_KEY, '1');
       box.appendChild(el('div', 'lt-head', '익명 통계 참여 안내'));
-      box.appendChild(el('div', 'lt-note', '원하시면 끝난 생애의 결과를 이름 없이 모아 \'실제 플레이 생명표\'를 만드는 데 보탤 수 있습니다. 기본으로 설정된 것은 \'보내지 않음\'이고, 참여해도 매 생애마다 물어봅니다.'));   // G-4 짧은 판(루카 2026-12-23 확정)
+      box.appendChild(el('div', 'lt-note', '원하시면 끝난 생애의 결과를 이름 없이 모아 \'실제 플레이 생명표\'를 만드는 데 보탤 수 있습니다.\n기본으로 설정된 것은 \'보내지 않음\'이고, 참여해도 매 생애마다 물어봅니다.'));   // G-4 짧은 판(루카 2026-12-23 확정)
       box.appendChild(noticeLong());
       box.appendChild(btn('매번 묻기로 참여', () => { store.set(CONSENT_KEY, 'ask'); syncSettings(); renderCard(); }));
       box.appendChild(btn('참여하지 않음', () => { store.set(CONSENT_KEY, null); syncSettings(); box.innerHTML = ''; }));

@@ -9,8 +9,8 @@ const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 const line = v => `const FX2_GATES = { rest: ${v}, work: ${v} };`;
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'fx2on-' : 'fx2off-'));
-  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
-  fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
+  for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'av.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction'); fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8'), m = s.match(/const FX2_GATES = \{[^}]*\};/g) || [];
   if (m.length !== 1) throw new Error('FX2 관문 줄 1회 아님');
   fs.writeFileSync(p, s.replace(m[0], line(on)));
@@ -36,10 +36,11 @@ async function start(page, seed) {
 }
 // 첫 버튼을 끝까지. focus 를 주면 고를 수 있을 때마다 그 초점 칩을 실제로 누른다
 async function play(page, focus) {
-  const r = { picked: 0, dunBad: 0, shown: 0 };
+  const r = { picked: 0, dunBad: 0, shown: 0, kept: 0 };
   for (let i = 0; i < 2500; i++) {
     if (await page.evaluate(() => !!S.cause)) break;
-    if (focus) { const c = page.locator(`#u3-bar .u3-chip[data-focus="${focus}"]`); if (await c.count() && await c.isEnabled() && await c.getAttribute('aria-pressed') !== 'true') { await c.click(); r.picked++; } }
+    if (focus) { const c = page.locator(`#u3-bar .u3-chip[data-focus="${focus}"]`); if (await c.count() && await c.isEnabled() && await c.getAttribute('aria-pressed') !== 'true') { await c.click(); r.picked++; }
+      if (await page.evaluate(f => b2FocusNow() === f, focus)) r.kept++; }
     const btn = page.locator('#choices button').first(); if (!(await btn.count())) break;
     if (await page.evaluate(() => (EVENT_AREA[S.currentEventId] || []).includes('dungeon') && !['adventurer', 'supporter'].includes(S.job))) r.dunBad++;
     r.shown++;
@@ -67,15 +68,16 @@ async function play(page, focus) {
   if (process.env.FX2_SHOT) await A.page.locator('#u3-bar').screenshot({ path: path.join(process.env.FX2_SHOT, `work_child_${LOAD}.png`) });
   check('FX2B-3 [합성 상태 + 칩 클릭] 13세 일: 켬 = 직업 선택 1.5 / 끔 = 1, 안내 줄도 맞음', a2.w.career_choice === 1.5 && b2.w.career_choice === 1 && /직업을 고르는 사건/.test(a2.note) && /달라지는 것이 없습니다/.test(b2.note), { a2, b2 });
   await A.page.context().close(); await B.page.context().close();
-  let same = 0, picked = 0, bad = 0, ended = 0; const errs = [...A.errors, ...B.errors];
+  let same = 0, picked = 0, kept = 0, bad = 0, ended = 0; const errs = [...A.errors, ...B.errors];
   for (const seed of [21, 22]) {
     const C = await open(browser, copy(true)), D = await open(browser, copy(false)); await start(C.page, seed); await start(D.page, seed);
     const [c, d] = await Promise.all([play(C.page), play(D.page)]); if (JSON.stringify(c) === JSON.stringify(d) && c.end.cause) same++;
     errs.push(...C.errors, ...D.errors); await C.page.context().close(); await D.page.context().close();
   }
   check('FX2B-4 [실제 화면 조작] 초점을 고르지 않은 생애 2개: 켬 = 끔(끝까지)', same === 2, same);
-  for (const [seed, f] of [[21, 'rest'], [22, 'work'], [23, 'rest']]) { const C = await open(browser, copy(true)); await start(C.page, seed); const r = await play(C.page, f); picked += r.picked; bad += r.dunBad; if (r.end.cause) ended++; errs.push(...C.errors); await C.page.context().close(); }
-  check('FX2B-5 [실제 화면 조작] 고를 수 있을 때마다 휴식 · 일을 고른 생애 3개: 끝까지 감 · 비모험자 던전 사건 0', ended === 3 && picked > 10 && bad === 0, { ended, picked, bad });
+  for (const [seed, f] of [[21, 'rest'], [22, 'work'], [23, 'rest']]) { const C = await open(browser, copy(true)); await start(C.page, seed); const r = await play(C.page, f); picked += r.picked; kept += r.kept; bad += r.dunBad; if (r.end.cause) ended++; errs.push(...C.errors); await C.page.context().close(); }
+  check('FX2B-5 [실제 화면 조작] 고를 수 있을 때마다 휴식 · 일을 고른 생애 3개: 끝까지 감 · 한 번 누르면 유지(FK-1) · 비모험자 던전 사건 0', ended === 3 && picked >= 3 && kept > 60 && kept > picked * 5 && bad === 0, { ended, picked, kept, bad }); console.log(`INFO FX2B-5 누른 횟수 ${picked} · 초점이 걸린 화면 수 ${kept}`);
+  check('FX2B-7 안내 줄: 켬 · 끔 모두 바꾸기 전까지 해마다 계속(FK-1)', [a1, b1, a2, b2].every(x => !/그 뒤 자동으로/.test(x.note)) && [a1, a2].every(x => /바꾸기 전까지 해마다 계속 적용됩니다/.test(x.note)), [a1.note, a2.note]);
   check('FX2B-6 pageerror · console.error 0', errs.length === 0, errs.slice(0, 5));
   await browser.close();
   console.log(`RESULT: ${fail ? 'FAIL' : 'PASS'} ${total - fail}/${total} (fx2_browser_test ${LOAD})`); process.exitCode = fail ? 1 : 0;

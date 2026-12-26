@@ -1,5 +1,5 @@
 # FX2(올해의 초점 휴식 · 일, 관문 꺼짐) 측정 사본 48k. 게임 코드를 바꾸지 않는다. .github/fx2-measure.trigger 가 바뀐 push 에서만 돈다.
-# 변형 뜻은 logs/fx2_focus/tools/mk_copy.sh. base = 저장소 그대로(관문 꺼짐 · 초점 자동). 합계는 report 작업 로그에 남긴다(아티팩트를 이 세션에서 못 받음).
+# 변형 뜻은 logs/fx2_focus/tools/mk_copy.sh. 관문 끈 저장소 그대로는 p1-fast 48k 가 기준선과 대조한다. 합계는 report 작업 로그에 남긴다(아티팩트를 이 세션에서 못 받음).
 name: fx2-measure
 on:
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 10
       matrix:
-        variant: [base, 'on', r0, r1, w1]
+        variant: ['on', r0, r0b1, r0b2, r1, w0, w0b1, w0b2, w1]
         mode: [physical, calendar, 'off', newborn_parent_familia]
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
           MAX_PARALLEL=4 SIM_LIFE_DUMP_EXTRA=1 SIM_LIFE_DUMP_W15=1 node tests/ci/run48k_part.js "$D" "$PWD/out" "$M/20261104,$M/777,$M/314159,$M/8675309"
           for f in out/tr_*.log; do echo "== $f"; grep -E '^(completed|runtimeExceptions|guardTrips|allInvariantsPassed|lifeDigest|rngCallDigest|exit)' "$f" | cut -c1-200; done
           (cd out && sha256sum tr_*.log)
-          (cd out && for f in tr_*.log; do s=$(sha256sum < "$f" | cut -c1-64); if grep -q "$s  $f" ../logs/baseline_main_0949957/48k_SHA256SUMS.txt; then echo "기준선과 같음 $f"; else echo "기준선과 다름 $f"; fi; done)
+          (cd out && for f in tr_*.log; do s=$(sha256sum < "$f" | cut -c1-64); if grep -q "$s  $f" ../logs/baseline_main_036e9d7/48k_SHA256SUMS.txt; then echo "기준선과 같음 $f"; else echo "기준선과 다름 $f"; fi; done)
       - uses: actions/upload-artifact@v4
         with: { name: 'fx2-${{ matrix.variant }}-${{ matrix.mode }}', path: out/life_*.json, retention-days: 7 }
   report:
@@ -43,9 +43,9 @@ jobs:
         with: { path: art }
       - run: |
           set -eu
-          for v in base on r0 r1 w1; do mkdir -p "s/$v"; cp art/fx2-$v-*/life_*.json "s/$v/"; echo "$v $(ls "s/$v" | wc -l)"; done
+          for v in on r0 r0b1 r0b2 r1 w0 w0b1 w0b2 w1; do mkdir -p "s/$v"; cp art/fx2-$v-*/life_*.json "s/$v/"; echo "$v $(ls "s/$v" | wc -l)"; done
           export FX2_RISK=$(node logs/fx2_focus/tools/risk_ids.js)
           echo "위험 사건: $FX2_RISK"
-          echo '===== 초점 자동: base → on ====='; node logs/fx2_focus/tools/analyze.js base=s/base on=s/on
-          echo '===== 해마다 휴식: 관문 끔(r0) → 켬(r1) ====='; node logs/fx2_focus/tools/analyze.js r0=s/r0 r1=s/r1
-          echo '===== 유년기 해마다 일: base → w1 ====='; node logs/fx2_focus/tools/analyze.js base=s/base w1=s/w1
+          echo '===== 휴식 유지: 관문 끔(r0) · 우연 비교군(r0b1 · r0b2) · 켬(r1) ====='; node logs/fx2_focus/tools/analyze.js r0=s/r0 r0b1=s/r0b1 r0b2=s/r0b2 r1=s/r1
+          echo '===== 일 유지: 관문 끔(w0) · 우연 비교군(w0b1 · w0b2) · 켬(w1) ====='; node logs/fx2_focus/tools/analyze.js w0=s/w0 w0b1=s/w0b1 w0b2=s/w0b2 w1=s/w1
+          echo '===== 자동(on = 기준선) · 휴식 유지 끔 · 켬 · 일 유지 끔 · 켬 ====='; node logs/fx2_focus/tools/analyze.js on=s/on r0=s/r0 r1=s/r1 w0=s/w0 w1=s/w1

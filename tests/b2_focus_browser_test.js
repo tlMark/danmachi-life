@@ -11,6 +11,7 @@ const ON = 'const B2_GATES = { market: false, school: false, treatment: false, f
 function makeCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2focus-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction');   // 2026-12-23 소재 연결(junction: Windows 관리자 권한 없이도 됨, Linux 는 무시): 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8');
   const cur = (s.match(/const B2_GATES = \{[^}]*\};/g) || []);   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 사본으로 바꾼다
@@ -105,8 +106,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   for (let i = 0; i < 6; i++) { await clickFirst(); if (await page.evaluate(a0 => S.age > a0 || document.getElementById('screen-result').classList.contains('active'), selAge)) break; }   // 결과 문구 뒤 '다음' 버튼까지 눌러 해를 넘긴다
   const yr = await page.evaluate(() => ({ draws: window.__draws.slice(), ui: b2FocusUi, val: document.getElementById('b2-focus').value, age: S.age, res: document.getElementById('screen-result').classList.contains('active') }));
   const drawn = yr.draws.map(k => k.split(':'));
-  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 11세 화면에서 고른 초점(수련)은 12세 추첨에만 쓰이고 그다음 해 추첨은 자동`, selAge === 11 && drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn[0][1] === 'training' && drawn.slice(1).every(d => d[1] === 'null'), yr.draws);
-  check(`B2FB-Q3 [실제 진행 · ${LOAD}] 해가 넘어간 뒤 화면 칸 · b2FocusUi 모두 자동`, yr.ui === 'auto' && yr.val === 'auto', yr);
+  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 11세 화면에서 고른 초점(수련)은 12세 추첨부터 해마다 쓰임(FK-1 2026-12-24 의도적 시험 변경: 예전에는 12세 추첨 한 번만)`, selAge === 11 && drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn.every(d => d[1] === 'training'), yr.draws);
+  check(`B2FB-Q3 [실제 진행 · ${LOAD}] 해가 넘어간 뒤에도 화면 칸 · b2FocusUi 모두 수련 유지(FK-1)`, yr.ui === 'training' && yr.val === 'training', yr);
   // QA1b-5 · 6 [합성 상태] 모험자 선택지, 직업 변경으로 허용되지 않게 되면 자동
   await page.evaluate(() => { S.job = 'adventurer'; renderStats(); });
   const optsAdv = await page.evaluate(() => [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join());

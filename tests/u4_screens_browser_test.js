@@ -33,7 +33,7 @@ const SECTIONS = ['result-content', 'life-map', 'b1b-heavy', 'b1b-seed', 'b1b-re
   check('U4-3 [정적] endLife 는 main ca006ab 와 같고 그리기 줄 끝 같은 줄 호출 1개만 더함(줄 수 같음)', !!base && !!e1 && e1.split(ADD).length === 2 && e1.replace(ADD, '') === fnText(base, 'endLife') && e1.split('\n').length === fnText(base, 'endLife').split('\n').length, !!base);
   let idx0 = null; try { idx0 = execFileSync('git', ['-C', path.join(__dirname, '..'), 'show', '7e93999:index.html'], { encoding: 'utf8' }); } catch (_) {}
   const { stripPt2Index } = require('./lib_pt2_approved.js');   // 2026-12-20 PT-2(루카 카드) 막대 id 추가만 되돌려 비교(의도적 시험 변경)
-  check('U4-4 [정적] index.html 은 U2 통과판(7e93999)과 같음(시작 · 끝 화면 요소 · id · 순서 무변경, PT-2 승인 변경만 되돌림)', !!idx0 && idx0 === require('./lib_lt_r2_approved.js').stripLtIndex(stripPt2Index(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))));   // 2026-12-21 LT-R2 script 한 줄도 되돌려 비교(의도적 시험 변경)
+  check('U4-4 [정적] index.html 은 U2 통과판(7e93999)과 같음(시작 · 끝 화면 요소 · id · 순서 무변경, PT-2 · LT-R2 · 소재 연결 · UI-2 승인 변경만 되돌림)', !!idx0 && idx0 === require('./lib_av_approved.js').stripAvIndex(require('./lib_lt_r2_approved.js').stripLtIndex(stripPt2Index(require('./lib_ui2_approved.js').stripUi2Index(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))))));   // 2026-12-21 LT-R2 script 한 줄도 되돌려 비교(의도적 시험 변경)
 
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} load=${LOAD} seed=${LIFE_SEED}`);

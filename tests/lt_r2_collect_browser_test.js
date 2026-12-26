@@ -83,7 +83,7 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   function root() { return ROOT; }
   const W = await import(pathToFileURL(path.join(ROOT, 'lt_r2', 'worker', 'index.js')).href);
   const SCHEMA = path.join(ROOT, 'lt_r2', 'worker', 'schema.sql');
-  const mkEnv = () => ({ DB: fakeD1(SCHEMA), TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', ACCEPT_RULESETS: '602675e', ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev', ADMIN_TOKEN: 't' });
+  const mkEnv = () => ({ DB: fakeD1(SCHEMA), TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', ACCEPT_RULESETS: '036e9d7', ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev', ADMIN_TOKEN: 't' });
 
   // E1 file:// · inline 에서는 아무것도 하지 않음
   for (const LOAD of ['file', 'inline']) {
@@ -126,7 +126,7 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   await playLife(page, { auto: false });
   { const t = await cardText(page); check('E3 처음 끝 화면: 참여 안내 1회(기본 끔) · 요청 0', /익명 통계 참여 안내/.test(t || '') && net.api.length === 0 && net.ts === 0, { t: (t || '').slice(0, 40), net }); }
   { const n = await page.evaluate(() => { const c = document.getElementById('lt-card'); const d = c && c.querySelector('.lt-notice'); return { short: [...c.querySelectorAll(':scope > .lt-note')].map(x => x.textContent)[0] || '', items: d ? [...d.querySelectorAll('.lt-note b')].map(b => b.textContent) : [], set: !!document.querySelector('#lt-settings .lt-notice'), tech: /기록 형식 번호, 게임 안 무작위 값을 쓴 횟수, 삭제 확인용 값/.test(d ? d.textContent : '') }; });
-    check('E3b G-4 확정 문구: 짧은 판 그대로 · 자세히 보기 6항목(삭제 코드 분실 포함) · 설정 줄에도 자세히 보기', n.short === "원하시면 끝난 생애의 결과를 이름 없이 모아 '실제 플레이 생명표'를 만드는 데 보탤 수 있습니다. 기본으로 설정된 것은 '보내지 않음'이고, 참여해도 매 생애마다 물어봅니다." && n.items.length === 6 && n.items.some(x => /잃어버리면/.test(x)) && n.set && n.tech, n); }
+    check('E3b G-4 확정 문구: 짧은 판 그대로 · 자세히 보기 6항목(삭제 코드 분실 포함) · 설정 줄에도 자세히 보기', n.short === "원하시면 끝난 생애의 결과를 이름 없이 모아 '실제 플레이 생명표'를 만드는 데 보탤 수 있습니다.\n기본으로 설정된 것은 '보내지 않음'이고, 참여해도 매 생애마다 물어봅니다." && n.items.length === 6 && n.items.some(x => /잃어버리면/.test(x)) && n.set && n.tech, n); }
   await toStart(page); await playLife(page, { auto: true });
   { const t = await cardText(page); check('E3 두 번째 생애(끔 · 안내 본 뒤): 카드 없음 · 요청 0', !t && net.api.length === 0 && net.ts === 0, { t, net }); }
   // E4 매번 묻기
@@ -148,7 +148,8 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   { const t = await cardText(page); const rs = await rows(env); sentCode = (/삭제 코드[^:]*: ([0-9a-f]{32}\.[0-9a-f]{32})/.exec(t || '') || [])[1];
     check('E4 보내기 → Turnstile 1회 · submit 1회 · 접수 번호 · 삭제 코드 표시 · D1 1건', net.ts === 1 && net.api.filter(p => p.endsWith('/submit')).length === 1 && /접수 번호: [0-9a-f]{12}/.test(t) && !!sentCode && rs.length === 1, { net, rows: rs.length, t: (t || '').slice(0, 80) });
     const r = rs[0] || {}; const inputs = JSON.parse(r.inputs || '[]'); const settings = JSON.parse(r.settings || '{}');
-    check('E4 저장 기록: 시드 · 규칙 · build 12자리 · 사망 기록 나이 · 입력 기록(재연 계약 v4 형식)', r.seed === pre.seed && r.ruleset === '602675e' && /^[0-9a-f]{12}$/.test(r.build) && r.age === pre.age && inputs.length > 0 && inputs.every(e => 'r' in e && 'sc' in e) && settings.auto === true, { seed: r.seed, pre, build: r.build, n: inputs.length });
+    // 2026-12-24: 헛돈 자동 고르기 줄(t=d, 이주 선택)은 계약상 sc 없이 tid · tk 로 적는다. 무작위 시드 생애에 d 가 있으면 이 확인만 가끔 실패하던 것을 종류별로 정확히 본다(재현 시드 329568237)
+    check('E4 저장 기록: 시드 · 규칙 · build 12자리 · 사망 기록 나이 · 입력 기록(재연 계약 v4 형식)', r.seed === pre.seed && r.ruleset === '036e9d7' && /^[0-9a-f]{12}$/.test(r.build) && r.age === pre.age && inputs.length > 0 && inputs.every(e => 'r' in e && (e.t === 'd' ? !('sc' in e) && Number.isInteger(e.tid) && e.tk === 'relocate' : 'sc' in e)) && settings.auto === true, { seed: r.seed, pre, build: r.build, n: inputs.length });
     check('E4 저장 기록에 이름 · 성찰 문장 · 삭제 코드 원문 없음', !/player-name|reflections/.test(JSON.stringify(r)) && !(sentCode && JSON.stringify(r).includes(sentCode.split('.')[1])));
     // E14b 보낸 내용 = 실제 POST 본문, 미리보기와 build · ts 밖에는 같은 값
     { const post = net.posts.filter(x => x.path.endsWith('/submit')).slice(-1)[0] || {}; const shown = await page.evaluate(() => { const t = document.querySelector('#lt-card .lt-pre-sent'); return t ? t.textContent : null; });
@@ -255,8 +256,10 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
   // E17 UI-1(2026-12-23): 성찰 답 선택지 · 직접 적기 · 시간 단추 하나 — 답 글은 기록에 없고, 기록은 계약 v4 로 그대로 재연된다
   for (const seed of [7, 31337, 2026]) { const env4 = mkEnv(); const h = await hostPage(browser, W, env4); const q = h.page;
     await q.evaluate(() => { localStorage.setItem('danmachi.ltConsent', 'ask'); localStorage.setItem('danmachi.ltIntroSeen', '1'); });
-    await q.fill('#life-seed', String(seed)); await q.evaluate(() => { const r = document.getElementById('reflect-show'); if (!r.checked) r.click(); setAutoSpeed(0.25); const sp = document.getElementById('auto-speed'); sp.value = '0.25'; }); await q.click('#btn-start');
-    const secret = '비밀글 가나다 ' + seed, answers = []; let nCard = 0, did = 0;
+    await q.fill('#life-seed', String(seed)); await q.evaluate(() => { const r = document.getElementById('reflect-show'); if (!r.checked) r.click(); setAutoSpeed(0.25); const sp = document.getElementById('auto-speed'); sp.value = '0.25'; });
+    const w14 = { 7: 'same', 31337: 'any', 2026: 'opposite' }[seed]; if (w14 !== 'opposite') await q.evaluate(v => { w14SetPref(v); }, w14);   // 2026-12-24 연인 성별 고정: 7 · 31337 은 고정 전 기록처럼 옛 값으로 만들어, 새 판에서도 그 값대로 재연되는지 본다
+    await q.click('#btn-start');
+    const secret = '비밀글 가나다 ' + seed, answers = []; let nCard = 0, did = 0, foc = 0;
     const st = () => q.evaluate(() => ({ end: !!(S && S.cause), age: S ? S.age : 0, open: !!document.querySelector('#choices [data-reflection="open"]'), n: document.querySelectorAll('#choices button').length }));
     for (let g = 0; g < 6000; g++) {
       const c = await st(); if (c.end) break;
@@ -264,20 +267,27 @@ const rows = async env => (await env.DB.prepare('SELECT * FROM lives ORDER BY ro
         if (nCard % 2) { await q.click('#choices [data-reflection="open"]'); await q.fill('#choices .reflect-input', secret); if (nCard % 4 === 1) await q.press('#choices .reflect-input', 'Enter'); else await q.click('#choices [data-reflection="write"]'); }
         else { const b = q.locator('#choices [data-reflection="answer"]').first(); answers.push(await b.textContent()); await b.click(); }
         continue; }
+      if (!foc && c.age >= 12 && await q.isVisible('#u3-bar .u3-chip[data-focus="training"]:not(:disabled)')) { foc = c.age; await q.click('#u3-bar .u3-chip[data-focus="training"]'); continue; }   // 2026-12-24 FK-1: 초점을 한 번만 고르고 끝까지 둔다
       if (!did && c.age >= 8) { did = 1;   // 저절로 넘기기 켬 → 자동 결정 켬 → 단추로 멈춤 · 이어 감 · 멈춤 → 멈춘 채 자동 끔 → 손으로
         await q.click('#time-flow'); await q.check('#auto'); await q.evaluate(() => { const b = document.querySelector('#choices button'); if (b) b.click(); });
         await q.waitForTimeout(700); await q.click('#time-flow'); await q.waitForTimeout(400); await q.click('#time-flow'); await q.waitForTimeout(500);
         if (!(await st()).end) { await q.click('#time-flow'); await q.waitForTimeout(300); await q.uncheck('#auto'); }
         continue; }
       if (did === 1 && c.age >= 17) { did = 2; await q.click('#time-flow'); await q.waitForTimeout(1200); if (!(await st()).end) await q.click('#time-flow'); continue; }
+      if (did === 2 && c.age >= 19 && await q.evaluate(() => { const b = document.querySelectorAll('#choices button'); return b.length === 1 && b[0].textContent === '다음 해로'; })) { did = 3;   // UI-1 QA1: '다음 해로' 앞에서 자동 켬 → 멈춤 → 끔 → 켬 → 멈춤 → 끔 → 저절로 넘기기 켬 → 끔(취소 · 새 예약이 재연에서도 같은지)
+        // 실제 마우스로: 두 번째 켬은 '자동 결정' 글자(label)를 누른다
+        await q.click('#auto'); await q.click('#time-flow'); await q.click('#auto'); await q.click('label.auto:has(#auto)', { position: { x: 45, y: 8 } }); await q.waitForTimeout(250);
+        if (!(await st()).end) { await q.click('#time-flow'); if (await q.isChecked('#auto')) await q.click('#auto'); await q.click('#time-flow'); await q.waitForTimeout(300); if (!(await st()).end) await q.click('#time-flow'); } continue; }
       if (!c.n) { await q.waitForTimeout(10); continue; }
       await q.evaluate(() => { const b = document.querySelector('#choices button:not([data-reflection])'); if (b) b.click(); });
     }
     await q.waitForSelector('#screen-result.active'); await q.waitForTimeout(150);
-    const texts = await q.evaluate(() => S.reflections.map(r => r.text));
+    const texts = await q.evaluate(() => S.reflections.map(r => r.text)), love = await q.evaluate(() => [S.gender, ...S.relations.filter(r => r.subType === 'romance_candidate').map(r => r.gender)]);
     await q.click('#lt-card button:has-text("보내기")'); await q.waitForFunction(() => /보냈습니다/.test((document.getElementById('lt-card') || {}).innerText || ''), null, { timeout: 15000 }).catch(() => {});
     const r = (await rows(env4))[0] || {}, inputs = JSON.parse(r.inputs || '[]'), body = (h.net.posts.find(x => x.path.endsWith('/submit')) || {}).body || '';
     check(`E17 시드 ${seed} 성찰 답이 화면에는 남고 보낸 본문에는 없음(쓴 글 · 고른 답 · '직접 적기')`, texts.includes(secret) && !!body && ![secret, '직접 적기', '적어 두기', ...answers].some(t => body.includes(t)), { texts, answers, nCard, hit: [secret, '직접 적기', '적어 두기', ...answers].filter(t => body.includes(t)) });
+    check(`E17 시드 ${seed} 기록의 연인 성별 설정 = ${w14}`, JSON.parse(r.settings || '{}').w14 === w14); console.log(`INFO E17 시드 ${seed} 주인공 · 연인 성별 ${JSON.stringify(love)}`);
+    { const e = await q.evaluate(() => ({ ui: b2FocusUi, age: S.age })), f = inputs.filter(x => x.t === 'f'); check(`E17 시드 ${seed} 초점 유지(FK-1): ${foc}세에 한 번 고른 수련이 끝(${e.age}세)까지 유지 · 기록의 초점 입력 1개`, foc >= 12 && e.age > foc + 2 && e.ui === 'training' && f.length === 1 && f[0].v === 'training', { foc, e, f }); }
     for (const LOAD of ['file', 'inline']) { const rr = await require('./lib/lt_replay_lib').make(ROOT, LOAD).replay(browser, r.seed, JSON.parse(r.settings || '{}'), inputs);
       check(`E17 시드 ${seed} ${LOAD} 재연: 거부 없음 · endDigest · fullDigest 같음(시간 단추 입력 ${inputs.filter(e => 'pza'.includes(e.t)).map(e => e.t + (e.v ? 1 : 0)).join(' ')})`, !rr.bad && rr.dig && rr.dig.end === r.end_digest && rr.dig.full === r.full_digest, { bad: rr.bad, at: rr.bad && inputs.slice(Math.max(0, rr.bad.at - 2), rr.bad.at + 1) }); }
     check(`E17 시드 ${seed} 페이지 오류 0`, h.errors.length === 0, h.errors.slice(0, 2));
