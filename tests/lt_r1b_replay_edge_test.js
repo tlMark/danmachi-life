@@ -216,7 +216,7 @@ async function replay(browser, seed, start, log, opts = {}) {
         else while (L.rng < e.r) Math.random();
       } else if (!strict) while (L.rng < e.r) Math.random();
       if (strict && e.h && L.h() !== e.h) return { why: 'state', t: e.t };
-      if (e.t === 'a') { document.getElementById('auto').checked = e.v; return null; }
+      if (e.t === 'a') { const u = document.getElementById('auto'); u.checked = e.v; u.dispatchEvent(new Event('change', { bubbles: true })); return null; }   // 2026-12-26: 공유 재연기(tests/lib/lt_replay_lib.js, UI-1 QA1 2026-12-24)와 같게 — 실제 전환처럼 change 를 보낸다(main PR 27 뒤 게임이 자동 켬 change 에서 새 예약을 걸어, 보내지 않으면 재연 쪽 예약 수가 모자람). change 처리기가 없던 이전 판에서는 전과 같음
       if (e.t === 'f') { const s = document.getElementById('b2-focus'); if (!s) return { why: 'no_focus' }; s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
       if (e.t === 'p') { if (!!ptTimeFlow() !== !!e.v) document.getElementById('time-flow').click(); return null; }
       if (e.t === 'z') { if (!!autoPaused !== !!e.v) document.getElementById('auto-pause').click(); return null; }

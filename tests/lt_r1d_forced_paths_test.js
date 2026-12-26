@@ -24,7 +24,7 @@ const path = require('path'), fs = require('fs');
 const { pathToFileURL } = require('url');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
-const HUNT = Math.max(1, Number(process.env.LT_HUNT) || 14);
+const HUNT = Math.max(1, Number(process.env.LT_HUNT) || 40);   // 2026-12-26: 14 → 40. 찾기 생애 시드가 앞 생애 타이밍(시험 드라이버 rnd 소비)에 따라 달라져 14생애 안에 stay 가 안 나온 실행이 있었다(main 11b81a8: stay 0 · relocate 4, 같은 시드도 '끈질기게' 관찰자 클릭 시점이 달라 재현 안 됨). 둘 다 나오면 바로 멈추므로 운 좋은 실행은 그대로 짧다
 const TSEED = (Number(process.env.LT_SEED) || 20261223) >>> 0;
 let fail = 0, total = 0;
 const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${note !== undefined ? '  | ' + JSON.stringify(note) : ''}`); };
@@ -170,6 +170,9 @@ async function record(browser, seed, st, rnd, mode) {
   const stats = { clicks: 0, kb: 0, autoToggles: 0, focus: 0, flow: 0, pause: 0, speed: 0, speedUi: 0, speedDirect: 0, waitsFollowup: 0 };
   const SPEEDS = ['2', '1', '0.5', '0.25'];
   const changeSpeed = async (how, r) => {   // 속도 바꾸기: ui = 실제 마우스로 열고 키보드 화살표 · Enter 로 고름(isTrusted) / direct = Playwright selectOption(합성 이벤트)
+    // 2026-12-26: main PR 27(UI-1) 뒤 속도 칸은 #timebar.pt-on 일 때만 보인다(자동 결정 change 때 ptRenderFlowButton 이 켬). 이 드라이버는 시작 설정에서 자동 결정을
+    //   change 없이 켜므로(실제 사람은 확인란을 눌러 change 가 남) 칸이 숨은 채라 속도 변경이 0회였다 → 게임의 표시 전용 함수로 표시만 맞춘다(난수 · S 무관).
+    if (!(await page.locator('#auto-speed').isVisible())) await page.evaluate(() => { if (typeof ptRenderFlowButton === 'function') ptRenderFlowButton(); });
     if (!(await page.locator('#auto-speed').isVisible())) return;
     const cur = await page.inputValue('#auto-speed'); const ci = SPEEDS.indexOf(cur);
     let ti = Math.floor(r * SPEEDS.length); if (ti === ci) ti = (ti + 2) % SPEEDS.length;
@@ -300,7 +303,7 @@ async function replay(browser, seed, start, log, opts = {}) {
         else while (L.rng < e.r) Math.random();
       } else if (!strict) while (L.rng < e.r) Math.random();
       if (strict && e.h && L.h() !== e.h) return { why: 'state', t: e.t };
-      if (e.t === 'a') { document.getElementById('auto').checked = e.v; return null; }
+      if (e.t === 'a') { const u = document.getElementById('auto'); u.checked = e.v; u.dispatchEvent(new Event('change', { bubbles: true })); return null; }   // 2026-12-26: 공유 재연기(tests/lib/lt_replay_lib.js, UI-1 QA1 2026-12-24)와 같게 — 실제 전환처럼 change 를 보낸다(main PR 27 뒤 게임이 자동 켬 change 에서 새 예약을 걸어, 보내지 않으면 재연 쪽 예약 수가 모자라 sched_count 로 거부됨). change 처리기가 없던 이전 판에서는 전과 같음
       if (e.t === 'f') { const s = document.getElementById('b2-focus'); if (!s) return { why: 'no_focus' }; s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
       if (e.t === 'p') { if (!!ptTimeFlow() !== !!e.v) document.getElementById('time-flow').click(); return null; }
       if (e.t === 'z') { if (!!autoPaused !== !!e.v) document.getElementById('auto-pause').click(); return null; }

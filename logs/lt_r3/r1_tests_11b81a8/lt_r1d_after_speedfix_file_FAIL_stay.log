@@ -1,0 +1,371 @@
+환경: LOAD=file HUNT=14 정책 시드=20261223 node=v22.23.5 chromium=158.0.8127.88 os=linux root=/home/claude/danmachi-life
+
+생애 1 [flowforce · 흐름]: 시드 303516136 · 입력 128(c 127 · a 0 · p 1 · s 0 · d 0) · 예약 63 · 자동 클릭 63(flow 63 · stay 0 · relocate 0 · event 0 · nextyear 0) · 70세
+  예약 콜백 결과(종류:결과): {"flow:click":63}
+  종류별 실제 지연(ms): {"flow":[738,813,850,913,938,1000,1013,1025,1050,1075,1088,1113,1138,1150,1188,1213,1225,1238,1275,1288,1313,1375,1388,1400,1413,1425,1438,1450,1463,1488,1513,1563,1575,1725]}
+  설정 입력 경로: {"p:mouse":1} · 통계 {"clicks":64,"kb":0,"autoToggles":0,"focus":0,"flow":1,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L1 기록 중 페이지 오류 0  | []
+PASS  L1 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L1 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 63
+PASS  L1 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L1 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L1 예약 표 일대일: 기록 63개 = 재연 63개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L1 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L1 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@4"
+PASS  L1 [동등] 토큰 맞바꿈(같은 종류 · 지연 1113/738ms, 순서를 기록만으로 정할 수 없음) → 거부되거나 결과 digest 같음  | "token_missing@2"
+PASS  L1 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@2"
+PASS  L1 [변조] flow 토큰 종류 바꿈(→event) → 거부  | "token_kind@2"
+PASS  L1 [변조] flow 토큰 id 지움 → 거부  | "token_missing@2"
+PASS  L1 [변조] flow 아직 예약되지 않은 토큰 id → 거부  | "token_missing@2"
+PASS  L1 [변조] flow 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비) → 거부  | "token_reused@4"
+PASS  L1 [변조] flow 토큰을 사람 클릭에 붙이기 → 거부  | "token_on_manual@1"
+PASS  L1 [변조] flow 자동 클릭을 앞으로 옮김(다른 화면) → 거부  | "sched_count@0"
+PASS  L1 [동등] flow 자동 클릭을 사람 클릭으로 바꿈(콜백 난수 0) → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 2 [flowforce · 흐름]: 시드 2406617631 · 입력 115(c 114 · a 0 · p 1 · s 0 · d 0) · 예약 57 · 자동 클릭 57(flow 57 · stay 0 · relocate 0 · event 0 · nextyear 0) · 70세
+  예약 콜백 결과(종류:결과): {"flow:click":57}
+  종류별 실제 지연(ms): {"flow":[725,750,813,875,888,913,925,975,988,1000,1025,1038,1075,1088,1100,1113,1163,1175,1188,1200,1213,1238,1250,1275,1288,1313,1350,1375,1400,1413,1425,1438,1450,1463,1488,1500,1575,1750]}
+  설정 입력 경로: {"p:mouse":1} · 통계 {"clicks":57,"kb":0,"autoToggles":0,"focus":0,"flow":1,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L2 기록 중 페이지 오류 0  | []
+PASS  L2 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L2 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 57
+PASS  L2 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L2 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L2 예약 표 일대일: 기록 57개 = 재연 57개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L2 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L2 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@4"
+PASS  L2 [동등] 토큰 맞바꿈(같은 종류 · 지연 1088/725ms, 순서를 기록만으로 정할 수 없음) → 거부되거나 결과 digest 같음  | "token_missing@2"
+PASS  L2 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@6"
+PASS  L2 [변조] flow 토큰 종류 바꿈(→event) → 거부  | "token_kind@2"
+PASS  L2 [변조] flow 토큰 id 지움 → 거부  | "token_missing@2"
+PASS  L2 [변조] flow 아직 예약되지 않은 토큰 id → 거부  | "token_missing@2"
+PASS  L2 [변조] flow 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비) → 거부  | "token_reused@4"
+PASS  L2 [변조] flow 토큰을 사람 클릭에 붙이기 → 거부  | "token_on_manual@1"
+PASS  L2 [변조] flow 자동 클릭을 앞으로 옮김(다른 화면) → 거부  | "sched_count@0"
+PASS  L2 [동등] flow 자동 클릭을 사람 클릭으로 바꿈(콜백 난수 0) → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 3 [stayreloc · 찾기 1]: 시드 4116115683 · 입력 117(c 116 · a 0 · p 0 · s 1 · d 0) · 예약 116 · 자동 클릭 115(flow 0 · stay 0 · relocate 0 · event 57 · nextyear 58) · 101세
+  예약 콜백 결과(종류:결과): {"event:click":57,"nextyear:click":58,"event:none":1}
+  종류별 실제 지연(ms): {"event":[200,400],"nextyear":[150,300]}
+  설정 입력 경로: {"s:direct":1} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":1}
+PASS  L3 기록 중 페이지 오류 0  | []
+PASS  L3 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L3 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 115
+PASS  L3 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L3 예약 표 일대일: 기록 116개 = 재연 116개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L3 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L3 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L3 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L3 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L3 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L3 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 4 [stayreloc · 찾기 2]: 시드 3100481810 · 입력 118(c 118 · a 0 · p 0 · s 0 · d 0) · 예약 118 · 자동 클릭 118(flow 0 · stay 0 · relocate 0 · event 59 · nextyear 59) · 229세
+  예약 콜백 결과(종류:결과): {"event:click":59,"nextyear:click":59}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L4 기록 중 페이지 오류 0  | []
+PASS  L4 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L4 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 118
+PASS  L4 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L4 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L4 예약 표 일대일: 기록 118개 = 재연 118개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L4 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L4 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L4 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L4 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 5 [stayreloc · 찾기 3]: 시드 2491298002 · 입력 104(c 104 · a 0 · p 0 · s 0 · d 0) · 예약 104 · 자동 클릭 104(flow 0 · stay 0 · relocate 0 · event 52 · nextyear 52) · 69세
+  예약 콜백 결과(종류:결과): {"event:click":52,"nextyear:click":52}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L5 기록 중 페이지 오류 0  | []
+PASS  L5 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L5 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 104
+PASS  L5 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L5 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L5 예약 표 일대일: 기록 104개 = 재연 104개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L5 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L5 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L5 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L5 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 6 [stayreloc · 찾기 4]: 시드 3570137885 · 입력 98(c 98 · a 0 · p 0 · s 0 · d 0) · 예약 98 · 자동 클릭 98(flow 0 · stay 0 · relocate 0 · event 49 · nextyear 49) · 69세
+  예약 콜백 결과(종류:결과): {"event:click":49,"nextyear:click":49}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L6 기록 중 페이지 오류 0  | []
+PASS  L6 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L6 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 98
+PASS  L6 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L6 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L6 예약 표 일대일: 기록 98개 = 재연 98개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L6 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L6 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L6 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L6 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 7 [stayreloc · 찾기 5]: 시드 2942217823 · 입력 106(c 106 · a 0 · p 0 · s 0 · d 0) · 예약 106 · 자동 클릭 106(flow 0 · stay 0 · relocate 0 · event 53 · nextyear 53) · 77세
+  예약 콜백 결과(종류:결과): {"event:click":53,"nextyear:click":53}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L7 기록 중 페이지 오류 0  | []
+PASS  L7 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L7 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 106
+PASS  L7 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L7 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L7 예약 표 일대일: 기록 106개 = 재연 106개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L7 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L7 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L7 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L7 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 8 [stayreloc · 찾기 6]: 시드 1019424094 · 입력 132(c 132 · a 0 · p 0 · s 0 · d 0) · 예약 132 · 자동 클릭 132(flow 0 · stay 0 · relocate 0 · event 66 · nextyear 66) · 266세
+  예약 콜백 결과(종류:결과): {"event:click":66,"nextyear:click":66}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L8 기록 중 페이지 오류 0  | []
+PASS  L8 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L8 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 132
+PASS  L8 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L8 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L8 예약 표 일대일: 기록 132개 = 재연 132개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L8 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L8 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L8 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L8 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 9 [stayreloc · 찾기 7]: 시드 1355903350 · 입력 114(c 113 · a 0 · p 0 · s 1 · d 0) · 예약 113 · 자동 클릭 112(flow 0 · stay 0 · relocate 1 · event 55 · nextyear 56) · 81세
+  예약 콜백 결과(종류:결과): {"event:click":55,"nextyear:click":56,"event:none":1,"relocate:click":1}
+  종류별 실제 지연(ms): {"event":[200,400],"nextyear":[150,300],"relocate":[200]}
+  설정 입력 경로: {"s:direct":1} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":1}
+PASS  L9 기록 중 페이지 오류 0  | []
+PASS  L9 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L9 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 112
+PASS  L9 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L9 예약 표 일대일: 기록 113개 = 재연 113개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L9 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L9 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L9 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L9 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L9 [변조] relocate 토큰 종류 바꿈(→event) → 거부  | "token_kind@24"
+PASS  L9 [변조] relocate 토큰 id 지움 → 거부  | "token_missing@24"
+PASS  L9 [변조] relocate 아직 예약되지 않은 토큰 id → 거부  | "token_missing@24"
+PASS  L9 [변조] relocate 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비) → 거부  | "token_missing@0"
+PASS  L9 [변조] relocate 토큰을 사람 클릭에 붙이기 → 거부  | "token_on_manual@23"
+PASS  L9 [변조] relocate 자동 클릭을 앞으로 옮김(다른 화면) → 거부  | "sched_count@21"
+PASS  L9 [변조] relocate 자동 클릭을 사람 클릭으로 바꿈(콜백 난수 1) → 거부  | "rng_gap@24"
+PASS  L9 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L9 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 10 [stayreloc · 찾기 8]: 시드 1837253744 · 입력 110(c 110 · a 0 · p 0 · s 0 · d 0) · 예약 110 · 자동 클릭 110(flow 0 · stay 0 · relocate 0 · event 55 · nextyear 55) · 78세
+  예약 콜백 결과(종류:결과): {"event:click":55,"nextyear:click":55}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L10 기록 중 페이지 오류 0  | []
+PASS  L10 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L10 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 110
+PASS  L10 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L10 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L10 예약 표 일대일: 기록 110개 = 재연 110개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L10 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L10 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L10 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L10 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 11 [stayreloc · 찾기 9]: 시드 1372976784 · 입력 106(c 106 · a 0 · p 0 · s 0 · d 0) · 예약 106 · 자동 클릭 106(flow 0 · stay 0 · relocate 0 · event 53 · nextyear 53) · 99세
+  예약 콜백 결과(종류:결과): {"event:click":53,"nextyear:click":53}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L11 기록 중 페이지 오류 0  | []
+PASS  L11 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L11 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 106
+PASS  L11 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L11 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L11 예약 표 일대일: 기록 106개 = 재연 106개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L11 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L11 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L11 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L11 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 12 [stayreloc · 찾기 10]: 시드 3816130069 · 입력 118(c 117 · a 0 · p 0 · s 1 · d 0) · 예약 117 · 자동 클릭 116(flow 0 · stay 0 · relocate 1 · event 57 · nextyear 58) · 72세
+  예약 콜백 결과(종류:결과): {"event:click":57,"nextyear:click":58,"event:none":1,"relocate:click":1}
+  종류별 실제 지연(ms): {"event":[200,400],"nextyear":[150,300],"relocate":[200]}
+  설정 입력 경로: {"s:direct":1} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":1}
+PASS  L12 기록 중 페이지 오류 0  | []
+PASS  L12 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L12 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 116
+PASS  L12 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L12 예약 표 일대일: 기록 117개 = 재연 117개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L12 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L12 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L12 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L12 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L12 [변조] relocate 토큰 종류 바꿈(→event) → 거부  | "token_kind@18"
+PASS  L12 [변조] relocate 토큰 id 지움 → 거부  | "token_missing@18"
+PASS  L12 [변조] relocate 아직 예약되지 않은 토큰 id → 거부  | "token_missing@18"
+PASS  L12 [변조] relocate 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비) → 거부  | "token_missing@0"
+PASS  L12 [변조] relocate 토큰을 사람 클릭에 붙이기 → 거부  | "token_on_manual@17"
+PASS  L12 [변조] relocate 자동 클릭을 앞으로 옮김(다른 화면) → 거부  | "sched_count@15"
+PASS  L12 [변조] relocate 자동 클릭을 사람 클릭으로 바꿈(콜백 난수 1) → 거부  | "rng_gap@18"
+PASS  L12 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L12 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 13 [stayreloc · 찾기 11]: 시드 115770015 · 입력 162(c 161 · a 0 · p 0 · s 1 · d 0) · 예약 161 · 자동 클릭 160(flow 0 · stay 0 · relocate 1 · event 79 · nextyear 80) · 103세
+  예약 콜백 결과(종류:결과): {"event:click":79,"nextyear:click":80,"event:none":1,"relocate:click":1}
+  종류별 실제 지연(ms): {"event":[200,400],"nextyear":[150,300],"relocate":[200]}
+  설정 입력 경로: {"s:direct":1} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":1}
+PASS  L13 기록 중 페이지 오류 0  | []
+PASS  L13 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L13 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 160
+PASS  L13 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L13 예약 표 일대일: 기록 161개 = 재연 161개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L13 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L13 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L13 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L13 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L13 [변조] relocate 토큰 종류 바꿈(→event) → 거부  | "token_kind@20"
+PASS  L13 [변조] relocate 토큰 id 지움 → 거부  | "token_missing@20"
+PASS  L13 [변조] relocate 아직 예약되지 않은 토큰 id → 거부  | "token_missing@20"
+PASS  L13 [변조] relocate 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비) → 거부  | "token_missing@0"
+PASS  L13 [변조] relocate 토큰을 사람 클릭에 붙이기 → 거부  | "token_on_manual@19"
+PASS  L13 [변조] relocate 자동 클릭을 앞으로 옮김(다른 화면) → 거부  | "sched_count@17"
+PASS  L13 [변조] relocate 자동 클릭을 사람 클릭으로 바꿈(콜백 난수 1) → 거부  | "rng_gap@20"
+PASS  L13 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L13 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 14 [stayreloc · 찾기 12]: 시드 1337678801 · 입력 102(c 102 · a 0 · p 0 · s 0 · d 0) · 예약 102 · 자동 클릭 102(flow 0 · stay 0 · relocate 0 · event 51 · nextyear 51) · 80세
+  예약 콜백 결과(종류:결과): {"event:click":51,"nextyear:click":51}
+  종류별 실제 지연(ms): {"event":[400],"nextyear":[300]}
+  설정 입력 경로: {} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":0}
+PASS  L14 기록 중 페이지 오류 0  | []
+PASS  L14 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L14 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 102
+PASS  L14 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L14 속도를 바꾸지 않은 생애는 v3 와 v4 판정이 같음  | {"v3":true,"v4":true}
+PASS  L14 예약 표 일대일: 기록 102개 = 재연 102개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L14 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L14 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L14 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L14 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+
+생애 15 [stayreloc · 찾기 13]: 시드 2575946904 · 입력 109(c 108 · a 0 · p 0 · s 1 · d 0) · 예약 108 · 자동 클릭 107(flow 0 · stay 0 · relocate 0 · event 53 · nextyear 54) · 76세
+  예약 콜백 결과(종류:결과): {"event:click":53,"nextyear:click":54,"event:none":1}
+  종류별 실제 지연(ms): {"event":[200,400],"nextyear":[150,300]}
+  설정 입력 경로: {"s:direct":1} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":1}
+PASS  L15 기록 중 페이지 오류 0  | []
+PASS  L15 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L15 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 107
+PASS  L15 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L15 예약 표 일대일: 기록 108개 = 재연 108개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L15 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L15 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L15 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L15 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L15 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L15 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 16 [stayreloc · 찾기 14]: 시드 1879574048 · 입력 115(c 114 · a 0 · p 0 · s 1 · d 0) · 예약 114 · 자동 클릭 113(flow 0 · stay 0 · relocate 0 · event 56 · nextyear 57) · 85세
+  예약 콜백 결과(종류:결과): {"event:click":56,"nextyear:click":57,"event:none":1}
+  종류별 실제 지연(ms): {"event":[200,400],"nextyear":[150,300]}
+  설정 입력 경로: {"s:direct":1} · 통계 {"clicks":0,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":0,"speedUi":0,"speedDirect":0,"waitsFollowup":0,"persist":1}
+PASS  L16 기록 중 페이지 오류 0  | []
+PASS  L16 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L16 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 113
+PASS  L16 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L16 예약 표 일대일: 기록 114개 = 재연 114개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L16 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L16 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@1"
+PASS  L16 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L16 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L16 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L16 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 17 [speed · 시작 2]: 시드 742025221 · 입력 112(c 94 · a 0 · p 0 · s 18 · d 0) · 예약 94 · 자동 클릭 64(flow 0 · stay 0 · relocate 0 · event 36 · nextyear 28) · 69세
+  예약 콜백 결과(종류:결과): {"event:click":36,"nextyear:none":18,"event:none":11,"nextyear:click":28,"nextyear:pending":1}
+  종류별 실제 지연(ms): {"event":[200,400,800,1600],"nextyear":[150,300,600,1200]}
+  설정 입력 경로: {"s:ui":9,"s:direct":9} · 통계 {"clicks":30,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":18,"speedUi":9,"speedDirect":9,"waitsFollowup":0,"persist":0}
+PASS  L17 기록 중 페이지 오류 0  | []
+PASS  L17 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L17 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 64
+PASS  L17 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L17 예약 표 일대일: 기록 94개 = 재연 94개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L17 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L17 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@4"
+PASS  L17 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L17 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L17 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L17 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 18 [speed · 시작 1]: 시드 2607784880 · 입력 139(c 122 · a 0 · p 0 · s 17 · d 0) · 예약 122 · 자동 클릭 90(flow 0 · stay 0 · relocate 0 · event 42 · nextyear 48) · 274세
+  예약 콜백 결과(종류:결과): {"event:none":19,"nextyear:click":48,"event:click":42,"nextyear:none":13}
+  종류별 실제 지연(ms): {"event":[200,400,800,1600],"nextyear":[150,300,600,1200]}
+  설정 입력 경로: {"s:ui":9,"s:direct":8} · 통계 {"clicks":32,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":17,"speedUi":9,"speedDirect":8,"waitsFollowup":0,"persist":0}
+PASS  L18 기록 중 페이지 오류 0  | []
+PASS  L18 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L18 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 90
+PASS  L18 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L18 예약 표 일대일: 기록 122개 = 재연 122개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L18 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L18 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@3"
+PASS  L18 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@2"
+PASS  L18 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@2"
+PASS  L18 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L18 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+생애 19 [speed · 시작 0.25]: 시드 2509348654 · 입력 149(c 123 · a 0 · p 0 · s 26 · d 0) · 예약 123 · 자동 클릭 92(flow 0 · stay 0 · relocate 1 · event 47 · nextyear 44) · 84세
+  예약 콜백 결과(종류:결과): {"event:click":47,"nextyear:none":17,"nextyear:click":44,"relocate:click":1,"event:none":14}
+  종류별 실제 지연(ms): {"event":[200,400,800,1600],"nextyear":[150,300,600,1200],"relocate":[200]}
+  설정 입력 경로: {"s:ui":13,"s:direct":13} · 통계 {"clicks":31,"kb":0,"autoToggles":0,"focus":0,"flow":0,"pause":0,"speed":26,"speedUi":13,"speedDirect":13,"waitsFollowup":0,"persist":0}
+PASS  L19 기록 중 페이지 오류 0  | []
+PASS  L19 자동 클릭 · d 는 모두 예약 id(tid) · 종류를 가짐  | []
+PASS  L19 예약 하나당 자동 클릭 · d 는 많아야 1개(기록 쪽)  | 92
+PASS  L19 재연 일치(계약 v4: 예약 순번 · 토큰 id · 지연 반영 폐기 규칙 · 상태 지문 · 속도 입력)  | null
+  v3 규칙 재연: 일치
+PASS  L19 예약 표 일대일: 기록 123개 = 재연 123개, 종류 · 실제 지연 · 콜백 결과(click/d ↔ 사용)  | []
+PASS  L19 콜백이 난수만 쓰고 아무것도 안 한 경우(draw_only)는 d 로만 기록됨  | 0
+PASS  L19 [변조] 토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id) → 거부  | "token_reused@2"
+PASS  L19 [변조] 토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈) → 거부  | "token_missing@0"
+PASS  L19 [변조] 같은 종류 · 같은 지연 토큰 맞바꿈 → 거부  | "token_missing@0"
+PASS  L19 [변조] relocate 토큰 종류 바꿈(→event) → 거부  | "token_kind@26"
+PASS  L19 [변조] relocate 토큰 id 지움 → 거부  | "token_missing@26"
+PASS  L19 [변조] relocate 아직 예약되지 않은 토큰 id → 거부  | "token_missing@26"
+PASS  L19 [변조] relocate 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비) → 거부  | "token_missing@0"
+PASS  L19 [변조] relocate 토큰을 사람 클릭에 붙이기 → 거부  | "token_on_manual@1"
+PASS  L19 [변조] relocate 자동 클릭을 앞으로 옮김(다른 화면) → 거부  | "sched_count@23"
+PASS  L19 [변조] relocate 자동 클릭을 사람 클릭으로 바꿈(콜백 난수 1) → 거부  | "rng_gap@26"
+PASS  L19 [동등] 속도 입력 모두 지움 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+PASS  L19 [동등] 첫 속도 값 바꿈 → 거부되거나, 받아들여지면 결과 digest 가 기록과 같음  | "digest"
+
+토큰 처리 합계(종류:기록 콜백 결과:재연 상태): {"flow:click:사용":120,"event:click:사용":920,"nextyear:click:사용":921,"event:none:미사용(생애 끝 폐기)":20,"relocate:click:사용":4,"nextyear:none:폐기":42,"event:none:폐기":30,"nextyear:none:미사용(생애 끝 폐기)":6,"nextyear:pending:미사용(생애 끝 폐기)":1}
+변조 합계: {"토큰 두 번 소비(뒤 자동 동작에 앞 토큰 id):거부":19,"토큰 맞바꿈(같은 종류 · 지연 다름 — 순서 미정):거부":2,"같은 종류 · 같은 지연 토큰 맞바꿈:거부":19,"flow 토큰 종류 바꿈(→event):거부":2,"flow 토큰 id 지움:거부":2,"flow 아직 예약되지 않은 토큰 id:거부":2,"flow 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비):거부":2,"flow 토큰을 사람 클릭에 붙이기:거부":2,"flow 자동 클릭을 앞으로 옮김(다른 화면):거부":2,"flow 자동→사람(난수 없는 콜백):동등 생애 통과":2,"토큰 바꿔 붙이기(두 자동 동작의 id 맞바꿈):거부":17,"속도 입력 모두 지움:동등 생애 통과(예약 지연만 다름)":9,"첫 속도 값 바꿈:동등 생애 통과(예약 지연만 다름)":9,"relocate 토큰 종류 바꿈(→event):거부":4,"relocate 토큰 id 지움:거부":4,"relocate 아직 예약되지 않은 토큰 id:거부":4,"relocate 토큰을 다른 자동 클릭에 한 번 더 씀(이중 소비):거부":4,"relocate 토큰을 사람 클릭에 붙이기:거부":4,"relocate 자동 클릭을 앞으로 옮김(다른 화면):거부":4,"relocate 자동→사람(난수 쓰는 콜백):거부":4}
+설정 입력 경로 합계(드라이버:입력:경로): {"flowforce:p:mouse":2,"stayreloc:s:direct":6,"speed:s:ui":31,"speed:s:direct":30}
+드라이버별 재연 일치(v4): {"flowforce":{"ok":2,"n":2},"stayreloc":{"ok":14,"n":14},"speed":{"ok":3,"n":3}}
+드라이버별 v3 규칙 재연(참고): {"flowforce":{"ok":2,"n":2,"rej":[]},"stayreloc":{"ok":14,"n":14,"rej":[]},"speed":{"ok":3,"n":3,"rej":[]}}
+강제 경로 사용 토큰(재연 사용 · 기록 click): {"flow":120,"stay":0,"relocate":4}
+PASS  flow(시간 흐름) 예약이 실제 클릭을 만들고 재연에서 사용 토큰으로 대응  | {"flow":120,"stay":0,"relocate":4}
+FAIL  stay(머무르기) 예약이 실제 클릭을 만들고 재연에서 사용 토큰으로 대응  | {"flow":120,"stay":0,"relocate":4}
+PASS  relocate(이주) 자동 클릭이 나오고 재연에서 사용 토큰으로 대응  | {"flow":120,"stay":0,"relocate":4}
+PASS  속도 입력이 실제 UI(ui)와 직접(direct)으로 따로 기록됨  | {"flowforce:p:mouse":2,"stayreloc:s:direct":6,"speed:s:ui":31,"speed:s:direct":30}
+PASS  속도 변경 생애 모두 v4 재연 일치  | {"ok":3,"n":3}
+
+결과: 245/246 통과 (LOAD=file)
+exit=1

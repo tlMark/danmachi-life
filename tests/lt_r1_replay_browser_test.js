@@ -161,7 +161,7 @@ async function replay(browser, seed, start, log, name, override) {
       else while (L.rng < e.r) Math.random();
       (L.gaps || (L.gaps = [])).push({ fill, a: e.a ? 1 : 0, t: e.t, pickOk: pick == null ? null : pick === e.i, l: e.l, n: e.n, age: S.age });
       if (e.t === 'd') { for (let q = 0; q < e.k; q++) Math.random(); return null; }   // 헛도는 자동 콜백의 난수 소비(규칙: k = 1 만 허용, 아래 시험)
-      if (e.t === 'a') { document.getElementById('auto').checked = e.v; return null; }
+      if (e.t === 'a') { const u = document.getElementById('auto'); u.checked = e.v; u.dispatchEvent(new Event('change', { bubbles: true })); return null; }   // 2026-12-26: 공유 재연기(tests/lib/lt_replay_lib.js, UI-1 QA1 2026-12-24)와 같게 — 실제 전환처럼 change 를 보낸다(main PR 27 뒤 게임이 자동 켬 change 에서 새 예약을 걸어, 보내지 않으면 재연 쪽 예약 수가 모자람). change 처리기가 없던 이전 판에서는 전과 같음
       if (e.t === 'f') { const s = document.getElementById('b2-focus'); if (!s) return { why: 'no_focus' }; s.value = e.v; s.dispatchEvent(new Event('change')); return null; }
       const bs = [...document.querySelectorAll('#choices button')];
       if (bs.length !== e.n) return { why: 'count', want: e.n, got: bs.length, l: e.l };
