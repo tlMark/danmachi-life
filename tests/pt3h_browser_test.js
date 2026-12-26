@@ -92,8 +92,8 @@ const SYN = () => {   // [합성] 상한 경계
   check('PT3HB-6 페이지 오류 · 콘솔 오류 0(켠 사본 · 끈 사본)', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors).slice(0, 5));
   // ③ [실제 화면 조작 · 양성] 2026-12-23 ChatGPT PT3-H r2 재검수 참고 '실제 브라우저 양성 사례': 켠 사본 시드 1~450 탐색(logs/pt3_feedback/pt3h/freq/irr_seed_search_1_450.txt,
   //    첫 버튼 규칙)에서 의뢰가 실제로 뜬 생애 17개 중 19 · 105 를 고정. 합성 주입 없이 환생하기 · 첫 버튼만 눌러 끝까지 간다.
-  // 2026-12-25 PT5 · PT6 활성화(루카 카드 '둘 다 켠다') 의도적 시험 변경: 켠 뒤 19 · 105 에서는 의뢰가 안 뜸 → 같은 첫 버튼 규칙으로 다시 찾은 42 · 118 로 바꿈(logs/pt5_pt6/act/seed_search). 판정 식 무변경.
-  const POS = [42, 118], pos = [];
+  // 2026-12-25 PT5 · PT6 활성화(루카 카드 '둘 다 켠다') 의도적 시험 변경: 켠 뒤 19 · 105 에서는 의뢰가 안 뜸 → 같은 첫 버튼 규칙으로 다시 찾은 42 · 142 로 바꿈(logs/pt5_pt6/act/seed_search). 판정 식 무변경.
+  const POS = [42, 142], pos = [];
   for (const seed of POS) {
     await load(A.page, onDir); await start(A.page, seed);
     const L = await playToEnd(A.page);

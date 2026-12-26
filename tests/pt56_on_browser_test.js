@@ -1,7 +1,7 @@
 // PT5 · PT6 관문 켠 측정 사본 — 실제 Chromium 자동 플레이(Lv.4 이상 상층 · 중층 위업 제외 · 돈이 모자라면 돈 드는 선택지 숨김, 루카 결정 카드 2026-12-24). 2026-12-25 활성화.
 // 표기: [켠 사본] 디스크와 같은 파일의 사본(2026-12-25 활성화 뒤 디스크 = 켬). [끈 사본] 임시 폴더에서 PT5_GATES · PT6_GATES 줄만 false 로 바꾼 사본(의도적 시험 변경).
 //       [실제 화면 조작] 시드 칸 · 환생하기 · 첫 선택지 버튼 클릭(합성 주입 없음). [관찰] 버튼을 누르기 전 · 뒤에 page.evaluate 로 S · 사건 · 화면 버튼을 읽기만 한다(쓰기 0).
-// 시드 1 · 28 · 30 · 33 은 켠 사본 탐색(logs/pt5_pt6/seed_search.js, 첫 버튼 규칙)에서 Lv.4 이상이 중층 사건을 만난 생애로 골랐다(양성 사례).
+// 2026-12-26 main 11b81a8(PT4 · RN-1) 위로 옮기며 시드를 145 · 39 · 182 · 93 으로 바꿈(의도적 시험 변경, logs/pt5_pt6/act/seed_search/pt56_scan.js). 앞서 쓴 시드 1 · 28 · 30 · 33 은 켠 사본 탐색(logs/pt5_pt6/seed_search.js, 첫 버튼 규칙)에서 Lv.4 이상이 중층 사건을 만난 생애로 골랐다(양성 사례).
 // 사용: node tests/pt56_on_browser_test.js — BROWSER_LOAD=file(기본) | inline. 두 적재 방식의 지문은 아래 FP 값(작성자 file 실행)과 같아야 한다.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -62,11 +62,11 @@ async function playToEnd(page) {   // [실제 화면 조작] 첫 버튼을 끝�
   const end = await page.evaluate(() => ({ cause: S.cause, age: S.age, job: S.job, maxLv: S.maxLevel || 0, done: S.done.length }));
   return { steps, clicks, end };
 }
-const FP = process.env.PT56_FP_PRINT ? null : 'd9b3ee08ddbdbdec';
+const FP = process.env.PT56_FP_PRINT ? null : 'd61abebe50d2d21a';
 (async () => {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`환경: ${os.type()} ${os.release()} · Node ${process.version} · Chromium ${browser.version()} · 적재 ${LOAD}`);
-  const onDir = copy(true), offDir = copy(false), SEEDS = [1, 28, 30, 33];
+  const onDir = copy(true), offDir = copy(false), SEEDS = [145, 39, 182, 93];
   const side = async (dir, seeds) => { const P = await open(browser, dir), lives = []; const g = await P.page.evaluate(() => [PT5_GATES.easyFeat, PT6_GATES.needMoney]); for (const seed of seeds) { await load(P.page, dir); await start(P.page, seed); lives.push({ seed, ...(await playToEnd(P.page)) }); } return { g, lives, errors: P.errors }; };
   const [A1, A2, B] = await Promise.all([side(onDir, SEEDS.slice(0, 2)), side(onDir, SEEDS.slice(2)), side(offDir, SEEDS.slice(0, 2))]);
   const on = A1.lives.concat(A2.lives), S1 = on.flatMap(l => l.steps.map(s => ({ seed: l.seed, ...s }))), S0 = B.lives.flatMap(l => l.steps.map(s => ({ seed: l.seed, ...s })));
