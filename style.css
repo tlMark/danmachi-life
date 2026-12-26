@@ -264,7 +264,7 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 .u2-meter.bond .u2-bar i { background: #d98ab0; }
 .u2-valis { display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid #333b52; }
 .u2-valis b { color: #e5a822; }
-.u2-rel { padding: 2px 0; overflow-wrap: anywhere; }
+.u2-rel, .el-cmp { padding: 2px 0; overflow-wrap: anywhere; }
 .u2-none { color: #7d869c; }
 .u2-chip { display: inline-block; background: #2a3046; border: 1px solid #3a4568; border-radius: 6px; padding: 1px 7px; margin: 2px 4px 2px 0; font-size: .8rem; }
 .u2-tabs { display: none; }
@@ -366,6 +366,8 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 #log .entry.event[data-src="inferred"]::before { color: #c9a0dc; }
 #log .entry.event[data-src="unverified"]::before { color: #9fb3c8; }
 #log .entry.event[data-src="original"]::before { color: #8a8f98; opacity: .6; }
+/* EL(2026-12-24): 쓴 돈 — 결과 줄 끝에 작은 글로. 기록 글(textContent)은 그대로 */
+#log .entry.result[data-pay]::after { content: attr(data-pay); display: inline-block; position: static; width: auto; height: auto; margin-left: .7em; background: none; border: 0; font-size: .82em; color: #e5a822; opacity: .9; }
 
 /* W15 사망 기록 · 생명표(관문 W15_GATES 꺼짐이면 칸을 만들지 않음) */
 #w15-death:empty { display: none; }
