@@ -1,11 +1,8 @@
 # FK-1 올해의 초점 48k 영향 측정(2026-12-25, ChatGPT 1차 수정 1). 측정 사본만 돌린다. 게임 파일 · 기준선 · 관문을 바꾸지 않는다.
-# 실행 조건: claude/** 작업 브랜치에서 .github/focus-measure.trigger 가 바뀐 push, 또는 수동 실행. 결과는 작업 로그의 'FK48 ' 줄(구성마다 JSON 1줄).
+# 실행 조건: 수동 실행만(2026-12-26: 다른 작업 브랜치가 main 을 합칠 때 저절로 돌지 않도록 push 조건과 표지 파일을 뺐다. 측정 실행은 51797357960). 결과는 작업 로그의 'FK48 ' 줄(구성마다 JSON 1줄).
 name: focus-measure
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/**']
-    paths: ['.github/focus-measure.trigger']
 permissions:
   contents: read
 jobs:
