@@ -14,6 +14,7 @@ const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 function onCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sc18-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction');   // 2026-12-23 소재 연결(junction: Windows 관리자 권한 없이도 됨, Linux 는 무시): 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   for (const [re, to] of [[/const SC_GATES = \{[^}]*\};/g, 'const SC_GATES = { officer: true, branch: true };']]) {
@@ -47,7 +48,8 @@ async function open(browser, dir) {
     check(`SCB-0 [디스크 · ${LOAD}] 관문 켬 · 새 사건 6 · 출처 표 6(게임 고유) · 전쟁유희 역할 ["member","officer","captain"]`, r.g && r.ev === 6 && r.tbl === 6 && r.wr === '["member","officer","captain"]' && errors.length === 0, { r, errors });
     await page.context().close();
   }
-  const SEEDS = (process.env.SC18_SEEDS || '11,17,25,45').split(',');
+  // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 시드 11 · 17 은 PT3 켠 뒤 간부 제안이 없는 생애가 됨(CI 50778929974 SCB-4) → 시드 1~60 실제 화면 조사(logs/pt3_feedback/act/local/sc18_seed_scan.log)에서 간부 · 단장 제안이 나오는 23 · 21 로 바꿈. 이전: '11,17,25,45'
+  const SEEDS = (process.env.SC18_SEEDS || '23,21,25,45').split(',');
   const shown = {}; let roleText = 0, branchText = 0, summ = 0, josaBad = [];
   for (const seed of SEEDS) {
     const { page, errors } = await open(browser, dir);

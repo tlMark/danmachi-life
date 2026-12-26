@@ -1,0 +1,211 @@
+환경: LOAD=file LIVES=9 정책 시드=20261221 node=v22.24.0 chromium=159.0.8154.112 os=linux root=/tmp/rnoff
+
+생애 1 [mixed]: 시드 2688967641 · 시작 설정 {"reflect":true,"heavySoft":false,"heavySkip":false,"w14":"any","origin":"telskyura","auto":false,"hint":false,"speed":"0.25","flow":false} · 입력 142(c 134 · a 4 · f 2 · p 1 · z 0 · d 1) · 자동 콜백 클릭 47(끈 뒤 실행 1) · 키보드 클릭 24 · 예약 95 · 72세 · 연인 있음 · 긴 생을 마치고 조용히 눈을 감았다.
+  d 발생 조건: [{"k":1,"r":68,"예약때자동":true,"실행때자동":true,"후속":"relocate"}]
+PASS  L1 기록 중 페이지 오류 0  | []
+PASS  L1 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":93,"used":48,"hs15":[],"occ":[]}}
+PASS  L1 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | [{"t":"d","k":1,"r":68,"as":true,"ac":true,"fk":"relocate"}]
+PASS  L1 1 [변조] d 임의 추가 → 거부  | "rng_gap@70"
+PASS  L1 1 [변조] d 삭제 → 거부  | "rng_gap@19"
+PASS  L1 1 [변조] d 반복 → 거부  | "auto_draws@21"
+PASS  L1 1 [변조] d 순서 이동(-3) → 거부  | "rng_gap@16"
+PASS  L1 1 [변조] d 순서 이동(+3) → 거부  | "rng_gap@19"
+PASS  L1 2 [변조] 자동 결정 전환 1개 삭제 → 거부  | "state@6"
+PASS  L1 2 [변조] 자동 결정 전환 시점 이동(난수 수 그대로) → 거부  | "state@6"
+PASS  L1 2 끈 뒤 실행된 예약 콜백 클릭 1건 포함 생애 재연 일치  | "digest"
+PASS  L1 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@71"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "rng_ahead@70"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@70"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@70"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "rng_ahead@70"
+PASS  L1 3 [변조] 시드 +1 → 거부(엄격)  | "rng_gap@0"
+PASS  L1 3 [변조] 올해의 초점 값 바꿈(난수 수 같음) → 거부(엄격)  | "state@89"
+PASS  L1 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":[],"occ":[],"differ":false}
+  연인 있던 생애 L1: 연인 성별 뒤집기 → 같음(해시로 정한 성별이 같게 나온 경우)
+PASS  L1 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 2 [dhunt]: 시드 2221128306 · 시작 설정 {"reflect":false,"heavySoft":true,"heavySkip":false,"w14":"same","origin":"","auto":true,"hint":true,"speed":"0.25","flow":false} · 입력 106(c 106 · a 0 · f 0 · p 0 · z 0 · d 0) · 자동 콜백 클릭 53(끈 뒤 실행 0) · 키보드 클릭 0 · 예약 106 · 70세 · 연인 없음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L2 기록 중 페이지 오류 0  | []
+PASS  L2 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":106,"used":53,"hs15":[],"occ":["conscript"]}}
+PASS  L2 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L2 1 [변조] d 임의 추가 → 거부  | "rng_ahead@54"
+PASS  L2 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@55"
+PASS  L2 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "rng_ahead@53"
+PASS  L2 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@53"
+PASS  L2 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@53"
+PASS  L2 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "rng_ahead@53"
+PASS  L2 3 [변조] 시드 +1 → 거부(엄격)  | "rng_ahead@0"
+PASS  L2 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":["conscript"],"occ":["conscript"],"differ":true}
+PASS  L2 4 연인 성별: 연인이 없던 생애는 뒤집어도 같음  | "digest"
+PASS  L2 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L2 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L2 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L2 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L2 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 3 [toggle]: 시드 3845705189 · 시작 설정 {"reflect":true,"heavySoft":false,"heavySkip":true,"w14":"opposite","origin":"","auto":true,"hint":false,"speed":"0.25","flow":false} · 입력 132(c 113 · a 19 · f 0 · p 0 · z 0 · d 0) · 자동 콜백 클릭 19(끈 뒤 실행 10) · 키보드 클릭 0 · 예약 32 · 92세 · 연인 있음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L3 기록 중 페이지 오류 0  | []
+PASS  L3 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":27,"used":19,"hs15":["ares_mobilization"],"occ":[]}}
+PASS  L3 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L3 1 [변조] d 임의 추가 → 거부  | "rng_ahead@66"
+PASS  L3 2 [변조] 자동 결정 전환 1개 삭제 → 거부  | "state@0"
+PASS  L3 2 [변조] 자동 결정 전환 시점 이동(난수 수 그대로) → 거부  | "state@0"
+PASS  L3 2 끈 뒤 실행된 예약 콜백 클릭 10건 포함 생애 재연 일치  | "digest"
+PASS  L3 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@66"
+PASS  L3 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "rng_ahead@65"
+PASS  L3 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@65"
+PASS  L3 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@65"
+PASS  L3 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "rng_ahead@65"
+PASS  L3 3 [변조] 시드 +1 → 거부(엄격)  | "rng_gap@0"
+PASS  L3 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":["ares_mobilization"],"occ":[],"differ":true}
+  연인 있던 생애 L3: 연인 성별 뒤집기 → 달라짐
+PASS  L3 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L3 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L3 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L3 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L3 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 4 [mixed]: 시드 3777211723 · 시작 설정 {"reflect":false,"heavySoft":false,"heavySkip":false,"w14":"any","origin":"orario","auto":false,"hint":true,"speed":"0.25","flow":false} · 입력 126(c 124 · a 1 · f 1 · p 0 · z 0 · d 0) · 자동 콜백 클릭 73(끈 뒤 실행 0) · 키보드 클릭 12 · 예약 119 · 68세 · 연인 없음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L4 기록 중 페이지 오류 0  | []
+PASS  L4 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":119,"used":73,"hs15":[],"occ":[]}}
+PASS  L4 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L4 1 [변조] d 임의 추가 → 거부  | "rng_gap@64"
+PASS  L4 2 [변조] 자동 결정 전환 1개 삭제 → 거부  | "state@4"
+PASS  L4 2 [변조] 자동 결정 전환 시점 이동(난수 수 그대로) → 거부  | "state@4"
+PASS  L4 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@66"
+PASS  L4 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "state@64"
+PASS  L4 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@64"
+PASS  L4 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@64"
+PASS  L4 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "state@64"
+PASS  L4 3 [변조] 시드 +1 → 거부(엄격)  | "rng_gap@0"
+PASS  L4 3 [변조] 올해의 초점 값 바꿈(난수 수 같음) → 거부(엄격)  | "state@34"
+PASS  L4 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":[],"occ":[],"differ":false}
+PASS  L4 4 연인 성별: 연인이 없던 생애는 뒤집어도 같음  | "digest"
+PASS  L4 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L4 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L4 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L4 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L4 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 5 [dhunt]: 시드 1683824492 · 시작 설정 {"reflect":true,"heavySoft":true,"heavySkip":false,"w14":"same","origin":"","auto":true,"hint":false,"speed":"0.25","flow":false} · 입력 100(c 100 · a 0 · f 0 · p 0 · z 0 · d 0) · 자동 콜백 클릭 50(끈 뒤 실행 0) · 키보드 클릭 0 · 예약 100 · 76세 · 연인 없음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L5 기록 중 페이지 오류 0  | []
+PASS  L5 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":100,"used":50,"hs15":[],"occ":[]}}
+PASS  L5 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L5 1 [변조] d 임의 추가 → 거부  | "rng_gap@50"
+PASS  L5 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@51"
+PASS  L5 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "state@50"
+PASS  L5 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@50"
+PASS  L5 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@50"
+PASS  L5 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "state@50"
+PASS  L5 3 [변조] 시드 +1 → 거부(엄격)  | "auto_draws@0"
+PASS  L5 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":[],"occ":[],"differ":false}
+PASS  L5 4 연인 성별: 연인이 없던 생애는 뒤집어도 같음  | "digest"
+PASS  L5 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L5 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L5 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L5 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L5 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 6 [toggle]: 시드 1902999185 · 시작 설정 {"reflect":false,"heavySoft":false,"heavySkip":false,"w14":"opposite","origin":"","auto":true,"hint":true,"speed":"0.25","flow":false} · 입력 37(c 33 · a 4 · f 0 · p 0 · z 0 · d 0) · 자동 콜백 클릭 4(끈 뒤 실행 2) · 키보드 클릭 0 · 예약 7 · 20세 · 연인 없음 · 싸움에서 목숨을 잃었다.
+PASS  L6 기록 중 페이지 오류 0  | []
+PASS  L6 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":6,"used":4,"hs15":[],"occ":["ritual"]}}
+PASS  L6 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L6 1 [변조] d 임의 추가 → 거부  | "rng_ahead@20"
+PASS  L6 2 [변조] 자동 결정 전환 1개 삭제 → 거부  | "state@2"
+PASS  L6 2 [변조] 자동 결정 전환 시점 이동(난수 수 그대로) → 거부  | "state@2"
+PASS  L6 2 끈 뒤 실행된 예약 콜백 클릭 2건 포함 생애 재연 일치  | "digest"
+PASS  L6 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@20"
+PASS  L6 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "state@19"
+PASS  L6 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@19"
+PASS  L6 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@19"
+PASS  L6 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "state@19"
+PASS  L6 3 [변조] 시드 +1 → 거부(엄격)  | "rng_ahead@0"
+PASS  L6 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":["ritual"],"occ":["ritual"],"differ":true}
+PASS  L6 4 연인 성별: 연인이 없던 생애는 뒤집어도 같음  | "digest"
+PASS  L6 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L6 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L6 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L6 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L6 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 7 [mixed]: 시드 803032185 · 시작 설정 {"reflect":true,"heavySoft":false,"heavySkip":true,"w14":"any","origin":"melen","auto":false,"hint":false,"speed":"0.25","flow":false} · 입력 106(c 101 · a 3 · f 2 · p 0 · z 0 · d 0) · 자동 콜백 클릭 21(끈 뒤 실행 1) · 키보드 클릭 28 · 예약 41 · 72세 · 연인 없음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L7 기록 중 페이지 오류 0  | []
+PASS  L7 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":40,"used":21,"hs15":[],"occ":[]}}
+PASS  L7 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L7 1 [변조] d 임의 추가 → 거부  | "rng_gap@52"
+PASS  L7 2 [변조] 자동 결정 전환 1개 삭제 → 거부  | "state@24"
+PASS  L7 2 [변조] 자동 결정 전환 시점 이동(난수 수 그대로) → 거부  | "state@24"
+PASS  L7 2 끈 뒤 실행된 예약 콜백 클릭 1건 포함 생애 재연 일치  | "digest"
+PASS  L7 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@53"
+PASS  L7 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "state@52"
+PASS  L7 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@52"
+PASS  L7 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@52"
+PASS  L7 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "state@52"
+PASS  L7 3 [변조] 시드 +1 → 거부(엄격)  | "rng_ahead@0"
+PASS  L7 3 [변조] 올해의 초점 값 바꿈(난수 수 같음) → 거부(엄격)  | "state@23"
+PASS  L7 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":[],"occ":[],"differ":false}
+PASS  L7 4 연인 성별: 연인이 없던 생애는 뒤집어도 같음  | "digest"
+PASS  L7 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L7 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L7 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L7 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L7 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 8 [dhunt]: 시드 3987133509 · 시작 설정 {"reflect":false,"heavySoft":true,"heavySkip":false,"w14":"same","origin":"","auto":true,"hint":true,"speed":"0.25","flow":false} · 입력 140(c 140 · a 0 · f 0 · p 0 · z 0 · d 0) · 자동 콜백 클릭 70(끈 뒤 실행 0) · 키보드 클릭 0 · 예약 140 · 76세 · 연인 있음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L8 기록 중 페이지 오류 0  | []
+PASS  L8 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":140,"used":70,"hs15":[],"occ":[]}}
+PASS  L8 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L8 1 [변조] d 임의 추가 → 거부  | "rng_gap@70"
+PASS  L8 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@71"
+PASS  L8 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "state@70"
+PASS  L8 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@70"
+PASS  L8 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@70"
+PASS  L8 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "state@70"
+PASS  L8 3 [변조] 시드 +1 → 거부(엄격)  | "rng_gap@0"
+PASS  L8 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":[],"occ":[],"differ":false}
+  연인 있던 생애 L8: 연인 성별 뒤집기 → 달라짐
+PASS  L8 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L8 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L8 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L8 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L8 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+생애 9 [toggle]: 시드 540063912 · 시작 설정 {"reflect":true,"heavySoft":false,"heavySkip":false,"w14":"opposite","origin":"","auto":true,"hint":false,"speed":"0.25","flow":false} · 입력 168(c 130 · a 38 · f 0 · p 0 · z 0 · d 0) · 자동 콜백 클릭 31(끈 뒤 실행 19) · 키보드 클릭 0 · 예약 51 · 68세 · 연인 있음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L9 기록 중 페이지 오류 0  | []
+PASS  L9 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":42,"used":31,"hs15":[],"occ":[]}}
+PASS  L9 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L9 1 [변조] d 임의 추가 → 거부  | "rng_ahead@85"
+PASS  L9 2 [변조] 자동 결정 전환 1개 삭제 → 거부  | "state@0"
+PASS  L9 2 [변조] 자동 결정 전환 시점 이동(난수 수 그대로) → 거부  | "state@0"
+PASS  L9 2 끈 뒤 실행된 예약 콜백 클릭 19건 포함 생애 재연 일치  | "digest"
+PASS  L9 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@86"
+PASS  L9 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "rng_ahead@84"
+PASS  L9 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@84"
+PASS  L9 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@84"
+PASS  L9 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "rng_ahead@84"
+PASS  L9 3 [변조] 시드 +1 → 거부(엄격)  | "rng_gap@0"
+PASS  L9 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":[],"occ":[],"differ":false}
+  연인 있던 생애 L9: 연인 성별 뒤집기 → 달라짐
+PASS  L9 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L9 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L9 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L9 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L9 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+1 d 생애별 횟수: [1,0,0,0,0,0,0,0,0] · d 발생 생애 1/9 · 합계 1
+2 끈 뒤 실행된 예약 콜백 클릭(생애별): [1,0,10,0,0,2,1,0,19]
+3 키보드로 누른 클릭 합계: 64
+3 기록 밖 초점 주입: 거부를 본 생애 9 · NOT_REACHED 0
+3 시드 +1 거부 위치(엄격 규칙 vs 버튼 수 · 글자만): [{"life":1,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_gap@0","labelOnlyAt":4,"labelOnlyWhy":"rng_ahead@4"},{"life":1,"tamper":"focus","at":88,"strictAt":89,"strictWhy":"state@89","labelOnlyAt":"end","labelOnlyWhy":"digest"},{"life":2,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_ahead@0","labelOnlyAt":0,"labelOnlyWhy":"rng_ahead@0"},{"life":3,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_gap@0","labelOnlyAt":3,"labelOnlyWhy":"count@3"},{"life":4,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_gap@0","labelOnlyAt":5,"labelOnlyWhy":"label@5"},{"life":4,"tamper":"focus","at":33,"strictAt":34,"strictWhy":"state@34","labelOnlyAt":"end","labelOnlyWhy":"digest"},{"life":5,"tamper":"seed+1","strictAt":0,"strictWhy":"auto_draws@0","labelOnlyAt":2,"labelOnlyWhy":"rng_ahead@2"},{"life":6,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_ahead@0","labelOnlyAt":0,"labelOnlyWhy":"rng_ahead@0"},{"life":7,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_ahead@0","labelOnlyAt":0,"labelOnlyWhy":"rng_ahead@0"},{"life":7,"tamper":"focus","at":22,"strictAt":23,"strictWhy":"state@23","labelOnlyAt":"end","labelOnlyWhy":"digest"},{"life":8,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_gap@0","labelOnlyAt":4,"labelOnlyWhy":"rng_ahead@4"},{"life":9,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_gap@0","labelOnlyAt":10,"labelOnlyWhy":"label@10"}]
+4 설정 뒤집기 분류(결과 달라짐/같음): {"reflect":{"differ":6,"same":3},"heavySkip":{"differ":3,"same":6},"w14":{"differ":3,"same":6},"origin":{"differ":3,"same":0},"auto":{"differ":9,"same":0},"heavySoft":{"differ":0,"same":9},"hint":{"differ":0,"same":9},"speed":{"differ":0,"same":9},"flow":{"differ":0,"same":9}}
+PASS  1 d 가 실제로 발생한 생애가 1개 이상(dhunt 드라이버)  | [1,0,0,0,0,0,0,0,0]
+PASS  2 끈 뒤 실행된 예약 콜백 클릭이 1건 이상 기록됨(toggle 드라이버)  | [1,0,10,0,0,2,1,0,19]
+PASS  3 키보드 클릭이 1건 이상 기록됨  | {"c":64,"a":0}
+PASS  4 결과 영향 설정(성찰 지점 · 태어날 곳 · 자동 시작값)은 결과가 달라진 생애가 1개 이상  | {"reflect":{"differ":6,"same":3},"heavySkip":{"differ":3,"same":6},"w14":{"differ":3,"same":6},"origin":{"differ":3,"same":0},"auto":{"differ":9,"same":0},"heavySoft":{"differ":0,"same":9},"hint":{"differ":0,"same":9},"speed":{"differ":0,"same":9},"flow":{"differ":0,"same":9}}
+4 연인 성별: 결과 달라짐 3 / 같음 6
+
+결과: 177/177 통과 (LOAD=file)

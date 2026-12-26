@@ -247,7 +247,7 @@
     const ended = () => !!(S && S.cause) && byId('screen-result').classList.contains('active');
     async function play(rec, name) {
       const st = rec.settings || {};
-      setBox('reflect-show', st.reflect); setBox('heavy-soft', st.heavySoft); setBox('heavy-skip', st.heavySkip); setSel('w14-partner', st.w14); setSel('birth-origin', st.origin); setBox('hint-show', st.hint); setSel('auto-speed', st.speed);
+      setBox('reflect-show', st.reflect); setBox('heavy-soft', st.heavySoft); setBox('heavy-skip', st.heavySkip); if (st.w14 != null) w14SetPref(st.w14); setSel('birth-origin', st.origin); setBox('hint-show', st.hint); setSel('auto-speed', st.speed);
       const auto = byId('auto'); if (auto) auto.checked = !!st.auto;
       if (st.flow != null && !!ptTimeFlow() !== !!st.flow) ptSetTimeFlow(!!st.flow);
       byId('player-name').value = name; byId('life-seed').value = String(rec.seed); byId('btn-start').click();
@@ -265,7 +265,7 @@
         } else {
           while (rng < e.r) Math.random();
           if (e.t === 'd') for (let q = 0; q < e.k; q++) Math.random();
-          else if (e.t === 'a') { if (auto) auto.checked = !!e.v; }
+          else if (e.t === 'a') { if (auto) { auto.checked = !!e.v; fire(auto); } }
           else if (e.t === 'f') { const s = byId('b2-focus'); if (!s) return false; s.value = e.v; s.dispatchEvent(new Event('change')); }
           else if (e.t === 's') setSel('auto-speed', e.v);
           else if (e.t === 'p') { if (!!ptTimeFlow() !== !!e.v) ptSetTimeFlow(!!e.v); }
@@ -309,7 +309,7 @@
     const lab = el('label', 'hall-check'); lab.appendChild(show); lab.appendChild(document.createTextNode(` 이름 '${rec.name || ''}' 공개하기`)); if (rec.name) body.appendChild(lab);
     if (rec.name) body.appendChild(el('p', 'hall-note', r.nameTyped ? '직접 쓴 이름은 운영자가 확인한 뒤에 보입니다. 그 전에는 이름 없이 보입니다. 실명이나 연락처는 쓰지 마세요.' : '게임이 지어 준 이름입니다. 끄면 이름 없이 보입니다.'));
     const det = el('details', 'hall-more'); det.appendChild(el('summary', null, '함께 보내는 것 · 지우는 법'));
-    ['함께 공개되는 것: 시드, 선택 순서, 시작 설정(연인 성별 고르기 포함). 다시 보기에 쓰입니다.',
+    ['함께 공개되는 것: 시드, 선택 순서, 시작 설정. 다시 보기에 쓰입니다.',
       '보내지 않는 것: 성찰 카드에 쓴 말, 설문, 시각. 서버에는 받은 날짜만 남습니다. 전송 과정에서 Cloudflare가 접속 주소를 처리하지만 저장하지 않습니다.',
       '운영자가 다시 재생해 같은 결과가 나온 기록만 목록에 오르므로, 올린 뒤 보일 때까지 시간이 걸립니다.',
       '올린 뒤 나오는 삭제 코드로 언제든 내릴 수 있습니다. 코드를 잃어버리면 직접 내릴 수 없습니다.',

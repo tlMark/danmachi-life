@@ -1,0 +1,29 @@
+PASS  UT-1 [정적] 기존 #familia 기질 조건과 U2 기질 조건이 같은 식(공개 조건 추가 · 누락 없음)
+PASS  UT-2 [정적] 기질은 결정 사건(fx.temperament → applyTemperament)에서만 정해지고 새 생애에서 null 로 초기화
+ENV  chromium=159.0.8154.112 node=v22.24.0 load=inline seed=9
+PASS  UT-3 1280px [실제 진행] 출생 직후: 기질 없음 · 기존 · U2 모두 표시 없음
+PASS  UT-4 1280px [실제 진행] 0~22세 매 결정마다 U2 기질 = 기존 #familia 기질(없음 포함, 37회 비교)
+PASS  UT-5 1280px [실제 진행] 기질 결정 사건이 떠 있고 아직 고르지 않았을 때: 기존 · U2 모두 표시 없음
+PASS  UT-6 1280px [실제 진행] 성장 중: 고른 해(2~4세)부터 기존 · U2 에 같은 글로 바로 표시
+PASS  UT-7 1280px [실제 진행] 성인(22세): 기질 유지 · 기존 · U2 같음
+PASS  UT-9 1280px [합성 주입] 4종 각각: 기존 · U2 같은 글(TEMPERAMENTS 표기)
+PASS  UT-10 1280px [합성 주입] 예외(잘못된 id · null · id 없음): 기존 · U2 모두 표시 없음
+PASS  UT-10b 1280px [합성 주입] 상속 속성 이름('toString'): 기존 · U2 같은 결과(조건 동일성 확인)
+PASS  UT-11 1280px [합성 주입 뒤] 원래 기질로 되돌아감 · 기존 · U2 같음
+PASS  UT-12 1280px [실제 진행] 같은 화면에서 새 생애 시작: 기질 없음 · 기존 · U2 모두 표시 없음(승계 안 함)
+PASS  UT-14 1280px [합성 주입] applyTemperament: 'toString' · 'bogus' 거부, 4종은 받음, 두 번째 결정 거부
+PASS  UT-13 1280px 페이지 오류 · 콘솔 오류 0
+PASS  UT-3 390px [실제 진행] 출생 직후: 기질 없음 · 기존 · U2 모두 표시 없음
+PASS  UT-4 390px [실제 진행] 0~22세 매 결정마다 U2 기질 = 기존 #familia 기질(없음 포함, 37회 비교)
+PASS  UT-5 390px [실제 진행] 기질 결정 사건이 떠 있고 아직 고르지 않았을 때: 기존 · U2 모두 표시 없음
+PASS  UT-6 390px [실제 진행] 성장 중: 고른 해(2~4세)부터 기존 · U2 에 같은 글로 바로 표시
+PASS  UT-7 390px [실제 진행] 성인(22세): 기질 유지 · 기존 · U2 같음
+PASS  UT-8 390px 휴대폰 스테이터스 탭에서 기질 줄이 보임
+PASS  UT-9 390px [합성 주입] 4종 각각: 기존 · U2 같은 글(TEMPERAMENTS 표기)
+PASS  UT-10 390px [합성 주입] 예외(잘못된 id · null · id 없음): 기존 · U2 모두 표시 없음
+PASS  UT-10b 390px [합성 주입] 상속 속성 이름('toString'): 기존 · U2 같은 결과(조건 동일성 확인)
+PASS  UT-11 390px [합성 주입 뒤] 원래 기질로 되돌아감 · 기존 · U2 같음
+PASS  UT-12 390px [실제 진행] 같은 화면에서 새 생애 시작: 기질 없음 · 기존 · U2 모두 표시 없음(승계 안 함)
+PASS  UT-14 390px [합성 주입] applyTemperament: 'toString' · 'bogus' 거부, 4종은 받음, 두 번째 결정 거부
+PASS  UT-13 390px 페이지 오류 · 콘솔 오류 0
+RESULT: PASS 27/27 (u2_temperament_browser_test inline)

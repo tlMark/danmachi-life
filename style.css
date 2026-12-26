@@ -288,9 +288,9 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 #log .entry:has(> .age) { margin-top: 14px; }
 #log .entry:has(> .age)::after { content: ""; position: absolute; left: -58px; right: 0; top: -8px; border-top: 1px solid #2c3347; }
 #log .entry:first-child:has(> .age)::after { display: none; }
-#log .entry.result { margin-left: 72px; }
-#log .entry.result::before { content: "→"; position: absolute; left: -18px; color: #8a7340; }
-#log .entry.levelup { background: linear-gradient(90deg, rgba(229, 168, 34, .22), rgba(229, 168, 34, .04)); border-left: 4px solid #e5a822; border-radius: 0 6px 6px 0; padding: 6px 10px; }
+#log .entry.result { padding-left: 32px; }
+#log .entry.result::before { content: "→"; position: absolute; left: 11px; color: #8a7340; }
+#log .entry.levelup { background: linear-gradient(90deg, rgba(229, 168, 34, .22), rgba(229, 168, 34, .04)); border-left: 3px solid #e5a822; border-radius: 0 6px 6px 0; padding: 6px 12px; }
 #log .entry.levelup .lv { color: #f3cf7a; }
 /* 기록 위 칩 줄(초점 · 지금 있는 곳) */
 .u3-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: #1c2130; border: 1px solid #2f3750; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: .86rem; }
@@ -316,7 +316,6 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
     #log .entry { margin-left: 44px; }
     #log .entry > .age { left: -44px; width: 38px; font-size: .95em; }
     #log .entry:has(> .age)::after { left: -44px; }
-    #log .entry.result { margin-left: 56px; }
 }
 
 /* U3 보강: 같은 나이가 이어지는 기록은 한 해 묶음으로 — 나이 글자 · 구분선을 숨긴다(.u3-same 은 script.js u3MarkSameAge 가 붙임, 글 무변경) */
@@ -339,8 +338,8 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 .u4-birth-h { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #3a3320; padding-bottom: 6px; margin-bottom: 6px; }
 .u4-birth-t { font-size: .74rem; letter-spacing: .18em; color: #c9a75a; font-weight: bold; }
 .u4-birth-n { font-size: 1.25rem; font-weight: 800; color: #f3cf7a; }
-.u4-kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: .9rem; }
-.u4-kv .k { color: #8d96ab; }
+.u4-kv { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: .9rem; }
+.u4-kv .k { color: #8d96ab; white-space: nowrap; }
 .u4-kv .v { overflow-wrap: anywhere; }
 .u4-tomb { text-align: center; background: linear-gradient(180deg, #2a2f3d, #1c2029); border: 1px solid #4a4f5e; border-radius: 16px 16px 10px 10px; padding: 18px 16px 14px; margin: 6px 0 12px; }
 .u4-tomb-name { font-size: 1.6rem; font-weight: 900; color: #f0ead8; }
@@ -357,7 +356,6 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 .u4-off { display: none !important; }
 @media (max-width: 560px) {
     .u4-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .u4-kv { grid-template-columns: 84px minmax(0, 1fr); }
 }
 
 /* ── #14 ● 문구별 출처 꼬리표(2026-12-13): 사건 줄 오른쪽 위 작은 등급 표시. 글자는 ::before 로만 그려 기록 글(textContent)은 그대로.
@@ -457,3 +455,108 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
     .hall-item-actions { justify-content: flex-start; max-width: none; }
     .hall-card-rows { grid-template-columns: 84px minmax(0, 1fr); }
 }
+
+/* ── AL-1 줄 맞추기(2026-12-23, 표시 전용 · 루카 "줄 안 맞는 거 많이 불편합니다") ──────────────────────
+   시작 화면: 입력 칸과 설정 줄을 같은 폭(320px) 한 칸에 맞춘다 — 왼쪽 끝 = 이름표 · 확인란, 오른쪽 끝 = 고르기 칸 · '?'.
+   낱말 중간에서 줄이 끊기지 않게 하고(keep-all), 끝 화면은 머리글(가운데)과 어긋나던 지도 · 표를 맞춘다. 요소 순서 · id · 글은 그대로. */
+body { word-break: keep-all; overflow-wrap: break-word; }
+h1, h2, .b1b-note { text-wrap: balance; }
+.lt-note { word-break: keep-all; overflow-wrap: anywhere; }
+.auto input[type="checkbox"] { margin: 0 4px 0 0; vertical-align: middle; }
+#screen-start { --al-w: min(320px, 100%); }
+#screen-start h1 { font-size: clamp(1.45rem, 7vw, 2rem); }
+#screen-start > #player-name, #screen-start > label.auto, #screen-start > .help-row, #screen-start > .opt-row { box-sizing: border-box; width: var(--al-w); margin: 0 auto 10px; }
+#screen-start > #player-name, #screen-start .help-row #life-seed { height: 34px; box-sizing: border-box; }
+#screen-start label.auto { display: flex; align-items: center; gap: 8px; min-height: 26px; text-align: left; }
+#screen-start label.auto input[type="checkbox"] { flex: none; width: 16px; height: 16px; margin: 0; }
+#screen-start label.auto select { margin-left: auto; width: 92px; height: 28px; box-sizing: border-box; }
+:where(#screen-start label.auto) select, :where(#lt-del-code) { background: #222; color: #eee; border: 1px solid #555; }   /* :where = 배경 그림 색(av.js)이 덮어쓸 수 있게 */
+#screen-start > label.auto select { flex: 1; width: auto; min-width: 0; height: 34px; }
+#screen-start > .help-row { position: relative; }
+#screen-start .help-row #life-seed { flex: 1; width: 100%; margin: 0; padding: 6px 34px; }
+#screen-start .help-row .help { position: absolute; right: 8px; top: 50%; margin: -10px 0 0; }
+#screen-start > #btn-start { margin: 10px auto 18px; }
+#screen-start > .opt-row { justify-content: flex-start; gap: 8px; margin-bottom: 6px; }
+#screen-start > .opt-row > label.auto { flex: 1; min-width: 0; margin: 0; }
+#screen-start > .opt-row > .help { margin: 0 8px 0 0; }
+#screen-start > .b1b-note { max-width: 480px; margin: 14px auto; }
+/* 익명 통계 줄: 이름표 · 고르기 칸 한 줄, 그 아래 '자세히 보기' · '삭제 코드로 지우기' 한 줄. 펼치면 칸 전체 폭으로 왼쪽 맞춤 */
+#screen-start > .lt-settings { flex-wrap: wrap; gap: 2px 16px; text-align: left; }
+#screen-start > .lt-settings > label.auto { flex: 1 0 100%; box-sizing: border-box; padding-right: 36px; }
+.lt-settings > .lt-confirm, .lt-settings > .lt-note, .lt-settings > details[open] { flex: 1 0 100%; min-width: 0; }
+.lt-settings > details { font-size: .85rem; color: #bbb; }
+.lt-settings > details > summary { white-space: nowrap; cursor: pointer; line-height: 24px; }
+.lt-settings .lt-btn { padding: 5px 12px; font-size: .85rem; }
+.lt-settings #lt-del-code { display: block; width: 100%; height: 32px; box-sizing: border-box; margin: 4px 0; padding: 4px 8px; }
+/* 진행 화면: 자동 결정 줄의 '?' 와 다음 이름표가 붙던 것 · 시간 막대 '?' 의 겹친 여백 */
+.play-opts { gap: 6px 18px; }
+.play-opts .opt-row { gap: 6px; flex-wrap: wrap; }
+.play-opts .help { margin: 0 12px 0 0; }
+#timebar .help { margin-left: 0; }
+/* 끝 화면: 탭 · 인생 지도 가운데, 사망 기록 표 · 원문은 왼쪽 */
+.u4-tabs { justify-content: center; }
+.life-map-grid { justify-content: center; }
+.life-map-legend { justify-content: center; }
+#w15-death { text-align: left; }
+#w15-death .w15-title { text-align: center; }
+#w15-death .w15-row { grid-template-columns: 136px minmax(0, 1fr); }
+.lt-card .lt-btn { margin: 4px 3px; }
+.lt-card details { text-align: left; }
+.lt-card details > summary { text-align: center; cursor: pointer; }
+#pt-feedback .pt-feedback-open, #pt-feedback .pt-feedback-link { box-sizing: border-box; margin: 8px 3px; padding: 7px 14px; font-size: .9rem; line-height: 1.4; vertical-align: middle; border: 1px solid #e5a822; border-radius: 5px; }
+@media (min-width: 900px) {
+    #screen-start > #btn-start { justify-self: center; }
+}
+
+/* ── UI-1(2026-12-23, 표시 전용): 시간 단추 하나 · 성찰 답 선택지 · 초점 안내 줄 ── */
+#auto-pause { display: none; }
+#timebar:not(.pt-on) .timebar-row > label.auto { display: none; }
+.entry.reflection .reflect-note { margin-top: 2px; font-size: .85em; color: #999; }
+.entry.reflection .reflect-answer { margin-top: 6px; color: #c9d4ea; }
+#choices .reflect-write:empty { display: none; }
+#choices .reflect-write { display: flex; gap: 8px; }
+#choices .reflect-write .reflect-input { flex: 1; min-width: 0; box-sizing: border-box; padding: 8px 10px; background: #222; color: #eee; border: 1px solid #666; border-radius: 5px; font: inherit; }
+#choices .reflect-write button { flex: none; }
+.u3-note { flex: 1 0 100%; font-size: .8rem; line-height: 1.5; color: #aab1c2; }
+/* 끝 화면 목록 줄 정리(b1bListEl): 이름표 | 내용 + 등급, 근거는 아래 작은 글 */
+.b1b-card, .b1b-list { font-family: inherit; }
+.b1b-list.b1b-rows { white-space: normal; padding: 4px 12px; }
+.b1b-row { display: block; padding: 7px 0; border-top: 1px solid rgba(255, 255, 255, .07); }
+.b1b-row:first-child { border-top: 0; }
+.b1b-c-sep { display: none; }
+.b1b-c-k { color: #8d96ab; }
+.b1b-c-why { color: #9aa3b5; font-size: .88em; }
+.b1b-row-src { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; column-gap: 10px; align-items: start; }
+.b1b-row-src .b1b-c-why { grid-column: 2 / -1; }
+.b1b-c-g { padding: 0 7px; border: 1px solid currentColor; border-radius: 4px; font-size: .8em; line-height: 1.6; white-space: nowrap; color: #9fb3c8; }
+.b1b-c-g[data-g="원작 확정"] { color: #e5a822; }
+.b1b-c-g[data-g="추론"] { color: #c9a0dc; }
+.b1b-c-g[data-g="게임 고유"] { color: #9a9fa8; }
+.b1b-row-kv { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 10px; }
+.b1b-row-past > span:not(.b1b-c-sep) { display: block; }
+.b1b-c-name { font-weight: bold; color: #f0ead8; }
+@media (max-width: 560px) {
+    .b1b-row-src { grid-template-columns: 58px minmax(0, 1fr) auto; column-gap: 8px; }
+    .b1b-row-kv { grid-template-columns: 1fr; }
+}
+/* 익명 통계 카드 · 안내: 긴 글은 왼쪽 맞춤, 항목 이름을 한 줄로 떼고 항목 사이를 띄운다(문구 무변경) */
+.lt-card { text-align: left; padding: 14px 16px; }
+.lt-card details > summary { text-align: left; }
+.lt-card .lt-note { line-height: 1.55; }
+.lt-card .lt-btn { margin: 8px 8px 8px 0; padding: 7px 14px; font-size: .92rem; }
+.lt-notice[open] > .lt-note { margin: 10px 0; line-height: 1.55; }
+.lt-notice > .lt-note > b { display: block; }
+.lt-card .lt-notice, .lt-card .lt-preview { margin: 6px 0; font-size: .95rem; }
+.lt-card .lt-keep { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; line-height: 1.5; }
+.lt-card .lt-keep input { flex: none; margin: 4px 0 0; }
+.lt-code-text { padding: 1px 6px; background: rgba(0, 0, 0, .3); border-radius: 4px; }
+.lt-card .lt-warn { color: #e8796c; }
+/* 성찰 답은 두 칸씩 나란히(선택지가 많아 기록을 가리지 않게), 휴대폰에서는 화면 아래에 붙이지 않는다 */
+#choices:has(> button[data-reflection]) { flex-flow: row wrap; }
+#choices > button[data-reflection] { flex: 1 1 calc(50% - 4px); padding: 8px 14px; font-size: 1rem; }
+#choices .reflect-write { flex: 1 0 100%; }
+#choices .reflect-write button { padding: 8px 14px; font-size: 1rem; }
+@media (max-width: 899px) { #choices:has(> button[data-reflection]) { position: static; } }
+
+/* UI-2(루카 2026-12-24): 안내 글의 첫 문장 뒤 줄바꿈(글 안의 \n)을 그대로 보인다 */
+#pt-feedback .b1b-note, .lt-note { white-space: pre-line; }

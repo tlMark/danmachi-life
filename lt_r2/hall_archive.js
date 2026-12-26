@@ -7,4 +7,7 @@ const ruleset = src.match(/ruleset: '([0-9a-z_]+)'/)[1], files = JSON.parse(src.
 const out = path.join(path.resolve(process.argv[3] || path.join(root, 'old')), ruleset);
 if (fs.existsSync(out)) { console.error(`이미 있음: ${out} — 덮어쓰지 않는다`); process.exit(1); }
 for (const f of files) { fs.mkdirSync(path.dirname(path.join(out, f)), { recursive: true }); fs.copyFileSync(path.join(root, f), path.join(out, f)); }
+// 배경 그림 · 소리(av.js)는 지문에 없는 표시 전용 파일. 소재(29MB)는 복사하지 않고 지금 판의 assets 를 함께 쓴다
+const av = path.join(root, 'av.js');
+if (fs.existsSync(av)) fs.writeFileSync(path.join(out, 'av.js'), fs.readFileSync(av, 'utf8').replace(/'assets\//g, "'../../assets/"));
 console.log(`${files.length}개 파일 → ${out}`);

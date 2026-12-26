@@ -10,6 +10,7 @@ const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file';
 function onCopy() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'w3b4-'));
   for (const f of ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => fs.existsSync(path.join(root, x)))]) fs.copyFileSync(path.join(root, f), path.join(dir, f));
+  fs.copyFileSync(path.join(root, 'av.js'), path.join(dir, 'av.js')); fs.symlinkSync(path.join(root, 'assets'), path.join(dir, 'assets'), 'junction');   // 2026-12-23 소재 연결(junction: Windows 관리자 권한 없이도 됨, Linux 는 무시): 사본에도 av.js · 소재(링크)를 둬 없는 파일 오류(콘솔)가 나지 않게(의도적 시험 변경)
   fs.cpSync(path.join(root, 'core'), path.join(dir, 'core'), { recursive: true });
   const p = path.join(dir, 'script.js'); let s = fs.readFileSync(p, 'utf8');
   for (const [re, to] of [[/const W3_GATES = \{[^}]*\};/g, 'const W3_GATES = { wargame: true, guild: true, denatus: true };'], [/const B4_GATES = \{[^}]*\};/g, 'const B4_GATES = { companion: true, promotion: true, canonEvents: true };']]) {
@@ -56,7 +57,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
     const r = await page.evaluate(() => ({ ev: __ev.filter(x => /^(w3_|b4_)/.test(x.id)), dun: __ev.filter(x => /^(w3_|b4_)/.test(x.id) && (EVENT_AREA[x.id] || []).includes('dungeon') && !x.adv), log: [...document.querySelectorAll('#log .entry')].map(e => e.textContent), page: document.body.innerText, dead: !!S.cause }));
     r.ev.forEach(x => { shown[x.id] = (shown[x.id] || 0) + 1; });
     if (r.log.some(t => /동료 .+ 함께 던전|동기 .+ 한잔했다|함께 입단했던|같은 해에|소식을 들었다/.test(t))) cmpText++;
-    if (r.log.some(t => /일을 한 지 \d+년, 윗사람이 '/.test(t))) promoText++;
+    if (r.log.some(t => /일을 한 지 \d+년, .+[이가] (이제야 )?'/.test(t))) promoText++;
     if (r.dead && /직급: |동기: /.test(r.page)) summ++;
     console.log(`INFO seed=${seed} 새 사건 ${r.ev.length} dead=${r.dead} clicks=${clicks}`);
     check(`W3BB-1 [실제 화면 조작 · ${LOAD}] 시드 ${seed} 비모험자에게 던전 사건 0`, r.dun.length === 0, r.dun);

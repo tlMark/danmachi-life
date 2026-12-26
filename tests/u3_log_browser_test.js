@@ -54,7 +54,8 @@ async function playTo(page, target, onTurn) {
   check('U3-3 [정적] 호출은 u2RenderPanel 끝 1곳 + 칩 클릭 · 선택 상자 change 뿐(renderStats 등 기존 줄 무변경)', hooks.length === 2 && fnText(src, 'u2RenderPanel').includes("if (typeof u3RenderBar === 'function') u3RenderBar();"), hooks);
   let base = null; try { base = execFileSync('git', ['-C', path.join(__dirname, '..'), 'show', 'ca006ab:script.js'], { encoding: 'utf8', maxBuffer: 64 << 20 }); } catch (_) {}
   if (base) {
-    const same = ['say', 'sayDomOnly', 'applyChoiceHint', 'choiceHint', 'b2FocusRefresh', 'showEvent'].map(n => [n, fnText(src, n) === fnText(base, n) && fnText(src, n) !== null]);
+    const srcR = require('./lib_rn_auto_approved.js').stripRnAutoScript(src);   // 2026-12-24 RN-AUTO(자동 예약을 자기 사건 단추에 묶음) 승인 변경만 되돌려 비교(의도적 시험 변경)
+    const same = ['say', 'sayDomOnly', 'applyChoiceHint', 'choiceHint', 'b2FocusRefresh', 'showEvent'].map(n => [n, fnText(srcR, n) === fnText(base, n) && fnText(srcR, n) !== null]);
     check('U3-4 [정적] 기록 · 선택지 · 초점 함수(say · sayDomOnly · applyChoiceHint · choiceHint · b2FocusRefresh · showEvent)가 main ca006ab 와 같음', same.every(x => x[1]), same);
   } else check('U3-4 [정적] main ca006ab 를 읽지 못함(얕은 복제면 git fetch --unshallow)', false, 'git show 실패');
   const css = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
@@ -67,10 +68,10 @@ async function playTo(page, target, onTurn) {
     const { ctx, page, errors } = await openLife(browser, w, h);
     let tagSeen = { up: 0, down: 0, judge: 0, plain: 0 }, tagBad = [];
     const age = await playTo(page, 22, async () => {
-      const r = await page.evaluate(() => [...document.querySelectorAll('#choices button.choice[data-hint]')].map(b => ({ h: b.dataset.hint, bg: getComputedStyle(b, '::after').backgroundColor, c: getComputedStyle(b, '::after').content })));
+      const r = await page.evaluate(() => [...document.querySelectorAll('#choices button.choice[data-hint]')].map(b => ({ h: b.dataset.hint, bg: getComputedStyle(b, '::after').backgroundColor, c: getComputedStyle(b, '::after').content, av: document.body.classList.contains('av-bg-on') })));
       for (const x of r) {
         const k = x.h.startsWith('판정') ? (/죽음/.test(x.h) ? 'death' : 'judge') : /죽음/.test(x.h) ? 'death' : /↓/.test(x.h) ? 'down' : /↑/.test(x.h) ? 'up' : 'plain';
-        const want = { up: 'rgb(31, 58, 44)', down: 'rgb(58, 42, 26)', judge: 'rgb(46, 37, 64)', death: 'rgb(67, 29, 29)', plain: 'rgb(36, 48, 74)' }[k];
+        const want = { up: 'rgb(31, 58, 44)', down: 'rgb(58, 42, 26)', judge: 'rgb(46, 37, 64)', death: 'rgb(67, 29, 29)', plain: x.av ? 'rgb(217, 201, 163)' : 'rgb(36, 48, 74)' }[k];   // 2026-12-23 소재 연결 색 맞춤(루카): 배경 그림 켜짐(av-bg-on)이면 '기타' 꼬리표만 양피지색(의도적 시험 변경, 나머지 4색 유지)
         tagSeen[k] = (tagSeen[k] || 0) + 1; if (x.bg !== want || x.c !== `"${x.h}"`) tagBad.push({ ...x, k, want });
       }
     });
@@ -83,8 +84,8 @@ async function playTo(page, target, onTurn) {
       return {
         allEntry: kids.every(e => e.classList.contains('entry')), n: kids.length, nHist: (S.logHistory || []).length,
         ageGutter: withAge.length > 0 && withAge.every(e => { const a = e.querySelector('.age'); return r(a).right <= r(e).left + 1; }),
-        alignLeft: (() => { const ls = kids.filter(e => !e.classList.contains('result') && !e.classList.contains('reflection')).map(e => Math.round(r(e).left)); return new Set(ls).size === 1; })(),
-        resIndent: res.length > 0 && res.every(e => r(e).left > r(withAge[0]).left + 8 && getComputedStyle(e, '::before').content === '"→"'),
+        alignLeft: (() => { const ls = kids.map(e => Math.round(r(e).left)), as = kids.map(e => e.querySelector(':scope > .age')).filter(Boolean).map(a => Math.round(r(a).left)); return new Set(ls).size === 1 && new Set(as).size <= 1; })(),
+        resIndent: res.length > 0 && res.every(e => parseFloat(getComputedStyle(e).paddingLeft) > parseFloat(getComputedStyle(withAge.find(x => !x.classList.contains('result'))).paddingLeft) + 8 && getComputedStyle(e, '::before').content === '"→"'),
         resText: res.every(e => !e.textContent.includes('→') || false),
         sep: withAge.slice(1).filter(e => !e.classList.contains('u3-same')).every(e => getComputedStyle(e).marginTop === '14px'),
         same: (() => { let prev = null, bad = 0, n = 0; for (const e of withAge) { const t = e.querySelector(':scope > .age').textContent, s = e.classList.contains('u3-same'); if (s) n++; if (s !== (t === prev)) bad++; if (s && getComputedStyle(e.querySelector(':scope > .age')).visibility !== 'hidden') bad++; prev = t; } return { n, bad }; })(),
@@ -165,7 +166,7 @@ async function playTo(page, target, onTurn) {
       if (k < PLAN_AGES.length && age >= PLAN_AGES[k] && !(age in done)) {
         const st = await page.evaluate(() => { const s = document.getElementById('b2-focus'); return s ? { dis: s.disabled, val: s.value, opts: [...s.options].map(o => o.value) } : null; });
         offered[age] = st;
-        const used = Object.values(done), cand = PREF.filter(v => v !== st.val && st && st.opts.includes(v));   // 해마다 초점은 자동으로 돌아오므로, 앞에서 고르지 않은 값을 먼저
+        const used = Object.values(done), cand = PREF.filter(v => v !== st.val && st && st.opts.includes(v));   // 앞에서 고르지 않은 값을 먼저(FK-1 뒤로 초점은 바꿀 때까지 유지된다)
         const pick = st && !st.dis ? (cand.find(v => !used.includes(v)) || cand[0] || null) : null;
         done[age] = pick;
         if (pick && how !== 'none') { if (how === 'chip') await page.click(`#u3-bar .u3-chip[data-focus="${pick}"]`); else await page.selectOption('#b2-focus', pick); }

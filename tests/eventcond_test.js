@@ -22,9 +22,10 @@ test('LK-11a 실제 EVENTS 81개 전부 형식 통과(제외 0) · 구조 동일
   // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신", ChatGPT W3/B4 r3 · B2M 1차 통과 뒤) 의도적 시험 변경: 사건 92 → 105(w3_ 6 · b4_ 7)
   // 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 사건 105 → 111(b4_sc_ 6)
   // 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT W15 QA1 1차 통과 뒤) 의도적 시험 변경: 사건 111 → 112(w15_irregular)
-  check('LK-11a 112개 · 전부 ok', n === 112 && res.every(r => r.ok), res.filter(r => !r.ok));
+  // 2026-12-23 PT3-H 활성화(루카 카드 "둘 다 켜고 기준선 갱신", ChatGPT PT3-H r2 보강 1차 통과 뒤) 의도적 시험 변경: 사건 112 → 113(pt3h_upper_irregular)
+  check('LK-11a 113개 · 전부 ok', n === 113 && res.every(r => r.ok), res.filter(r => !r.ok));
   check('LK-11b null 조건 0', res.filter(r => r.nul).length === 0);
-  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 112);
+  check('LK-11c 사건 id 전역 유일(진단 키 EVENTS:id 와 1:1)', new Set(res.map(r => r.id)).size === 113);
   const same = T.G(`EVENTS.every(e => { const c = e.cond, sn = eventCondSnapshot(c).snap; if (c === undefined) return Object.keys(sn).length === 0 && Object.getPrototypeOf(sn) === null;
     const ks = Object.keys(c); if (Object.getPrototypeOf(sn) !== null || Object.keys(sn).join() !== ks.join()) return false;
     return ks.every(k => { const a = c[k], b = sn[k]; if (Array.isArray(a)) return Array.isArray(b) && b !== a && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
@@ -156,7 +157,11 @@ test('LK-S8/LUCK-16/LUCK-19 정적 검사', () => {
   check('LK-S8a8 applySCGates 정의 · 즉시 실행 1곳 · scApplied 가드', SCS > WBE && SCE > SCS && SRC.split('applySCGates').length - 1 === 1 && /if \(scApplied\) return; scApplied = true;/.test(SRC.slice(SCS, SCE)));
   const W15S = SRC.indexOf('(function applyW15Hazard('), W15E = SRC.indexOf('})();', W15S);   // 2026-12-17 W15 2단계(루카 결정 카드 '이레귤러 + 신참 보정'): hazard 관문이 켜질 때만 w15_irregular 를 넣는 적재 시 1회 반영 함수(w15HazardApplied 가드)도 뺀다(의도적 시험 변경, 파일 끝 W15 블록)
   check('LK-S8a9 applyW15Hazard 정의 · 즉시 실행 1곳 · w15HazardApplied 가드 · 관문 꺼지면 돌아감', W15S > SCE && W15E > W15S && SRC.split('applyW15Hazard').length - 1 === 1 && /if \(w15HazardApplied\) return; w15HazardApplied = true;\s*if \(!W15_GATES\.hazard\) return;/.test(SRC.slice(W15S, W15E)));
-  const code = cut(cut(cut(cut(cut(cut(cut(cut(SRC, W15S, W15E), SCS, SCE), WBS, WBE), HGS, HGE), LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  const PHS = SRC.indexOf('function applyPT3HGates('), PHE = SRC.indexOf('\napplyPT3HGates();', PHS);   // 2026-12-23 PT3-H r2(루카 요청 '상층 이레귤러 해결 의뢰'): upperBoss 관문이 켜질 때만 pt3h_upper_irregular 를 넣는 적재 시 1회 반영 함수(pt3hApplied 가드)도 뺀다(의도적 시험 변경, 파일 끝 PT3-H 블록)
+  check('LK-S8a10 applyPT3HGates 정의 1곳 · 호출은 적재 시 1곳(인자 없음) · pt3hApplied 가드 · 관문 upperBoss 일 때만 사건 추가', PHS > W15E && PHE > PHS && SRC.split('function applyPT3HGates(').length - 1 === 1 && SRC.split('\napplyPT3HGates();').length - 1 === 1 && /if \(pt3hApplied\) return false;\s*pt3hApplied = true;\s*if \(G\.upperBoss\) \{/.test(SRC.slice(PHS, PHE)));
+  const P4S = SRC.indexOf('function applyPT4Gates('), P4E = SRC.indexOf('\napplyPT4Gates();', P4S);   // 2026-12-23 PT4(루카 플레이 피드백 '주신에 따라 다를 것 같아요'): travelPermit 관문이 켜질 때만 travel_offer 선택지를 바꾸는 적재 시 1회 반영 함수도 뺀다(의도적 시험 변경, PT3-B 블록 앞)
+  check('LK-S8a11 applyPT4Gates 정의 1곳 · 호출은 적재 시 1곳(인자 없음) · pt4Applied 가드 · 관문 travelPermit 일 때만 반영', P4S > W15E && P4E > P4S && P4E < PHS && SRC.split('function applyPT4Gates(').length - 1 === 1 && SRC.split('\napplyPT4Gates();').length - 1 === 1 && /if \(pt4Applied\) return false;\s*pt4Applied = true;\s*if \(!G\.travelPermit\) return true;/.test(SRC.slice(P4S, P4E)));
+  const code = cut(cut(cut(cut(cut(cut(cut(cut(cut(cut(SRC, PHS, PHE), P4S, P4E), W15S, W15E), SCS, SCE), WBS, WBE), HGS, HGE), LGS, LGE), BFS, BFE), B2S, B2E), P3S, P3E).split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   check('LK-S8a 게임 코드에 EVENTS 수정(대입·push·splice) 없음(승인된 적재 시 반영 함수 applyP3N1Gates 본문 제외)', !/\bEVENTS\s*=[^=]|\bEVENTS\.(push|splice|pop|shift|unshift)\(|\bEVENTS\[[^\]]+\]\s*=[^=]|\.cond\s*=[^=]/.test(code));
   const snapCalls = code.split('\n').filter(l => /eventCondSnapshot\(/.test(l) && !/function eventCondSnapshot/.test(l));
   check('LUCK-16 eventCondSnapshot 호출은 nextYear ⑩ 의 EVENTS 조건 1곳뿐', snapCalls.length === 1 && /eventCondSnapshot\(e\.cond\)/.test(snapCalls[0]), snapCalls);

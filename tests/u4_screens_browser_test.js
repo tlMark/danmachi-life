@@ -33,7 +33,7 @@ const SECTIONS = ['result-content', 'life-map', 'b1b-heavy', 'b1b-seed', 'b1b-re
   check('U4-3 [정적] endLife 는 main ca006ab 와 같고 그리기 줄 끝 같은 줄 호출 1개만 더함(줄 수 같음)', !!base && !!e1 && e1.split(ADD).length === 2 && e1.replace(ADD, '') === fnText(base, 'endLife') && e1.split('\n').length === fnText(base, 'endLife').split('\n').length, !!base);
   let idx0 = null; try { idx0 = execFileSync('git', ['-C', path.join(__dirname, '..'), 'show', '7e93999:index.html'], { encoding: 'utf8' }); } catch (_) {}
   const { stripPt2Index } = require('./lib_pt2_approved.js');   // 2026-12-20 PT-2(루카 카드) 막대 id 추가만 되돌려 비교(의도적 시험 변경)
-  check('U4-4 [정적] index.html 은 U2 통과판(7e93999)과 같음(시작 · 끝 화면 요소 · id · 순서 무변경, PT-2 승인 변경만 되돌림)', !!idx0 && idx0 === require('./lib_lt_r2_approved.js').stripLtIndex(stripPt2Index(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))));   // 2026-12-21 LT-R2 script 한 줄도 되돌려 비교(의도적 시험 변경)
+  check('U4-4 [정적] index.html 은 U2 통과판(7e93999)과 같음(시작 · 끝 화면 요소 · id · 순서 무변경, PT-2 · LT-R2 · 소재 연결 · UI-2 승인 변경만 되돌림)', !!idx0 && idx0 === require('./lib_av_approved.js').stripAvIndex(require('./lib_lt_r2_approved.js').stripLtIndex(stripPt2Index(require('./lib_ui2_approved.js').stripUi2Index(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))))));   // 2026-12-21 LT-R2 script 한 줄도 되돌려 비교(의도적 시험 변경)
 
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`ENV  chromium=${browser.version()} node=${process.version} load=${LOAD} seed=${LIFE_SEED}`);
@@ -47,6 +47,16 @@ const SECTIONS = ['result-content', 'life-map', 'b1b-heavy', 'b1b-seed', 'b1b-re
     await page.evaluate(() => { try { localStorage.clear(); } catch (_) {} renderB1bStart(); });
     const st0 = await page.evaluate(() => ({ disp: getComputedStyle(document.getElementById('screen-start')).display, empty: !document.getElementById('b1b-start').textContent.trim() }));
     check(`U4-5 ${tag} 시작 화면: 지난 생애가 없으면 한 열(격자 아님)`, st0.empty && st0.disp === 'block', st0);
+    // AL-1 줄 맞추기(2026-12-23): 입력 칸 · 설정 줄의 왼쪽/오른쪽 끝, 같은 줄의 이름표와 '?' 높이, 이름표 한 줄 [합성 아님 — 시작 화면 그대로]
+    const al = await page.evaluate(() => {
+      const R = e => e.getBoundingClientRect(), mid = r => (r.top + r.bottom) / 2, start = document.getElementById('screen-start');
+      const blocks = [document.getElementById('player-name'), document.getElementById('birth-origin').closest('label'), start.querySelector('.help-row'), ...start.querySelectorAll('.opt-row')].map(R);
+      const rows = [...start.querySelectorAll('.opt-row')].filter(r => r.querySelector('.help')).map(r => ({ dy: Math.abs(mid(R(r.querySelector('label'))) - mid(R(r.querySelector('.help')))), q: R(r.querySelector('.help')).right, h: R(r.querySelector('label')).height }));
+      return { left: blocks.map(b => Math.round(b.left)), right: blocks.map(b => Math.round(b.right)), rows, seedQ: R(start.querySelector('.help-row .help')).right, h1: R(start.querySelector('h1')).height / parseFloat(getComputedStyle(start.querySelector('h1')).fontSize), over: document.documentElement.scrollWidth - innerWidth };
+    });
+    const same = a => Math.max(...a) - Math.min(...a) <= 1;
+    check(`AL-1 ${tag} 시작 화면: 입력 칸 · 설정 줄의 왼쪽 끝 · 오른쪽 끝이 같음`, al.left.length >= 5 && same(al.left) && same(al.right), al);
+    check(`AL-2 ${tag} 시작 화면: 이름표와 '?' 의 높이가 같고(1px) '?' 는 한 세로줄, 이름표 · 제목은 한 줄, 가로 넘침 없음`, al.rows.length >= 2 && al.rows.every(r => r.dy <= 1 && r.h < 34) && same([...al.rows.map(r => r.q), al.seedQ]) && al.h1 < 2 && al.over <= 0, al);
     await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });
     const start = async () => {
       await page.fill('#player-name', '벨'); await page.fill('#life-seed', LIFE_SEED);

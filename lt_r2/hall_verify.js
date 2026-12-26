@@ -20,6 +20,7 @@ async function verifyRecord(browser, lib, row) {   // → { result, actions }
   try { rr = await lib.replay(browser, row.seed, JSON.parse(row.settings), JSON.parse(row.inputs), { probe: () => ({ card: window.HALL.cardOf(S), name: playerName }) }); } catch (_) { return { result: 'error', actions: [] }; }   // 실행 오류는 기록 탓이 아닐 수 있어 지우지 않는다
   if (rr.bad) return { result: 'replay_bad:' + rr.bad.why, actions: ['remove'] };
   if (rr.dig.end !== row.end_digest || rr.dig.full !== row.full_digest || rr.dig.rng !== row.rng) return { result: 'digest', actions: ['remove'] };
+  if (!rr.probe || !rr.probe.card) return { result: 'error', actions: [] };   // 카드를 읽지 못한 것은 기록 탓이 아닐 수 있다 — 지우지 않는다
   if (!same(rr.probe.card, JSON.parse(row.card))) return { result: 'card', actions: ['remove'] };
   // 이름 칸을 비우고 재생했으므로 playerName 은 게임이 시드로 지은 이름이다. 같으면 사람이 쓴 글이 아니라 확인 없이 공개해도 된다
   return { result: 'ok', actions: row.name != null && row.name_state === 'pending' && row.name === rr.probe.name ? ['verify_ok', 'name_ok'] : ['verify_ok'] };

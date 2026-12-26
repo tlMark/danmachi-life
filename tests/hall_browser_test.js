@@ -8,6 +8,7 @@ const { pathToFileURL } = require('url');
 const { fakeD1 } = require('./lib/fake_d1');
 const { buildIdOf, verifyRecord } = require('../lt_r2/hall_verify');
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')), HOST = 'https://lifeindunmanchu.augusti.workers.dev', SHOTS = process.env.HALL_SHOTS || null;
+const RULESET = fs.readFileSync(path.join(ROOT, 'lt_collect.js'), 'utf8').match(/ruleset: '([0-9a-z_]+)'/)[1];   // 지금 기준선 id
 const part = p => !process.env.HALL_PART || process.env.HALL_PART === p;
 let total = 0, fail = 0;
 const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && note !== undefined ? '  | ' + JSON.stringify(note) : ''}`); };
@@ -65,7 +66,7 @@ const closeAll = page => page.evaluate(() => document.querySelectorAll('dialog.h
   const browser = await chromium.launch();
   console.log(`환경: node=${process.version} chromium=${browser.version()} os=${os.type()} ${os.release()} — 배포 주소 흉내(route) · Mock D1(node:sqlite) · Turnstile 흉내(합성)`);
   const W = await import(pathToFileURL(path.join(ROOT, 'lt_r2/worker/index.js')).href), dir = path.join(ROOT, 'lt_r2/worker');
-  const env = { DB: fakeD1(path.join(dir, 'schema.sql')), TURNSTILE_SECRET: 'x', ADMIN_TOKEN: 'adm', ACCEPT_RULESETS: '602675e', ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev' };
+  const env = { DB: fakeD1(path.join(dir, 'schema.sql')), TURNSTILE_SECRET: 'x', ADMIN_TOKEN: 'adm', ACCEPT_RULESETS: RULESET, ALLOWED_HOSTS: 'lifeindunmanchu.augusti.workers.dev' };
   env.DB._raw.exec(fs.readFileSync(path.join(dir, 'hall_schema_console.sql'), 'utf8'));
   const admin = async (p, body) => (await W.default.fetch(new Request(HOST + '/api/admin/hf/' + p, { method: body ? 'POST' : 'GET', headers: { authorization: 'Bearer adm' }, body: body && JSON.stringify(body) }), env)).json();
 
@@ -110,18 +111,18 @@ const closeAll = page => page.evaluate(() => document.querySelectorAll('dialog.h
     await page.click('#b1b-result .hall-open'); await page.locator('.hall-item').first().locator('button:text-is("다시 보기")').click();
     const done2 = await replayDone(page);
     check('H8 자동 결정 · 출신지 고른 생애도 다시 보기 끝 지문 같음', /기록과 같은 생애/.test(done2), done2); await closeAll(page);
+    await page.locator('.hall-item').first().locator('button:text-is("카드 보기")').click(); await page.click('dialog button:text-is("같은 시드로 태어나기")'); check('H8a 같은 시드: 직접 고른 출신지도 함께 채움', await page.evaluate(() => document.getElementById('life-seed').value + '/' + document.getElementById('birth-origin').value) === '20261104/rakia');
+    await page.fill('#life-seed', ''); await page.selectOption('#birth-origin', ''); await page.evaluate(() => HALL.open('mine'));
     // 변조된 자료 → 다른 생애로 속이지 않음
     await page.evaluate(async () => { const a = JSON.parse(localStorage.getItem('danmachi.hallReplay')); const b = Uint8Array.from(atob(a[0].d), c => c.charCodeAt(0)); const o = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); o.endDigest = 'deadbeef'; a[0] = { k: a[0].k, r: a[0].r, z: 0, d: JSON.stringify(o) }; localStorage.setItem('danmachi.hallReplay', JSON.stringify(a)); HALL.open('mine'); });
     await page.locator('.hall-item').first().locator('button:text-is("다시 보기")').click(); check('H9 끝 지문이 다르면 "똑같이 다시 볼 수 없음"으로 알림(압축 안 된 자료도 읽음)', /볼 수 없습니다/.test(await replayDone(page))); await closeAll(page);
     // 저장 끄기 · 지우기
     await page.click('#hall-keep'); check('H10 자료 남기기를 끄면 저장된 자료도 지움', await store(page, 'danmachi.hallReplay') === null && await store(page, 'danmachi.hallKeep') === '0' && await page.locator('.hall-item').count() === 2);
-    // HF-0 다른 플레이어의 기록(G-H1 승인 2026-12-24): 따로 표시 · 카드만 · 시드 있는 둘만 같은 시드로 태어나기
+    // HF-0 다른 플레이어의 기록(G-H1 승인 2026-12-24): 따로 표시 · 카드만 · 시드는 그 기준선(602675e)에서만 같은 시드로 태어나기
     await page.click('.hall-house summary'); await page.waitForSelector('.hall-house .hall-item'); await shot(page, 'house_pc');
     check('H5a 다른 플레이어 기록 3건: 이름 · "검증 안 됨 · 다른 플레이어의 생애" · 다시 보기 없음', await page.evaluate(() => { const r = [...document.querySelectorAll('.hall-house .hall-item')]; return r.map(x => x.querySelector('.hall-item-name').textContent).join() === '고죠노 에니시,아킬레우스,가츠' && r.every(x => /검증 안 됨 · 다른 플레이어의 생애/.test(x.textContent) && !/null|undefined|NaN|다시 보기/.test(x.textContent)); }));
     const house = []; for (let i = 0; i < 3; i++) { await page.locator('.hall-house .hall-item button').nth(i).click(); house.push(await text(page, 'dialog.hall-dialog')); if (i < 2) await closeAll(page); else await shot(page, 'house_card'); }
-    check('H5b 그 카드: 모르는 칸은 비움(사인 · 소속 지어내지 않음) · 시드 있는 둘만 같은 시드 단추', house.every(t => !/null|undefined|NaN|다시 보기/.test(t)) && !/소속|사인/.test(house[0] + house[1]) && /아스트레아 파밀리아/.test(house[2]) && house.map(t => /같은 시드로 태어나기/.test(t)).join() === 'false,true,true', house);
-    await page.click('dialog.hall-dialog button:text-is("같은 시드로 태어나기")'); check('H5c 가츠: 시드 · 직접 고른 출신지가 함께 채워짐', await page.evaluate(() => document.getElementById('life-seed').value + '/' + document.getElementById('birth-origin').value) === '467642956/rakia');
-    for (const [seed, origin, want] of [[467642956, 'rakia', 'rakia/beastman'], [2783914091, '', 'orario/half_elf']]) { await page.reload();   /* 진행 중 생애의 예약이 시작 대기 1.5초에 난수를 쓰지 않게 새로 연다(화면에는 진행 중에 시작 화면으로 가는 길이 없다) */ await page.fill('#life-seed', String(seed)); await page.selectOption('#birth-origin', origin); await page.evaluate(() => { window.__old = S; }); await page.click('#btn-start'); await page.waitForFunction(() => S !== window.__old && S.race && document.getElementById('screen-play').classList.contains('active')); const got = await page.evaluate(() => S.origin.id + '/' + S.race.id); check(`H5d 시드 ${seed}: 지금 판에서 태어나면 카드와 같은 출신 · 종족`, got === want, got); }
+    check('H5b 그 카드: 모르는 칸은 비움(사인 · 소속 지어내지 않음) · 기준선이 바뀐 지금 판에서는 같은 시드 단추 대신 이전 판 안내', house.every(t => !/null|undefined|NaN|다시 보기/.test(t)) && !/소속|사인/.test(house[0] + house[1]) && /아스트레아 파밀리아/.test(house[2]) && house.every(t => !/같은 시드로 태어나기/.test(t)) && house.map(t => /이전 판에서 끝난 생애/.test(t)).join() === 'false,true,true', house);
     await page.reload(); await live(page, { seed: 5 });
     check('H10a 꺼 둔 동안 끝난 생애는 자료를 남기지 않음', await store(page, 'danmachi.hallReplay') === null);
     await page.click('#b1b-result .hall-open'); await page.click('#hall-keep'); check('H10b 자료 없는 생애: 다시 보기 단추 없음, 카드는 보임', await page.locator('.hall-item button:text-is("다시 보기")').count() === 0 && await page.locator('.hall-item button:text-is("카드 보기")').count() === 3);
@@ -190,6 +191,11 @@ const closeAll = page => page.evaluate(() => document.querySelectorAll('dialog.h
   { const { ctx, page } = await open(browser, W, env, { upload: true, viewport: { width: 390, height: 844 }, scale: SHOTS ? 2 : 1 }); await live(page, { seed: 777, name: '단테' }); await page.click('#b1b-result .hall-open');
     const over = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth); check('H28 390px: 가로 넘침 없음', await over() <= 0, await over()); await shot(page, 'mine_phone');
     await page.click('.hall-item button:text-is("카드 보기")'); await page.waitForSelector('dialog .hall-card'); check('H28a 390px 카드 창 넘침 없음', await page.evaluate(() => { const d = document.querySelector('dialog'); return d.scrollWidth <= d.clientWidth; })); await shot(page, 'card_phone'); await ctx.close(); }
+  // H31 연인 성별 칸이 있던 판의 기록(동성): 칸이 없어진 지금도 기록된 설정으로 다시 본다. 재연 창은 따로 열리므로 바깥 설정은 그대로
+  { const { ctx, page, errors } = await open(browser, W, env); let found = null;
+    for (const seed of [20261104, 31337, 7, 2026]) { await page.evaluate(() => w14SetPref('same')); await live(page, { seed, auto: true }); if (await page.evaluate(() => (S.relations || []).some(r => r.relationshipStatus != null && r.gender && r.gender === S.gender && !r.parentId))) { found = seed; break; } await page.click('#btn-retry'); }
+    await page.evaluate(() => w14SetPref('opposite')); await page.click('#b1b-result .hall-open'); await page.locator('.hall-item').first().locator('button:text-is("다시 보기")').click(); const d = await replayDone(page);
+    check(`H31 예전 '동성' 설정 생애(시드 ${found}) 다시 보기 끝 지문 같음 · 바깥 설정 그대로`, !!found && /기록과 같은 생애/.test(d) && await page.evaluate(() => w14StoredPref()) === 'opposite' && errors.length === 0, { found, d, errors }); await ctx.close(); }
   // H29 file:// · inline: 화면은 되고 다시 보기 · 올리기는 없음
   for (const mode of ['file', 'inline']) { const ctx = await browser.newContext(), page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message));
     if (mode === 'file') await page.goto(pathToFileURL(path.join(ROOT, 'index.html')).href); else await page.setContent(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<link rel="stylesheet" href="([^"]+)">/g, (m, h) => '<style>' + fs.readFileSync(path.join(ROOT, h), 'utf8') + '</style>').replace(/<script src="([^"]+)"><\/script>/g, (m, s) => '<script>' + fs.readFileSync(path.join(ROOT, s), 'utf8') + '\n</script>'), { waitUntil: 'load' });

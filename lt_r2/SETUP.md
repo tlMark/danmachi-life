@@ -17,7 +17,7 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 - 하루 접수 상한(기본 5,000건)
 
 ## 1. 기준선 id 맞추기(Claude, 병합 커밋 안)
-- `lt_collect.js` 의 `LT_CONFIG.ruleset` 과 Worker 의 `ACCEPT_RULESETS` 는 **배포 시점 main 의 현재 기준선 id** 와 같아야 한다. 지금 값 `602675e`.
+- `lt_collect.js` 의 `LT_CONFIG.ruleset` 과 Worker 의 `ACCEPT_RULESETS` 는 **배포 시점 main 의 현재 기준선 id** 와 같아야 한다. 지금 값 `036e9d7`(2026-12-26 RN-1 병합 때 dfdf72b → 036e9d7, 루카 결정 카드. 그 전 dfdf72b: 2026-12-25 PT4 병합 때 0949957 → dfdf72b, 루카 결정 카드. 그 전 0949957: 2026-12-25 PT3 · PT3-H 병합 때 602675e 에서 바꿈).
 - 다른 작업(예: 플레이 피드백 PT3 의 새 기준선 `9a39927`)이 먼저 main 에 들어가면 두 값을 그 id 로 바꾼다. 둘이 다르면 서버가 모든 기록을 409 로 거절한다(수집이 조용히 0건).
 - 기준선이 바뀔 때마다 같은 일을 한다(옛 규칙 기록과 섞이지 않게 — 설계 §6.3).
 

@@ -81,6 +81,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   await runLife();
   const r3 = await page.evaluate(() => ({ card: (document.querySelector('#b1b-result .b1b-card') || {}).textContent || '', src: [...document.getElementById('b1b-source').children].map(e => e.textContent), opts: document.getElementById('birth-origin').options.length }));
   check('B1BB-14 출신지 멜렌 고른 생애: 공유 카드 첫 줄 "항구도시 멜렌 출신 … (출신지 직접 고름)"', /항구도시 멜렌 출신 .*\(출신지 직접 고름\)\n/.test(r3.card) && r3.opts === 8, [r3.card.split('\n')[0], r3.opts]);
+  const b14 = await page.evaluate(() => ({ o: S.origin.id, r: S.residenceHistory[0].regionId, l: S.locationHistory[0].regionId, t: String((S.logHistory.find(h => h && h.type === 'event' && h.age === 0) || {}).text || '').replace(/<[^>]+>/g, '') }));
+  check('B1BB-14b PT3-A 고른 출신지 멜렌 = 출생 문구 · 첫 거주지 · 첫 위치(실제 Chromium)', b14.o === 'melen' && b14.r === 'melen' && b14.l === 'melen' && b14.t.indexOf('항구도시 멜렌에서') === 0, b14);
   check('B1BB-15 출처 표기 칸: 머리 · 출신지 멜렌 미확인 · 수치 게임 고유 안내', r3.src[0] === '출처 표기 — 원작 확정 / 추론 / 미확인 / 게임 고유' && /^출신지 · 항구도시 멜렌 — 미확인/m.test(r3.src[1] || '') && /게임 고유 규칙/.test(r3.src[1] || ''), r3.src);
   const hv = await page.evaluate(() => { const t = EVENTS.find(e => e.id === 'conscript').text; const n0 = S.logHistory.length; say(t, 'event', 18); const last = document.getElementById('log').lastChild.textContent; return { last, hist: S.logHistory[n0] && S.logHistory[n0].text, t }; });
   check('B1BB-16 요약 켬: 화면 글은 요약 · 연표 기록은 원문(실제 DOM)', hv.last === '18세(무거운 장면 요약) 위험하고 힘든 일이 닥쳤다.' && hv.hist === hv.t, hv);
