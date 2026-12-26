@@ -1,0 +1,240 @@
+﻿2026-12-24T14:08:09.2963753Z Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261111.635
+Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Build Date: 2026-11-11T01:49:01Z
+Worker ID: {77e5d14c-1df6-4f01-a3e8-aa9fe4a1cf4b}
+Region: centralus
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+24.04.5
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-24.04
+Version: 20261129.29.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Contents: read
+Metadata: read
+Packages: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+Complete job name: measure (off)
+##[group]Run actions/checkout@v4
+with:
+  repository: tlMark/danmachi-life
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: tlMark/danmachi-life
+##[group]Getting Git version info
+Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/bdc8fbc8-4ad0-4ff4-ab33-e2beda5ffdac' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+[command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +8552406b20d07351339f79516709f7205be5164d:refs/remotes/origin/claude/project-thread-ribd8w
+From https://github.com/tlMark/danmachi-life
+ * [new ref]         8552406b20d07351339f79516709f7205be5164d -> origin/claude/project-thread-ribd8w
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B claude/project-thread-ribd8w refs/remotes/origin/claude/project-thread-ribd8w
+Switched to a new branch 'claude/project-thread-ribd8w'
+branch 'claude/project-thread-ribd8w' set up to track 'origin/claude/project-thread-ribd8w'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+8552406b20d07351339f79516709f7205be5164d
+##[group]Run actions/setup-node@v4
+with:
+  node-version: 22.23.4
+  always-auth: false
+  check-latest: false
+  token: ***
+##[endgroup]
+Attempting to download 22.23.4...
+(node:2045) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+Extracting ...
+[command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/3089f7c2-dc42-4955-8676-965d0c24e0dd -f /home/runner/work/_temp/431f564f-fbd2-4e99-afa5-057dc278f010
+Adding to the cache ...
+##[group]Environment details
+node: v22.23.4
+npm: 10.9.9
+yarn: 1.22.22
+##[endgroup]
+##[group]Run set +e
+[36;1mset +e[0m
+[36;1mW=$RUNNER_TEMP/rn; mkdir -p "$W"; rc=0[0m
+[36;1mCFG=$(for s in 20261104 777 314159 8675309; do printf '%s/%s,' "$MODE" "$s"; done)[0m
+[36;1mecho "node $(node --version) · $(nproc) vCPU · $(git rev-parse HEAD) · $CFG · start $(date -u +%FT%TZ)"[0m
+[36;1mfor v in off 0.03 0.05 0.1; do[0m
+[36;1m  node logs/rn1/tools/mkcopy.js "$W/copy_$v" $v || rc=1[0m
+[36;1m  SIM_LIFE_DUMP_W15=1 SIM_LIFE_DUMP_EXTRA=1 MAX_PARALLEL=$(nproc) node tests/ci/run48k_part.js "$W/copy_$v" "$W/$v" "${CFG%,}" || rc=1[0m
+[36;1m  echo "$v 끝 $(date -u +%FT%TZ)"[0m
+[36;1mdone[0m
+[36;1mL() { for s in 20261104 777 314159 8675309; do printf '%s,' "$W/$1/life_${MODE}_$s.json"; done | sed 's/,$//'; }[0m
+[36;1mfor v in 0.03 0.05 0.1; do echo "===== $MODE · 끔 → $v ====="; node logs/rn1/tools/analyze.js "$(L off)" "$(L $v)" || rc=1; done[0m
+[36;1mexit $rc[0m
+shell: /usr/bin/bash -e {0}
+env:
+  MODE: off
+##[endgroup]
+node v22.23.4 · 4 vCPU · 8552406b20d07351339f79516709f7205be5164d · off/20261104,off/777,off/314159,off/8675309, · start 2026-12-24T14:08:18Z
+off/20261104 exit=0
+off/314159 exit=0
+off/8675309 exit=0
+off/777 exit=0
+off 끝 2026-12-24T14:17:44Z
+off/20261104 exit=0
+off/8675309 exit=0
+off/314159 exit=0
+off/777 exit=0
+0.03 끝 2026-12-24T14:27:15Z
+off/20261104 exit=0
+off/314159 exit=0
+off/8675309 exit=0
+off/777 exit=0
+0.05 끝 2026-12-24T14:36:44Z
+off/20261104 exit=0
+off/314159 exit=0
+off/8675309 exit=0
+off/777 exit=0
+0.1 끝 2026-12-24T14:46:10Z
+===== off · 끔 → 0.03 =====
+생애 12000 · 극동 출생 1453
+르나르: 전체 46 (0.38%) → 82 (0.68%), 극동 출생 중 3 (0.21%) → 39 (2.68%), 르나르 중 극동 출신 7% → 48%
+달라진 생애 200 (1.67%) · 종족이 바뀐 생애 200 · 종족은 같은데 달라진 생애 0 · 극동 밖에서 달라진 생애 0 · 르나르 아닌 종족으로 바뀐 생애 164
+전체 생애 전 → 후
+  죽은 나이(평균): 93.430 → 93.431 (차이 0.001 ± 0.247)
+  모험자가 된 생애 %: 21.633 → 21.692 (차이 0.058 ± 0.117)
+  팔나를 받은 생애 %: 51.683 → 51.767 (차이 0.083 ± 0.157)
+  Lv.2 이상 %: 14.825 → 14.842 (차이 0.017 ± 0.089)
+  Lv.5 이상 %: 1.217 → 1.250 (차이 0.033 ± 0.033)
+  늙어서 죽지 않은 생애 %: 18.108 → 18.233 (차이 0.125 ± 0.102)
+종족이 바뀐 200생애만 전 → 후
+  죽은 나이(평균): 101.735 → 101.790 (차이 0.055 ± 14.870)
+  모험자가 된 생애 %: 22.500 → 26.000 (차이 3.500 ± 6.999)
+  팔나를 받은 생애 %: 50.000 → 55.000 (차이 5.000 ± 9.398)
+  Lv.2 이상 %: 11.000 → 12.000 (차이 1.000 ± 5.379)
+  Lv.5 이상 %: 0.000 → 2.000 (차이 2.000 ± 1.945)
+  늙어서 죽지 않은 생애 %: 8.000 → 15.500 (차이 7.500 ± 6.046)
+원래 종족별 죽은 나이 평균 전 → 후: half_elf(37) 75.1 → 69.8, amazon(36) 73.8 → 77.9, dwarf(36) 74.6 → 224.0, elf(33) 237.5 → 75.2, beastman(26) 78.1 → 68.8, pallum(19) 75.0 → 91.5, human(13) 72.0 → 69.1
+===== off · 끔 → 0.05 =====
+생애 12000 · 극동 출생 1453
+르나르: 전체 46 (0.38%) → 108 (0.90%), 극동 출생 중 3 (0.21%) → 65 (4.47%), 르나르 중 극동 출신 7% → 60%
+달라진 생애 343 (2.86%) · 종족이 바뀐 생애 343 · 종족은 같은데 달라진 생애 0 · 극동 밖에서 달라진 생애 0 · 르나르 아닌 종족으로 바뀐 생애 281
+전체 생애 전 → 후
+  죽은 나이(평균): 93.430 → 93.366 (차이 -0.064 ± 0.341)
+  모험자가 된 생애 %: 21.633 → 21.675 (차이 0.042 ± 0.159)
+  팔나를 받은 생애 %: 51.683 → 51.675 (차이 -0.008 ± 0.197)
+  Lv.2 이상 %: 14.825 → 14.867 (차이 0.042 ± 0.132)
+  Lv.5 이상 %: 1.217 → 1.275 (차이 0.058 ± 0.049)
+  늙어서 죽지 않은 생애 %: 18.108 → 18.242 (차이 0.133 ± 0.127)
+종족이 바뀐 343생애만 전 → 후
+  죽은 나이(평균): 104.321 → 102.076 (차이 -2.245 ± 11.931)
+  모험자가 된 생애 %: 25.364 → 26.822 (차이 1.458 ± 5.576)
+  팔나를 받은 생애 %: 55.102 → 54.810 (차이 -0.292 ± 6.891)
+  Lv.2 이상 %: 12.245 → 13.703 (차이 1.458 ± 4.611)
+  Lv.5 이상 %: 0.292 → 2.332 (차이 2.041 ± 1.703)
+  늙어서 죽지 않은 생애 %: 9.038 → 13.703 (차이 4.665 ± 4.405)
+원래 종족별 죽은 나이 평균 전 → 후: half_elf(65) 76.6 → 72.8, elf(61) 242.2 → 74.1, dwarf(61) 74.4 → 230.0, amazon(45) 72.4 → 77.3, beastman(43) 73.9 → 69.8, pallum(40) 75.3 → 84.2, human(28) 72.9 → 67.4
+===== off · 끔 → 0.1 =====
+생애 12000 · 극동 출생 1453
+르나르: 전체 46 (0.38%) → 180 (1.50%), 극동 출생 중 3 (0.21%) → 137 (9.43%), 르나르 중 극동 출신 7% → 76%
+달라진 생애 583 (4.86%) · 종족이 바뀐 생애 583 · 종족은 같은데 달라진 생애 0 · 극동 밖에서 달라진 생애 0 · 르나르 아닌 종족으로 바뀐 생애 449
+전체 생애 전 → 후
+  죽은 나이(평균): 93.430 → 92.987 (차이 -0.443 ± 0.420)
+  모험자가 된 생애 %: 21.633 → 21.542 (차이 -0.092 ± 0.212)
+  팔나를 받은 생애 %: 51.683 → 51.592 (차이 -0.092 ± 0.248)
+  Lv.2 이상 %: 14.825 → 14.767 (차이 -0.058 ± 0.183)
+  Lv.5 이상 %: 1.217 → 1.242 (차이 0.025 ± 0.049)
+  늙어서 죽지 않은 생애 %: 18.108 → 18.192 (차이 0.083 ± 0.165)
+종족이 바뀐 583생애만 전 → 후
+  죽은 나이(평균): 105.163 → 96.043 (차이 -9.120 ± 8.617)
+  모험자가 된 생애 %: 26.930 → 25.043 (차이 -1.887 ± 4.372)
+  팔나를 받은 생애 %: 55.575 → 53.688 (차이 -1.887 ± 5.112)
+  Lv.2 이상 %: 14.580 → 13.379 (차이 -1.201 ± 3.761)
+  Lv.5 이상 %: 0.686 → 1.201 (차이 0.515 ± 1.009)
+  늙어서 죽지 않은 생애 %: 10.120 → 11.835 (차이 1.715 ± 3.395)
+원래 종족별 죽은 나이 평균 전 → 후: dwarf(110) 74.8 → 189.0, elf(106) 240.2 → 74.6, beastman(96) 73.6 → 70.6, pallum(95) 78.3 → 80.1, half_elf(73) 75.5 → 74.4, human(58) 74.9 → 69.1, amazon(45) 72.4 → 77.3
+Post job cleanup.
+(node:2742) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/5c0f4d6f-38b1-4428-8af1-761f563cb75b' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

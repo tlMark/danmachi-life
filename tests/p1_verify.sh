@@ -78,6 +78,7 @@ fi
 # 10_w14_gender_test · 94/95_w14_browser = W14 성별(D-W14_GENDER_REQUEST_r1 권장안 전부, 루카 결정 카드 2026-12-16, 관문 W14_GATES.gender 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 10_hs15_skip_test · 92/93_hs15_browser = #15 무거운 장면 빼기(D-HS15_SCENE_SKIP_r1 권장안, 관문 HS15_GATES.skip 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 05o·06o = #18 특별 진로 활성화 기준선(logs/baseline_main_645796b, 루카 결정 카드 2026-12-14 "켜고 기준선 갱신(병합은 따로)" · ChatGPT SC18 QA1 재검수 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05l·06l 은 이제 역사적 비교(달라지면 실패 예상).
+# 05v·06v = RN-1 활성화 + PT4 합친 판 기준선(logs/baseline_main_036e9d7, 극동 출생 르나르 5%, 루카 결정 카드 2026-12-25 "5%로 켜기" · ChatGPT RN-1 1차 통과). 현재 판정에 쓰는 필수 비교다. 05u·06u 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05u·06u = PT4 활성화 기준선(logs/baseline_main_dfdf72b, 상단 여행 주신 허락 · 승진 시기, 루카 결정 카드 2026-12-24 "둘 다 켜기" · ChatGPT PT4 1차 통과). 현재 판정에 쓰는 필수 비교다. 05t·06t 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05t·06t = PT3-H 활성화 기준선(logs/baseline_main_0949957, 레벨 상한 9 · 상층 터주급 Lv.2 · 상층 이레귤러 의뢰, 루카 결정 카드 2026-12-23 "둘 다 켜고 기준선 갱신" · ChatGPT PT3-H r2 보강 1차 통과). 현재 판정에 쓰는 필수 비교다. 05s·06s 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05s·06s = PT3 피드백 반영 활성화 기준선(logs/baseline_main_9a39927, 루카 결정 카드 2026-12-21 "넷 다 켜고 기준선 갱신" · ChatGPT PT3 재검수 1차 통과). 현재 판정에 쓰는 필수 비교다. 05r·06r 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
@@ -100,10 +101,10 @@ fi
 # 05p·06p = P5 기준선(logs/baseline_main_3859123) 대조. 05·06·05m·06m 은 재정의하지 않으며 05p·06p 는 별도 비교 대상으로 독립 판정한다.
 P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_compare 05m_main_byte_compare 05p_p5_byte_compare 05g_g1_byte_compare 05n_n3b_byte_compare 05a_a1_byte_compare \
     05b_p8n4c_byte_compare 05c_d6_byte_compare 05d_p3n1_byte_compare 05e_c8_byte_compare 05f_w1_byte_compare 05h_w2_byte_compare 05i_b2_byte_compare 05j_b2f_byte_compare 05k_b2h_byte_compare \
-    05l_w3b4_byte_compare 05o_sc18_byte_compare 05q_fi0_byte_compare 05r_w15_byte_compare 05s_pt3_byte_compare 05t_pt3h_byte_compare 06_digest10_strict 06m_digest10_strict_main \
+    05l_w3b4_byte_compare 05o_sc18_byte_compare 05q_fi0_byte_compare 05r_w15_byte_compare 05s_pt3_byte_compare 05t_pt3h_byte_compare 05v_rn_byte_compare 06_digest10_strict 06m_digest10_strict_main \
     06p_digest10_strict_p5 06g_digest10_strict_g1 06n_digest10_strict_n3b 06a_digest10_strict_a1 06b_digest10_strict_p8n4c 06c_digest10_strict_d6 06d_digest10_strict_p3n1 \
     06e_digest10_strict_c8 06f_digest10_strict_w1 06h_digest10_strict_w2 06i_digest10_strict_b2 06j_digest10_strict_b2f 06k_digest10_strict_b2h 06l_digest10_strict_w3b4 \
-    06o_digest10_strict_sc18 06q_digest10_strict_fi0 06r_digest10_strict_w15 06s_digest10_strict_pt3 06t_digest10_strict_pt3h 07_verify_run_selftest 10_followup_pf_test 10_followup_halt_test \
+    06o_digest10_strict_sc18 06q_digest10_strict_fi0 06r_digest10_strict_w15 06s_digest10_strict_pt3 06t_digest10_strict_pt3h 06v_digest10_strict_rn 07_verify_run_selftest 10_followup_pf_test 10_followup_halt_test \
     10_f1_joinhard_test 10_f1_transition_test 10_god_gone_2ba_test 10_residence_ri_test 10_sync_2i_test 10_jobsince_test 10_recruit_2bb_test 10_feat_p5_test 10_p4_test 10_fsr_g1_test \
     10_n3a_test 10_n3b_test 10_a34_text_test 10_a1_city_test 10_p8_test 10_n4c_test 10_n4b_test 10_canon_d1_test 10_canon_d2_test 10_origin_bias_test 10_d9_conversion_1y_test 10_d9_qa1_test \
     10_p6_alias_test 10_b1_text_test 10_p3n1_gates_test 10_p3n1_harness_test 10_c8_sites_test 10_c8_text_test 10_ko_terms_test 10_c8_revert_lib_test 10_canon_r8_text_test 10_c8_step2_test \
@@ -124,9 +125,10 @@ P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_co
     82_s14_browser_inline 83_sc18_browser_file 84_sc18_browser_inline 85_sc18_off_evidence 86_sc18_act_browser_file 87_sc18_act_browser_inline 10_w4_magic_test 88_w4_browser_file \
     89_w4_browser_inline 90_sc18_branch_browser_file 91_sc18_branch_browser_inline 10_hs15_skip_test 10_w14_gender_test 92_hs15_browser_file 93_hs15_browser_inline 94_w14_browser_file \
     95_w14_browser_inline 10_w15_test 96_w15_browser_file 97_w15_browser_inline 98_w15_hazard_qa1 99_w15_hazard_browser_file 100_w15_hazard_browser_inline 101_pt2_timebar_browser_file \
-    102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
+    102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 10_rn_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
     107_ui1_timer_browser_file 108_ui1_timer_browser_inline 103_av_browser_file 104_av_browser_inline 105_av_browser_http 109_av_rules_browser_file 110_av_rules_browser_inline \
     10_el_text_test 111_el_browser_file 112_el_browser_inline \
+    111_rn_browser_file 112_rn_browser_inline \
     05u_pt4_byte_compare 06u_digest10_strict_pt4 10_pt4_test 107_pt4_browser_file 108_pt4_browser_inline)
 # 2026-12-21 선택 실행(CI 분할용, 루카 요청 "바뀐 것과 관련된 시험만 · 1시간 안"). P1_ONLY 가 비어 있으면 아래는 아무것도 바꾸지 않는다(기존 전체 실행 그대로).
 # P1_ONLY="<항목 이름> ..."(공백 · 쉼표 구분): 그 항목만 등록 · 실행한다. 05* 를 고르면 02 · 03 을, 06* 를 고르면 04 를 함께 넣는다(앞 단계 출력을 읽음).
@@ -216,6 +218,18 @@ sc18cmp() {   # #18 특별 진로 활성화 기준선(645796b) 로그와의 바�
         echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
         echo "  SC18 기준  $(sha256sum < "$SC18B/tr_$s.log" | cut -d' ' -f1)  (저장소) $SC18B/tr_$s.log"
         if cmp "$L/${n}_tr_$s.log" "$SC18B/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
+    done
+    return $bad
+}
+RNB=logs/baseline_main_036e9d7
+rncmp() {   # RN-1 활성화 기준선(036e9d7) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3hcmp 와 같은 방식, 별개 판정
+    local bad=0
+    for s in 20261104 777; do
+        local n=02; [ "$s" = 777 ] && n=03
+        echo "seed $s"
+        echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
+        echo "  RN 기준    $(sha256sum < "$RNB/tr_$s.log" | cut -d' ' -f1)  (저장소) $RNB/tr_$s.log"
+        if cmp "$L/${n}_tr_$s.log" "$RNB/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
     done
     return $bad
 }
@@ -457,6 +471,7 @@ run 05r_w15_byte_compare w15cmp
 run 05s_pt3_byte_compare pt3cmp
 run 05t_pt3h_byte_compare pt3hcmp
 run 05u_pt4_byte_compare pt4cmp
+run 05v_rn_byte_compare rncmp
 vr_bg regress9 regress9
 vr_bg f1_mutation run 11_f1_mutation node tests/f1_mutation.js
 vr_bg mut3 mut3
@@ -554,6 +569,7 @@ run 10_pt3b_test node tests/pt3b_test.js   # 2026-12-20 PT3-B 외부 플레이 �
 run 10_pt3cd_test node tests/pt3cd_test.js   # 2026-12-20 PT3-C · D 외부 플레이 피드백 3 · 5 · 6(파밀리아 비중 · 적성 · 역할 선택지 · 출생지별 종족, 관문 꺼짐)
 run 10_pt3g_test node tests/pt3g_test.js   # 2026-12-20 PT3-G 길드 등록 시점(ChatGPT PT3 1차 "별도 의도적 변경", 관문 PT3G_GATES 꺼짐, 켠 동작은 격리 사본)
 run 10_pt3h_test node tests/pt3h_test.js   # 2026-12-22 PT3-H 레벨 상한 9 · 상층 터주급 Lv.2(루카 카드 '9로 낮춤(게임 고유 상한)', 관문 PT3H_GATES 꺼짐, 켠 동작은 격리 사본)
+run 10_rn_test node tests/rn_test.js   # 2026-12-24 RN-1 극동 출생 르나르 비율(루카 요청, 2026-12-25 활성화 — 디스크 = 켬, 꺼진 동작은 격리 사본)
 run 103_pt3_on_browser_file env PT3ON_OUT="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js   # 2026-12-20 PT3 관문 4줄 켠 측정 사본 실제 Chromium 자동 플레이(ChatGPT PT3 1차)
 run 104_pt3_on_browser_inline env BROWSER_LOAD=inline PT3ON_CMP="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js
 run 105_pt3h_browser_file node tests/pt3h_browser_test.js   # 2026-12-22 PT3-H 켠 사본 Chromium(레벨 상한 9 · 상층 터주급 Lv.2, 관문 꺼짐 제출)
@@ -563,6 +579,8 @@ run 104_av_browser_inline env BROWSER_LOAD=inline node tests/av_browser_test.js
 run 105_av_browser_http env BROWSER_LOAD=http node tests/av_browser_test.js
 run 109_av_rules_browser_file node tests/av_rules_browser_test.js   # 2026-12-24 소재 연결 ChatGPT 1차: 던전 소재 조합 · #15 최종 선택 · 되돌림 도구
 run 110_av_rules_browser_inline env BROWSER_LOAD=inline node tests/av_rules_browser_test.js
+run 111_rn_browser_file node tests/rn_browser_test.js   # 2026-12-25 RN-1 활성화 판 Chromium(극동 출생 르나르, 루카 결정 카드 "5%로 켜기")
+run 112_rn_browser_inline env BROWSER_LOAD=inline node tests/rn_browser_test.js
 run 107_ui1_timer_browser_file node tests/ui1_auto_toggle_timer_browser_test.js   # 2026-12-24 UI-1 QA1: 자동 결정 켜고 끄기 × 시간 단추 × 실제 타이머(예약 · 취소 · 실행). 103~106 은 다른 묶음(av · PT3)이 쓰는 번호라 비워 둠
 run 108_ui1_timer_browser_inline env BROWSER_LOAD=inline node tests/ui1_auto_toggle_timer_browser_test.js
 run 10_el_text_test node tests/el_text_test.js   # 2026-12-24 EL 사는 곳에 맞는 사건 글 · 쓴 돈 표시 · 소식 속 동기(루카 플레이 피드백, 표시 전용)
@@ -597,5 +615,6 @@ run 06r_digest10_strict_w15 node tests/digest10_strict.js "$L/04_digest10.json" 
 run 06s_digest10_strict_pt3 node tests/digest10_strict.js "$L/04_digest10.json" "$PT3B/digest10.json" 'PT3 활성화 9a39927 기준'
 run 06t_digest10_strict_pt3h node tests/digest10_strict.js "$L/04_digest10.json" "$PT3HB/digest10.json" 'PT3-H 활성화 0949957 기준'
 run 06u_digest10_strict_pt4 node tests/digest10_strict.js "$L/04_digest10.json" "$PT4B/digest10.json" 'PT4 활성화 dfdf72b 기준'
+run 06v_digest10_strict_rn node tests/digest10_strict.js "$L/04_digest10.json" "$RNB/digest10.json" 'RN-1 활성화 036e9d7 기준'
 vr_finish
 exit $?
