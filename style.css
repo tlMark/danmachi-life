@@ -288,9 +288,9 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 #log .entry:has(> .age) { margin-top: 14px; }
 #log .entry:has(> .age)::after { content: ""; position: absolute; left: -58px; right: 0; top: -8px; border-top: 1px solid #2c3347; }
 #log .entry:first-child:has(> .age)::after { display: none; }
-#log .entry.result { margin-left: 72px; }
-#log .entry.result::before { content: "→"; position: absolute; left: -18px; color: #8a7340; }
-#log .entry.levelup { background: linear-gradient(90deg, rgba(229, 168, 34, .22), rgba(229, 168, 34, .04)); border-left: 4px solid #e5a822; border-radius: 0 6px 6px 0; padding: 6px 10px; }
+#log .entry.result { padding-left: 32px; }
+#log .entry.result::before { content: "→"; position: absolute; left: 11px; color: #8a7340; }
+#log .entry.levelup { background: linear-gradient(90deg, rgba(229, 168, 34, .22), rgba(229, 168, 34, .04)); border-left: 3px solid #e5a822; border-radius: 0 6px 6px 0; padding: 6px 12px; }
 #log .entry.levelup .lv { color: #f3cf7a; }
 /* 기록 위 칩 줄(초점 · 지금 있는 곳) */
 .u3-bar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: #1c2130; border: 1px solid #2f3750; border-radius: 10px; padding: 8px 12px; margin-bottom: 10px; font-size: .86rem; }
@@ -316,7 +316,6 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
     #log .entry { margin-left: 44px; }
     #log .entry > .age { left: -44px; width: 38px; font-size: .95em; }
     #log .entry:has(> .age)::after { left: -44px; }
-    #log .entry.result { margin-left: 56px; }
 }
 
 /* U3 보강: 같은 나이가 이어지는 기록은 한 해 묶음으로 — 나이 글자 · 구분선을 숨긴다(.u3-same 은 script.js u3MarkSameAge 가 붙임, 글 무변경) */
@@ -339,8 +338,8 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 .u4-birth-h { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #3a3320; padding-bottom: 6px; margin-bottom: 6px; }
 .u4-birth-t { font-size: .74rem; letter-spacing: .18em; color: #c9a75a; font-weight: bold; }
 .u4-birth-n { font-size: 1.25rem; font-weight: 800; color: #f3cf7a; }
-.u4-kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: .9rem; }
-.u4-kv .k { color: #8d96ab; }
+.u4-kv { display: grid; grid-template-columns: 7.8em minmax(0, 1fr); gap: 8px; padding: 2px 0; font-size: .9rem; }
+.u4-kv .k { color: #8d96ab; white-space: nowrap; }
 .u4-kv .v { overflow-wrap: anywhere; }
 .u4-tomb { text-align: center; background: linear-gradient(180deg, #2a2f3d, #1c2029); border: 1px solid #4a4f5e; border-radius: 16px 16px 10px 10px; padding: 18px 16px 14px; margin: 6px 0 12px; }
 .u4-tomb-name { font-size: 1.6rem; font-weight: 900; color: #f0ead8; }
@@ -357,7 +356,6 @@ body { flex-direction: column; align-items: center; justify-content: flex-start;
 .u4-off { display: none !important; }
 @media (max-width: 560px) {
     .u4-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .u4-kv { grid-template-columns: 84px minmax(0, 1fr); }
 }
 
 /* ── #14 ● 문구별 출처 꼬리표(2026-12-13): 사건 줄 오른쪽 위 작은 등급 표시. 글자는 ::before 로만 그려 기록 글(textContent)은 그대로.
@@ -425,7 +423,7 @@ h1, h2, .b1b-note { text-wrap: balance; }
 #screen-start > .opt-row { justify-content: flex-start; gap: 8px; margin-bottom: 6px; }
 #screen-start > .opt-row > label.auto { flex: 1; min-width: 0; margin: 0; }
 #screen-start > .opt-row > .help { margin: 0 8px 0 0; }
-#screen-start > .b1b-note { max-width: 360px; margin: 14px auto; }
+#screen-start > .b1b-note { max-width: 480px; margin: 14px auto; }
 /* 익명 통계 줄: 이름표 · 고르기 칸 한 줄, 그 아래 '자세히 보기' · '삭제 코드로 지우기' 한 줄. 펼치면 칸 전체 폭으로 왼쪽 맞춤 */
 #screen-start > .lt-settings { flex-wrap: wrap; gap: 2px 16px; text-align: left; }
 #screen-start > .lt-settings > label.auto { flex: 1 0 100%; box-sizing: border-box; padding-right: 36px; }
@@ -503,3 +501,6 @@ h1, h2, .b1b-note { text-wrap: balance; }
 #choices .reflect-write { flex: 1 0 100%; }
 #choices .reflect-write button { padding: 8px 14px; font-size: 1rem; }
 @media (max-width: 899px) { #choices:has(> button[data-reflection]) { position: static; } }
+
+/* UI-2(루카 2026-12-24): 안내 글의 첫 문장 뒤 줄바꿈(글 안의 \n)을 그대로 보인다 */
+#pt-feedback .b1b-note, .lt-note { white-space: pre-line; }
