@@ -1,0 +1,16 @@
+PT5 · PT6 활성화 기준선 — 64af570 (루카 결정 카드 2026-12-25 14:38Z "둘 다 켠다", ChatGPT PT5 · PT6 1차 통과 2026-12-25 14:36Z 뒤)
+기준 커밋: 64af570 (main 11b81a8 = 기준선 036e9d7 구성 + EL 표시 글(결과 불변) + PT5_GATES.easyFeat · PT6_GATES.needMoney 모두 true). 그 밖의 관문은 036e9d7 와 같다.
+포함된 의도적 변경(모두 게임 고유 규칙): PT5 = Lv.4 이상이면 상층 · 중층으로 분류된 사건은 위업을 쌓지 않는다(층이 정해지지 않은 사건은 대상 아님) / PT6 = 돈이 모자라면 돈이 드는 선택지를 숨긴다(감기 약 예외, 고향 집에서 내는 아이 제외).
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 036e9d7 기준선과 다르다. 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 177002658(이전 1177098199), 777 = 4092990348(이전 4159519499).
+  digest10: 036e9d7 와 0/10 같다(의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/pt5_pt6/act/base/d10_vs_036e9d7.txt
+  48k: 16구성 모두 exit=0 · completed 3000 · allInvariantsPassed true(logs/pt5_pt6/act/base/48k_run.out).
+  끈 사본 대조: 64af570 사본의 두 관문 줄만 false 로 바꾸면(tests/lib_pt56_gates.js PT56_OFF) tr_20261104 · tr_777 이 036e9d7 기준선과 바이트 동일(logs/pt5_pt6/act/base/off_cmp.txt).
+기존 기준선(logs/v178_f1 · main 의 baseline_main_*, 036e9d7 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: "git archive 64af570 | tar -x" 로 꺼낸 깨끗한 사본 두 개에서 실행(logs/pt5_pt6/act/base/mkbase_64af570.sh). 실행 기록: rev=64af570 start=2026-12-26T05:12:50Z node=v22.24.0 tr end=2026-12-26T05:33:15Z digest10 exit=0 end=2026-12-26T06:06:08Z run48k exit=0 end=2026-12-26T06:19:38Z ALLDONE
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.24.0, Linux 6.18.44, Ubuntu 24.04.5, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = 036e9d7 기준선의 역사적 비교 실패 44개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05v_rn · 06v_rn) = 46개. 새 05w · 06w 는 통과 예상. 첫 CI p1_verify 결과로 확인한다.
+사용처: tests/p1_verify.sh 05w_pt56_byte_compare · 06w_digest10_strict_pt56, .github/workflows/linux-verify.yml · windows-verify.yml · p1-diag.yml. 05v · 06v 이하 기존 항목은 재정의하지 않는다.
+주의: 학구 등 다른 결과 변경이 main 에 먼저 병합되면 합친 판으로 새 기준선을 다시 만들어야 한다.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).
