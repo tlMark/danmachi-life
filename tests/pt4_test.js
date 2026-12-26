@@ -67,7 +67,8 @@ test('PT4-5 [합성 · 디스크] 연장자가 누구인지(화면 문구만)', 
   T.G("S.job = 'supporter'"); const free = T.G(PT); T.G(join('loki', 1)); const mem = T.G(PT);
   check('PT4-5b 소속이 있을 때만 "같은 파밀리아의"', !free.includes('파밀리아') && mem.includes('같은 파밀리아의 평생 짐을 져 온 고참 서포터가'), { free, mem });
   T.G('S.phase = 46'); check('PT4-5c 45세 이상은 늦은 나이에 맞는 문구', T.G(PT).startsWith('배움에는 늦은 때가 없다며'), T.G(PT));
-  check('PT4-5d 사건 데이터 문구 · 조건 그대로 · 다른 사건 문구 그대로', T.G("EVENTS.find(e => e.id === 'mentor').text").includes('연장자') && T.G("JSON.stringify(EVENTS.find(e => e.id === 'mentor').cond)") === '{"age":[25,65],"min":{"bond":5}}' && T.G("EVENTS.filter(e => e.id !== 'mentor' && e.id !== 'blacksmith_forge' && e.id !== 'b2_parent_past').every(e => ptEventText(e) === e.text)"));
+  // 2026-12-25 EL(사는 곳에 맞는 사건 글, 표시 전용)과 합친 판 의도적 시험 변경: '다른 사건 문구 그대로'는 EL 블록만 뺀 사본에서 본다(EL 글은 el_text_test 가 본다)
+  check('PT4-5d 사건 데이터 문구 · 조건 그대로 · 다른 사건 문구 그대로', T.G("EVENTS.find(e => e.id === 'mentor').text").includes('연장자') && T.G("JSON.stringify(EVENTS.find(e => e.id === 'mentor').cond)") === '{"age":[25,65],"min":{"bond":5}}' && makeCtx({ seed: 5, patch: require('./lib_el_approved.js').elOff() }).G("EVENTS.filter(e => e.id !== 'mentor' && e.id !== 'blacksmith_forge' && e.id !== 'b2_parent_past').every(e => ptEventText(e) === e.text)"));
 });
 test('PT4-6 [합성 · 디스크] 승진을 권하는 사람(화면 문구만)', () => {
   const T = makeCtx(); T.G(base);
