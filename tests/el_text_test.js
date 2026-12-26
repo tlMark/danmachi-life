@@ -60,8 +60,7 @@ test('EL-3 [합성] 부모님 찾아뵙기', () => {
   T.G(at('orario', 'orario', fam)); r = show(T, 'parent_wellbeing'); check('EL-3c 고향에 그대로 사는 사람: 소식 · 편지 · 찾아뵙기 글 없음', !/소식|편지|찾아뵙/.test([r.text, ...r.labels, r.result].join()) && r.spent === 300, r);
 });
 test('EL-4 [합성] 쓴 돈 표시 = 실제로 줄어든 돈', () => {
-  // 2026-12-25 PT6 활성화 의도적 시험 변경: 돈이 모자란 성인에게는 이제 돈 드는 선택지가 보이지 않으므로, 모자랄 때의 표시는 PT6 을 끈 사본에서 본다
-  const T = makeCtx({ patch: require('./lib_pt56_gates.js').PT6_OFF }), kid = (tier, v) => at('orario', 'orario', `S.age = 10; S.phase = 10; S.valis = ${v}; S.household = { ...S.household, tier: '${tier}' };`);
+  const T = makeCtx(), kid = (tier, v) => at('orario', 'orario', `S.age = 10; S.phase = 10; S.valis = ${v}; S.household = { ...S.household, tier: '${tier}' };`);
   const cases = [['성인', at('orario', 'orario'), '−200 발리스', 200], ['성인 돈 모자람', at('orario', 'orario', 'S.valis = 50;'), '−50 발리스 (가진 돈이 모자람 · 원래 200)', 50], ['성인 돈 없음', at('orario', 'orario', 'S.valis = 0;'), '발리스 그대로 (가진 돈 없음 · 원래 200)', 0],
     ['아이 넉넉', kid('rich', 500), '발리스 그대로 (200은 집에서 냄)', 0], ['아이 보통', kid('normal', 500), '−100 발리스 (100은 집에서 냄)', 100], ['아이 어려움', kid('poor', 500), '−200 발리스', 200]];
   for (const [name, set, pay, spent] of cases) { T.G(set); const r = show(T, 'seasonal_fair'); check(`EL-4a ${name}: 표시 · 실제 차감`, r.pay === pay && r.spent === spent, r); if (name === '아이 넉넉') check('EL-4b 넉넉한 집 아이: 선택지에 "돈은 집에서"', /돈은 집에서/.test(r.hints[0]) && !/돈↓/.test(r.hints[0]), r.hints); }

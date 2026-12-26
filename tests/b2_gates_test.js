@@ -107,8 +107,8 @@ test('B2G-8 [합성 · 켠 사본] QA1b 초점 연도 · 생애 범위 · 직업
   const dun = T.G("EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')).id");
   T.G("b2FocusUi = 'dungeon'; b2FocusAge = 20; S.age = 21");
   check('B2G-8a 20세에 고른 초점은 21세 추첨에 적용', T.G('b2FocusNow()') === 'dungeon' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1.5);
-  T.G('S.age = 22'); check('B2G-8b 사건 없이 해가 더 지나 22세 → 적용 안 함(자동)', T.G('b2FocusNow()') === null);
-  T.G("S.age = 21; b2FocusAfterDraw()"); check('B2G-8c 추첨 직후 자동으로 돌림(b2FocusUi auto · 나이 null)', T.G('b2FocusUi') === 'auto' && T.G('b2FocusAge') === null && T.G('b2FocusNow()') === null);
+  T.G('S.age = 22'); check('B2G-8b 해가 더 지나 22세에도 그대로 적용(FK-1 2026-12-24 의도적 시험 변경)', T.G('b2FocusNow()') === 'dungeon');
+  T.G("S.age = 21; b2FocusAfterDraw()"); check('B2G-8c 추첨 직후에도 유지(FK-1)', T.G('b2FocusUi') === 'dungeon' && T.G('b2FocusNow()') === 'dungeon');
   const cA = T.calls(); T.G("b2FocusUi = 'rest'; b2FocusAge = S.age; globalThis.__sel = b2FocusSelect; b2FocusSelect = null; globalThis.__ad = b2FocusAfterDraw; b2FocusAfterDraw = function () {}; startLife(); b2FocusAfterDraw = globalThis.__ad; b2FocusSelect = globalThis.__sel"); check('B2G-8d 새 생애(startLife) → 자동 초기화(화면 칸 맞추기와 별개로 startLife 자신이 초기화)', T.G('b2FocusUi') === 'auto' && T.G('b2FocusAge') === null);
   life(T, { age: 20 }); const c1 = T.calls();
   check('B2G-8e 직업별 선택지: 모험자 자동 · 던전 · 수련 · 휴식 · 가족', T.G('b2FocusAllowed().join()') === 'auto,dungeon,training,rest,family');
