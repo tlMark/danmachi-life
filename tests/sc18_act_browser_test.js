@@ -81,7 +81,8 @@ async function toStart(page) {   // [실제 브라우저] 결과 화면 → 다�
   const r1 = await page.evaluate(probe);
   check(`SCA-1b [실제 브라우저 · ${LOAD}] 새로고침 뒤(새 전역 확인): 사건 113개 · b4_sc_ 6개 정확히 1회씩(중복 등록 없음)`, fresh && okState(r1) && r1.n === 113 && JSON.stringify(r1) === JSON.stringify(r0), { fresh, r0, r1 });
   check(`SCA-3a [실제 브라우저 · ${LOAD}] 새로고침 뒤 wargame · neglect · supporter_route familiaRole = ${ROLE_OK}`, ROLE_IDS.every(id => r1.roles[id] === ROLE_OK), r1.roles);
-  const SEEDS = (process.env.SCA_SEEDS || '17,25,11').split(',');
+  // 2026-12-25 PT5 · PT6 활성화(루카 카드 '둘 다 켠다') 의도적 시험 변경: 시드 25 는 특별 진로 없이 끝나는 생애가 됨 → 45(치료원장 진입)로 바꿈. 이전 '17,25,11'
+  const SEEDS = (process.env.SCA_SEEDS || '17,45,11').split(',');
   let both = 0, stateBoth = 0; const after = [];
   for (let i = 0; i < SEEDS.length; i++) {
     if (i > 0) await toStart(page);

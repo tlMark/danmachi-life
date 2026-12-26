@@ -78,6 +78,7 @@ fi
 # 10_w14_gender_test · 94/95_w14_browser = W14 성별(D-W14_GENDER_REQUEST_r1 권장안 전부, 루카 결정 카드 2026-12-16, 관문 W14_GATES.gender 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 10_hs15_skip_test · 92/93_hs15_browser = #15 무거운 장면 빼기(D-HS15_SCENE_SKIP_r1 권장안, 관문 HS15_GATES.skip 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 05o·06o = #18 특별 진로 활성화 기준선(logs/baseline_main_645796b, 루카 결정 카드 2026-12-14 "켜고 기준선 갱신(병합은 따로)" · ChatGPT SC18 QA1 재검수 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05l·06l 은 이제 역사적 비교(달라지면 실패 예상).
+# 05w·06w = PT5 · PT6 활성화 기준선(logs/baseline_main_@REV@, Lv.4 이상 상층 · 중층 위업 제외 · 돈이 모자란 선택지 숨김, 루카 결정 카드 2026-12-25 "둘 다 켠다" · ChatGPT 1차 통과). 현재 판정에 쓰는 필수 비교다. 05v·06v 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05v·06v = RN-1 활성화 + PT4 합친 판 기준선(logs/baseline_main_036e9d7, 극동 출생 르나르 5%, 루카 결정 카드 2026-12-25 "5%로 켜기" · ChatGPT RN-1 1차 통과). 현재 판정에 쓰는 필수 비교다. 05u·06u 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05u·06u = PT4 활성화 기준선(logs/baseline_main_dfdf72b, 상단 여행 주신 허락 · 승진 시기, 루카 결정 카드 2026-12-24 "둘 다 켜기" · ChatGPT PT4 1차 통과). 현재 판정에 쓰는 필수 비교다. 05t·06t 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05t·06t = PT3-H 활성화 기준선(logs/baseline_main_0949957, 레벨 상한 9 · 상층 터주급 Lv.2 · 상층 이레귤러 의뢰, 루카 결정 카드 2026-12-23 "둘 다 켜고 기준선 갱신" · ChatGPT PT3-H r2 보강 1차 통과). 현재 판정에 쓰는 필수 비교다. 05s·06s 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
@@ -128,6 +129,7 @@ P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_co
     102_pt2_timebar_browser_inline 10_pt3b_test 10_pt3cd_test 10_pt3g_test 10_pt3h_test 10_rn_test 103_pt3_on_browser_file 104_pt3_on_browser_inline 105_pt3h_browser_file 106_pt3h_browser_inline \
     107_ui1_timer_browser_file 108_ui1_timer_browser_inline 103_av_browser_file 104_av_browser_inline 105_av_browser_http 109_av_rules_browser_file 110_av_rules_browser_inline \
     10_el_text_test 111_el_browser_file 112_el_browser_inline \
+    05w_pt56_byte_compare 06w_digest10_strict_pt56 10_pt5_test 10_pt6_test 113_pt56_on_browser_file 114_pt56_on_browser_inline \
     111_rn_browser_file 112_rn_browser_inline \
     05u_pt4_byte_compare 06u_digest10_strict_pt4 10_pt4_test 107_pt4_browser_file 108_pt4_browser_inline)
 # 2026-12-21 선택 실행(CI 분할용, 루카 요청 "바뀐 것과 관련된 시험만 · 1시간 안"). P1_ONLY 가 비어 있으면 아래는 아무것도 바꾸지 않는다(기존 전체 실행 그대로).
@@ -230,6 +232,18 @@ rncmp() {   # RN-1 활성화 기준선(036e9d7) 로그와의 바이트 비교(�
         echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
         echo "  RN 기준    $(sha256sum < "$RNB/tr_$s.log" | cut -d' ' -f1)  (저장소) $RNB/tr_$s.log"
         if cmp "$L/${n}_tr_$s.log" "$RNB/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
+    done
+    return $bad
+}
+PT56B=logs/baseline_main_@REV@
+pt56cmp() {   # PT5 · PT6 활성화 기준선(@REV@) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3hcmp 와 같은 방식, 별개 판정
+    local bad=0
+    for s in 20261104 777; do
+        local n=02; [ "$s" = 777 ] && n=03
+        echo "seed $s"
+        echo "  이번 실행  $(sha256sum < "$L/${n}_tr_$s.log" | cut -d' ' -f1)  logs/${n}_tr_$s.log"
+        echo "  PT56 기준  $(sha256sum < "$PT56B/tr_$s.log" | cut -d' ' -f1)  (저장소) $PT56B/tr_$s.log"
+        if cmp "$L/${n}_tr_$s.log" "$PT56B/tr_$s.log"; then echo "  cmp: 바이트 단위 동일"; else echo "  cmp: 다름"; bad=1; fi
     done
     return $bad
 }
@@ -472,6 +486,7 @@ run 05s_pt3_byte_compare pt3cmp
 run 05t_pt3h_byte_compare pt3hcmp
 run 05u_pt4_byte_compare pt4cmp
 run 05v_rn_byte_compare rncmp
+run 05w_pt56_byte_compare pt56cmp
 vr_bg regress9 regress9
 vr_bg f1_mutation run 11_f1_mutation node tests/f1_mutation.js
 vr_bg mut3 mut3
@@ -570,6 +585,8 @@ run 10_pt3cd_test node tests/pt3cd_test.js   # 2026-12-20 PT3-C · D 외부 플�
 run 10_pt3g_test node tests/pt3g_test.js   # 2026-12-20 PT3-G 길드 등록 시점(ChatGPT PT3 1차 "별도 의도적 변경", 관문 PT3G_GATES 꺼짐, 켠 동작은 격리 사본)
 run 10_pt3h_test node tests/pt3h_test.js   # 2026-12-22 PT3-H 레벨 상한 9 · 상층 터주급 Lv.2(루카 카드 '9로 낮춤(게임 고유 상한)', 관문 PT3H_GATES 꺼짐, 켠 동작은 격리 사본)
 run 10_rn_test node tests/rn_test.js   # 2026-12-24 RN-1 극동 출생 르나르 비율(루카 요청, 2026-12-25 활성화 — 디스크 = 켬, 꺼진 동작은 격리 사본)
+run 10_pt5_test node tests/pt5_test.js   # 2026-12-24 PT5 Lv.4 이상은 상층 · 중층 사건 위업 제외(루카 결정 카드, 2026-12-25 활성화)
+run 10_pt6_test node tests/pt6_test.js   # 2026-12-24 PT6 돈이 모자라면 돈 드는 선택지를 보이지 않음(루카 결정 카드, 2026-12-25 활성화)
 run 103_pt3_on_browser_file env PT3ON_OUT="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js   # 2026-12-20 PT3 관문 4줄 켠 측정 사본 실제 Chromium 자동 플레이(ChatGPT PT3 1차)
 run 104_pt3_on_browser_inline env BROWSER_LOAD=inline PT3ON_CMP="$OUT/pt3on_file.json" node tests/pt3_on_browser_test.js
 run 105_pt3h_browser_file node tests/pt3h_browser_test.js   # 2026-12-22 PT3-H 켠 사본 Chromium(레벨 상한 9 · 상층 터주급 Lv.2, 관문 꺼짐 제출)
@@ -589,6 +606,8 @@ run 112_el_browser_inline env BROWSER_LOAD=inline node tests/el_browser_test.js
 run 10_pt4_test node tests/pt4_test.js   # 2026-12-23 PT4 상단 여행 주신 허락 · 승진 시기(관문 PT4_GATES 꺼짐, 켠 동작은 격리 사본) · 연장자 · 승진 문구
 run 107_pt4_browser_file node tests/pt4_browser_test.js   # 2026-12-23 PT4 켠 사본 Chromium(관문 꺼짐 제출)
 run 108_pt4_browser_inline env BROWSER_LOAD=inline node tests/pt4_browser_test.js
+run 113_pt56_on_browser_file node tests/pt56_on_browser_test.js   # 2026-12-25 PT5 · PT6 관문 켠 측정 사본 실제 Chromium 자동 플레이(2026-12-25 활성화)
+run 114_pt56_on_browser_inline env BROWSER_LOAD=inline node tests/pt56_on_browser_test.js
 # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
 run 06_digest10_strict node tests/digest10_strict.js "$L/04_digest10.json" logs/v178_f1/digest10_vs_s3.json
 # 같은 04 실행 결과를 현재 main 기준선(f63c851)과 엄격 대조(판정 규칙은 06 과 같고 기준 파일만 다름)
@@ -616,5 +635,6 @@ run 06s_digest10_strict_pt3 node tests/digest10_strict.js "$L/04_digest10.json" 
 run 06t_digest10_strict_pt3h node tests/digest10_strict.js "$L/04_digest10.json" "$PT3HB/digest10.json" 'PT3-H 활성화 0949957 기준'
 run 06u_digest10_strict_pt4 node tests/digest10_strict.js "$L/04_digest10.json" "$PT4B/digest10.json" 'PT4 활성화 dfdf72b 기준'
 run 06v_digest10_strict_rn node tests/digest10_strict.js "$L/04_digest10.json" "$RNB/digest10.json" 'RN-1 활성화 036e9d7 기준'
+run 06w_digest10_strict_pt56 node tests/digest10_strict.js "$L/04_digest10.json" "$PT56B/digest10.json" 'PT5 · PT6 활성화 @REV@ 기준'
 vr_finish
 exit $?

@@ -24,6 +24,7 @@ const LATER_OFF = gateOff(/const W4_GATES = \{[^}]*\};/g, 'const W4_GATES = { li
 LATER_OFF.push(...require('./lib_pt3_gates.js').PT3X_OFF, ...require('./lib_pt3_approved.js').PT3_LINES.slice(-1).map(([a, b]) => ['script.js', a, b]));
 LATER_OFF.push(...require('./lib_pt4_approved.js').pt4Off(), ...require('./lib_theology_text.js').thOff());   // 2026-12-23 PT4(루카 플레이 피드백) 의도적 시험 변경: 연장자 · 승진 화면 문구(표시 전용)는 BASE(1f6c609)에 없으므로 PT4 블록을 되돌려 비교. CI 51345932845 에서 E-3 1/16 · E-4 16/16(난수 같음, 문구만 다름).
 LATER_OFF.push(...require('./lib_el_approved.js').elOff());   // 2026-12-24 EL(루카 플레이 피드백, 표시 전용 글) 의도적 시험 변경: EL 블록을 되돌려 비교(E-3 화면 글자 대조)
+LATER_OFF.push(...require('./lib_pt56_gates.js').PT56_OFF);   // 2026-12-25 PT5 · PT6 활성화 의도적 시험 변경: BASE 에 없는 두 관문을 끄고 비교
 const NOBLK = [['script.js', BLK, 'const SC_GATES = { officer: false, branch: false };\nconst SC_DATA = { memberRoles: [] };\nfunction scGradeEntries() { return {}; }\n']];
 const h = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
 function run(opts, seed) {
