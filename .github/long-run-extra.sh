@@ -145,6 +145,10 @@ echo "pt3h: $(grep -n 'const PT3H_GATES' "$COPY/script.js")"
 PT4FROM=$(grep -o 'const PT4_GATES = {[^}]*};' "$COPY/script.js"); PT4TO=${PT4:-'const PT4_GATES = { travelPermit: false, promoTiming: false };'}
 [ -z "$PT4FROM" ] || [ "$PT4FROM" = "$PT4TO" ] || node -e "$PATCH" "$COPY/script.js" "$PT4FROM" "$PT4TO" || exit 3
 echo "pt4: $(grep -n 'const PT4_GATES' "$COPY/script.js")"
+# 2026-12-25 RN-1(극동 출생 르나르 5%) 활성화(루카 카드 "5%로 켜기") 뒤: 디스크 기본값은 켬. RN 을 정하지 않은 변형은 끈다(= 활성화 전 측정 구성 유지).
+RNFROM=$(grep -o 'const RN_GATES = {[^}]*};' "$COPY/script.js"); RNTO=${RN:-'const RN_GATES = { farEast: false };'}
+[ -z "$RNFROM" ] || [ "$RNFROM" = "$RNTO" ] || node -e "$PATCH" "$COPY/script.js" "$RNFROM" "$RNTO" || exit 3
+echo "rn: $(grep -n 'const RN_GATES' "$COPY/script.js")"
 { echo "variant=$V on=[$ON] head=$(git -C "$ROOT" rev-parse HEAD) node=$(node --version) start=$(date -u +%FT%TZ)"; echo "patched: $(grep -n 'const P3N1_GATES' "$COPY/script.js")"; echo "c8: $(grep -n 'const C8_GATES' "$COPY/script.js")"; echo "w1: $(grep -n 'const W1_GATES' "$COPY/script.js")"; echo "w2: $(grep -n 'const W2_GATES' "$COPY/script.js")"; echo "b2: $(grep -n 'const B2_GATES' "$COPY/script.js")"; echo "b2f: $(grep -n 'const B2F_GATES' "$COPY/script.js")"; echo "b2h: $(grep -n 'const B2H_GATES' "$COPY/script.js")";
   echo "script.js sha256 원본 $(sha256sum < "$ROOT/script.js" | cut -c1-64) / 사본 $(sha256sum < "$COPY/script.js" | cut -c1-64)"; } | tee "$OUT/env.txt"
 RC=0   # QA1 수정 2(2026-12-04): 하위 명령 중 하나라도 실패하면 이 스크립트도 0 이 아닌 코드로 끝낸다

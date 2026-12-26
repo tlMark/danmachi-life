@@ -53,7 +53,7 @@ const DUNGEON_BG = /^bg_dungeon_/;
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' });
     else await page.goto(require('url').pathToFileURL(path.join(root, 'index.html')).href);
     await page.waitForFunction(() => !!window.__AV, null, { timeout: 10000 });
-    await page.evaluate(on => setHeavySoft(on), !!heavyOn);   // 2026-12-24 소리를 켜기 전에 정한다: 켠 뒤에 정하면 시작 화면 배경음 기록이 가끔 heavy=false 로 먼저 남아 R-40 이 들쭉날쭉했다(게임 쪽 문제 아님)
+    await page.evaluate(on => setHeavySoft(on), !!heavyOn);   // 2026-12-25 순서 변경(의도적 시험 변경): 소리를 켜는 클릭보다 먼저 정한다. 뒤에 하면 부하가 클 때 제목 곡 기록 1건이 설정 전에 찍혀 R-40 이 간헐 실패(RN 관문을 끈 판에서도 재현, logs/rn1/act/local/av_race). 검사 조건은 그대로
     if (!(await page.evaluate(() => window.__AV.cfg.sound))) await page.click('#av-sound');   // 소리 켬(클릭이 재생 잠금도 푼다)
     return { ctx, page, errors };
   }
