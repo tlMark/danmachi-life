@@ -7,4 +7,8 @@ run 7: 2026-12-01 — 커밋 63215f8(N4B) 기준. 비교 대상을 현재 기준
 run 8: 2026-12-01 — D-2 · D-2b · D-6 main 병합 뒤. 비교 대상을 새 기준선 logs/baseline_main_40a7c7a 로, 단위 시험에 canon_d1 · canon_d2 · origin_bias 추가, Chromium origin_bias file · inline 추가. 요약 문구의 비교 대상 표기를 변수($BL)로 고침. 게임·시험 코드 불변
 PT4 2026-12-23T13:38:17Z
 2026-12-24 소재 연결 Windows 확인(av 5 · ui1 타이머 2 추가) 2026-12-24T14:07:06Z
+2026-12-25T13:57:42Z EL ChatGPT 1차 반영 + main b474cd3
 2026-12-25 PT4 + main b474cd3 합친 판
+2026-12-25T16:41:48Z EL + main 2b33950 합친 판
+2026-12-26T05:08:06Z EL + main 11b81a8 합친 판
+# 2026-12-26T06:59:04Z EL + main 20c84f1(UI-2 · FK-1, 기준선 036e9d7) 합친 판 전체 실행, 등록 252항목

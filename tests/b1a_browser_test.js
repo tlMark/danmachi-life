@@ -23,7 +23,7 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   const show = id => page.evaluate(id => {
     document.getElementById('auto').checked = false; if (!S || !S.race) startLife();
     document.getElementById('choices').innerHTML = ''; S.pendingFollowup = null; S.currentEventId = null;
-    S.job = 'adventurer'; S.valis = 5000;
+    S.job = 'adventurer'; S.valis = 5000; if (S.household) S.household.tier = 'normal';   // 2026-12-25 EL 의도적 시험 변경: 시드 없이 태어나므로 넉넉한 집 아이면 힌트가 '돈은 집에서'가 된다(CI 51795942512) → 집안 형편을 고정
     showEvent(EVENTS.find(e => e.id === id));
     return [...document.querySelectorAll('#choices button.choice')].map(b => ({ t: b.textContent, hint: b.dataset.hint || '', auto: b.dataset.auto || '',
       after: getComputedStyle(b, '::after').content, before: getComputedStyle(b, '::before').content }));

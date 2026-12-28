@@ -4,6 +4,8 @@
 // 저장하지 않는 것: 접속 주소 · 브라우저 정보 · 이름 · 시각(초) · 요청 본문 로그. 로그 출력 함수를 쓰지 않는다.
 // 응답 통일: 접수 · 중복 · 삭제된 번호 · 같은 시드 중복은 모두 같은 {ok:true, receipt} 를 돌려준다(저장 여부를 밖에서 알 수 없게).
 
+import { handleHall } from './hall.js';
+
 const MAX_BODY = 262144;            // 256 KiB
 const MAX_INPUTS = 20000;
 const INPUT_KEYS = new Set(['t', 'i', 'n', 'l', 'r', 'a', 'ad', 'ac', 'h', 'kb', 'tid', 'tk', 'sc', 'v', 'via', 'k', 'as', 'fk', 'dev']);
@@ -31,10 +33,8 @@ function safeEqual(a, b) {   // 길이 · 내용 비교(짧은 쪽 조기 종료
 }
 const list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
 
-// ── 형식 검사(모르는 키 · 큰 값 거부). 통과하면 null, 아니면 이유 문자열 ──
-export function validateSubmission(p) {
-  if (!p || typeof p !== 'object' || Array.isArray(p)) return 'body';
-  for (const k of Object.keys(p)) if (!TOP_KEYS.has(k)) return 'key:' + k;
+// 재연 묶음 검사(v ~ rng). 통계 접수와 명예의 전당(hall.js)이 함께 쓴다
+export function validateReplayPart(p) {
   if (p.v !== 1) return 'v';
   if (!isHex32(p.id) || !isHex32(p.del)) return 'id';
   if (!shortStr(p.build, 12) || !HEX(12).test(p.build)) return 'build';
@@ -53,6 +53,14 @@ export function validateSubmission(p) {
   }
   if (!shortStr(p.endDigest, 16) || !shortStr(p.fullDigest, 16)) return 'digest';
   if (!intIn(p.rng, 0, 1e9)) return 'rng';
+  return null;
+}
+
+// ── 형식 검사(모르는 키 · 큰 값 거부). 통과하면 null, 아니면 이유 문자열 ──
+export function validateSubmission(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return 'body';
+  for (const k of Object.keys(p)) if (!TOP_KEYS.has(k)) return 'key:' + k;
+  const bad = validateReplayPart(p); if (bad) return bad;
   const d = p.death;
   if (!d || typeof d !== 'object' || Array.isArray(d)) return 'death';
   for (const k of Object.keys(d)) if (!DEATH_KEYS.has(k)) return 'death:' + k;
@@ -147,6 +155,7 @@ export default {
       if (url.pathname === '/api/lt/v1/submit') return request.method === 'POST' ? await handleSubmit(request, env) : json({ ok: false, error: 'method' }, 405);
       if (url.pathname === '/api/lt/v1/delete') return request.method === 'POST' ? await handleDelete(request, env) : json({ ok: false, error: 'method' }, 405);
       if (url.pathname === '/api/lt/v1/status') return json({ ok: true, accepting: !!(env.TURNSTILE_SECRET && env.DB), rulesets: list(env.ACCEPT_RULESETS) });
+      if (url.pathname.startsWith('/api/hf/v1/') || url.pathname.startsWith('/api/admin/hf/')) return await handleHall(request, env, url, { json, readJson, originOk, verifyTurnstile, validateReplayPart, sha256hex, safeEqual, isHex32, list, today });   // 명예의 전당(HALL_ENABLED 없으면 404)
       if (url.pathname === '/api/admin/export') return request.method === 'GET' ? await handleExport(request, env) : json({ ok: false, error: 'method' }, 405);
       return json({ ok: false, error: 'not_found' }, 404);
     } catch (_) {

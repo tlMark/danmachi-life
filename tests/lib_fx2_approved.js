@@ -2,7 +2,7 @@
 // 블록은 script.js 의 FX2 머리부터 PT4 머리 앞까지(2026-12-26 main 20c84f1 에 맞춘 뒤)이고 다른 줄은 바꾸지 않았다. SHA-256 이 다르면 예외 → 비교 실패(몰래 바뀐 블록을 되돌리지 않는다).
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const HEAD = '\n\n// FX2(2026-12-24', TAIL = '\n\n// PT4(2026-12-23', SHA256 = '7b6d64887327cbc48370200fac2663ab97dd9b7ad8c39e2216f5e8cd26fa81f5';
+const HEAD = '\n\n// FX2(2026-12-24', TAIL = '\n\n// PT4(2026-12-23', SHA256 = '5db6a6f3bebf0052b2aa2e8ec1b476f08e740b7c02d0775b3d8ea72faa2a3ac0';
 function fx2Block(root) {
   const src = fs.readFileSync(path.join(root || path.join(__dirname, '..'), 'script.js'), 'utf8');
   if (src.split(HEAD).length !== 2 || src.split(TAIL).length !== 2 || src.indexOf(HEAD) > src.indexOf(TAIL)) throw new Error('lib_fx2_approved: FX2 블록 표지가 정확히 1회가 아님');

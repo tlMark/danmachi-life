@@ -1,0 +1,27 @@
+INFO member 판정 지점 21곳: script.js:461 script.js:675 script.js:690 script.js:691 script.js:1209 script.js:1613 script.js:1687 script.js:3996 script.js:4016 script.js:4019 script.js:4041 script.js:4042 script.js:4055 script.js:4081 script.js:4091 script.js:4119 script.js:4120 script.js:4129 events.js:191 events.js:212 events.js:332
+INFO 던전 경로 표 [{"name":"모험자 · 팔나 active · 간부","ce":true,"ce2":true,"reach":true,"lead":true,"duty":true,"job":"adventurer","fs":"active","role":"officer"},{"name":"비모험자(대장장이) · 팔나 active · 간부 역할 직접 부여","ce":true,"ce2":true,"reach":true,"lead":false,"duty":false,"job":"blacksmith","fs":"active","role":"officer"},{"name":"모험자 · 팔나 없음(protected) · 간부 표지 직접 부여","ce":false,"ce2":false,"reach":true,"lead":false,"duty":false,"job":"adventurer","fs":"none","role":"protected"},{"name":"모험자 · 팔나 unbound(탈퇴) · 표지 남김","ce":true,"ce2":false,"reach":true,"lead":false,"duty":false,"job":"adventurer","fs":"unbound","role":null},{"name":"모험자 · 팔나 active · member","ce":true,"ce2":true,"reach":true,"lead":false,"duty":false,"job":"adventurer","fs":"active","role":"member"}]
+PASS Q2-1 간부 승급은 열린 소속(id 2)에만 반영 · 닫힌 소속(id 1) 기록 불변
+PASS Q2-2 탈퇴 → 소속 닫힘 · 닫힌 기록의 역할 officer 보존 · 현재 역할 없음 · 간부 표지 지움
+PASS Q2-3 이적: 새 소속 기록은 역할 값 없이 열림(입단 경로가 member/protected 를 정함) → member 로 맞춘 뒤 currentFamiliaRole = member · 이전 officer 가 전파되지 않음
+PASS Q2-4 이적 직후: 간부 표지 없음 · 간부 제안 없음(새 소속 근속 0년 — joinedAt 27 기준)
+PASS Q2-5 새 소속 근속 4년(31세) → 간부 제안 다시 가능(닫힌 소속의 사양 · 수락 기록과 별개)
+PASS Q2-6 단장 제안은 간부 roleAt(25) 기준 5년: 29세 없음 · 30세 있음(입단 기준 15년과 무관)
+PASS Q2-7 간부 제안은 열린 소속 joinedAt 기준 4년: 입단 22 → 25세 없음 · 26세 있음
+PASS Q2-8 summary 는 닫힌 소속의 역할도 이력으로 표시(판정과 구분: 판정은 열린 소속만)
+PASS Q2s-1 events.js 의 familiaRole 조건은 wargame · neglect · supporter_route 3곳뿐(모두 ['member'] — 켜면 확장)
+PASS Q2s-2 script.js 의 역할 판정은 조건 키(currentFamiliaRole, 461) · canEnterDungeon2ii(690) · 그 위임(691) · currentFamiliaRole 정의(675) · 대입 4곳 · #18 블록 안뿐
+PASS Q2s-3 core/ · data.js · index.html 에 역할 판정 없음
+PASS Q2s-4 대입 지점(1209 · 1613 · 1680 · 1687)은 새 소속 열기 · 팔나 거절/요청 때뿐 — 간부/단장을 member 로 되돌리는 경로 없음
+PASS Q3-1 실제 함수로 승급한 단장(간부 25 → 단장 30) = 문제 없음
+PASS Q3-2 잘못된 상태 8종 모두 해당 문제로 검출
+PASS Q3-3 member · protected 는 문제 없음(기존 규칙 그대로)
+PASS Q3-4 test_runner · measure_runner roleErrors 가 scRoleProblems 로 판정(각 1회) · roleErrors 는 allInvariantsPassed 에 포함
+PASS Q4 모험자 · 팔나 active · 간부: 원정 지휘 사건 후보 = true
+PASS Q4 비모험자(대장장이) · 팔나 active · 간부 역할 직접 부여: 원정 지휘 사건 후보 = false
+PASS Q4 모험자 · 팔나 없음(protected) · 간부 표지 직접 부여: 원정 지휘 사건 후보 = false
+PASS Q4 모험자 · 팔나 unbound(탈퇴) · 표지 남김: 원정 지휘 사건 후보 = false
+PASS Q4 모험자 · 팔나 active · member: 원정 지휘 사건 후보 = false
+PASS Q4-x 원정 지휘 조건에 job · canEnterDungeon · dungeonReach · falna · familiaRole(officer/captain) · hasFamilia 모두 있음
+PASS Q4r-1 실제 생애 200개: 원정 지휘 19 · 훈련 23 · 던전 사건 769회 — 원정 지휘 ≥ 1, 나쁜 상태 0
+PASS Q4r-2 실제 승급한 간부 · 단장 소속 기록 모두 scRoleProblems 빈 목록
+RESULT: PASS 24/24 (sc18_qa1_test)

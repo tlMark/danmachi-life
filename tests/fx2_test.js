@@ -1,4 +1,4 @@
-// FX2 올해의 초점 '휴식' · '일' 효과 시험(2026-12-24, 관문 FX2_GATES 꺼짐 제출, 켠 동작은 격리 사본).
+// FX2 올해의 초점 '휴식' · '일' 효과 시험(2026-12-24 꺼짐 제출, 2026-12-28 활성화 — 켠 동작 = 디스크, 끈 동작은 격리 사본).
 // 표기: [정적] 소스 · 자료. [합성] 나이 · 직업 · 초점을 맞추고 함수를 직접 부른다(Mock DOM). [실제 추첨] 상태 준비만 합성이고 게임 nextYear() 의 추첨을 지난다.
 //       [실제 생애] startLife → 첫 버튼 · nextYear 로 끝까지(Mock DOM, 시드 고정). 실제 Chromium 은 fx2_browser_test.js.
 'use strict';
@@ -21,7 +21,7 @@ const weights = T => T.G('Object.fromEntries(EVENTS.map(e => [e.id, b2FocusWeigh
 const JOBS = ['child', 'adventurer', 'supporter', 'guild_staff', 'waitstaff', 'merchant', 'farmer', 'healer', 'blacksmith', 'soldier', 'retired'];
 
 test('FX2-0 [정적]', () => {
-  check('FX2-0a 디스크 관문 = 둘 다 꺼짐', LINE === line(false, false), LINE);
+  check('FX2-0a 디스크 관문 = 둘 다 켜짐(2026-12-28 활성화, 의도적 시험 변경)', LINE === line(true, true), LINE);
   const blk = require('./lib_fx2_approved.js').fx2Block(ROOT);
   check('FX2-0b 블록 SHA-256 승인 값 · 난수 호출 0 · S 에 쓰지 않음', !/Math\.random|getRandomItem/.test(blk) && !/\bS\.[A-Za-z.]+\s*(=(?!=)|\+=|-=|\+\+|--)/.test(blk));
   const T = ctx(false, false);

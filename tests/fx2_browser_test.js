@@ -1,4 +1,4 @@
-// FX2 올해의 초점 '휴식' · '일' — 실제 Chromium 시험(2026-12-24). 켠 사본 = 임시 폴더에서 FX2_GATES 줄만 둘 다 true 로 바꾼 사본, 끈 사본 = 디스크 그대로(꺼짐 제출).
+// FX2 올해의 초점 '휴식' · '일' — 실제 Chromium 시험(2026-12-24). 켠 사본 = 임시 폴더에서 FX2_GATES 줄만 둘 다 true 로 바꾼 사본, 끈 사본 = 둘 다 false 로 바꾼 사본(2026-12-28 활성화 뒤 디스크 = 켬).
 // 표기: [실제 화면 조작] 시드 칸 · 환생하기 · 선택지 버튼 · 초점 칩 클릭. [합성 상태] 나이 · 직업을 page.evaluate 로 넣음(실제 생애 결과 아님). [관찰] 읽기만.
 // 사용: node tests/fx2_browser_test.js — BROWSER_LOAD=file(기본) | inline. FX2_SHOT=<폴더> 이면 화면을 저장한다. 실패 1건 이상이면 종료 코드 1.
 const { chromium } = require('playwright');
