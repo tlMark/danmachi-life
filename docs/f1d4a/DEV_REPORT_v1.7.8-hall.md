@@ -86,4 +86,5 @@ UI-1(n6jenn)과는 `style.css` 끝(둘 다 남기면 됨) · `lt_r2_collect_brow
 - 작성자 실행(Ubuntu 24.04.5 · Node v22.24.0 · Chromium 159.0.8154.112, `logs/hall/open_64af570/`): hall off 27/27 · on 32/32 · env 13/13 · hall_worker 56/56 · lt_r2_worker 47/47 · hall_verify_wf 7/7. 실제 Chromium · Mock D1 · Turnstile 흉내.
 - 미실행: 실제 Cloudflare 에서의 올리기 · 지우기 · 신고, hall-verify 의 실제 GitHub 실행, 실제 휴대폰, Windows. Codex 미요청.
 - 알아 둘 점: 기록은 hall-verify 를 실행하기 전에는 공개되지 않는다. 직접 쓴 이름은 루카가 D1 Console 에서 공개를 정한다. 이전 판(036e9d7)에서 끝난 생애는 카드만 보인다.
-
+- GitHub 전체 52487600105(dbf2e3e, main 2522e96 위): 명령 자체는 역사적 비교 실패로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI 작업 성공 · 48k 32/32.
+- 2026-12-29 main dc48344(FX2, 규칙판 3b83840)와 다시 합침. 충돌은 실행 표지 파일뿐, 켠 부분은 그대로. 로컬 로그 `logs/hall/open_3b83840/`, 전체 실행 결과는 병합 PR 에 적는다. 64af570 판에서 끝난 생애도 카드만 보인다.

@@ -1,0 +1,7 @@
+PASS  RM-A 같은 id · 같은 시드: 새 판 기록은 저장되지 않음(옛 판 기록만 남음)  | [["aaaaaaaaaaaa",777],["bbbbbbbbbbbb",778]]
+PASS  RM-B 그런데 응답은 성공이라 보낸 사람은 알 수 없음  | {"status":200,"body":{"ok":true,"receipt":"4efe7076db1d"}}
+PASS  RM-C 옛 규칙 · 새 규칙 생애가 표 하나로 집계됨  | {"received":2,"otherRuleset":0,"notVerified":0,"verified":2,"duplicateSeed":0,"typed":0,"again":0,"heldDays":0,"heldLives":0,"badGroup":0,"used":2}
+PASS  RM-D 새 id · 같은 시드: 둘 다 저장(DB 모양 변경 없음)  | [["aaaaaaa",777],["bbbbbbb",777]]
+PASS  RM-E 집계는 규칙판마다 따로
+PASS  RM-F 배포 전에 열어 둔 화면이 옛 id 로 보내면 409 로 거절(저장 안 됨, 기존 규칙판 변경 때와 같음)  | {"status":409,"body":{"ok":false,"error":"ruleset"}}
+결과: 6/6 통과
