@@ -11,6 +11,7 @@ const OFF_LINES = {
   PT3G_GATES: 'const PT3G_GATES = { registerOnAdventurer: false };',
   PT3H_GATES: 'const PT3H_GATES = { levelCap: false, upperBoss: false };',   // 2026-12-22 PT3-H 추가, 2026-12-23 활성화(루카 결정 카드 "둘 다 켜고 기준선 갱신") 뒤 패치 1개
   PT4_GATES: 'const PT4_GATES = { travelPermit: false, promoTiming: false };',   // 2026-12-24 PT4 활성화(루카 결정 카드 '둘 다 켜기')
+  RN_GATES: 'const RN_GATES = { farEast: false };',   // 2026-12-25 RN-1(극동 르나르 5%) 활성화(루카 결정 카드 "5%로 켜기") 뒤 패치 1개. PT3 이전 기준과 비교하는 사본은 RN 도 함께 끈다
   PT3E_GATES: 'const PT3E_GATES = { academy: false, practice: false };'   // 2026-12-25 활성화(루카 결정 카드 '권장값 그대로 켜기', ChatGPT PT3-E 1차 통과 뒤)
 };
 function gateLine(name, root = GAME_ROOT) {   // 주석 앞까지(관문 객체 줄)만
@@ -22,8 +23,9 @@ function pt3OffPatch(names = Object.keys(OFF_LINES), root = GAME_ROOT) {
   return names.map(n => [n, gateLine(n, root)]).filter(([n, cur]) => cur !== OFF_LINES[n]).map(([n, cur]) => ['script.js', cur, OFF_LINES[n]]);
 }
 const PT3_ALL_OFF = pt3OffPatch();   // 끔 = PT3 활성화 전(602675e 기준선) 구성
-const PT3E_OFF = pt3OffPatch(['PT3E_GATES']);   // PT3-E 만 끔 = PT3-E 활성화 전(dfdf72b 기준선) 구성(2026-12-25)
-const PT4_OFF = pt3OffPatch(['PT4_GATES', 'PT3E_GATES']);   // PT4 만 끔 = PT4 활성화 전(0949957 기준선) 구성(2026-12-24)
+const RN_OFF = pt3OffPatch(['RN_GATES']);   // RN-1 만 끔. 2026-12-28: 학구(PT3-E)는 켜 둔 채
+const PT3E_OFF = pt3OffPatch(['PT3E_GATES']);   // PT3-E 만 끔 = PT3-E 활성화 전(현 main 64af570 기준선) 구성(2026-12-25, 2026-12-28 최신 main 에 맞춤)
+const PT4_OFF = pt3OffPatch(['PT4_GATES', 'RN_GATES', 'PT3E_GATES']);   // PT4 와 그 뒤의 RN-1 · PT3-E 를 끔 = PT4 활성화 전(0949957 기준선) 구성(2026-12-24)
 const PT3X_OFF = pt3OffPatch(Object.keys(OFF_LINES).filter(n => n !== 'PT4_GATES' && n !== 'PT3E_GATES'));   // PT3-E · PT4 블록을 통째로 되돌리는 시험(lib_pt4_approved pt4Off)용: 관문 줄이 블록과 함께 빠지므로 둘은 뺀다(PT3-E 는 lib_pt3e_approved pt3eOff 로 되돌린다)
-const PT3H_OFF = pt3OffPatch(['PT3H_GATES', 'PT4_GATES', 'PT3E_GATES']);   // PT3-H 만 끔 = PT3-H 활성화 전(9a39927 기준선) 구성(2026-12-23)
-module.exports = { PT3_ALL_OFF, PT3H_OFF, PT4_OFF, PT3E_OFF, PT3X_OFF, pt3OffPatch, gateLine, OFF_LINES };
+const PT3H_OFF = pt3OffPatch(['PT3H_GATES', 'PT4_GATES', 'RN_GATES', 'PT3E_GATES']);   // PT3-H 만 끔 = PT3-H 활성화 전(9a39927 기준선) 구성(2026-12-23)
+module.exports = { PT3_ALL_OFF, PT3H_OFF, PT4_OFF, PT3E_OFF, PT3X_OFF, RN_OFF, pt3OffPatch, gateLine, OFF_LINES };

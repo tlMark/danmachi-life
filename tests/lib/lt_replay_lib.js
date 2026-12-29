@@ -56,7 +56,7 @@ const INSTALL = `(() => {
   const rf0 = renderFollowup;   // 기록용: 마지막으로 그린 후속 선택 종류(헛도는 콜백의 발생 조건 보고용)
   renderFollowup = function () { try { L.lastFk = S && S.pendingFollowup ? S.pendingFollowup.kind : null; } catch (_) {} return rf0.apply(this, arguments); };
   const val = id => { const e = document.getElementById(id); return !e ? null : e.type === 'checkbox' ? !!e.checked : e.value; };
-  L.settings = () => ({ reflect: val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null });
+  L.settings = () => ({ reflect: val('reflect-show'), heavySoft: val('heavy-soft'), heavySkip: val('heavy-skip'), w14: typeof w14StoredPref === 'function' ? w14StoredPref() : val('w14-partner'), origin: val('birth-origin'), auto: val('auto'), hint: val('hint-show'), speed: val('auto-speed'), flow: typeof ptTimeFlow === 'function' ? !!ptTimeFlow() : null });
   document.addEventListener('click', ev => {
     if (!L.recording) return;
     const t = ev.target, b = t && t.closest ? t.closest('button') : null;
@@ -105,7 +105,8 @@ async function applySettings(page, st) {
   await page.evaluate(st => {
     const setBox = (id, v) => { const e = document.getElementById(id); if (e && v != null && !!e.checked !== !!v) { e.checked = !!v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
     const setSel = (id, v) => { const e = document.getElementById(id); if (e && v != null && e.value !== v) { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); } };
-    setBox('reflect-show', st.reflect); setBox('heavy-soft', st.heavySoft); setBox('heavy-skip', st.heavySkip); setSel('w14-partner', st.w14); setSel('birth-origin', st.origin);
+    setBox('reflect-show', st.reflect); setBox('heavy-soft', st.heavySoft); setBox('heavy-skip', st.heavySkip); setSel('w14-partner', st.w14); if (!document.getElementById('w14-partner') && st.w14 != null && typeof w14SetPref === 'function') w14SetPref(st.w14);   // 2026-12-24 고르는 칸이 없어진 판: 옛 기록의 상관없음 · 동성을 그 값대로 재연
+    setSel('birth-origin', st.origin);
     setBox('hint-show', st.hint); setSel('auto-speed', st.speed); const a = document.getElementById('auto'); if (a) a.checked = !!st.auto;
     if (st.flow != null && typeof ptSetTimeFlow === 'function' && !!ptTimeFlow() !== !!st.flow) ptSetTimeFlow(!!st.flow);
   }, st);

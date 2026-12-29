@@ -3,12 +3,13 @@
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync } = require('child_process');
 const root = path.resolve(__dirname, '..');
 const MUT = [
-  ['DM1 추첨 뒤 초기화 연결 빠짐', 'b2_focus_draw_test', 'script.js', "const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();", "const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w');", ['B2FD-0a', 'B2FD-1b']],
+  ['DM1 추첨 뒤 초기화 연결 빠짐', 'b2_focus_draw_test', 'script.js', "const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();", "const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w');", ['B2FD-0a']],
   ['DM2 setJob 즉시 검사 빠짐', 'b2_focus_draw_test', 'script.js', "S.job = job; b2FocusOnJobChange();", "S.job = job;", ['B2FD-0b', 'B2FD-7a', 'B2FD-7b']],
-  ['DM3 나이 범위 검사 빠짐', 'b2_focus_draw_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return b2FocusAllowed().includes(b2FocusUi);", ['B2FD-6f']],
+  ['DM3 나이 범위 제한이 되살아남(FK-1 이전)', 'b2_focus_draw_test', 'script.js', "return b2FocusAllowed().includes(b2FocusUi);", "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", ['B2FD-6f']],
   ['DM4 해 첫머리에서 초기화(잘못된 경계)', 'b2_focus_draw_test', 'script.js', "if (haltedEntry('nextYear')) return;   // H1 정지 가드", "b2FocusReset(); if (haltedEntry('nextYear')) return;   // H1 정지 가드", ['B2FD-4b', 'B2FD-5c', 'B2FD-6c']],
   ['DM5 직업 변경 때 허용 초점도 지움', 'b2_focus_draw_test', 'script.js', "if (b2FocusUi !== 'auto' && !b2FocusAllowed().includes(b2FocusUi)) { b2FocusUi = 'auto'; b2FocusAge = null; }", "{ b2FocusUi = 'auto'; b2FocusAge = null; }", ['B2FD-7c']],
-  ['DM6 가중치 직전 허용 검사 빠짐', 'b2_focus_draw_test', 'script.js', "return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);", "return S.age <= b2FocusAge + 1;", ['B2FD-8a']],
+  ['DM6 가중치 직전 허용 검사 빠짐', 'b2_focus_draw_test', 'script.js', "return b2FocusAllowed().includes(b2FocusUi);", "return true;", ['B2FD-8a']],
+  ['DM7 추첨 뒤 자동으로 돌림이 되살아남(FK-1 이전)', 'b2_focus_draw_test', 'script.js', "function b2FocusAfterDraw() { b2FocusRefresh(); }", "function b2FocusAfterDraw() { b2FocusReset(); b2FocusRefresh(); }", ['B2FD-1b', 'B2FD-2a']],
 ];
 const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', 'core', ...require('./lib_lt_r2_approved.js').LT_FILES.filter(x => require('fs').existsSync(require('path').join(__dirname, '..', x)))];   // 2026-12-21 LT-R2 새 파일도 사본에
 // 2026-12-07 W-2 ChatGPT 1차 수정 3: 종료 코드만 보지 않는다. '잡힘'은 다음을 모두 만족할 때만이다.

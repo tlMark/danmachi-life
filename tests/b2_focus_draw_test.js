@@ -4,6 +4,7 @@
 //   표기: [실제 경로] = 게임 nextYear 의 해당 분기를 실제로 지난다(상태 준비만 합성). [합성 강제] = 추첨 결과나 판정 함수를 시험이 바꿔 그 분기로 보낸다.
 //   S 변화: A 와 B 의 S 를 비교한다(초점은 S 를 바꾸지 않으므로 추첨 전 정지 단계에서는 A = B, 추첨 단계에서는 뽑힌 사건이 달라 생기는 차이만 허용). 난수: A 와 B 의 호출 수를 비교하고, 초점 함수만 따로 부를 때 0 인지 본다.
 // 관문: 격리 사본에서 B2_GATES.focus 만 켠다(디스크 기본값 = 모두 꺼짐). 사용: node tests/b2_focus_draw_test.js — 실패 1건 이상이면 종료 코드 1.
+// 2026-12-24 FK-1(루카 "플레이어가 바꾸기 전까지 내비두는 게 맞는 것 같아요") 의도적 시험 변경: 초점은 추첨 뒤에도 · 해가 지나도 유지된다(예전 기대: 추첨 1번 뒤 자동 · 나이 범위 밖이면 적용 안 함).
 'use strict';
 const fs = require('fs'), path = require('path');
 const { makeCtx, makeReporter, setAge } = require('./lib_f1_ctx.js');
@@ -35,10 +36,10 @@ const diffKeys = (A, B) => { const a = A.G('S'), b = B.G('S'); return Object.key
 // 추첨이 사건을 바꾸면 생기는 S 차이로 허용하는 키(사건 표시 · 기록 관련)
 const DRAW_KEYS = new Set(['currentEventId', 'recentEvents', 'lastEventPhase', 'eventCounts', 'done', 'logHistory', 'currentChoices', 'shown', 'displaySeq']);
 
-test('B2FD-0 [정적] 연결: 추첨 직후 초기화 · setJob 즉시 검사 · 가중치 계산 직전 방어', () => {
+test('B2FD-0 [정적] 연결: 추첨 직후 화면 칸 맞춤 · setJob 즉시 검사 · 가중치 계산 직전 방어', () => {
   check('B2FD-0a 추첨 줄 끝에 b2FocusAfterDraw() (같은 줄)', /const e = getRandomItemByWeight\(\[\.\.\.pool, \{ w: 5, none: true \}\], 'w'\); b2FocusAfterDraw\(\);/.test(JS));
   check('B2FD-0b setJob 의 S.job = job 바로 뒤 b2FocusOnJobChange() (같은 줄)', /S\.job = job; b2FocusOnJobChange\(\);/.test(JS));
-  check('B2FD-0c b2FocusNow 가 b2FocusValid(허용 목록 · 나이 범위)를 다시 봄', /B2_DATA\.focusList\.includes\(b2FocusUi\) && b2FocusValid\(\) \? b2FocusUi/.test(JS));
+  check('B2FD-0c b2FocusNow 가 b2FocusValid(허용 목록)를 다시 봄', /B2_DATA\.focusList\.includes\(b2FocusUi\) && b2FocusValid\(\) \? b2FocusUi/.test(JS));
   check('B2FD-0d 디스크 관문 = 4개 켬(2026-12-08 활성화)', DISK === ACT && !JS.includes(OFF));
 });
 
@@ -46,11 +47,11 @@ test('B2FD-1 [실제 경로] 일반 사건 추첨', () => {
   const { A, B } = pair({ age: 20, focus: 'training' });
   const r = step(A, B, 'nextYear()'); const L = log(A), LB = log(B);
   const extra = diffKeys(A, B).filter(k => !DRAW_KEYS.has(k));
-  check('B2FD-1a 첫 추첨(21세)에 수련 1회 적용 · 그 뒤 추첨은 자동', L.length >= 1 && L[0].age === 21 && L[0].now === 'training' && L.slice(1).every(x => x.now === null), L);
+  check('B2FD-1a 첫 추첨(21세)부터 모든 추첨에 수련 적용', L.length >= 1 && L[0].age === 21 && L.every(x => x.now === 'training'), L);
   { const wa = L[0] ? L[0].w : [], wb = LB[0] ? LB[0].w : [], m = new Map(wb.map(x => [x[0], x[1]]));
     const dun = wa.filter(x => x[2].includes('training')), oth = wa.filter(x => !x[2].includes('training'));
     check('B2FD-1f 실제 후보 가중치: 수련 표지 사건은 A = B × 1.5, 나머지는 A = B(후보 목록 같음)', wa.length === wb.length && dun.length > 0 && dun.every(x => Math.abs(x[1] - m.get(x[0]) * 1.5) < 1e-9) && oth.every(x => x[1] === m.get(x[0])), { dun: dun.map(x => x[0]), n: wa.length }); }
-  check('B2FD-1b 추첨 뒤 b2FocusUi 자동 · 나이 null', A.G('b2FocusUi') === 'auto' && A.G('b2FocusAge') === null);
+  check('B2FD-1b 추첨 뒤에도 초점 수련 유지', A.G('b2FocusUi') === 'training' && A.G('b2FocusNow()') === 'training');
   check('B2FD-1c 대조 B(자동)는 모든 추첨 null', LB.every(x => x.now === null), LB);
   check('B2FD-1d 난수 호출 수 A = B(초점이 난수를 더 쓰지 않음)', r.ra === r.rb, r);
   check('B2FD-1e S 차이는 뽑힌 사건 관련 키만', extra.length === 0, { extra, all: diffKeys(A, B) });
@@ -60,8 +61,8 @@ test('B2FD-2 [합성 강제] 사건 없음이 뽑힌 경우', () => {
   const { A, B } = pair({ age: 20, focus: 'dungeon' });
   A.G("__force = 'none'"); B.G("__force = 'none'");
   const r = step(A, B, 'nextYear()'); const L = log(A);
-  check('B2FD-2a 첫 추첨(21세) 던전 적용 → 사건 없음 → 다음 해(22세) 추첨은 자동', L.length >= 2 && L[0].age === 21 && L[0].now === 'dungeon' && L[1].age === 22 && L.slice(1).every(x => x.now === null), L);
-  check('B2FD-2b 끝난 뒤 자동', A.G('b2FocusUi') === 'auto');
+  check('B2FD-2a 첫 추첨(21세) 던전 적용 → 사건 없음 → 다음 해(22세) 추첨에도 던전', L.length >= 2 && L[0].age === 21 && L[1].age === 22 && L.every(x => x.now === 'dungeon'), L);
+  check('B2FD-2b 끝난 뒤에도 던전 유지', A.G('b2FocusUi') === 'dungeon');
   check('B2FD-2c 난수 A = B', r.ra === r.rb, r);
   check('B2FD-2d S 차이는 뽑힌 사건 관련 키만', diffKeys(A, B).filter(k => !DRAW_KEYS.has(k)).length === 0, diffKeys(A, B));
 });
@@ -72,18 +73,18 @@ test('B2FD-3 [합성 강제] 사건 재검사 실패로 continue', () => {
   const r = step(A, B, 'nextYear()'); const L = log(A);
   const diag = A.G("followupDiagLog.filter(d => d.event === 'event_recheck_failed').length");
   check('B2FD-3a 재검사 실패 진단 1건 이상(실제 continue 분기를 지남)', diag >= 1, diag);
-  check('B2FD-3b 첫 추첨(21세) 던전 적용 → continue 뒤 22세 추첨은 자동', L.length >= 2 && L[0].age === 21 && L[0].now === 'dungeon' && L[1].age === 22 && L.slice(1).every(x => x.now === null), L);
+  check('B2FD-3b 첫 추첨(21세) 던전 적용 → continue 뒤 22세 추첨에도 던전', L.length >= 2 && L[0].age === 21 && L[1].age === 22 && L.every(x => x.now === 'dungeon'), L);
   check('B2FD-3c 난수 A = B', r.ra === r.rb, r);
 });
 
-test('B2FD-4 [실제 경로] 후속 선택 대기 중에는 유지, 풀린 뒤 추첨 1번에 적용', () => {
+test('B2FD-4 [실제 경로] 후속 선택 대기 중에는 유지, 풀린 뒤 추첨에 적용', () => {
   const { A, B } = pair({ age: 20, focus: 'training' });
   A.G('S.pendingFollowup = { seq: 99, test: true }'); B.G('S.pendingFollowup = { seq: 99, test: true }');
   const s0 = SS(A), r0 = step(A, B, 'nextYear()');
   check('B2FD-4a 대기 중 nextYear → 추첨 없음 · 초점 유지 · S 그대로 · 난수 0', log(A).length === 0 && A.G('b2FocusUi') === 'training' && SS(A) === s0 && r0.ra === 0 && r0.rb === 0, r0);
   A.G('S.pendingFollowup = null'); B.G('S.pendingFollowup = null');
   const r = step(A, B, 'nextYear()'); const L = log(A);
-  check('B2FD-4b 풀린 뒤 첫 추첨(21세) 수련 적용 · 그 뒤 자동', L.length >= 1 && L[0].age === 21 && L[0].now === 'training' && L.slice(1).every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
+  check('B2FD-4b 풀린 뒤 첫 추첨(21세) 수련 적용 · 그 뒤에도 유지', L.length >= 1 && L[0].age === 21 && L.every(x => x.now === 'training') && A.G('b2FocusUi') === 'training', L);
   check('B2FD-4c 난수 A = B', r.ra === r.rb, r);
 });
 
@@ -95,7 +96,7 @@ test('B2FD-5 [실제 경로] 성찰 카드에서 돌아오는 경우(같은 해)
   check('B2FD-5a 15세 성찰 카드 표시(실제 reflectionDue) · 추첨 없음 · 초점 유지', shown && ageA === 15 && log(A).length === 0 && A.G('b2FocusUi') === 'training', { shown, ageA, log: log(A) });
   check('B2FD-5b 성찰 단계 S: A = B · 난수 A = B', SS(A) === SS(B) && r0.ra === r0.rb, r0);
   const r = step(A, B, 'nextYear()'); const L = log(A);
-  check('B2FD-5c 돌아온 뒤 같은 15세 추첨에 수련 1회 적용(나이 다시 안 늘어남) · 그 뒤 자동', L.length >= 1 && L[0].age === 15 && L[0].now === 'training' && L.slice(1).every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
+  check('B2FD-5c 돌아온 뒤 같은 15세 추첨에 수련 적용(나이 다시 안 늘어남) · 그 뒤에도 유지', L.length >= 1 && L[0].age === 15 && L.every(x => x.now === 'training') && A.G('b2FocusUi') === 'training', L);
   check('B2FD-5d 난수 A = B', r.ra === r.rb, r);
 });
 
@@ -110,17 +111,17 @@ test('B2FD-6 [합성 강제] 팔나 수여 카드가 먼저 표시되는 경우(
     check('B2FD-6a 첫머리 팔나 카드 → 추첨 없음 · 나이 그대로 · 초점 유지 · 난수 A = B', log(A).length === 0 && A.G('S.age') === 20 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
     check('B2FD-6b 그 단계 S: A = B', SS(A) === SS(B));
     const r = step(A, B, 'nextYear()'); const L = log(A); info('6A.2 카드 처리 뒤 nextYear', { ...st(A), draws: L.map(x => ({ age: x.age, now: x.now })), rngA: r.ra, rngB: r.rb });
-    check('B2FD-6c 다음 nextYear 의 21세 추첨에 던전 1회 적용 · 그 뒤 자동', L.length >= 1 && L[0].age === 21 && L[0].now === 'dungeon' && L.slice(1).every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
+    check('B2FD-6c 다음 nextYear 의 21세 추첨에 던전 적용 · 그 뒤에도 유지', L.length >= 1 && L[0].age === 21 && L.every(x => x.now === 'dungeon') && A.G('b2FocusUi') === 'dungeon', L);
     check('B2FD-6d 난수 A = B', r.ra === r.rb, r);
-    check('B2FD-6d2 추첨 직후 자동 초기화(b2FocusAge null)', A.G('b2FocusAge') === null && A.G('b2FocusNow()') === null); }
-  // (B) 해를 넘긴 뒤 카드(21세 추첨 자리): 21세에 초점 소비 안 됨 → 22세 추첨은 나이 범위 밖이라 자동 · 이전 초점 적용 안 됨
+    check('B2FD-6d2 추첨 직후에도 b2FocusNow = 던전', A.G('b2FocusNow()') === 'dungeon'); }
+  // (B) 해를 넘긴 뒤 카드(21세 추첨 자리): 21세 추첨 없음 → 22세 추첨에 초점이 그대로 적용
   const stubIn = "globalThis.__fr = [false, true]; falnaOfferReady = function () { return __fr.length ? __fr.shift() : false; }; falnaOfferEvent = function () { return EVENTS.find(e => e.id === 'falna_offer') || EVENTS[0]; }";
   { const { A, B } = pair({ age: 20, focus: 'dungeon' }); A.G(stubIn); B.G(stubIn);
     info('6B.0 고른 직후', st(A));
     const r0 = step(A, B, 'nextYear()'); info('6B.1 21세 추첨 자리 카드 nextYear', { ...st(A), draws: log(A), rngA: r0.ra, rngB: r0.rb });
-    check('B2FD-6e 21세 팔나 카드(추첨 자리) → 추첨 없음(21세 초점 소비 안 됨) · 초점 값은 남음(21 ≤ 고른 나이 + 1) · 난수 A = B', log(A).length === 0 && A.G('S.age') === 21 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
+    check('B2FD-6e 21세 팔나 카드(추첨 자리) → 추첨 없음(21세 초점 소비 안 됨) · 초점 값은 남음 · 난수 A = B', log(A).length === 0 && A.G('S.age') === 21 && A.G('b2FocusUi') === 'dungeon' && r0.ra === r0.rb, { r0, log: log(A) });
     const r = step(A, B, 'nextYear()'); const L = log(A); info('6B.2 다음 nextYear', { ...st(A), draws: L.map(x => ({ age: x.age, ui: x.ui, now: x.now })), rngA: r.ra, rngB: r.rb });
-    check('B2FD-6f 22세 추첨: b2FocusUi 는 아직 던전이지만 나이 범위 밖이라 b2FocusNow = null(이전 초점 적용 안 됨) · 추첨 뒤 초기화', L.length >= 1 && L[0].age === 22 && L[0].ui === 'dungeon' && L.every(x => x.now === null) && A.G('b2FocusUi') === 'auto', L);
+    check('B2FD-6f 22세 추첨(고른 나이 + 2)에도 던전 적용 · 추첨 뒤 유지', L.length >= 1 && L[0].age === 22 && L.every(x => x.ui === 'dungeon' && x.now === 'dungeon') && A.G('b2FocusUi') === 'dungeon', L);
     check('B2FD-6g 난수 A = B', r.ra === r.rb, r); }
 });
 

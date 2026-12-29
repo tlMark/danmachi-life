@@ -26,13 +26,15 @@ function inlineHtml() {
 const DUNGEON_BG = /^bg_dungeon_/;
 
 (async () => {
-  // ── R-0x [정적] 되돌림 도구 3종 ──
+  // ── R-0x [정적] 되돌림 도구 4종 ──(명예의 전당 script 한 줄은 LT-R2 문자열 사이에 들어가므로 먼저 따로 확인하고 뺀 뒤 나머지를 본다, 2026-12-26)
   {
-    const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-    const tools = [['PT-2', require('./lib_pt2_approved.js').PT2_INDEX, require('./lib_pt2_approved.js').stripPt2Index],
+    const { HALL_INDEX, stripHallIndex } = require('./lib_lt_r2_approved.js');
+    const raw = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), noHall = stripHallIndex(raw);
+    const tools = [['명예의 전당', [HALL_INDEX, ''], stripHallIndex, raw],
+      ['PT-2', require('./lib_pt2_approved.js').PT2_INDEX, require('./lib_pt2_approved.js').stripPt2Index],
       ['LT-R2', require('./lib_lt_r2_approved.js').LT_INDEX, require('./lib_lt_r2_approved.js').stripLtIndex],
       ['소재', require('./lib_av_approved.js').AV_INDEX, require('./lib_av_approved.js').stripAvIndex]];
-    for (const [name, [a, b], strip] of tools) {
+    for (const [name, [a, b], strip, html = noHall] of tools) {
       const once = html.split(a).length - 1;
       const stripped = strip(html), missing = html.split(a).join(''), dup = html.replace(a, () => a + a);
       check(`R-01 [정적] ${name}: 현재 index.html 에 승인 문자열 정확히 1회 · 되돌리면 그 부분만 바뀜`, once === 1 && stripped !== html && stripped === html.replace(a, () => b), { once });
@@ -53,8 +55,8 @@ const DUNGEON_BG = /^bg_dungeon_/;
     if (LOAD === 'inline') await page.setContent(inlineHtml(), { waitUntil: 'load' });
     else await page.goto(require('url').pathToFileURL(path.join(root, 'index.html')).href);
     await page.waitForFunction(() => !!window.__AV, null, { timeout: 10000 });
+    await page.evaluate(on => setHeavySoft(on), !!heavyOn);   // 2026-12-25 순서 변경(의도적 시험 변경): 소리를 켜는 클릭보다 먼저 정한다. 뒤에 하면 부하가 클 때 제목 곡 기록 1건이 설정 전에 찍혀 R-40 이 간헐 실패(RN 관문을 끈 판에서도 재현, logs/rn1/act/local/av_race). 검사 조건은 그대로
     if (!(await page.evaluate(() => window.__AV.cfg.sound))) await page.click('#av-sound');   // 소리 켬(클릭이 재생 잠금도 푼다)
-    await page.evaluate(on => setHeavySoft(on), !!heavyOn);
     return { ctx, page, errors };
   }
 

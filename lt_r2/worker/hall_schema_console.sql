@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS hall (id TEXT PRIMARY KEY, pid TEXT NOT NULL UNIQUE, del_hash TEXT NOT NULL, day TEXT NOT NULL, build TEXT NOT NULL, ruleset TEXT NOT NULL, seed INTEGER NOT NULL, seed_mode TEXT NOT NULL, settings TEXT NOT NULL, inputs TEXT NOT NULL, end_digest TEXT NOT NULL, full_digest TEXT NOT NULL, rng INTEGER NOT NULL, card TEXT NOT NULL, name TEXT, name_state TEXT NOT NULL, age INTEGER NOT NULL, max_level INTEGER NOT NULL, deep INTEGER NOT NULL, feats INTEGER NOT NULL, hero INTEGER NOT NULL, lv2_age INTEGER, no_talent INTEGER NOT NULL, verify TEXT NOT NULL DEFAULT 'pending', hidden INTEGER NOT NULL DEFAULT 0, reviewed INTEGER NOT NULL DEFAULT 0, UNIQUE (ruleset, seed, full_digest));
+CREATE TABLE IF NOT EXISTS hall_reports (pid TEXT NOT NULL, reason TEXT NOT NULL, day TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS hall_public ON hall (verify, hidden, ruleset);
+CREATE INDEX IF NOT EXISTS hall_reports_pid ON hall_reports (pid);

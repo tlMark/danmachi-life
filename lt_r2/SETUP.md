@@ -17,7 +17,7 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 - 하루 접수 상한(기본 5,000건)
 
 ## 1. 기준선 id 맞추기(Claude, 병합 커밋 안)
-- `lt_collect.js` 의 `LT_CONFIG.ruleset` 과 Worker 의 `ACCEPT_RULESETS` 는 **배포 시점 main 의 현재 기준선 id** 와 같아야 한다. 지금 값 `dfdf72b`(2026-12-25 PT4 병합 때 0949957 → dfdf72b, 루카 결정 카드. 그 전 0949957: 2026-12-25 PT3 · PT3-H 병합 때 602675e 에서 바꿈).
+- `lt_collect.js` 의 `LT_CONFIG.ruleset` 과 Worker 의 `ACCEPT_RULESETS` 는 **배포 시점 main 의 현재 기준선 id** 와 같아야 한다. 지금 값 `64af570`(2026-12-28 PT5 · PT6 병합 때 036e9d7 → 64af570, 루카 결정 카드. 그 전 036e9d7: 2026-12-26 RN-1 병합 때 dfdf72b → 036e9d7, 루카 결정 카드. 그 전 dfdf72b: 2026-12-25 PT4 병합 때 0949957 → dfdf72b, 루카 결정 카드. 그 전 0949957: 2026-12-25 PT3 · PT3-H 병합 때 602675e 에서 바꿈).
 - 다른 작업(예: 플레이 피드백 PT3 의 새 기준선 `9a39927`)이 먼저 main 에 들어가면 두 값을 그 id 로 바꾼다. 둘이 다르면 서버가 모든 기록을 409 로 거절한다(수집이 조용히 0건).
 - 기준선이 바뀔 때마다 같은 일을 한다(옛 규칙 기록과 섞이지 않게 — 설계 §6.3).
 
@@ -61,3 +61,17 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 - 가장 빠름: Worker 의 `TURNSTILE_SECRET` 을 지우면 접수가 즉시 멈춘다(503).
 - 화면까지 없애려면 `lt_collect.js` 의 `siteKey` 를 다시 빈 값으로(병합 → 배포).
 - 기록 내보내기: `GET /api/admin/export`(헤더 `Authorization: Bearer <ADMIN_TOKEN>`).
+
+---
+
+# 명예의 전당 켜기 순서(2026-12-24, 아직 하지 마세요 — 루카 승인 뒤)
+지금 상태: 화면 `HALL_CONFIG.upload = false`, 서버 `HALL_ENABLED` 없음 → `/api/hf/*` 는 전부 404 disabled. 표가 없어도 게임과 익명 통계에는 영향이 없다.
+빌드 명령은 바꿀 필요 없다(`core` 폴더째 복사). 이전 판(`old/`)을 쓰게 되면 그때 빌드 명령에 `old` 를 더한다.
+1. (루카) D1 `lt-real` Console 에 `lt_r2/worker/hall_schema_console.sql` 붙여 Execute → 표 `hall` · `hall_reports` 확인.
+2. (루카) Worker → Settings → Variables and Secrets 에 Secret `HF_BANNED`(이름 금칙어, 쉼표 구분. 목록은 저장소 · 대화에 남기지 않음).
+3. (Claude, 승인 뒤) 저장소 `wrangler.jsonc` vars 에 `"HALL_ENABLED": "1"`(필요하면 `"HALL_DAILY_CAP": "500"`) 추가 → main 병합 · 자동 배포. `/api/hf/v1/list?board=recent` 가 빈 목록이면 성공.
+4. (Claude, 승인 뒤) `core/hall.js` `upload: true` → main 병합 · 자동 배포.
+5. (운영) 새로 올라온 기록은 확인 전까지 공개되지 않는다. `node lt_r2/hall_verify.js`(사용법은 파일 머리)로 재연 확인 → 직접 쓴 이름은 `decide` 의 name_ok · name_no 로 사람이 정한다. 자동 실행은 아직 없다.
+- 끄는 법: `HALL_ENABLED` 를 지우면 서버가 즉시 닫히고, `upload: false` 면 화면에서 사라진다.
+- 기준선(규칙 id)이 바뀌면: `ACCEPT_RULESETS` · `LT_CONFIG.ruleset` 과 함께, 바뀌기 전 판에서 `node lt_r2/hall_archive.js` 를 한 번 실행하고 `HALL_CONFIG.archive` 에 등록해야 옛 기록을 다시 볼 수 있다.
+- 신고: 3건이 모이면 자동으로 숨는다. 신고자 정보를 저장하지 않으므로 **서로 다른 3명이라는 뜻이 아니다**(한 사람이 여러 번 신고했을 수 있음). 숨은 기록은 운영자가 보고 `decide` 의 show · remove 로 정한다.

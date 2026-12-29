@@ -68,11 +68,14 @@ test('W14-2 [합성] 연인 · 자녀 · 설정 · 이름 · 표시', () => {
   T.G('startLife()'); T.G('S.age = 25; S.chronologicalAge = 25');
   const ch = JSON.parse(T.G("JSON.stringify((r => ({ g: r.gender, name: r.name }))(GameCore.Relations.createChild(S, relationCtx())))"));
   check('W14-2d 자녀: 성별 기록 · 이름 = 딸/아들', (ch.g === 'female' && ch.name === '딸') || (ch.g === 'male' && ch.name === '아들'), ch);
-  T.G("w14SetPref('opposite')"); T.G('b1bPrepareBirth()'); T.G('startLife()');
-  check('W14-2e 환생하기(b1bPrepareBirth 감싸기) → 그 생애 설정 = 저장 값', T.G('w14PrefNow()') === 'opposite');
+  // 2026-12-24 의도적 시험 변경(루카 "연인 성별은 무조건 이성"): 기본 · 시뮬레이터 경로 · 이상한 값 모두 이성. 상관없음 · 동성은 옛 기록 재연(w14SetPref)에서만
+  T.G('b1bPrepareBirth()'); T.G('startLife()');
+  check('W14-2e 환생하기(b1bPrepareBirth 감싸기) → 그 생애 설정 = 이성(고르는 칸 없음)', T.G('w14PrefNow()') === 'opposite');
+  T.G("w14SetPref('same')"); T.G('b1bPrepareBirth()'); T.G('startLife()');
+  check('W14-2e2 옛 기록 재연용 w14SetPref(동성) → 그 생애만 동성', T.G('w14PrefNow()') === 'same');
   T.G('startLife()');
-  check('W14-2f 처리기를 거치지 않은 다음 생애(시뮬레이터 경로) = 상관없음', T.G('w14PrefNow()') === 'any');
-  check('W14-2g 이상한 저장 값은 상관없음으로', T.G("w14SetPref('zzz')") === 'any' && T.G("w14CleanPref(null)") === 'any');
+  check('W14-2f 처리기를 거치지 않은 다음 생애(시뮬레이터 경로) = 이성', T.G('w14PrefNow()') === 'opposite');
+  check('W14-2g 이상한 값은 이성으로', T.G("w14SetPref('zzz')") === 'opposite' && T.G("w14CleanPref(null)") === 'opposite');
   T.G('ptNameRandom = true; playerName = "알렌"; startLife()');
   const nm = JSON.parse(T.G('JSON.stringify([S.gender, playerName])'));
   check('W14-2h 무작위 이름이면 성별 목록에서 다시 고름(제노스는 그대로)', nm[0] === 'female' ? F.includes(nm[1]) : nm[0] === 'male' ? M.includes(nm[1]) : nm[1] === '알렌', nm);
@@ -89,7 +92,7 @@ test('W14-2 [합성] 연인 · 자녀 · 설정 · 이름 · 표시', () => {
 });
 
 test(`W14-3 [실제 경로] ${SEEDS}시드 — 디스크(꺼짐) = 켠 사본(결과 · 사건 · 난수), 켠 사본의 성별 기록`, () => {
-  let same = 0, rng = 0, female = 0, male = 0, none = 0, amazonBad = 0, partners = 0, partnersG = 0, kids = 0, kidsOk = 0, offLeak = 0; const bad = [];
+  let same = 0, rng = 0, female = 0, male = 0, none = 0, amazonBad = 0, partners = 0, partnersG = 0, partnersOpp = 0, partnersOwn = 0, kids = 0, kidsOk = 0, offLeak = 0; const bad = [];
   for (let seed = 1; seed <= SEEDS; seed++) {
     const D = makeCtx({ seed, patch: gate(false) }), N = makeCtx({ seed, patch: gate(true) });
     play(D); play(N);
@@ -99,7 +102,7 @@ test(`W14-3 [실제 경로] ${SEEDS}시드 — 디스크(꺼짐) = 켠 사본(�
     if (g[0] === 'female') female++; else if (g[0] === 'male') male++; else none++;
     if (g[1] === 'amazon' && g[0] !== 'female') amazonBad++;
     const rel = JSON.parse(N.G("JSON.stringify(S.relations.filter(r => r.subType === 'romance_candidate' || r.subType === 'child').map(r => [r.subType, r.gender || null, r.name]))"));
-    rel.forEach(([t, gg, nm]) => { if (t === 'romance_candidate') { partners++; if (gg) partnersG++; } else { kids++; if ((gg === 'female' && nm === '딸') || (gg === 'male' && nm === '아들')) kidsOk++; } });
+    rel.forEach(([t, gg, nm]) => { if (t === 'romance_candidate') { partners++; if (gg) partnersG++; if (g[0]) { partnersOwn++; if (gg && gg !== g[0]) partnersOpp++; } } else { kids++; if ((gg === 'female' && nm === '딸') || (gg === 'male' && nm === '아들')) kidsOk++; } });
     if (D.G("'gender' in S || S.relations.some(r => 'gender' in r)")) offLeak++;
   }
   console.log(`INFO W14-3 시드 ${SEEDS} · 결과 같음 ${same} · 난수 같음 ${rng} · 여 ${female} · 남 ${male} · 없음 ${none} · 연인 ${partners}(성별 ${partnersG}) · 자녀 ${kids}(딸/아들 ${kidsOk})`);
@@ -107,6 +110,7 @@ test(`W14-3 [실제 경로] ${SEEDS}시드 — 디스크(꺼짐) = 켠 사본(�
   check('W14-3b 켠 사본 = 끈 사본: 난수 호출 수 같음(모든 시드)', rng === SEEDS, bad.filter(x => /^rng/.test(x)));
   check('W14-3c 아마조네스 주인공은 모두 여성 · 두 성별 모두 나옴', amazonBad === 0 && female > 0 && male > 0, { female, male, none, amazonBad });
   check('W14-3d 실제 생애의 연인 모두 성별 기록 · 자녀는 딸/아들(시험이 비어 있지 않음: 연인 ≥ 10)', partners >= 10 && partnersG === partners && kidsOk === kids, { partners, partnersG, kids, kidsOk });
+  check('W14-3f 실제 생애: 성별 있는 주인공의 연인은 모두 이성', partnersOwn >= 10 && partnersOpp === partnersOwn, { partnersOwn, partnersOpp });
   check('W14-3e 끈 사본 생애에는 gender 필드가 없음', offLeak === 0, offLeak);
 });
 
