@@ -1,0 +1,57 @@
+# 명예의 전당 기록 확인(2026-12-28, 올리기 켜기와 함께). 올라온 기록을 그 기록의 게임판으로 다시 재생해, 같은 생애면 공개(verify_ok) · 다르면 지움(remove).
+# 직접 쓴 이름은 여기서 공개하지 않는다 — 운영자가 D1 Console 에서 정한다(lt_r2/SETUP.md). 게임이 지은 이름과 같을 때만 함께 공개한다.
+# 실행: 수동(workflow_dispatch)만. apply 가 true 일 때만 서버에 적용하고, 기본은 판정만 찍는다. 예약 실행은 루카 승인 뒤 따로 켠다.
+# 비밀값: LT_ADMIN_TOKEN(= Worker 의 ADMIN_TOKEN, 이미 등록됨). 토큰 확인 · 내보내기 · 적용 세 단계에만 주고, 게임을 재생하는 단계에는 주지 않는다.
+# 로그에는 공개 번호 · 판정 · 건수만 찍는다. 내보낸 원본은 러너 임시 폴더에만 두고 아티팩트로 올리지 않는다. 시험: tests/hall_verify_wf_test.js
+name: hall-verify
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'true 면 판정을 서버에 적용(기본은 판정만)'
+        required: false
+        default: 'false'
+permissions:
+  contents: read
+concurrency:
+  group: hall-verify
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      LT_HOST: https://lifeindunmanchu.augusti.workers.dev
+    steps:
+      - name: token check
+        env:
+          LT_ADMIN_TOKEN: ${{ secrets.LT_ADMIN_TOKEN }}
+        run: |
+          if [ -z "$LT_ADMIN_TOKEN" ]; then echo "LT_ADMIN_TOKEN 비밀값이 없음"; exit 1; fi
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: install playwright (no save)
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: export (원본은 임시 폴더에만)
+        env:
+          LT_ADMIN_TOKEN: ${{ secrets.LT_ADMIN_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          curl -fsS -H "Authorization: Bearer $LT_ADMIN_TOKEN" "$LT_HOST/api/admin/hf/export" -o "$RUNNER_TEMP/hall.json"
+          node -e 'const r=require(process.argv[1]).records,n=f=>r.filter(f).length; console.log("확인 전 " + n(x=>x.verify==="pending") + "건 · 이름 확인 대기 " + n(x=>x.verify==="ok"&&x.name_state==="pending") + "건 · 신고로 숨은 기록 " + n(x=>x.hidden&&!x.reviewed) + "건")' "$RUNNER_TEMP/hall.json"
+      - name: verify (다시 재생, 비밀값 없음)
+        run: node lt_r2/hall_verify.js "$RUNNER_TEMP/hall.json" --ref origin/main --out "$RUNNER_TEMP/decisions.json"
+      - name: apply
+        if: github.event.inputs.apply == 'true'
+        env:
+          ADMIN_TOKEN: ${{ secrets.LT_ADMIN_TOKEN }}
+        run: node lt_r2/hall_verify.js --apply "$RUNNER_TEMP/decisions.json" --post "$LT_HOST"
