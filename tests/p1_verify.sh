@@ -78,7 +78,7 @@ fi
 # 10_w14_gender_test · 94/95_w14_browser = W14 성별(D-W14_GENDER_REQUEST_r1 권장안 전부, 루카 결정 카드 2026-12-16, 관문 W14_GATES.gender 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 10_hs15_skip_test · 92/93_hs15_browser = #15 무거운 장면 빼기(D-HS15_SCENE_SKIP_r1 권장안, 관문 HS15_GATES.skip 꺼짐, 켠 동작은 격리 사본). 추가 항목.
 # 05o·06o = #18 특별 진로 활성화 기준선(logs/baseline_main_645796b, 루카 결정 카드 2026-12-14 "켜고 기준선 갱신(병합은 따로)" · ChatGPT SC18 QA1 재검수 1차 통과) 대조. 현재 판정에 쓰는 필수 비교다. 05l·06l 은 이제 역사적 비교(달라지면 실패 예상).
-# 05x·06x = PT3-E 학구 진로 + main 2522e96(RN-1 · PT5 · PT6) 합친 판 기준선(PT3EB, 루카 결정 카드 2026-12-25 "권장값 그대로 켜기" · ChatGPT 활성화 확인 1차 통과 2026-12-26). 현재 판정에 쓰는 필수 비교다. 05w·06w 는 이제 역사적 비교(달라지면 실패 예상). main 에 들어가지 않은 활성화 확인용 기준선 1f0d867(옛 05v·06v)은 등록하지 않는다. 추가 항목.
+# 05x·06x = PT3-E 학구 진로 + main 2522e96(RN-1 · PT5 · PT6) 합친 판 기준선(logs/baseline_main_d19ba99, 루카 결정 카드 2026-12-25 "권장값 그대로 켜기" · ChatGPT 활성화 확인 1차 통과 2026-12-26). 현재 판정에 쓰는 필수 비교다. 05w·06w 는 이제 역사적 비교(달라지면 실패 예상). main 에 들어가지 않은 활성화 확인용 기준선 1f0d867(옛 05v·06v)은 등록하지 않는다. 추가 항목.
 # 05w·06w = PT5 · PT6 활성화 기준선(logs/baseline_main_64af570, Lv.4 이상 상층 · 중층 위업 제외 · 돈이 모자란 선택지 숨김, 루카 결정 카드 2026-12-25 "둘 다 켠다" · ChatGPT 1차 통과). 현재 판정에 쓰는 필수 비교다. 05v·06v 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05v·06v = RN-1 활성화 + PT4 합친 판 기준선(logs/baseline_main_036e9d7, 극동 출생 르나르 5%, 루카 결정 카드 2026-12-25 "5%로 켜기" · ChatGPT RN-1 1차 통과). 현재 판정에 쓰는 필수 비교다. 05u·06u 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
 # 05u·06u = PT4 활성화 기준선(logs/baseline_main_dfdf72b, 상단 여행 주신 허락 · 승진 시기, 루카 결정 카드 2026-12-24 "둘 다 켜기" · ChatGPT PT4 1차 통과). 현재 판정에 쓰는 필수 비교다. 05t·06t 는 이제 역사적 비교(달라지면 실패 예상). 추가 항목.
@@ -251,7 +251,7 @@ pt56cmp() {   # PT5 · PT6 활성화 기준선(64af570) 로그와의 바이트 �
 }
 PT3HB=logs/baseline_main_0949957
 PT4B=logs/baseline_main_dfdf72b
-PT3EB=logs/baseline_main_1f0d867
+PT3EB=logs/baseline_main_d19ba99
 pt3hcmp() {   # PT3-H 활성화 기준선(0949957) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3cmp 와 같은 방식, 별개 판정
     local bad=0
     for s in 20261104 777; do
@@ -274,7 +274,7 @@ pt4cmp() {   # PT4 활성화 기준선(dfdf72b) 로그와의 바이트 비교(�
     done
     return $bad
 }
-pt3ecmp() {   # PT3-E 활성화 기준선(1f0d867) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3cmp 와 같은 방식, 별개 판정
+pt3ecmp() {   # PT3-E 합친 판 기준선(d19ba99) 로그와의 바이트 비교(증빙: 양쪽 SHA-256 과 cmp 결과). pt3cmp 와 같은 방식, 별개 판정
     local bad=0
     for s in 20261104 777; do
         local n=02; [ "$s" = 777 ] && n=03
@@ -621,7 +621,7 @@ run 112_el_browser_inline env BROWSER_LOAD=inline node tests/el_browser_test.js
 run 10_pt4_test node tests/pt4_test.js   # 2026-12-23 PT4 상단 여행 주신 허락 · 승진 시기(관문 PT4_GATES 꺼짐, 켠 동작은 격리 사본) · 연장자 · 승진 문구
 run 107_pt4_browser_file node tests/pt4_browser_test.js   # 2026-12-23 PT4 켠 사본 Chromium(관문 꺼짐 제출)
 run 108_pt4_browser_inline env BROWSER_LOAD=inline node tests/pt4_browser_test.js
-run 10_pt3e_test node tests/pt3e_test.js   # 2026-12-24 PT3-E 학구 진로(외부 플레이 피드백 4, 관문 PT3E_GATES 꺼짐, 켠 동작은 격리 사본). 107 · 108 은 PT4 브랜치가 쓴다
+run 10_pt3e_test node tests/pt3e_test.js   # 2026-12-24 PT3-E 학구 진로(외부 플레이 피드백 4, 2026-12-25 활성화 — 디스크 = 켬)
 run 109_pt3e_browser_file node tests/pt3e_browser_test.js   # 2026-12-24 PT3-E 켠 사본 Chromium(입학 · 졸업 화면, 실제 버튼 플레이)
 run 110_pt3e_browser_inline env BROWSER_LOAD=inline node tests/pt3e_browser_test.js
 run 113_pt56_on_browser_file node tests/pt56_on_browser_test.js   # 2026-12-25 PT5 · PT6 관문 켠 측정 사본 실제 Chromium 자동 플레이(2026-12-25 활성화)
@@ -654,6 +654,6 @@ run 06t_digest10_strict_pt3h node tests/digest10_strict.js "$L/04_digest10.json"
 run 06u_digest10_strict_pt4 node tests/digest10_strict.js "$L/04_digest10.json" "$PT4B/digest10.json" 'PT4 활성화 dfdf72b 기준'
 run 06v_digest10_strict_rn node tests/digest10_strict.js "$L/04_digest10.json" "$RNB/digest10.json" 'RN-1 활성화 036e9d7 기준'
 run 06w_digest10_strict_pt56 node tests/digest10_strict.js "$L/04_digest10.json" "$PT56B/digest10.json" 'PT5 · PT6 활성화 64af570 기준'
-run 06x_digest10_strict_pt3e node tests/digest10_strict.js "$L/04_digest10.json" "$PT3EB/digest10.json" 'PT3-E 활성화 합친 판 기준'
+run 06x_digest10_strict_pt3e node tests/digest10_strict.js "$L/04_digest10.json" "$PT3EB/digest10.json" 'PT3-E 합친 판 d19ba99 기준'
 vr_finish
 exit $?
