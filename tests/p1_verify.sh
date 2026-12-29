@@ -133,7 +133,7 @@ P1_ALL_STEPS=(01_syntax 02_tr_20261104 03_tr_777 04_digest10_vs_F1 05_f1_byte_co
     10_el_text_test 111_el_browser_file 112_el_browser_inline \
     05w_pt56_byte_compare 06w_digest10_strict_pt56 10_pt5_test 10_pt6_test 113_pt56_on_browser_file 114_pt56_on_browser_inline \
     111_rn_browser_file 112_rn_browser_inline \
-    05u_pt4_byte_compare 06u_digest10_strict_pt4 10_pt4_test 107_pt4_browser_file 108_pt4_browser_inline)
+    05u_pt4_byte_compare 06u_digest10_strict_pt4 10_pt4_test 107_pt4_browser_file 108_pt4_browser_inline 10_fx2_test 115_fx2_browser_file 116_fx2_browser_inline)
 # 2026-12-21 선택 실행(CI 분할용, 루카 요청 "바뀐 것과 관련된 시험만 · 1시간 안"). P1_ONLY 가 비어 있으면 아래는 아무것도 바꾸지 않는다(기존 전체 실행 그대로).
 # P1_ONLY="<항목 이름> ..."(공백 · 쉼표 구분): 그 항목만 등록 · 실행한다. 05* 를 고르면 02 · 03 을, 06* 를 고르면 04 를 함께 넣는다(앞 단계 출력을 읽음).
 # P1_CMP_CONFIGS="physical/777,...": 고른 40 · 41 · 42 비교 항목의 구성을 이 목록으로 줄인다(한 분할 작업에 비교 항목 하나일 때만 쓴다. tests/ci/p1_plan.js 가 보장).
@@ -626,6 +626,9 @@ run 109_pt3e_browser_file node tests/pt3e_browser_test.js   # 2026-12-24 PT3-E �
 run 110_pt3e_browser_inline env BROWSER_LOAD=inline node tests/pt3e_browser_test.js
 run 113_pt56_on_browser_file node tests/pt56_on_browser_test.js   # 2026-12-25 PT5 · PT6 관문 켠 측정 사본 실제 Chromium 자동 플레이(2026-12-25 활성화)
 run 114_pt56_on_browser_inline env BROWSER_LOAD=inline node tests/pt56_on_browser_test.js
+run 10_fx2_test node tests/fx2_test.js   # 2026-12-24 FX2 올해의 초점 휴식 · 일 효과(2026-12-28 활성화, 끈 동작은 격리 사본)
+run 115_fx2_browser_file node tests/fx2_browser_test.js
+run 116_fx2_browser_inline env BROWSER_LOAD=inline node tests/fx2_browser_test.js
 # digest10 도구는 lifeDigest 만 비교하고 종료 코드에 반영하지 않으므로, lifeDigest · rngCallDigest · 종료 코드 · 완주 수 · 불변식을 F1 기록과 직접 대조한다
 run 06_digest10_strict node tests/digest10_strict.js "$L/04_digest10.json" logs/v178_f1/digest10_vs_s3.json
 # 같은 04 실행 결과를 현재 main 기준선(f63c851)과 엄격 대조(판정 규칙은 06 과 같고 기준 파일만 다름)
