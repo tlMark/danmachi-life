@@ -43,7 +43,8 @@ test('PT5-2 [합성 · 켠 사본]', () => {
 test('PT5-3 [실제 생애] 끔 · 켬', () => {
   // 끈 판에서 Lv.4 이상이 상층 · 중층 사건으로 위업을 얻는 시드(1~3000 을 훑어 찾은 11개 전부) + 그런 일이 없는 시드 4개. 2026-12-26 main 11b81a8(PT4 · RN-1) 위로 옮기며 다시 찾음(의도적 시험 변경, logs/pt5_pt6/act/seed_search/feat_scan.js)
   // 2026-12-28 ChatGPT 활성화 QA1 수정 1: 달라진 시드의 번호를 기록해 후보 안에만 있는지 보고, 후보 · 대조 시드를 하나씩 따로 확인한다(PT5-3c ~ 3e).
-  const CAND = [54, 218, 248, 626, 1423, 1669, 1878, 2354, 2462, 2570, 2787], CTRL = [1, 2, 3, 4], SEEDS = [...CAND, ...CTRL], N = SEEDS.length; let bad = [], gained = 0, blocked = 0, done = 0;
+  // 2026-12-29 PT3-E(학구) 합친 판에서 1~3000 을 다시 훑음(의도적 시험 변경, logs/pt3e/final/seed_search): 12개 전부(1669 빠짐, 1195 · 1886 들어옴)
+  const CAND = [54, 218, 248, 626, 1195, 1423, 1878, 1886, 2354, 2462, 2570, 2787], CTRL = [1, 2, 3, 4], SEEDS = [...CAND, ...CTRL], N = SEEDS.length; let bad = [], gained = 0, blocked = 0, done = 0;
   const diffSeeds = [], res = {};
   for (const seed of SEEDS) {
     const run = patch => { const T = makeCtx({ seed, patch }); T.G("globalThis.__f = []; { const c0 = choose; choose = function (ch) { const id = S.currentEventId, l = S.level, f = S.feat, p = W15_PLACE[id], had = JSON.stringify(ch).includes('\"feat\":'); const r = c0.apply(this, arguments); if (had && (p === 'upper' || p === 'middle')) __f.push([id, l, S.feat - f, S.level]); return r; }; } startLife()");
@@ -55,7 +56,7 @@ test('PT5-3 [실제 생애] 끔 · 켬', () => {
   check(`PT5-3a 모두 끝까지 감 ${done}/${2 * N}`, done === 2 * N);
   check(`PT5-3b 켠 판: Lv.4 이상 상층 · 중층 사건 ${blocked}번에서 위업 증가 0`, blocked > 0 && bad.length === 0, bad);
   const out = diffSeeds.filter(x => !CAND.includes(x));
-  check(`PT5-3c 끈 판에서는 실제로 위업을 얻음 ${gained}번(빈 통과 방지) · 결과가 다른 생애 ${diffSeeds.length}개 [${diffSeeds.join(', ')}] 는 모두 후보 11개 시드 안`, gained >= CAND.length && diffSeeds.length > 0 && out.length === 0, { gained, diffSeeds, out });
+  check(`PT5-3c 끈 판에서는 실제로 위업을 얻음 ${gained}번(빈 통과 방지) · 결과가 다른 생애 ${diffSeeds.length}개 [${diffSeeds.join(', ')}] 는 모두 후보 ${CAND.length}개 시드 안`, gained >= CAND.length && diffSeeds.length > 0 && out.length === 0, { gained, diffSeeds, out });
   const easy = f => f.filter(x => x[1] >= 4);
   for (const seed of CAND) {   // 첫 위업 획득까지는 두 판의 진행이 같으므로, 끈 판에서 위업을 처음 얻은 바로 그 순서의 사건을 켠 판에서 찾아 짝짓는다
     const { a, b } = res[seed], k = a.f.findIndex(x => x[1] >= 4 && x[2] > 0), x = a.f[k], y = b.f[k];
