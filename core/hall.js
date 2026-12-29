@@ -12,7 +12,7 @@
   if (typeof renderB1bStart !== 'function' || typeof renderB1bResult !== 'function' || typeof switchScreen !== 'function') return;
 
   const HALL_CONFIG = Object.freeze({
-    upload: false,        // 관문 G-H3 · G-H4: 올리기 · 모두의 기록. 루카 승인 전에는 끈 채로 둔다
+    upload: true,         // 관문 G-H3 · G-H4: 올리기 · 모두의 기록. 2026-12-28 루카 카드 "위업·돈 규칙 배포 뒤에" 켬(끄려면 false)
     api: '/api/hf/v1',
     archive: Object.freeze({}),   // HF-4(G-H5): 이전 판 다시 보기 — { 규칙 id: '그 판의 index.html 이 있는 폴더/' }. 비어 있으면 이전 판은 카드만 보인다
   });
