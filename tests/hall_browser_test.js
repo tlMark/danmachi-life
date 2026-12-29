@@ -1,12 +1,12 @@
 // 명예의 전당 · '지난 생애' 화면 끝-끝 시험(실제 Chromium): core/hall.js ↔ lt_collect.js 기록기 ↔ Worker(lt_r2/worker) ↔ Mock D1 ↔ 재연 검증기(lt_r2/hall_verify.js).
 // 배포 주소는 Playwright route 로 흉내 낸다(tests/lt_r2_collect_browser_test.js 와 같은 방식). Turnstile · siteverify 는 시험용 흉내(합성), 실제 Cloudflare 는 쓰지 않는다(미실행).
-// '켠 사본'은 응답에서 HALL_CONFIG.upload 만 true 로 바꾼 것(합성) — 저장소 값은 false 이고 H1 이 확인한다. 생애는 실제로 끝까지 플레이한 것(버튼 고르기는 시험 코드).
+// 2026-12-28 올리기를 켠 뒤: 저장소 값은 true(H1) 이고, 꺼진 상태 시험은 응답에서 HALL_CONFIG.upload 만 false 로 바꾼 '끈 사본'(합성)을 쓴다. 생애는 실제로 끝까지 플레이한 것(버튼 고르기는 시험 코드).
 // 사용: node tests/hall_browser_test.js — HALL_PART=off(꺼진 상태) | on(켠 사본) | env(환경별) 로 나눠 동시에 돌릴 수 있다(없으면 전부). (HALL_SHOTS=<폴더> 면 화면 그림도 저장). 실패 1건 이상이면 종료 코드 1
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), os = require('os');
 const { pathToFileURL } = require('url');
 const { fakeD1 } = require('./lib/fake_d1');
-const { buildIdOf, verifyRecord } = require('../lt_r2/hall_verify');
+const { buildIdOf, verifyRecord, verifyAll } = require('../lt_r2/hall_verify');
 const ROOT = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..')), HOST = 'https://lifeindunmanchu.augusti.workers.dev', SHOTS = process.env.HALL_SHOTS || null;
 const RULESET = fs.readFileSync(path.join(ROOT, 'lt_collect.js'), 'utf8').match(/ruleset: '([0-9a-z_]+)'/)[1];   // 지금 기준선 id
 const part = p => !process.env.HALL_PART || process.env.HALL_PART === p;
@@ -33,7 +33,7 @@ async function open(browser, W, env, { upload = false, viewport = { width: 1200,
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.slice(1).replace(/^old\/oldrule\//, ''), file = path.join(ROOT, rel);
     if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     let body = fs.readFileSync(file);
-    if (rel === 'core/hall.js' && upload && req.resourceType() !== 'fetch') { const s = body.toString('utf8'); body = s.replace('upload: false,', 'upload: true,'); if (body === s) throw new Error('관문 줄을 못 찾음'); }   // build 지문(fetch)은 저장소 파일 그대로 — 검증기와 같은 판으로 본다
+    if (rel === 'core/hall.js' && !upload && req.resourceType() !== 'fetch') { const s = body.toString('utf8'); body = s.replace('upload: true,', 'upload: false,'); if (body === s) throw new Error('관문 줄을 못 찾음'); }   // build 지문(fetch)은 저장소 파일 그대로 — 검증기와 같은 판으로 본다
     if (archive && rel === 'core/hall.js') body = body.toString('utf8').replace('archive: Object.freeze({})', "archive: Object.freeze({ oldrule: 'old/oldrule/' })");   // 이전 판 폴더 흉내(내용은 지금 판)
     if (url.pathname.startsWith('/old/')) net.old = (net.old || 0) + 1;
     return route.fulfill({ contentType: MIME[path.extname(rel)] || 'application/octet-stream', body });
@@ -70,8 +70,9 @@ const closeAll = page => page.evaluate(() => document.querySelectorAll('dialog.h
   env.DB._raw.exec(fs.readFileSync(path.join(dir, 'hall_schema_console.sql'), 'utf8'));
   const admin = async (p, body) => (await W.default.fetch(new Request(HOST + '/api/admin/hf/' + p, { method: body ? 'POST' : 'GET', headers: { authorization: 'Bearer adm' }, body: body && JSON.stringify(body) }), env)).json();
 
-  // H1 저장소 값 그대로(올리기 꺼짐)
-  check('H1 저장소의 관문: upload false · 이전 판 목록 빈 값', /upload: false,/.test(fs.readFileSync(path.join(ROOT, 'core/hall.js'), 'utf8')) && /archive: Object\.freeze\(\{\}\)/.test(fs.readFileSync(path.join(ROOT, 'core/hall.js'), 'utf8')));
+  // H1 저장소 값(올리기 켬, 루카 카드 2026-12-28) · 배포 설정
+  check('H1c 배포 설정 wrangler.jsonc: HALL_ENABLED "1" · 비밀값 이름(HF_BANNED)은 넣지 않음', /"HALL_ENABLED": "1"/.test(fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8')) && !/HF_BANNED/.test(fs.readFileSync(path.join(ROOT, 'wrangler.jsonc'), 'utf8')));
+  check('H1 저장소의 관문: upload true · 이전 판 목록 빈 값', /upload: true,/.test(fs.readFileSync(path.join(ROOT, 'core/hall.js'), 'utf8')) && /archive: Object\.freeze\(\{\}\)/.test(fs.readFileSync(path.join(ROOT, 'core/hall.js'), 'utf8')));
   if (part('off')) {
     const { ctx, page, errors, net } = await open(browser, W, env);
     check('H1a 기록이 없으면 시작 화면에 아무것도 더하지 않음', await page.evaluate(() => document.getElementById('b1b-start').children.length) === 0);
@@ -132,10 +133,10 @@ const closeAll = page => page.evaluate(() => document.querySelectorAll('dialog.h
     check('H11a 시작 화면에서 전생 기록을 지우면 다시 보기 자료도 지움', await store(page, 'danmachi.pastLives') === null && await store(page, 'danmachi.hallReplay') === null);
     check('H12 꺼진 상태: /api 요청 0 · 페이지 오류 0', net.api.length === 0 && errors.length === 0, { api: net.api, errors }); await ctx.close();
   }
-  // H13 서버도 꺼짐이 기본
+  // H13 HALL_ENABLED 가 없으면 서버도 닫힘
   check('H13 HALL_ENABLED 없는 Worker: 모든 전당 경로 404', (await Promise.all(['list', 'replay', 'submit', 'report', 'delete'].map(p => W.default.fetch(new Request(`${HOST}/api/hf/v1/${p}`), env)))).every(r => r.status === 404));
 
-  // ── 켠 사본(합성) ──
+  // ── 켠 상태(저장소 값 그대로) ──
   env.HALL_ENABLED = '1'; env.HF_BANNED = '나쁜말';
   if (part('on')) {
   const { ctx, page, errors, net } = await open(browser, W, env, { upload: true, scale: SHOTS ? 2 : 1 });
@@ -157,6 +158,13 @@ const closeAll = page => page.evaluate(() => document.querySelectorAll('dialog.h
   const lib = require('./lib/lt_replay_lib').make(ROOT, 'file'); let ex = (await admin('export')).records;
   check('H18 내보내기: 전송 번호 · 삭제 해시 없음 · build 지문이 게임 폴더와 같음', ex.length === 1 && !('id' in ex[0]) && !('del_hash' in ex[0]) && ex[0].build === buildIdOf(ROOT), [ex[0] && ex[0].build, buildIdOf(ROOT)]);
   const v = await verifyRecord(browser, lib, ex[0]); check('H18a 검증기: 재연 · 지문 · 카드 일치 → verify_ok 만(직접 쓴 이름은 승인하지 않음)', v.result === 'ok' && v.actions.join() === 'verify_ok', v);
+  { const all = await verifyAll([ex[0], { ...ex[0], pid: 'f'.repeat(16), build: '000000000000' }, { ...ex[0], pid: 'e'.repeat(16), verify: 'ok' }], { root: ROOT, browser });
+    check('H18b 여러 건 확인: 모르는 게임판은 건너뛰고 결정 없음 · 이미 확인한 기록은 다시 보지 않음', all.map(x => x.result + '/' + x.actions.join()).join(' ') === 'ok/verify_ok skip:build/', all); }
+  { // 배포가 바뀐 뒤(다른 폴더가 지금 판)에도 git 기록에서 그 기록의 게임판을 찾아 확인한다. HEAD 가 작업 트리와 같은 판일 때만 볼 수 있다
+    const bm = require('../lt_r3/build_map'); let has = false; try { has = bm.scanBuilds(ROOT, 'HEAD', 3).has(ex[0].build); } catch (_) {}
+    if (!has) console.log('SKIP  H18c 커밋 전이라 git 기록에 이 게임판이 없음');
+    else { const other = fs.mkdtempSync(path.join(os.tmpdir(), 'hall-other-')); bm.materialize(ROOT, 'HEAD', other); fs.appendFileSync(path.join(other, 'style.css'), '\n/* 다른 판 */\n');
+      const r = await verifyAll([ex[0]], { root: other, ref: 'HEAD', browser }); check('H18c 게임판이 바뀐 뒤의 확인: git 기록에서 그 판을 꺼내 verify_ok', buildIdOf(other) !== ex[0].build && r[0].result === 'ok', r); fs.rmSync(other, { recursive: true, force: true }); } }
   const forged = async f => { const r = { ...ex[0] }; f(r); return (await verifyRecord(browser, lib, r)).result; };
   check('H18b 레벨을 부풀린 카드 → card', await forged(r => { const c = JSON.parse(r.card); c.maxLevel = 9; r.card = JSON.stringify(c); }) === 'card');
   check('H18c 선택 하나를 바꾼 기록 → 거부', (x => x !== 'ok')(await forged(r => { const a = JSON.parse(r.inputs), i = a.findIndex(e => e.t === 'c' && e.n > 1); a[i].i = (a[i].i + 1) % a[i].n; r.inputs = JSON.stringify(a); })));
