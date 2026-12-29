@@ -159,12 +159,12 @@ const closeAll = page => page.evaluate(() => document.querySelectorAll('dialog.h
   check('H18 내보내기: 전송 번호 · 삭제 해시 없음 · build 지문이 게임 폴더와 같음', ex.length === 1 && !('id' in ex[0]) && !('del_hash' in ex[0]) && ex[0].build === buildIdOf(ROOT), [ex[0] && ex[0].build, buildIdOf(ROOT)]);
   const v = await verifyRecord(browser, lib, ex[0]); check('H18a 검증기: 재연 · 지문 · 카드 일치 → verify_ok 만(직접 쓴 이름은 승인하지 않음)', v.result === 'ok' && v.actions.join() === 'verify_ok', v);
   { const all = await verifyAll([ex[0], { ...ex[0], pid: 'f'.repeat(16), build: '000000000000' }, { ...ex[0], pid: 'e'.repeat(16), verify: 'ok' }], { root: ROOT, browser });
-    check('H18b 여러 건 확인: 모르는 게임판은 건너뛰고 결정 없음 · 이미 확인한 기록은 다시 보지 않음', all.map(x => x.result + '/' + x.actions.join()).join(' ') === 'ok/verify_ok skip:build/', all); }
+    check('H18e 여러 건 확인: 모르는 게임판은 건너뛰고 결정 없음 · 이미 확인한 기록은 다시 보지 않음', all.map(x => x.result + '/' + x.actions.join()).join(' ') === 'ok/verify_ok skip:build/', all); }
   { // 배포가 바뀐 뒤(다른 폴더가 지금 판)에도 git 기록에서 그 기록의 게임판을 찾아 확인한다. HEAD 가 작업 트리와 같은 판일 때만 볼 수 있다
     const bm = require('../lt_r3/build_map'); let has = false; try { has = bm.scanBuilds(ROOT, 'HEAD', 3).has(ex[0].build); } catch (_) {}
-    if (!has) console.log('SKIP  H18c 커밋 전이라 git 기록에 이 게임판이 없음');
+    if (!has) console.log('SKIP  H18f 커밋 전이라 git 기록에 이 게임판이 없음');
     else { const other = fs.mkdtempSync(path.join(os.tmpdir(), 'hall-other-')); bm.materialize(ROOT, 'HEAD', other); fs.appendFileSync(path.join(other, 'style.css'), '\n/* 다른 판 */\n');
-      const r = await verifyAll([ex[0]], { root: other, ref: 'HEAD', browser }); check('H18c 게임판이 바뀐 뒤의 확인: git 기록에서 그 판을 꺼내 verify_ok', buildIdOf(other) !== ex[0].build && r[0].result === 'ok', r); fs.rmSync(other, { recursive: true, force: true }); } }
+      const r = await verifyAll([ex[0]], { root: other, ref: 'HEAD', browser }); check('H18f 게임판이 바뀐 뒤의 확인: git 기록에서 그 판을 꺼내 verify_ok', buildIdOf(other) !== ex[0].build && r[0].result === 'ok', r); fs.rmSync(other, { recursive: true, force: true }); } }
   const forged = async f => { const r = { ...ex[0] }; f(r); return (await verifyRecord(browser, lib, r)).result; };
   check('H18b 레벨을 부풀린 카드 → card', await forged(r => { const c = JSON.parse(r.card); c.maxLevel = 9; r.card = JSON.stringify(c); }) === 'card');
   check('H18c 선택 하나를 바꾼 기록 → 거부', (x => x !== 'ok')(await forged(r => { const a = JSON.parse(r.inputs), i = a.findIndex(e => e.t === 'c' && e.n > 1); a[i].i = (a[i].i + 1) % a[i].n; r.inputs = JSON.stringify(a); })));

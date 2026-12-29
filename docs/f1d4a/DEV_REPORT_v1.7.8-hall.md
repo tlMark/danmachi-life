@@ -77,3 +77,13 @@ UI-1(n6jenn)과는 `style.css` 끝(둘 다 남기면 됨) · `lt_r2_collect_brow
 - GitHub 전체 실행: 51912131314(40a0268) 48k 32/32 · 새 실패 2(av_rules file · inline, 시험이 새 script 한 줄을 모름 → 고침). main 5f3898a(EL)와 다시 합친 ea99683 의 51936837317: 명령 자체는 역사적 비교 실패로 exit 1, 실패 목록 기준선과 동일 · 신규 실패 0, 후처리 비교 통과로 CI 작업 성공 · 48k 32/32 → PR 36, main 32b8441(2026-12-26). 로컬 로그 `logs/hall/merge_5f3898a/`.
 - 2026-12-28 ChatGPT: 합칠 때 바뀐 부분(PR 36, 32b8441) **1차 통과**(차단 0 · 수정 0 · 참고 3). 운영 문서에 '검증기 error 는 화면 판정일 뿐, 서버에는 pending 으로 남음'을 적었다(`lt_r2/SETUP.md`). Codex 미요청.
 - 승인 상태(변동 없음): `HALL_CONFIG.upload=false` · `archive={}` · `HALL_ENABLED` 없음 · D1 표 미생성 · `HF_BANNED` 미설정. `wrangler.example.jsonc` 의 036e9d7 은 예시 파일을 기준선에 맞춘 것이고 실제 서버 설정 변경이 아니다. 이전 판 사본은 파일 복사만 실행했고, 사본 판에서의 다시 보기 · 소재 재생은 미실행. 실제 Cloudflare · 휴대폰 · Windows 미실행.
+
+## 13. 올리기 켜기(2026-12-29, 루카 카드 2026-12-28 "위업·돈 규칙 배포 뒤에")
+- 기준: main 2522e96(PT5 · PT6, 기준선 · 규칙판 64af570). 게임 결과 불변(script.js 무변경).
+- 켠 것: `core/hall.js` `upload: true`, `wrangler.jsonc` `HALL_ENABLED = "1"`. 병합 전에 루카가 D1 표와 `HF_BANNED` 를 넣는다(`lt_r2/SETUP.md`).
+- 새로 만든 것: `.github/workflows/hall-verify.yml`(수동 실행. 올라온 기록을 재연해 같으면 공개 · 다르면 지움. 기본은 판정만). `lt_r2/hall_verify.js` 에 `--ref`(배포가 바뀐 뒤에도 그 기록의 게임판을 git 기록에서 찾음) · `--out` · `--apply`(비밀 토큰을 재생 단계에 주지 않음) · 재생 180초 제한.
+- 의도적 시험 변경: `hall_browser_test` 의 H1 은 upload true 를 확인하고, 꺼진 상태 시험은 끈 사본(합성)으로 본다. H1c · H18e · H18f 추가. 새 시험 `tests/hall_verify_wf_test.js`.
+- 작성자 실행(Ubuntu 24.04.5 · Node v22.24.0 · Chromium 159.0.8154.112, `logs/hall/open_64af570/`): hall off 27/27 · on 32/32 · env 13/13 · hall_worker 56/56 · lt_r2_worker 47/47 · hall_verify_wf 7/7. 실제 Chromium · Mock D1 · Turnstile 흉내.
+- 미실행: 실제 Cloudflare 에서의 올리기 · 지우기 · 신고, hall-verify 의 실제 GitHub 실행, 실제 휴대폰, Windows. Codex 미요청.
+- 알아 둘 점: 기록은 hall-verify 를 실행하기 전에는 공개되지 않는다. 직접 쓴 이름은 루카가 D1 Console 에서 공개를 정한다. 이전 판(036e9d7)에서 끝난 생애는 카드만 보인다.
+
