@@ -9,7 +9,8 @@ const MUT = [
   ['BGM4 보정이 모든 판정에', 'b2_gates_test', 'script.js', "return ch && ch.chance === chance ? B.add : 0;", "return B.add;", ['B2G-5e2']],
   ['BGM5 시장이 비모험자에게도', 'b2_gates_test', 'script.js', "cond: { cage: [15, 70], job: ['adventurer'], locationIn: ['orario'], min: { valis: 2000 } }", "cond: { cage: [15, 70], locationIn: ['orario'], min: { valis: 2000 } }", ['B2G-4c']],
   ['BGM6 초점 시작 나이 0', 'b2_gates_test', 'script.js', "focusFrom: 12,", "focusFrom: 0,", ['B2G-6b']],
-  ['BGM7 휴식이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (f === 'rest') return (tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1) * g;", "", ['B2G-6e']],
+  ['BGM7 휴식이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (f === 'rest') return (tags.has('dungeon') ? B2_DATA.focusRestDungeon : 1) * g;", "", ['B2G-6e'], [["const FX2_GATES = { rest: true,", "const FX2_GATES = { rest: false,"]]],   // 2026-12-28 FX2 활성화(의도적 시험 변경): 켜진 휴식은 FX2 가 던전 배율을 직접 정해 원래 줄의 결함이 가려진다 → 원래 줄은 FX2 휴식을 끈 사본에서, 켠 판은 BGM21 에서 본다
+  ['BGM21 켠 휴식(FX2)이 던전을 줄이지 않음', 'b2_gates_test', 'script.js', "if (fx2Risky(e)) return B2_DATA.focusRestDungeon * common(e);", "if (fx2Risky(e)) return common(e);", ['B2G-6e']],
   ['BGM8 가중치 연결 빠짐', 'b2_gates_test', 'script.js', " * b2FocusWeight(e) };", " };", ['B2G-1c']],
   ['BGM9 관문 키 검사 빠짐', 'b2_gates_test', 'script.js', "if (!['market', 'school', 'treatment', 'focus'].includes(k) || typeof G[k] !== 'boolean') throw", "if (false) throw", ['B2G-3']],
   ['BGM11 자동 초점이 예전 규칙(모험자 자동 던전)', 'b2_gates_test', 'script.js', "function b2FocusAuto() {   // 자동 초점 = 가중치 보정 없음(루카 2026-12-07 B2-C: 직접 고른 초점만 가중치 적용. 예전 '모험자 자동 던전' 규칙 제거)\n    return null;", "function b2FocusAuto() {\n    if (S.job === 'adventurer' && S.age < 50) return 'dungeon'; return null;", ['B2G-6c2']],
@@ -32,11 +33,11 @@ const FILES = ['index.html', 'style.css', 'data.js', 'events.js', 'script.js', '
 //   ③ 예외로 끝난 시험 블록 없음('— 예외' 줄 없음)
 //   ④ 그 변이에서 기대한 항목(expect 목록) 중 하나 이상이 FAIL
 // ①~③ 위반은 '오류'(시험 실행 자체의 문제), ④만 어긋나면 '놓침(기대 밖 항목만 실패)'으로 따로 센다. 둘 다 이 시험의 실패다.
-function judge([name, test, file, from, to, expect]) {
+function judge([name, test, file, from, to, expect, pre = []]) {   // pre = 변이 전에 같은 파일에 먼저 넣는 치환(정확히 1회)
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'b2gmut-'));
   for (const f of FILES) fs.cpSync(path.join(root, f), path.join(dir, f), { recursive: true });
-  const p = path.join(dir, file), src = fs.readFileSync(p, 'utf8'), n = src.split(from).length - 1;
-  if (n !== 1) { fs.rmSync(dir, { recursive: true, force: true }); return { verdict: '오류', line: `${name}: 오류 — 치환 대상 ${n}회` }; }
+  const p = path.join(dir, file), src0 = fs.readFileSync(p, 'utf8'), preOk = pre.every(([a]) => src0.split(a).length === 2), src = pre.reduce((t, [a, b]) => t.replace(a, () => b), src0), n = src.split(from).length - 1;
+  if (n !== 1 || !preOk) { fs.rmSync(dir, { recursive: true, force: true }); return { verdict: '오류', line: `${name}: 오류 — 치환 대상 ${n}회` }; }
   fs.writeFileSync(p, src.replace(from, () => to));
   const r = spawnSync(process.execPath, [path.join(__dirname, test + '.js')], { env: { ...process.env, F1_GAME_ROOT: dir }, encoding: 'utf8', timeout: 900000 });
   const outText = String(r.stdout || ''), lines = outText.split('\n').filter(Boolean);

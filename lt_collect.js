@@ -10,7 +10,7 @@
   const LT_CONFIG = Object.freeze({
     hosts: Object.freeze(['lifeindunmanchu.augusti.workers.dev']),
     siteKey: '0x4AAAAAAG9asPu63V8Y6pRO',   // Turnstile 사이트 키(공개값, 위젯 lifeinorario). 2026-12-23 루카 카드 "지금 켜기". 빈 값으로 되돌리면 기능 전체가 꺼진다.
-    ruleset: '64af570',   // 현재 기준선 id(logs/baseline_main_64af570). 기준선이 바뀌면 함께 바꾼다. 2026-12-28 PT5 · PT6 병합 때 036e9d7 → 64af570(루카 결정 카드). 2026-12-26 RN-1 병합 때 dfdf72b → 036e9d7(루카 결정 카드). 2026-12-25 PT4 병합 때 0949957 → dfdf72b(루카 결정 카드). 2026-12-25 PT3 · PT3-H 병합 때 602675e → 0949957(루카 결정 카드)
+    ruleset: '3b83840',   // 수집 규칙판 id. 플레이어가 겪는 규칙이 바뀌면 바꾼다(기준선이 그대로여도). 현재 기준선은 logs/baseline_main_64af570. 2026-12-28 FX2(초점 휴식 · 일) 병합 때 64af570 → 3b83840(루카 결정 카드, FX2 를 합친 커밋 id). 2026-12-28 PT5 · PT6 병합 때 036e9d7 → 64af570(루카 결정 카드). 2026-12-26 RN-1 병합 때 dfdf72b → 036e9d7(루카 결정 카드). 2026-12-25 PT4 병합 때 0949957 → dfdf72b(루카 결정 카드). 2026-12-25 PT3 · PT3-H 병합 때 602675e → 0949957(루카 결정 카드)
     api: '/api/lt/v1',
     files: Object.freeze(['index.html', 'style.css', 'data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js', 'core/hall.js', 'lt_collect.js']),
     turnstileJs: 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
