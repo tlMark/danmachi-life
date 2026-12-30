@@ -15,7 +15,8 @@ test('F1-T13 fallback 제거(C23)', () => {
   const body = sc.slice(sc.indexOf('function applyRecruit('), sc.indexOf('// ── F-1 후속 선택(일반 지원 거절·차단 뒤)'));
   check('F1-T13b applyRecruit 에 fallback 분기 0', body.length > 200 && !/fallback/.test(body));
   const { T } = prep(); const specs = T.G("EVENTS.flatMap(e => e.choices.map(c => ({ id: e.id, r: c.fx && c.fx.recruit })).filter(x => x.r))");
-  check('F1-T13c 후속 선택 지정은 join_hard(persistence) 하나뿐', JSON.stringify(specs.filter(x => x.r.followup).map(x => [x.id, x.r.route, x.r.followup])) === JSON.stringify([['join_hard', 'persistence', 'recruit_after_fail']]), specs);
+  // 2026-12-30 JB1 활성화(루카 결정 카드 '둘 다 켜기') 의도적 시험 변경: 다시 고르기의 입단 재도전도 떨어지면 같은 후속 선택으로 이어진다(ChatGPT JB1 1차 통과 설계) → 지정은 2건
+  check('F1-T13c 후속 선택 지정은 join_hard(persistence) · jb1_work_again(self_apply) 둘뿐', JSON.stringify(specs.filter(x => x.r.followup).map(x => [x.id, x.r.route, x.r.followup])) === JSON.stringify([['join_hard', 'persistence', 'recruit_after_fail'], ['jb1_work_again', 'self_apply', 'recruit_after_fail']]), specs);
   check('F1-T13d 다른 recruit spec 불변(join·career_choice self_apply, latejoin scout)', JSON.stringify(specs.filter(x => !x.r.followup).map(x => [x.id, x.r.route])) === JSON.stringify([['join', 'self_apply'], ['latejoin', 'scout'], ['career_choice', 'self_apply']]), specs.map(x => [x.id, x.r.route]));
 });
 
