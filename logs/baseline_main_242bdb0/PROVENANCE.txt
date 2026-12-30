@@ -1,0 +1,16 @@
+JB1 직업 다시 고르기 + main 합친 판 기준선 — 242bdb0 (루카 결정 카드 2026-12-26 05:03Z "둘 다 켜기": 앞 묶음 병합 뒤 켜고 새 기준선 생성, ChatGPT JB1 재검수 1차 통과 2026-12-26(6199a0f) 뒤)
+기준 커밋: 242bdb0 = main 37d82fc(기준선 d19ba99: PT3-E · FX2 등) + JB1_GATES { again, wait } 모두 true. 그 밖의 관문은 main 과 같다. FX2 유년기 '일' 초점 목록에 jb1_work_again 추가(초점을 고르지 않으면 결과 불변).
+포함된 의도적 변경(나이 · 가중치 · 간격 · 횟수 · 문구는 게임 고유 규칙, 원작 설정 아님): 직업 없는 16세 ~ 육체 60세에게 일을 고를 기회를 되풀이, 직업이 없으면 career_pivot 을 내지 않음, 입단 거절 뒤 쉬는 기간에는 입단 사건을 미룸.
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 2828546854(이전 1912275463), 777 = 4289328437(이전 1654025862).
+  digest10: d19ba99 와 10구성 모두 다르다(의도적 변경). 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0.
+  48k: 16구성 모두 exit=0 · allInvariantsPassed true.
+  끈 사본 대조: 242bdb0 사본의 JB1_GATES 줄만 false 로 바꾸면 tr_20261104 · tr_777 이 d19ba99 기준선과 바이트 동일(logs/jb1/final/base/off_cmp.txt).
+  GitHub 대조: 같은 게임 파일의 3459abc(run 52795423192) run48k 4작업이 낸 해시 32개가 로컬 32개와 모두 같다(logs/jb1/final/base/48k_github_3459abc.txt). 그 실행의 작업 판정은 기준선 파일이 아직 없어 실패였다.
+  실행 이력: 48k · digest10 의 첫 로컬 실행은 다른 시험과 함께 돌려 실행 도구의 30분 제한에 걸렸다. 그 출력은 버리고 다른 작업을 줄여 처음부터 다시 돌렸다(logs/jb1/final/base/RUN.txt).
+기존 기준선(d19ba99 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: git archive 242bdb0 로 꺼낸 깨끗한 사본에서 실행(logs/jb1/final/base/mkbase_242bdb0.sh, 2단계는 mkbase_242bdb0_stage2.sh).
+실행 환경: node v22.24.0, Linux 6.18.44, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 미요청.
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = d19ba99 의 역사적 비교 실패 48개 + 새로 역사적 비교가 되는 2개(05x_pt3e · 06x_pt3e) = 50개. 새 05y · 06y 는 통과 예상.
+사용처: tests/p1_verify.sh 05y_jb1_byte_compare · 06y_digest10_strict_jb1, .github/workflows/linux-verify.yml · windows-verify.yml · p1-diag.yml(p1-fast.yml 은 linux-verify.yml 의 경로를 읽는다).
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다.
