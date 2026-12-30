@@ -1,0 +1,16 @@
+PT3-E 학구 진로 활성화 기준선 — 1f0d867 (루카 결정 카드 2026-12-25 14:49Z "권장값 그대로 켜기", ChatGPT PT3-E QA1 재검수 1차 통과 2026-12-25 14:40Z(d93ace9) 뒤)
+기준 커밋: 1f0d867 (dfdf72b 기준선 구성 + PT3E_GATES { academy, practice } 모두 true). 그 밖의 관문은 dfdf72b 와 같다.
+포함된 의도적 변경(나이 · 확률 · 수치 · 장면은 게임 고유 규칙, 원작 설정 아님): 12세 학구 입학 → 클래스 소속 · 팔나 · 직업 student → 18세 졸업(길드 직원 / 스카우트 / 학과 직업 / 교사 academy_teacher). 전투기술학과의 당일 던전 실습.
+승인된 규칙 예외 2건(모두 pt3e_practice 하나): 비모험자 던전 금지(루카 카드 2026-12-24 07:34Z "실습 허용(예외 인정)"), 현재 위치 = 오라리오 규칙 dungeonReach(루카 카드 2026-12-25 15:00Z "당일 실습만 예외로 허용").
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 2835643037(이전 715823989), 777 = 3343744087(이전 2317613718).
+  digest10: dfdf72b 와 0/10 같다(의도적 변경, logs/pt3e/act/base/d10_vs_dfdf72b.txt). 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0.
+  48k: 16구성 모두 exit=0 · allInvariantsPassed true. 졸업한 생애 1611 · 실습을 겪은 생애 322(logs/pt3e/act/base/48k_stats.json).
+  끈 사본 대조: 1f0d867 사본의 PT3E_GATES 줄만 false 로 바꾸면(tests/lib_pt3_gates.js PT3E_OFF) tr_20261104 · tr_777 이 dfdf72b 기준선과 바이트 동일(logs/pt3e/act/base/off_cmp.txt).
+  GitHub 대조: 같은 게임 파일의 e3acaed(run 51803035861) run48k 4작업이 낸 해시 32개가 로컬 32개와 모두 같다(logs/pt3e/act/base/48k_github_e3acaed.txt). 그 실행의 작업 판정은 기준선 파일이 아직 없어 실패였다.
+기존 기준선(dfdf72b 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다.
+생성 방법: git archive 1f0d867 로 꺼낸 깨끗한 사본에서 실행(logs/pt3e/act/base/mkbase_1f0d867.sh). 실행 기록: logs/pt3e/act/base/RUN.txt
+실행 환경: node v22.24.0, Linux 6.18.44, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 미요청.
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = dfdf72b 의 역사적 비교 실패 42개 + 새로 역사적 비교가 되는 2개(05u_pt4 · 06u_pt4) = 44개. 새 05v · 06v 는 통과 예상.
+사용처: tests/p1_verify.sh 05v_pt3e_byte_compare · 06v_digest10_strict_pt3e, .github/workflows/linux-verify.yml · windows-verify.yml · p1-diag.yml.
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다.

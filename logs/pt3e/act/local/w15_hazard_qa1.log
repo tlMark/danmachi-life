@@ -1,0 +1,39 @@
+ENV {"node":"v22.24.0","root":"/home/claude/danmachi-life","base":"/tmp/w/b2","hasBase":true,"gateLine":"const W15_GATES = { record: true, narrative: true, table: true, hazard: true };"}
+INFO QA-1c {"baseFns":434,"curFns":448,"added":["w15Ages","w15BandRows","w15Career","w15DeathRecord","w15DiedBefore","w15EverAdventurer","w15Group","w15HazardStep","w15IsDungeonEvent","w15IsFailFx","w15LastRecord","w15Narrative","w15Render","w15TableData"]}
+INFO QA-1g {"steps":1507,"eq":1507}
+INFO QA-3b [{"id":"w15_irregular","c":1,"ci":0,"p":0.35800000000000004,"fail":-76,"ok":-10,"pass":true},{"id":"w15_irregular","c":1,"ci":1,"p":0.05,"fail":-102,"ok":0,"pass":true},{"id":"w15_irregular","c":3,"ci":0,"p":0.4580000000000001,"fail":-58,"ok":-10,"pass":true},{"id":"w15_irregular","c":3,"ci":1,"p":0.15,"fail":-78,"ok":0,"pass":true},{"id":"w15_irregular","c":10,"ci":0,"p":0.558,"fail":-45,"ok":-10,"pass":true},{"id":"w15_irregular","c":10,"ci":1,"p":0.25,"fail":-60,"ok":0,"pass":true},{"id":"w15_irregular","c":20,"ci":0,"p":0.638,"fail":-36,"ok":-10,"pass":true},{"id":"w15_irregular","c":20,"ci":1,"p":0.33,"fail":-48,"ok":0,"pass":true},{"id":"minotaur","c":1,"ci":0,"p":0.316,"fail":-93,"ok":-15,"pass":true},{"id":"minotaur","c":1,"ci":1,"p":0.05,"fail":-110,"ok":0,"pass":true},{"id":"minotaur","c":3,"ci":0,"p":0.41600000000000004,"fail":-71,"ok":-15,"pass":true},{"id":"minotaur","c":3,"ci":1,"p":0.05,"fail":-84,"ok":0,"pass":true},{"id":"minotaur","c":10,"ci":0,"p":0.516,"fail":-55,"ok":-15,"pass":true},{"id":"minotaur","c":10,"ci":1,"p":0.15,"fail":-65,"ok":0,"pass":true},{"id":"minotaur","c":20,"ci":0,"p":0.596,"fail":-44,"ok":-15,"pass":true},{"id":"minotaur","c":20,"ci":1,"p":0.22999999999999998,"fail":-52,"ok":0,"pass":true},{"id":"high_excelia","c":1,"ci":0,"p":0.05,"fail":-102,"ok":-30,"pass":true},{"id":"high_excelia","c":1,"ci":1,"p":0.42,"fail":-59,"ok":0,"pass":true},{"id":"high_excelia","c":3,"ci":0,"p":0.06999999999999998,"fail":-78,"ok":-30,"pass":true},{"id":"high_excelia","c":3,"ci":1,"p":0.52,"fail":-45,"ok":0,"pass":true},{"id":"high_excelia","c":10,"ci":0,"p":0.16999999999999998,"fail":-60,"ok":-30,"pass":true},{"id":"high_excelia","c":10,"ci":1,"p":0.62,"fail":-35,"ok":0,"pass":true},{"id":"high_excelia","c":20,"ci":0,"p":0.25,"fail":-48,"ok":-30,"pass":true},{"id":"high_excelia","c":20,"ci":1,"p":0.7,"fail":-28,"ok":0,"pass":true}]
+INFO QA-4c {"on":{"lives":120,"shown":7530,"dungeon":492,"irr":101,"w15":39,"bad":0,"neverFalnaLives":12,"neverFalnaDungeon":0},"off":{"lives":120,"shown":7482,"dungeon":410,"irr":55,"w15":0,"bad":0,"neverFalnaLives":12,"neverFalnaDungeon":0}}
+PASS QA-0a 디스크 관문 = 모두 켬(2026-12-18 활성화)
+PASS QA-0b applyW15Hazard 즉시 실행 블록을 소스에서 1개 찾음
+PASS QA-0c w15HazardApplied 는 선언 1줄 + 즉시 실행 블록 안 1줄뿐(게임 파일 9개 전체, 다른 곳에서 읽거나 되돌리지 않음)
+PASS QA-0d UI-1 · LT-R3/R4 · RN-AUTO 되돌림(의도적 시험 변경) = main a0f892f script.js 와 SHA-256 같음
+PASS QA-1a [정적] EVENTS 전체(조건 · 선택지 · 결과 · 함수 소스까지) 같음
+PASS QA-1b [정적] EVENT_AREA · MATCH_KEYS · CHOICE_COND_KEYS 같음
+PASS QA-1c [정적] BASE 의 전역 함수 전부가 그대로(소스 문자열 동일 · 빠진 것 없음) — match · getChoiceProbability · apply · applyEffects · showEvent · choose · nextYear · endLife 포함
+PASS QA-1d [정적] 새 전역 함수는 w15 접두 함수뿐
+PASS QA-1e [정적] #14 출처 표 TEXT_SOURCE_GRADES: w15_irregular 등급 1줄을 빼면 같음(이 1줄은 화면 꼬리표 자료, 사건 목록 · 판정에 안 쓰임)
+PASS QA-1f [실제 생애] 30시드 생애 결과 · 난수 호출 수 BASE 와 같음
+PASS QA-1g [실제 생애 + 탐침] 12시드 모든 걸음에서 사건 조건 통과 목록 · 모든 확률 선택지의 성공 확률이 BASE 와 같음 · 탐침 난수 0
+PASS QA-1h [합성] 전 사건 · 전 결과 apply 순차 적용: 매 결과 뒤 체력 · 발리스 · 힘 · 인연, 마지막 S 전체, 난수 호출 수 BASE 와 같음
+PASS QA-2a 적재 뒤: 가드 true · 사건 1개 · 확률 · 적용 함수가 감싼 함수 1겹
+PASS QA-2b 1겹 효과: 신참 1년 확률 차 = −0.2 정확히(두 겹이면 −0.4) · 실패 피해 55 → 93(두 겹이면 158)
+PASS QA-2c 같은 문맥에서 블록 재실행(가드 true): 사건 수 · EVENTS 길이 · 함수 동일성 그대로
+PASS QA-2d [변이] 가드를 false 로 되돌리고 재실행: "W15: 사건 중복" 예외 · 감싸기 0 · 사건 1개 그대로(두 번째 방어선)
+PASS QA-2e 재실행 시도 뒤에도 효과 1겹 그대로(확률 차 −0.2 · 피해 93 — 앞 적용으로 힘이 바뀌어 기준 확률 자체는 다를 수 있음)
+PASS QA-2f [실제 생애] 같은 문맥에서 4생애 연속: 매번 사건 1개 · 함수 동일성 · 가드 true · 생애 끝, 그 뒤 효과 1겹(93 · −0.2)
+PASS QA-3a [합성] 이레귤러가 아닌 사건 116개 × 경력 1 · 20년: 성공 확률 · 성공 · 실패 · 직접 결과 모두 켬 = 끔
+PASS QA-3b [합성] 세 이레귤러 사건 × 경력 1 · 3 · 10 · 20년 × 모든 확률 선택지: 확률 가감 · 실패 피해 배율(hp ≤ −20 만) · 성공 결과 · 체력 밖 효과 · 직접 결과 기대값과 같음
+PASS QA-3c [합성] 경계: 사건 문맥 없음 55 · 다른 사건 문맥 55 · 실패 결과 복사본 55 · 다른 이레귤러 사건의 실패 결과 60 · 팔나 기록 없음 55(확률도 보정 없음) · 자기 실패 결과만 93 · apply() 빈 인자 0
+PASS QA-3d [합성] 원본 사건 자료는 그대로(배율은 복사본에만): minotaur 실패 hp −55 · w15_irregular −45/−60
+PASS QA-3e [합성] 보정 계산(세 사건의 확률 · 적용)은 난수 0
+PASS QA-4a [실제 생애] 켠 사본에서 w15_irregular 조건을 통과하는 상태를 찾음
+PASS QA-4b [합성] 같은 상태에서 직업만 비모험자(7종) · 팔나만 없음 · 몸 나이 12 · 71 → 모두 조건 불통과, 되돌리면 통과
+PASS QA-4c [실제 생애] 표시 감시는 결과 · 난수에 영향 없음(감시 있음/없음 6시드 × 2 같음)
+PASS QA-4d [실제 생애] 켬 120생애: 던전 사건 표시 순간 모두 팔나(플래그 · 기록) + 모험자(또는 파밀리아 서포터 · 학구 학생의 당일 실습) · w15_irregular 은 모험자 · 팔나 · 13~70세만 · 팔나 없던 생애의 던전 사건 0
+PASS QA-4e [실제 생애] 꺼짐 120생애: 같은 기준 위반 0 · w15_irregular 0회
+PASS QA-4f [실제 생애] 켬에서 w15_irregular 실제로 1회 이상 표시(시험이 빈 표본이 아님)
+PASS QA-5a [합성] 한 프로세스에서 켬 → 끔 → 켬 문맥 차례로 적재: 켬 둘은 각각 사건 1 · 감싸기, 끔은 사건 0 · 원래 함수 · 영역 없음(가드는 꺼져도 true — 블록이 실행됐다는 뜻만)
+PASS QA-5b [합성] EVENTS 에 넣은 사건은 복사본(p3n1Copy): 넣은 사건을 고쳐도 원본 W15_IRREGULAR_EVENT · 다른 문맥의 사건은 그대로
+PASS QA-5c [실제 생애] 새 생애 시작(startLife) 3회: 가드 · 감싸기 · 사건 수 그대로(재초기화가 가드를 건드리지 않음)
+PASS QA-5d [합성] 같은 문맥에 script.js 재실행: SyntaxError(재선언)로 전체 거부 · 함수 · EVENTS · 가드 그대로
+RESULT: PASS 33/33 (w15_hazard_qa1_test)

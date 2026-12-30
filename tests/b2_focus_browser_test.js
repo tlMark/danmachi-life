@@ -16,7 +16,8 @@ function makeCopy() {
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8');
   const cur = (s.match(/const B2_GATES = \{[^}]*\};/g) || []);   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 사본으로 바꾼다
   if (cur.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + cur.length);
-  fs.writeFileSync(p, s.replace(cur[0], ON));
+  let t = s.replace(cur[0], ON); for (const [, a, b] of require('./lib_pt3_gates.js').PT3E_OFF) t = t.replace(a, b);   // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기') 의도적 시험 변경: 학구는 진학 카드(b2_school)가 있어야 하므로 school 을 끈 사본에서는 학구도 끈다
+  fs.writeFileSync(p, t);
   return dir;
 }
 function inlineHtml(dir) {

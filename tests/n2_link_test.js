@@ -233,7 +233,8 @@ test('AB-8 A3 호출 위치·순서(제어 흐름 정적 검사)', () => {
   const ae = body('applyEffects'); const dropIdx = ae.indexOf('if (fx.dropFamilia)');
   check('AB-8 S4 dropFamilia 블록 안, closeMembership 전·applyEffects 공통 위치에 다른 A3 없음',
     ae.indexOf("endPatronAbsenceForTransition('dropFamilia')") > dropIdx && ae.indexOf("endPatronAbsenceForTransition('dropFamilia')") < ae.indexOf("closeMembership('left')", dropIdx) && (ae.match(/endPatronAbsenceForTransition\(/g) || []).length === 1);
-  check('AB-8 Q5: leaveFamilia 는 게임 코드에서 호출되지 않음', !/\bleaveFamilia\(\)/.test(src.replace(/function leaveFamilia\(\)/, '')));
+  // 2026-12-25 PT3-E 학구 활성화 의도적 시험 변경: 졸업(pt3eLeave)이 leaveFamilia 를 1곳에서 부른다. SHA 를 확인한 PT3-E 블록만 빼고 본다(블록 안 1곳은 pt3e_test PT3E-8 이 닫힌 목록으로 본다)
+  check('AB-8 Q5: leaveFamilia 는 게임 코드에서 호출되지 않음', !/\bleaveFamilia\(\)/.test(require('./lib_pt3e_approved.js').pt3eBlank(undefined, src).replace(/function leaveFamilia\(\)/, '')));
 });
 test('AB-6 후속 선택 안의 A3 종료 뒤 예외 → patronAbsence 스냅숏 복원(RB-2)', () => {
   const T = ctx({ seed: 11, reasons: true }); const s = activeMember(T); const pa = absence(); s.patronAbsence = pa;

@@ -469,7 +469,7 @@ const integrationScript = `
             const badKind = ids.filter(id => EVENT_AREA[id] && !['dungeon', 'supporter_accompany', 'surface', 'surface_ref'].includes(EVENT_AREA[id][0]));
             const refNoReason = ids.filter(id => EVENT_AREA[id] && EVENT_AREA[id][0] === 'surface_ref' && !(typeof EVENT_AREA[id][1] === 'string' && EVENT_AREA[id][1].length >= 8));
             const dungeon = ids.filter(id => EVENT_AREA[id] && EVENT_AREA[id][0] === 'dungeon');
-            const dungeonMissingGate = dungeon.filter(id => { const c = EVENTS.find(ev => ev.id === id).cond || {}; const jobs = c.job || []; const okJob = jobs.includes('adventurer') || (jobs.includes('supporter') && jobs.length === 1 && c.hasFamilia === true); return !((c.flags || []).includes('falna') && okJob); });
+            const dungeonMissingGate = dungeon.filter(id => { const c = EVENTS.find(ev => ev.id === id).cond || {}; const jobs = c.job || []; const okJob = jobs.includes('adventurer') || (jobs.includes('supporter') && jobs.length === 1 && c.hasFamilia === true) || (id === 'pt3e_practice' && jobs.length === 1 && jobs[0] === 'student'); return !((c.flags || []).includes('falna') && okJob); });
             const accompanyBad = ids.filter(id => EVENT_AREA[id] && EVENT_AREA[id][0] === 'supporter_accompany').filter(id => { const ev = EVENTS.find(x => x.id === id), c = ev.cond || {}; return !((c.job || []).length === 1 && c.job[0] === 'supporter' && (c.noFlags || []).includes('falna') && c.hasFamilia === false && ev.once === true && ev.w <= 5 && c.max && Number.isFinite(c.max.valis)); });
             const wargameGate = (EVENTS.find(ev => ev.id === 'wargame').cond || {}).hasFamilia === true;
             T.dungeonEventAudit = { total: ids.length, dungeon: dungeon.length, byKind: ids.reduce((m, id) => { const k = (EVENT_AREA[id] || ['?'])[0]; m[k] = (m[k] || 0) + 1; return m; }, {}), unclassified, stale, dup, badKind, refNoReason, dungeonMissingGate, accompanyBad,
@@ -732,7 +732,7 @@ const integrationScript = `
             if (c.noItem && c.noItem.some(id => S.items.includes(id))) bad.push('noItem');
             if (c.min && Object.keys(c.min).some(k => S[k] < c.min[k])) bad.push('min');
             { const area = (EVENT_AREA[event.id] || [])[0]; if (!area) bad.push('unclassified-event');
-                if (area === 'dungeon' && !(S.flags.includes('falna') && (S.job === 'adventurer' || S.job === 'supporter'))) bad.push('dungeon-without-falna-or-job');
+                if (area === 'dungeon' && !(S.flags.includes('falna') && (S.job === 'adventurer' || S.job === 'supporter' || (event.id === 'pt3e_practice' && S.job === 'student' && !!S.familia && S.familia.kind === 'academy')))) bad.push('dungeon-without-falna-or-job');   // 2026-12-25 비모험자 던전 금지의 예외 1건(학구 학생의 던전 실습 pt3e_practice, 루카 결정 카드 2026-12-24 '실습 허용(예외 인정)'). 위 dungeonMissingGate 도 같은 예외
                 if (area === 'dungeon' && S.job === 'supporter' && !S.familia) bad.push('dungeon-supporter-without-familia');
                 if (area === 'supporter_accompany' && !(S.job === 'supporter' && !S.flags.includes('falna') && !S.familia)) bad.push('free-supporter-conditions'); }
             if (c.hasFamilia === true && !S.familia) bad.push('hasFamilia');

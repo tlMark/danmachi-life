@@ -44,6 +44,8 @@ function fileNoAv() { const p = path.join(root, '.av_test_noav.html'); fs.writeF
     else await page.goto(require('url').pathToFileURL(opts.av ? path.join(root, 'index.html') : noAvFile).href);   // pathToFileURL: Windows 경로도 올바른 file:// 주소로
     if (opts.av) await page.waitForFunction(() => !!window.__AV, null, { timeout: 10000 });
     if (opts.av && opts.sound && !(await page.evaluate(() => window.__AV.cfg.sound))) await page.click('#av-sound');   // inline(about:blank)은 localStorage 를 못 써 단추로 켠다
+    // 2026-12-25 시험 보강(게임 무변경): 배경 이름은 av.js 가 불러온 뒤 다음 화면 프레임(requestAnimationFrame)에 정해진다. 바로 읽으면 느린 실행 환경에서 빈 값을 읽을 수 있어 정해질 때까지 기다린다(10초 안에 안 정해지면 그대로 AV-5 가 판정)
+    if (opts.av) await page.waitForFunction(() => !!window.__AV.state().bg, null, { timeout: 10000 }).catch(() => {});
     const globals = await page.evaluate(() => Object.keys(window).sort());
     const startInfo = opts.av ? await page.evaluate(() => ({ ctl: !!document.getElementById('av-ctl'), label: (document.getElementById('av-sound') || {}).textContent, bg: window.__AV.state().bg, mul: typeof mulberry32 === 'function' ? mulberry32.toString() : null, credits: (document.getElementById('av-credits') || {}).textContent || '' })) : null;
     await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });

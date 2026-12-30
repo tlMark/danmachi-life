@@ -20,7 +20,7 @@ const onLine = (r, n, t, h) => `const W15_GATES = { record: ${r}, narrative: ${n
 const gate = (r, n, t, h) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const HZ = gate(false, false, false, true), ALL = gate(true, true, true, true);
 const OFFP = gate(false, false, false, false);
-const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(require('./lib_pt3_gates.js').PT3X_OFF, require('./lib_pt4_approved.js').pt4Off(ROOT), require('./lib_theology_text.js').thOff(), require('./lib_pt56_gates.js').PT56_OFF);   // 2026-12-25 PT5 · PT6 활성화(루카 카드 '둘 다 켠다') 의도적 시험 변경: 두 관문도 끈다   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
+const PT3X = require('./lib_pt3_gates.js').PT3_ALL_OFF, OFFC = OFFP.concat(require('./lib_pt3_gates.js').PT3X_OFF, require('./lib_pt3e_approved.js').pt3eOff(ROOT), require('./lib_pt4_approved.js').pt4Off(ROOT), require('./lib_theology_text.js').thOff(), require('./lib_pt56_gates.js').PT56_OFF);   // 2026-12-25 PT5 · PT6 활성화(루카 카드 '둘 다 켠다') 의도적 시험 변경: 두 관문도 끈다   // 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: c895218(BASE)과의 생애 대조(QA-1f · g · h)와 QA-4 노출 검사는 PT3 관문 4개도 끈 사본   // 2026-12-18 활성화 뒤 디스크는 모두 켬 → '꺼짐'은 관문 4개 false 격리 사본(의도적 시험 변경)
 const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, hazard: true };';
 const IIFE = (JS.match(/\(function applyW15Hazard\(\) \{[\s\S]*?\n\}\)\(\);/) || [])[0] || '';
 const IRR = ['w15_irregular', 'minotaur', 'high_excelia'];
@@ -43,15 +43,15 @@ test('QA-0 [정적] 전제', () => {
   const refs = gameSrc.split('\n').map(l => l.replace(/\/\/.*$/, '').trimEnd()).filter(l => l.includes('w15HazardApplied'));
   check('QA-0c w15HazardApplied 는 선언 1줄 + 즉시 실행 블록 안 1줄뿐(게임 파일 9개 전체, 다른 곳에서 읽거나 되돌리지 않음)', refs.length === 2 && /^let w15HazardApplied = false;$/.test(refs[0]) && /if \(w15HazardApplied\) return; w15HazardApplied = true;/.test(refs[1]), refs);
   // 2026-12-24(PT3 · PT3-H · theology 와 UI-1 을 합친 판): PT3 변경 · theology 문구도 승인 값일 때만 되돌린 뒤 비교한다(의도적 시험 변경). claude/project-thread-eg5bnz 49ceb5c 와 같은 방식. FX2 블록도 되돌림
-  let BACK = JS; for (const [f, x, y] of [...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt5_approved.js').pt5Off(ROOT), ...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF])   /* 2026-12-25 PT4 블록도 되돌림 */ if (f === 'script.js') { if (BACK.split(x).length !== 2) throw new Error('되돌림 1회 일치 아님: ' + x.slice(0, 60)); BACK = BACK.replace(x, () => y); }
+  let BACK = JS; for (const [f, x, y] of [...require('./lib_pt3e_approved.js').pt3eOff(ROOT), ...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt5_approved.js').pt5Off(ROOT), ...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF])   /* 2026-12-25 PT4 블록도 되돌림 */ if (f === 'script.js') { if (BACK.split(x).length !== 2) throw new Error('되돌림 1회 일치 아님: ' + x.slice(0, 60)); BACK = BACK.replace(x, () => y); }
   { const U1 = require('./lib_ui1_approved.js'), U2 = require('./lib_ui2_approved.js'), sha = t => require('crypto').createHash('sha256').update(t).digest('hex'), s2 = U2.stripUi2Script(require('./lib_lt_r4_approved.js').stripLtR4Script(require('./lib_rn_auto_approved.js').stripRnAutoScript(require('./lib_el_approved.js').stripEl(BACK))));
-    check('QA-0e EL · PT5 · PT6 · PT4 · PT3 · theology · RN-AUTO · LT-R3/R4 · UI-2 되돌림(의도적 시험 변경) = main 2c5aae8 script.js 와 SHA-256 같음', sha(s2) === U2.UI2_BASE_SHA256);
+    check('QA-0e PT3-E · EL · PT5 · PT6 · PT4 · PT3 · theology · RN-AUTO · LT-R3/R4 · UI-2 되돌림(의도적 시험 변경) = main 2c5aae8 script.js 와 SHA-256 같음', sha(s2) === U2.UI2_BASE_SHA256);
     check('QA-0d 이어서 UI-1 되돌림(의도적 시험 변경) = main a0f892f script.js 와 SHA-256 같음', sha(U1.stripUi1Script(s2)) === U1.UI1_BASE_SHA256); }
 });
 
 test('QA-1 hazard 꺼짐(관문 4개 false 사본, 2026-12-18 활성화 뒤) = main c895218', () => {
   if (!hasBase) { if (process.env.W15_ALLOW_NO_BASE === '1') { console.log('SKIP QA-1 BASE 없음(W15_ALLOW_NO_BASE=1)'); return; } check('QA-1 BASE(main c895218 사본) 있음', false, BASE || '(지정 없음)'); return; }
-  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_el_approved.js').elOff(ROOT), ...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt5_approved.js').pt5Off(ROOT), ...require('./lib_ui2_approved.js').UI2_OFF, ...require('./lib_ui1_approved.js').UI1_OFF, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF, ...require('./lib_lt_r4_approved.js').ltR4Off(ROOT), ...require('./lib_rn_auto_approved.js').RN_AUTO_OFF] });   // 2026-12-23 UI-1(루카 화면 의견, 표시 전용)도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)
+  const A = makeCtx({ root: BASE }), B = makeCtx({ patch: [...OFFP, ...require('./lib_el_approved.js').elOff(ROOT), ...require('./lib_pt3e_approved.js').pt3eOff(ROOT), ...require('./lib_fx2_approved.js').fx2Off(ROOT), ...require('./lib_pt5_approved.js').pt5Off(ROOT), ...require('./lib_ui2_approved.js').UI2_OFF, ...require('./lib_ui1_approved.js').UI1_OFF, ...require('./lib_pt2_approved.js').PT2_OFF, ...require('./lib_pt4_approved.js').pt4Off(ROOT), ...require('./lib_pt3_approved.js').pt3Off(ROOT), ...TH_OFF, ...require('./lib_lt_r4_approved.js').ltR4Off(ROOT), ...require('./lib_rn_auto_approved.js').RN_AUTO_OFF] });   // 2026-12-23 UI-1(루카 화면 의견, 표시 전용)도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT3(루카 카드) 승인 변경도 되돌려 비교(의도적 시험 변경)   // 2026-12-20 PT-2(루카 카드, 표시 전용) 막대 변경만 되돌려 비교(의도적 시험 변경)
   const cmp = expr => [A.G(expr), B.G(expr)];
   { const [a, b] = cmp(`${SER}(EVENTS)`); check('QA-1a [정적] EVENTS 전체(조건 · 선택지 · 결과 · 함수 소스까지) 같음', a === b, { lenA: a.length, lenB: b.length }); }
   { const [a, b] = cmp(`${SER}([EVENT_AREA, MATCH_KEYS, typeof CHOICE_COND_KEYS === 'undefined' ? null : CHOICE_COND_KEYS])`); check('QA-1b [정적] EVENT_AREA · MATCH_KEYS · CHOICE_COND_KEYS 같음', a === b); }
@@ -190,13 +190,14 @@ test('QA-4 비모험자 · 팔나 미보유자 던전 사건 노출 없음', () 
     if (!everFalna) t.neverFalnaLives++;
     for (const s of sh) {
       if (s.area === 'dungeon') { t.dungeon++; if (!everFalna) t.neverFalnaDungeon++;
-        if (!(s.falna && s.lh && (s.job === 'adventurer' || (s.job === 'supporter' && s.fam)))) t.bad.push({ seed, ...s }); }
+        // 2026-12-25 PT3-E 활성화 의도적 시험 변경: 학구 학생의 당일 실습(pt3e_practice) 1건만 예외(루카 결정 카드 2026-12-24 '실습 허용(예외 인정)'). 팔나 · 소속은 그대로 요구한다
+        if (!(s.falna && s.lh && (s.job === 'adventurer' || (s.job === 'supporter' && s.fam) || (s.id === 'pt3e_practice' && s.job === 'student' && s.fam)))) t.bad.push({ seed, ...s }); }
       if (IRR.includes(s.id)) { t.irr++; if (!(s.falna && s.lh && s.job === 'adventurer' || s.job === 'supporter' && s.falna && s.fam)) t.bad.push({ seed, irr: 1, ...s }); }
       if (s.id === 'w15_irregular') { t.w15++; if (!(s.falna && s.lh && s.job === 'adventurer' && s.phase >= 13 && s.phase <= 70)) t.bad.push({ seed, w15: 1, ...s }); }
     } }
   console.log('INFO QA-4c ' + JSON.stringify({ on: { ...tally.on, bad: tally.on.bad.length }, off: { ...tally.off, bad: tally.off.bad.length } }));
   check('QA-4c [실제 생애] 표시 감시는 결과 · 난수에 영향 없음(감시 있음/없음 6시드 × 2 같음)', watchSame);
-  check('QA-4d [실제 생애] 켬 120생애: 던전 사건 표시 순간 모두 팔나(플래그 · 기록) + 모험자(또는 파밀리아 서포터) · w15_irregular 은 모험자 · 팔나 · 13~70세만 · 팔나 없던 생애의 던전 사건 0', tally.on.shown > 1000 && tally.on.dungeon > 0 && tally.on.bad.length === 0 && tally.on.neverFalnaDungeon === 0 && tally.on.neverFalnaLives > 0, tally.on.bad.slice(0, 3));
+  check('QA-4d [실제 생애] 켬 120생애: 던전 사건 표시 순간 모두 팔나(플래그 · 기록) + 모험자(또는 파밀리아 서포터 · 학구 학생의 당일 실습) · w15_irregular 은 모험자 · 팔나 · 13~70세만 · 팔나 없던 생애의 던전 사건 0', tally.on.shown > 1000 && tally.on.dungeon > 0 && tally.on.bad.length === 0 && tally.on.neverFalnaDungeon === 0 && tally.on.neverFalnaLives > 0, tally.on.bad.slice(0, 3));
   check('QA-4e [실제 생애] 꺼짐 120생애: 같은 기준 위반 0 · w15_irregular 0회', tally.off.bad.length === 0 && tally.off.w15 === 0 && tally.off.neverFalnaDungeon === 0, tally.off.bad.slice(0, 3));
   check('QA-4f [실제 생애] 켬에서 w15_irregular 실제로 1회 이상 표시(시험이 빈 표본이 아님)', tally.on.w15 > 0, tally.on.w15);
 });

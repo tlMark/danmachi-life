@@ -62,7 +62,7 @@ async function playToEnd(page) {   // [실제 화면 조작] 첫 버튼을 끝�
   const end = await page.evaluate(() => ({ cause: S.cause, age: S.age, job: S.job, maxLv: S.maxLevel || 0, done: S.done.length }));
   return { steps, clicks, end };
 }
-const FP = process.env.PT56_FP_PRINT ? null : 'd61abebe50d2d21a';
+const FP = process.env.PT56_FP_PRINT ? null : 'fbed8cc99838e515';   // 2026-12-29 PT3-E 학구 합친 판(결과가 바뀜) 의도적 시험 변경: 이전 d61abebe50d2d21a. 시드 4개는 그대로 양성
 (async () => {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   console.log(`환경: ${os.type()} ${os.release()} · Node ${process.version} · Chromium ${browser.version()} · 적재 ${LOAD}`);
