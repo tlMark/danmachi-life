@@ -1,0 +1,295 @@
+﻿2026-12-30T17:02:58.4299897Z Current runner version: '2.338.2'
+2026-12-30T17:02:58.4325788Z ##[group]Runner Image Provisioner
+2026-12-30T17:02:58.4326656Z Hosted Compute Agent
+2026-12-30T17:02:58.4327226Z Version: 20261111.635
+2026-12-30T17:02:58.4327828Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-30T17:02:58.4328563Z Build Date: 2026-11-11T01:49:01Z
+2026-12-30T17:02:58.4329379Z Worker ID: {020708eb-eadb-4e81-af10-972b04b4282c}
+2026-12-30T17:02:58.4330144Z Region: us-east-1
+2026-12-30T17:02:58.4330687Z Cloud: AWS
+2026-12-30T17:02:58.4331220Z ##[endgroup]
+2026-12-30T17:02:58.4332726Z ##[group]Operating System
+2026-12-30T17:02:58.4333314Z Ubuntu
+2026-12-30T17:02:58.4333852Z 24.04.5
+2026-12-30T17:02:58.4334595Z LTS
+2026-12-30T17:02:58.4335097Z ##[endgroup]
+2026-12-30T17:02:58.4335660Z ##[group]Runner Image
+2026-12-30T17:02:58.4336224Z Image: ubuntu-24.04
+2026-12-30T17:02:58.4336805Z Version: 20261129.29.1
+2026-12-30T17:02:58.4338065Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-30T17:02:58.4339592Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-30T17:02:58.4340530Z ##[endgroup]
+2026-12-30T17:02:58.4341738Z ##[group]GITHUB_TOKEN Permissions
+2026-12-30T17:02:58.4344160Z Contents: read
+2026-12-30T17:02:58.4344998Z Metadata: read
+2026-12-30T17:02:58.4345522Z Packages: read
+2026-12-30T17:02:58.4346067Z ##[endgroup]
+2026-12-30T17:02:58.4348313Z Secret source: Actions
+2026-12-30T17:02:58.4349235Z Cache mode: write
+2026-12-30T17:02:58.4349886Z Prepare workflow directory
+2026-12-30T17:02:58.4680592Z Prepare all required actions
+2026-12-30T17:02:58.4756378Z Getting action download info
+2026-12-30T17:02:58.7896547Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-30T17:02:59.9508769Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-30T17:03:00.1064635Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-30T17:03:00.3436474Z Complete job name: report
+2026-12-30T17:03:00.4116317Z ##[group]Run actions/checkout@v4
+2026-12-30T17:03:00.4117050Z with:
+2026-12-30T17:03:00.4117543Z   repository: tlMark/danmachi-life
+2026-12-30T17:03:00.4120898Z   token: ***
+2026-12-30T17:03:00.4121329Z   ssh-strict: true
+2026-12-30T17:03:00.4121769Z   ssh-user: git
+2026-12-30T17:03:00.4122188Z   persist-credentials: true
+2026-12-30T17:03:00.4122775Z   clean: true
+2026-12-30T17:03:00.4123202Z   sparse-checkout-cone-mode: true
+2026-12-30T17:03:00.4123741Z   fetch-depth: 1
+2026-12-30T17:03:00.4124153Z   fetch-tags: false
+2026-12-30T17:03:00.4124832Z   show-progress: true
+2026-12-30T17:03:00.4125302Z   lfs: false
+2026-12-30T17:03:00.4125706Z   submodules: false
+2026-12-30T17:03:00.4126136Z   set-safe-directory: true
+2026-12-30T17:03:00.4126642Z   allow-unsafe-pr-checkout: false
+2026-12-30T17:03:00.4127326Z ##[endgroup]
+2026-12-30T17:03:02.6907532Z Syncing repository: tlMark/danmachi-life
+2026-12-30T17:03:02.6910012Z ##[group]Getting Git version info
+2026-12-30T17:03:02.6911386Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-30T17:03:02.6913593Z [command]/usr/bin/git version
+2026-12-30T17:03:02.7825424Z git version 2.56.1
+2026-12-30T17:03:02.7841491Z ##[endgroup]
+2026-12-30T17:03:02.7855234Z Temporarily overriding HOME='/home/runner/work/_temp/aa055f61-0ce0-40db-b593-17ca7b7704b2' before making global git config changes
+2026-12-30T17:03:02.7858542Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T17:03:02.7861167Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-30T17:03:02.7923361Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-30T17:03:02.7926876Z ##[group]Initializing the repository
+2026-12-30T17:03:02.7929644Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-30T17:03:02.8410846Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-30T17:03:02.8413021Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-30T17:03:02.8415136Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-30T17:03:02.8416744Z hint: call:
+2026-12-30T17:03:02.8417658Z hint:
+2026-12-30T17:03:02.8418808Z hint: 	git config --global init.defaultBranch <name>
+2026-12-30T17:03:02.8420105Z hint:
+2026-12-30T17:03:02.8421389Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-30T17:03:02.8423486Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-30T17:03:02.8425347Z hint:
+2026-12-30T17:03:02.8426461Z hint: 	git branch -m <name>
+2026-12-30T17:03:02.8427864Z hint:
+2026-12-30T17:03:02.8429655Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-30T17:03:02.8432747Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-30T17:03:02.8438626Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-30T17:03:02.8503240Z ##[endgroup]
+2026-12-30T17:03:02.8505847Z ##[group]Disabling automatic garbage collection
+2026-12-30T17:03:02.8507761Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-30T17:03:02.8530895Z ##[endgroup]
+2026-12-30T17:03:02.8532962Z ##[group]Setting up auth
+2026-12-30T17:03:02.8535883Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T17:03:02.8566279Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T17:03:03.0719661Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T17:03:03.0747075Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T17:03:03.0897385Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T17:03:03.0920327Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T17:03:03.1076833Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-30T17:03:03.1102983Z ##[endgroup]
+2026-12-30T17:03:03.1103591Z ##[group]Fetching the repository
+2026-12-30T17:03:03.1112838Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +3459abc670290007a4fddf51b923d5c9c1de8fc8:refs/remotes/origin/claude/project-thread-jw8n6u
+2026-12-30T17:03:04.7436367Z From https://github.com/tlMark/danmachi-life
+2026-12-30T17:03:04.7436928Z  * [new ref]         3459abc670290007a4fddf51b923d5c9c1de8fc8 -> origin/claude/project-thread-jw8n6u
+2026-12-30T17:03:04.7440094Z ##[endgroup]
+2026-12-30T17:03:04.7445583Z ##[group]Determining the checkout info
+2026-12-30T17:03:04.7446260Z ##[endgroup]
+2026-12-30T17:03:04.7447552Z [command]/usr/bin/git sparse-checkout disable
+2026-12-30T17:03:04.7515439Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-30T17:03:04.7538098Z ##[group]Checking out the ref
+2026-12-30T17:03:04.7541839Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-jw8n6u refs/remotes/origin/claude/project-thread-jw8n6u
+2026-12-30T17:03:05.4374619Z Switched to a new branch 'claude/project-thread-jw8n6u'
+2026-12-30T17:03:05.4380370Z branch 'claude/project-thread-jw8n6u' set up to track 'origin/claude/project-thread-jw8n6u'.
+2026-12-30T17:03:05.4409940Z ##[endgroup]
+2026-12-30T17:03:05.4455147Z [command]/usr/bin/git log -1 --format=%H
+2026-12-30T17:03:05.4472403Z 3459abc670290007a4fddf51b923d5c9c1de8fc8
+2026-12-30T17:03:05.4690856Z ##[group]Run actions/setup-node@v4
+2026-12-30T17:03:05.4691301Z with:
+2026-12-30T17:03:05.4691517Z   node-version: 22.23.4
+2026-12-30T17:03:05.4691759Z   always-auth: false
+2026-12-30T17:03:05.4692013Z   check-latest: false
+2026-12-30T17:03:05.4693851Z   token: ***
+2026-12-30T17:03:05.4694114Z ##[endgroup]
+2026-12-30T17:03:05.6810906Z Attempting to download 22.23.4...
+2026-12-30T17:03:05.6998045Z (node:2103) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T17:03:05.6998812Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T17:03:06.2478563Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-30T17:03:06.6653218Z Extracting ...
+2026-12-30T17:03:06.6760547Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/ac82fda7-41ea-484b-be1d-e381d54a4111 -f /home/runner/work/_temp/4b2261ad-cf08-4f25-b5d2-a214dbc48ed5
+2026-12-30T17:03:07.6998603Z Adding to the cache ...
+2026-12-30T17:03:08.6331922Z ##[group]Environment details
+2026-12-30T17:03:09.1538968Z node: v22.23.4
+2026-12-30T17:03:09.1539460Z npm: 10.9.9
+2026-12-30T17:03:09.1539708Z yarn: 1.22.22
+2026-12-30T17:03:09.1540197Z ##[endgroup]
+2026-12-30T17:03:09.1678970Z ##[group]Run actions/download-artifact@v4
+2026-12-30T17:03:09.1679262Z with:
+2026-12-30T17:03:09.1679512Z   path: art
+2026-12-30T17:03:09.1679732Z   merge-multiple: false
+2026-12-30T17:03:09.1679983Z   repository: tlMark/danmachi-life
+2026-12-30T17:03:09.1680264Z   run-id: 52795423178
+2026-12-30T17:03:09.1680501Z ##[endgroup]
+2026-12-30T17:03:09.2905075Z (node:2137) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T17:03:09.2905789Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T17:03:09.3923044Z Found 8 artifact(s)
+2026-12-30T17:03:09.3924032Z No input name, artifact-ids or pattern filtered specified, downloading all artifacts
+2026-12-30T17:03:09.3925295Z An extra directory with the artifact name will be created for each download
+2026-12-30T17:03:09.3925948Z Preparing to download the following artifacts:
+2026-12-30T17:03:09.3927066Z - jb1-off-physical (ID: 18261105753, Size: 1719699, Expected Digest: sha256:0d6089738ea38cc4209a41a4103f34ebe7d35e999908703b5767048bd7d57aa4)
+2026-12-30T17:03:09.3928167Z - jb1-on-physical (ID: 18260610915, Size: 1724370, Expected Digest: sha256:5498159ba3546ded79e7ba7d4431937b75bf936d6b17d01aa288effaac05be9f)
+2026-12-30T17:03:09.3929539Z - jb1-off-calendar (ID: 18260268453, Size: 1720939, Expected Digest: sha256:dd0f1365cda0e9c66c8395d6bc067a4f9831badb7d01fa891591776ef24972af)
+2026-12-30T17:03:09.3930854Z - jb1-on-newborn_parent_familia (ID: 18259839252, Size: 1750150, Expected Digest: sha256:378327301c5f79faec57b8c1dcd79e7bd6a918791db9dca9d2f149c8a0853dae)
+2026-12-30T17:03:09.3932004Z - jb1-off-off (ID: 18259664694, Size: 1685536, Expected Digest: sha256:5c8abb014b6898df2dc1ef9254c61c791241c3f5bfe31bdb33d4667cc2d9c256)
+2026-12-30T17:03:09.3932919Z - jb1-on-off (ID: 18259572323, Size: 1699676, Expected Digest: sha256:018095a60ed48355ac3db11c9e866ff355cadef732bb8be41f619b6dbe571c2f)
+2026-12-30T17:03:09.3933705Z - jb1-on-calendar (ID: 18259443289, Size: 1734916, Expected Digest: sha256:3a44d8abf28194ecea4e4e62e49500cdcd8349168a039af461c99c47d9cc4f81)
+2026-12-30T17:03:09.3934780Z - jb1-off-newborn_parent_familia (ID: 18258484290, Size: 1733965, Expected Digest: sha256:92ee9346e22620dee55e4762b95de709983de47af2cb9f138f1ed9cb213c02d7)
+2026-12-30T17:03:09.5259281Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-c3b4de51-33dc-5534-a720-9d5bebda2471/artifacts/0642ddbdc6b872facb303fef0ec38f91947201d673382df69457d8fafe6fe810.zip
+2026-12-30T17:03:09.5261116Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-on-physical
+2026-12-30T17:03:09.5480400Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-75d3cf58-66a5-50ef-ae66-6e6cbbb6f60e/artifacts/ac9a97bd4f0c2ad3c00e0bf6cc3c61547bf4f75441fc8d602abdf8548d49f1df.zip
+2026-12-30T17:03:09.5481592Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-off-newborn_parent_familia
+2026-12-30T17:03:09.5540241Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-433604fd-2150-5eee-9719-6cb070ae0fdb/artifacts/ddd6e00957e16df0c4c24830f59a1bede0f2b3b3a751f55a2c4b21bd1030bcad.zip
+2026-12-30T17:03:09.5541443Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-on-newborn_parent_familia
+2026-12-30T17:03:09.5557799Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-b28d1084-e673-530c-8a21-b4c3b8604dfe/artifacts/abb2d3323a79d74c99a8cc479183a4f2f63c46c4973fb4c0580b4d712bbf7ff3.zip
+2026-12-30T17:03:09.5559123Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-off-physical
+2026-12-30T17:03:09.5575226Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-8413b520-9d39-5325-888c-7411a867e6b3/artifacts/05786a450017da1c8c83cc0a61661dfdb2725da0915c75165100759e25f0bdc4.zip
+2026-12-30T17:03:09.5576481Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-off-calendar
+2026-12-30T17:03:09.5639950Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-ac7dc8c5-8361-5930-a30f-a084d5d83210/artifacts/0d62138c61975884763d4af06bbc8d19db6842e2df50d5c187441bb2597b00d2.zip
+2026-12-30T17:03:09.5641109Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-on-calendar
+2026-12-30T17:03:09.5651625Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-1b459186-1aa4-5c38-925c-09f48dc969b7/artifacts/2e8756e04b86912b25cc327f6c9de7c73ef384a0ae01f5f6cb6af6cdc88252e3.zip
+2026-12-30T17:03:09.5653313Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-off-off
+2026-12-30T17:03:09.5668551Z Redirecting to blob download url: https://productionresultssa3.blob.core.windows.net/actions-results/ba724efc-1377-8f14-a318-636c95048522/workflow-job-run-ad65d8f4-515b-5845-942d-d194fbbefd1a/artifacts/da8d5f528d1f4d463ca7f66f7091e8fcce79d693c0092211dfa9dacfb80c89a0.zip
+2026-12-30T17:03:09.5670206Z Starting download of artifact to: /home/runner/work/danmachi-life/danmachi-life/art/jb1-on-off
+2026-12-30T17:03:09.6002412Z (node:2137) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-30T17:03:09.8216380Z SHA256 digest of downloaded artifact is 92ee9346e22620dee55e4762b95de709983de47af2cb9f138f1ed9cb213c02d7
+2026-12-30T17:03:09.8217185Z Artifact download completed successfully.
+2026-12-30T17:03:09.8223311Z SHA256 digest of downloaded artifact is 5498159ba3546ded79e7ba7d4431937b75bf936d6b17d01aa288effaac05be9f
+2026-12-30T17:03:09.8224097Z Artifact download completed successfully.
+2026-12-30T17:03:09.8236454Z SHA256 digest of downloaded artifact is 0d6089738ea38cc4209a41a4103f34ebe7d35e999908703b5767048bd7d57aa4
+2026-12-30T17:03:09.8237281Z Artifact download completed successfully.
+2026-12-30T17:03:09.8263210Z SHA256 digest of downloaded artifact is 5c8abb014b6898df2dc1ef9254c61c791241c3f5bfe31bdb33d4667cc2d9c256
+2026-12-30T17:03:09.8264012Z Artifact download completed successfully.
+2026-12-30T17:03:09.8271915Z SHA256 digest of downloaded artifact is 378327301c5f79faec57b8c1dcd79e7bd6a918791db9dca9d2f149c8a0853dae
+2026-12-30T17:03:09.8272880Z Artifact download completed successfully.
+2026-12-30T17:03:09.8275914Z SHA256 digest of downloaded artifact is dd0f1365cda0e9c66c8395d6bc067a4f9831badb7d01fa891591776ef24972af
+2026-12-30T17:03:09.8276690Z Artifact download completed successfully.
+2026-12-30T17:03:09.8320612Z SHA256 digest of downloaded artifact is 018095a60ed48355ac3db11c9e866ff355cadef732bb8be41f619b6dbe571c2f
+2026-12-30T17:03:09.8321496Z Artifact download completed successfully.
+2026-12-30T17:03:09.8332773Z SHA256 digest of downloaded artifact is 3a44d8abf28194ecea4e4e62e49500cdcd8349168a039af461c99c47d9cc4f81
+2026-12-30T17:03:09.8333511Z Artifact download completed successfully.
+2026-12-30T17:03:09.8334045Z Total of 8 artifact(s) downloaded
+2026-12-30T17:03:09.8339806Z Download artifact has finished successfully
+2026-12-30T17:03:09.8492895Z ##[group]Run set -eu
+2026-12-30T17:03:09.8493338Z [36;1mset -eu[0m
+2026-12-30T17:03:09.8493835Z [36;1mfor v in off on; do mkdir -p "s/$v"; cp art/jb1-$v-*/life_*.json "s/$v/"; echo "$v $(ls "s/$v" | wc -l)"; done[0m
+2026-12-30T17:03:09.8494672Z [36;1mnode logs/jb1/tools/jb1_48k.js s/off s/on[0m
+2026-12-30T17:03:10.2639397Z shell: /usr/bin/bash -e {0}
+2026-12-30T17:03:10.2639815Z ##[endgroup]
+2026-12-30T17:03:10.2952806Z off 16
+2026-12-30T17:03:10.3173923Z on 16
+2026-12-30T17:03:11.1251057Z 
+2026-12-30T17:03:11.1258664Z ## 전체
+2026-12-30T17:03:11.1259709Z | 항목 | 끔 | 켬 | 차이 |
+2026-12-30T17:03:11.1260325Z |---|---|---|---|
+2026-12-30T17:03:11.1271169Z | 생애 | 48000 | 48000 | +0 |
+2026-12-30T17:03:11.1304084Z | 파밀리아 경험 | 26396 | 26596 | +200 |
+2026-12-30T17:03:11.1336580Z | 팔나 | 26304 | 26516 | +212 |
+2026-12-30T17:03:11.1363245Z | Lv.2 이상 | 8419 | 8695 | +276 |
+2026-12-30T17:03:11.1378255Z | Lv.5 이상 | 741 | 814 | +73 |
+2026-12-30T17:03:11.1488600Z | 자연사 | 42947 | 42947 | +0 |
+2026-12-30T17:03:11.1503641Z | 40세 전 끝 | 3205 | 3142 | -63 |
+2026-12-30T17:03:11.1539372Z | 끝 직업 없음(유년기) | 79 | 77 | -2 |
+2026-12-30T17:03:11.1560813Z | 끝 직업 없음 · 20세 이상 | 1 | 0 | -1 |
+2026-12-30T17:03:11.1825865Z | dive1(첫 던전) | 6183 | 6517 | +334 |
+2026-12-30T17:03:11.2169354Z | career_pivot | 44126 | 44189 | +63 |
+2026-12-30T17:03:11.2471719Z | 다시 고르기 | 0 | 1558 | +1558 |
+2026-12-30T17:03:11.2501993Z | 평균 수명 | 98.98 | 99.41 | 0.43 |
+2026-12-30T17:03:11.2502233Z 
+2026-12-30T17:03:11.2502460Z ## calendar
+2026-12-30T17:03:11.2502775Z | 항목 | 끔 | 켬 | 차이 |
+2026-12-30T17:03:11.2503093Z |---|---|---|---|
+2026-12-30T17:03:11.2548225Z | 생애 | 12000 | 12000 | +0 |
+2026-12-30T17:03:11.2551978Z | 파밀리아 경험 | 6367 | 6544 | +177 |
+2026-12-30T17:03:11.2555811Z | 팔나 | 6355 | 6529 | +174 |
+2026-12-30T17:03:11.2559138Z | Lv.2 이상 | 2037 | 2106 | +69 |
+2026-12-30T17:03:11.2561648Z | Lv.5 이상 | 208 | 248 | +40 |
+2026-12-30T17:03:11.2580962Z | 자연사 | 11132 | 11122 | -10 |
+2026-12-30T17:03:11.2583052Z | 40세 전 끝 | 654 | 648 | -6 |
+2026-12-30T17:03:11.2588045Z | 끝 직업 없음(유년기) | 17 | 17 | +0 |
+2026-12-30T17:03:11.2591585Z | 끝 직업 없음 · 20세 이상 | 0 | 0 | +0 |
+2026-12-30T17:03:11.2661747Z | dive1(첫 던전) | 1576 | 1640 | +64 |
+2026-12-30T17:03:11.2742261Z | career_pivot | 11230 | 11242 | +12 |
+2026-12-30T17:03:11.2806132Z | 다시 고르기 | 0 | 393 | +393 |
+2026-12-30T17:03:11.2810866Z | 평균 수명 | 101.70 | 102.00 | 0.30 |
+2026-12-30T17:03:11.2811281Z 
+2026-12-30T17:03:11.2811491Z ## newborn_parent_familia
+2026-12-30T17:03:11.2811947Z | 항목 | 끔 | 켬 | 차이 |
+2026-12-30T17:03:11.2812339Z |---|---|---|---|
+2026-12-30T17:03:11.2814580Z | 생애 | 12000 | 12000 | +0 |
+2026-12-30T17:03:11.2820385Z | 파밀리아 경험 | 7207 | 7295 | +88 |
+2026-12-30T17:03:11.2825880Z | 팔나 | 7183 | 7271 | +88 |
+2026-12-30T17:03:11.2829743Z | Lv.2 이상 | 2511 | 2580 | +69 |
+2026-12-30T17:03:11.2833601Z | Lv.5 이상 | 191 | 220 | +29 |
+2026-12-30T17:03:11.2853785Z | 자연사 | 10958 | 10981 | +23 |
+2026-12-30T17:03:11.2856592Z | 40세 전 끝 | 738 | 693 | -45 |
+2026-12-30T17:03:11.2862628Z | 끝 직업 없음(유년기) | 23 | 20 | -3 |
+2026-12-30T17:03:11.2866453Z | 끝 직업 없음 · 20세 이상 | 0 | 0 | +0 |
+2026-12-30T17:03:11.2933218Z | dive1(첫 던전) | 1646 | 1687 | +41 |
+2026-12-30T17:03:11.3013242Z | career_pivot | 11111 | 11164 | +53 |
+2026-12-30T17:03:11.3074600Z | 다시 고르기 | 0 | 335 | +335 |
+2026-12-30T17:03:11.3078700Z | 평균 수명 | 100.94 | 102.90 | 1.96 |
+2026-12-30T17:03:11.3079419Z 
+2026-12-30T17:03:11.3079590Z ## off
+2026-12-30T17:03:11.3080022Z | 항목 | 끔 | 켬 | 차이 |
+2026-12-30T17:03:11.3080479Z |---|---|---|---|
+2026-12-30T17:03:11.3082773Z | 생애 | 12000 | 12000 | +0 |
+2026-12-30T17:03:11.3089911Z | 파밀리아 경험 | 6403 | 6379 | -24 |
+2026-12-30T17:03:11.3096151Z | 팔나 | 6371 | 6358 | -13 |
+2026-12-30T17:03:11.3101473Z | Lv.2 이상 | 1841 | 1916 | +75 |
+2026-12-30T17:03:11.3105814Z | Lv.5 이상 | 152 | 141 | -11 |
+2026-12-30T17:03:11.3127205Z | 자연사 | 9771 | 9846 | +75 |
+2026-12-30T17:03:11.3127765Z | 40세 전 끝 | 1196 | 1083 | -113 |
+2026-12-30T17:03:11.3136361Z | 끝 직업 없음(유년기) | 26 | 24 | -2 |
+2026-12-30T17:03:11.3140250Z | 끝 직업 없음 · 20세 이상 | 1 | 0 | -1 |
+2026-12-30T17:03:11.3203686Z | dive1(첫 던전) | 1460 | 1568 | +108 |
+2026-12-30T17:03:11.3281293Z | career_pivot | 10549 | 10633 | +84 |
+2026-12-30T17:03:11.3342365Z | 다시 고르기 | 0 | 413 | +413 |
+2026-12-30T17:03:11.3347521Z | 평균 수명 | 93.52 | 93.83 | 0.31 |
+2026-12-30T17:03:11.3347762Z 
+2026-12-30T17:03:11.3348003Z ## physical
+2026-12-30T17:03:11.3348321Z | 항목 | 끔 | 켬 | 차이 |
+2026-12-30T17:03:11.3348684Z |---|---|---|---|
+2026-12-30T17:03:11.3349004Z | 생애 | 12000 | 12000 | +0 |
+2026-12-30T17:03:11.3354827Z | 파밀리아 경험 | 6419 | 6378 | -41 |
+2026-12-30T17:03:11.3361873Z | 팔나 | 6395 | 6358 | -37 |
+2026-12-30T17:03:11.3368035Z | Lv.2 이상 | 2030 | 2093 | +63 |
+2026-12-30T17:03:11.3373155Z | Lv.5 이상 | 190 | 205 | +15 |
+2026-12-30T17:03:11.3396244Z | 자연사 | 11086 | 10998 | -88 |
+2026-12-30T17:03:11.3399051Z | 40세 전 끝 | 617 | 718 | +101 |
+2026-12-30T17:03:11.3406095Z | 끝 직업 없음(유년기) | 13 | 16 | +3 |
+2026-12-30T17:03:11.3410024Z | 끝 직업 없음 · 20세 이상 | 0 | 0 | +0 |
+2026-12-30T17:03:11.3480130Z | dive1(첫 던전) | 1501 | 1622 | +121 |
+2026-12-30T17:03:11.3565140Z | career_pivot | 11236 | 11150 | -86 |
+2026-12-30T17:03:11.3630037Z | 다시 고르기 | 0 | 417 | +417 |
+2026-12-30T17:03:11.3632729Z | 평균 수명 | 99.78 | 98.92 | -0.86 |
+2026-12-30T17:03:11.3913551Z Post job cleanup.
+2026-12-30T17:03:11.4814040Z (node:2168) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T17:03:11.4815511Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T17:03:11.4933394Z Post job cleanup.
+2026-12-30T17:03:11.5604945Z [command]/usr/bin/git version
+2026-12-30T17:03:11.5633125Z git version 2.56.1
+2026-12-30T17:03:11.5657115Z Temporarily overriding HOME='/home/runner/work/_temp/8024a9f8-7499-451f-990e-0f1af0e4dc15' before making global git config changes
+2026-12-30T17:03:11.5658339Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T17:03:11.5660192Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-30T17:03:11.5687388Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T17:03:11.5714223Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T17:03:11.5881470Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T17:03:11.5902820Z http.https://github.com/.extraheader
+2026-12-30T17:03:11.5909699Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-30T17:03:11.5933092Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T17:03:11.6114207Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T17:03:11.6155742Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T17:03:11.6442674Z Cleaning up orphan processes
+2026-12-30T17:03:11.6720373Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

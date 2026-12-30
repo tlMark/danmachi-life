@@ -93,7 +93,8 @@ test('E-2 employerIn·hasEmployer', () => {
   check('E2-2 고용처 guild', m({ hasEmployer: true }) === true && m({ hasEmployer: false }) === false && m({ employerIn: ['guild'] }) === true && m({ employerIn: ['hostess'] }) === false);
 });
 test('E-2 match 두 번째 인자: 지금은 판정에 쓰지 않음(인자 1개 호출과 같음)', () => {
-  const T = makeCtx(); life(T, 25); let same = true;
+  // 2026-12-30 JB1 활성화(루카 결정 카드 '둘 다 켜기') 의도적 시험 변경: JB1 이 사건 id 를 보고 후보에서 빼는 것(career_pivot · 쉬는 기간의 입단 사건) 때문에 두 번째 인자를 쓴다. 원래 match 의 계약은 JB1 만 끈 사본에서 보고, 켠 판의 차이는 E2-4 에서 따로 센다
+  const T = makeCtx({ patch: require('./lib_pt3_gates.js').JB1_OFF }); life(T, 25); let same = true;
   for (const e of T.G('EVENTS')) { T.G('__e = EVENTS.find(x => x.id === ' + JSON.stringify(e.id) + ')'); if (T.G('match(__e.cond)') !== T.G('match(__e.cond, __e)')) same = false; }
   // F1D4A P-8(사용자 결정 2026-11-30, DECISION_LOG v32) 의도적 시험 변경: 사건 81 → 83
   // F1D4A N4-4c(2026-11-30) 의도적 시험 변경: 사건 83 → 84(temperament)
@@ -107,7 +108,11 @@ test('E-2 match 두 번째 인자: 지금은 판정에 쓰지 않음(인자 1개
   // 2026-12-23 PT3-H 활성화(루카 카드 "둘 다 켜고 기준선 갱신", ChatGPT PT3-H r2 보강 1차 통과 뒤) 의도적 시험 변경: 사건 112 → 113(pt3h_upper_irregular, EVENT_AREA 는 applyPT3HGates 가 등록)
   // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기', ChatGPT PT3-E 1차 통과 뒤) 의도적 시험 변경: 사건 113 → 119(학구 사건 6개, applyPT3EGates 가 등록)
   // 2026-12-30 JB1 활성화(루카 결정 카드 '둘 다 켜기') 의도적 시험 변경: 사건 119 → 120(jb1_work_again, applyJB1Gates 가 등록)
-  check('E2-3 120개 사건 모두 같음', same && T.G('EVENTS').length === 120);
+  check('E2-3 JB1 만 끈 사본: 119개 사건 모두 같음', same && T.G('EVENTS').length === 119);
+  const U = makeCtx(); life(U, 25); const diff = () => U.G('EVENTS.filter(e => match(e.cond) !== match(e.cond, e)).map(e => e.id).join()');
+  U.G("S.job = 'merchant'; S.familia = null; S.application = { current: null, history: [], blocked: [] }"); const d0 = diff(); U.G("S.job = 'child'"); const d1 = diff();
+  U.G("S.age = S.chronologicalAge = S.phase = S.physicalAge = 15; S.application.history.push({ route: 'self_apply', at: 14, attempt: 1, familiaId: 'loki', outcome: 'rejected' })"); const d2 = diff().split(',').filter(Boolean);
+  check('E2-4 디스크 판 120개: 차이는 JB1 이 뺀 사건뿐(직업 있음 0 · 직업 없는 25세 career_pivot · 쉬는 기간의 15세 입단 사건)', U.G('EVENTS').length === 120 && d0 === '' && d1 === 'career_pivot' && d2.length > 0 && d2.every(x => ['join', 'join_hard', 'career_choice'].includes(x)), { d0, d1, d2 });
 });
 
 // ── E-1.1 choiceMatch · visibleChoices ─────────────────────────────────────────
@@ -141,7 +146,7 @@ test('EN-9 데이터 정적 검사: 모든 choice.cond 키가 허용 목록 안(
   check('EN-9 (선택지 조건 ' + n.conds + '건)', bad.length === 0, bad);
 });
 test('EN-12 조건 키·값 정적 검사', () => {
-  const T = makeCtx(); const MK = T.G('MATCH_KEYS'); const src = T.G('match.toString()');
+  const T = makeCtx(); const MK = T.G('MATCH_KEYS'); const src = makeCtx({ patch: require('./lib_pt3_gates.js').JB1_OFF }).G('match.toString()');   // 2026-12-30 JB1 활성화 의도적 시험 변경: JB1 이 match 를 감싸므로(jb1Hold 만 앞에 붙고 원래 본문은 그대로 부름) 원래 본문은 JB1 을 끈 사본에서 읽는다
   check('EN-12 MATCH_KEYS 의 모든 키가 match 본문에서 c.<키> 로 판정됨', MK.every(k => src.includes('c.' + k)), MK.filter(k => !src.includes('c.' + k)));
   const strArr = v => Array.isArray(v) && v.length > 0 && v.every(x => typeof x === 'string');
   const range = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite) && v[0] <= v[1];
