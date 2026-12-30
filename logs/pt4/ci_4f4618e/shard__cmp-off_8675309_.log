@@ -1,0 +1,506 @@
+﻿2026-12-24T08:00:38.6723988Z Current runner version: '2.338.2'
+2026-12-24T08:00:38.6742988Z ##[group]Runner Image Provisioner
+2026-12-24T08:00:38.6744116Z Hosted Compute Agent
+2026-12-24T08:00:38.6744554Z Version: 20261111.635
+2026-12-24T08:00:38.6745013Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-24T08:00:38.6745604Z Build Date: 2026-11-11T01:49:01Z
+2026-12-24T08:00:38.6746118Z Worker ID: {3dd8f930-ed8a-4341-8b81-f818ee6697c4}
+2026-12-24T08:00:38.6746724Z Region: us-west-2
+2026-12-24T08:00:38.6747137Z Cloud: AWS
+2026-12-24T08:00:38.6747517Z ##[endgroup]
+2026-12-24T08:00:38.6748500Z ##[group]Operating System
+2026-12-24T08:00:38.6748944Z Ubuntu
+2026-12-24T08:00:38.6749364Z 24.04.5
+2026-12-24T08:00:38.6749737Z LTS
+2026-12-24T08:00:38.6750102Z ##[endgroup]
+2026-12-24T08:00:38.6750508Z ##[group]Runner Image
+2026-12-24T08:00:38.6750942Z Image: ubuntu-24.04
+2026-12-24T08:00:38.6751354Z Version: 20261129.29.1
+2026-12-24T08:00:38.6752359Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-24T08:00:38.6753780Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-24T08:00:38.6754535Z ##[endgroup]
+2026-12-24T08:00:38.6755475Z ##[group]GITHUB_TOKEN Permissions
+2026-12-24T08:00:38.6757210Z Contents: read
+2026-12-24T08:00:38.6757626Z Metadata: read
+2026-12-24T08:00:38.6758061Z Packages: read
+2026-12-24T08:00:38.6758466Z ##[endgroup]
+2026-12-24T08:00:38.6760033Z Secret source: Actions
+2026-12-24T08:00:38.6760671Z Cache mode: write
+2026-12-24T08:00:38.6761180Z Prepare workflow directory
+2026-12-24T08:00:38.6988190Z Prepare all required actions
+2026-12-24T08:00:38.7038901Z Getting action download info
+2026-12-24T08:00:39.2351153Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-24T08:00:40.1775206Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-24T08:00:40.3488523Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-24T08:00:40.6701769Z Complete job name: shard (cmp-off_8675309)
+2026-12-24T08:00:40.7297919Z ##[group]Run actions/checkout@v4
+2026-12-24T08:00:40.7298406Z with:
+2026-12-24T08:00:40.7298660Z   fetch-depth: 0
+2026-12-24T08:00:40.7298948Z   repository: tlMark/danmachi-life
+2026-12-24T08:00:40.7301339Z   token: ***
+2026-12-24T08:00:40.7301625Z   ssh-strict: true
+2026-12-24T08:00:40.7301885Z   ssh-user: git
+2026-12-24T08:00:40.7302155Z   persist-credentials: true
+2026-12-24T08:00:40.7302443Z   clean: true
+2026-12-24T08:00:40.7302720Z   sparse-checkout-cone-mode: true
+2026-12-24T08:00:40.7302998Z   fetch-tags: false
+2026-12-24T08:00:40.7303553Z   show-progress: true
+2026-12-24T08:00:40.7303819Z   lfs: false
+2026-12-24T08:00:40.7304111Z   submodules: false
+2026-12-24T08:00:40.7304383Z   set-safe-directory: true
+2026-12-24T08:00:40.7304662Z   allow-unsafe-pr-checkout: false
+2026-12-24T08:00:40.7305214Z ##[endgroup]
+2026-12-24T08:00:42.7402277Z Syncing repository: tlMark/danmachi-life
+2026-12-24T08:00:42.7403917Z ##[group]Getting Git version info
+2026-12-24T08:00:42.7404432Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-24T08:00:42.7405120Z [command]/usr/bin/git version
+2026-12-24T08:00:42.8216604Z git version 2.56.1
+2026-12-24T08:00:42.8238856Z ##[endgroup]
+2026-12-24T08:00:42.8252350Z Temporarily overriding HOME='/home/runner/work/_temp/072f3702-11c0-44f4-9018-6df616eee3c0' before making global git config changes
+2026-12-24T08:00:42.8253579Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T08:00:42.8256412Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T08:00:42.8701476Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-24T08:00:42.8704248Z ##[group]Initializing the repository
+2026-12-24T08:00:42.8708286Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T08:00:42.9594766Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-24T08:00:42.9595389Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-24T08:00:42.9595852Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-24T08:00:42.9614834Z hint: call:
+2026-12-24T08:00:42.9615081Z hint:
+2026-12-24T08:00:42.9615367Z hint: 	git config --global init.defaultBranch <name>
+2026-12-24T08:00:42.9615770Z hint:
+2026-12-24T08:00:42.9616091Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-24T08:00:42.9616538Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-24T08:00:42.9616971Z hint:
+2026-12-24T08:00:42.9617234Z hint: 	git branch -m <name>
+2026-12-24T08:00:42.9617574Z hint:
+2026-12-24T08:00:42.9617991Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-24T08:00:42.9618604Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-24T08:00:42.9626390Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-24T08:00:42.9691055Z ##[endgroup]
+2026-12-24T08:00:42.9691536Z ##[group]Disabling automatic garbage collection
+2026-12-24T08:00:42.9695258Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-24T08:00:42.9721617Z ##[endgroup]
+2026-12-24T08:00:42.9722168Z ##[group]Setting up auth
+2026-12-24T08:00:42.9728180Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T08:00:42.9759898Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T08:00:43.1658350Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T08:00:43.1684009Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T08:00:43.1840691Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T08:00:43.1869285Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T08:00:43.2035651Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T08:00:43.2064843Z ##[endgroup]
+2026-12-24T08:00:43.2065234Z ##[group]Fetching the repository
+2026-12-24T08:00:43.2080326Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-24T08:00:44.9929337Z From https://github.com/tlMark/danmachi-life
+2026-12-24T08:00:44.9930190Z  * [new branch]      claude/affectionate-allen-za239g -> origin/claude/affectionate-allen-za239g
+2026-12-24T08:00:44.9930914Z  * [new branch]      claude/project-thread-0jthwi -> origin/claude/project-thread-0jthwi
+2026-12-24T08:00:44.9938052Z  * [new branch]      claude/project-thread-14jhlr -> origin/claude/project-thread-14jhlr
+2026-12-24T08:00:44.9938771Z  * [new branch]      claude/project-thread-2z4gxa -> origin/claude/project-thread-2z4gxa
+2026-12-24T08:00:44.9939534Z  * [new branch]      claude/project-thread-3cjxqw -> origin/claude/project-thread-3cjxqw
+2026-12-24T08:00:44.9940015Z  * [new branch]      claude/project-thread-4ray1u -> origin/claude/project-thread-4ray1u
+2026-12-24T08:00:44.9940500Z  * [new branch]      claude/project-thread-9izlmc -> origin/claude/project-thread-9izlmc
+2026-12-24T08:00:44.9940979Z  * [new branch]      claude/project-thread-9wo6d2 -> origin/claude/project-thread-9wo6d2
+2026-12-24T08:00:44.9941443Z  * [new branch]      claude/project-thread-e8c4ey -> origin/claude/project-thread-e8c4ey
+2026-12-24T08:00:44.9941926Z  * [new branch]      claude/project-thread-eg5bnz -> origin/claude/project-thread-eg5bnz
+2026-12-24T08:00:44.9942567Z  * [new branch]      claude/project-thread-fdccka -> origin/claude/project-thread-fdccka
+2026-12-24T08:00:44.9943000Z  * [new branch]      claude/project-thread-h1ce2v -> origin/claude/project-thread-h1ce2v
+2026-12-24T08:00:44.9943635Z  * [new branch]      claude/project-thread-k0k6i0 -> origin/claude/project-thread-k0k6i0
+2026-12-24T08:00:44.9944095Z  * [new branch]      claude/project-thread-m6w6j8 -> origin/claude/project-thread-m6w6j8
+2026-12-24T08:00:44.9944540Z  * [new branch]      claude/project-thread-n6jenn -> origin/claude/project-thread-n6jenn
+2026-12-24T08:00:44.9944990Z  * [new branch]      claude/project-thread-o4ojy3 -> origin/claude/project-thread-o4ojy3
+2026-12-24T08:00:44.9945462Z  * [new branch]      claude/project-thread-ojb508 -> origin/claude/project-thread-ojb508
+2026-12-24T08:00:44.9945972Z  * [new branch]      claude/project-thread-tpjne1 -> origin/claude/project-thread-tpjne1
+2026-12-24T08:00:44.9946475Z  * [new branch]      claude/project-thread-wqe6pr -> origin/claude/project-thread-wqe6pr
+2026-12-24T08:00:44.9946935Z  * [new branch]      claude/project-thread-xff2vv -> origin/claude/project-thread-xff2vv
+2026-12-24T08:00:44.9947455Z  * [new branch]      claude/project-thread-yi9cth -> origin/claude/project-thread-yi9cth
+2026-12-24T08:00:44.9947834Z  * [new branch]      main       -> origin/main
+2026-12-24T08:00:44.9948785Z [command]/usr/bin/git branch --list --remote origin/claude/project-thread-wqe6pr
+2026-12-24T08:00:44.9979366Z   origin/claude/project-thread-wqe6pr
+2026-12-24T08:00:44.9985239Z [command]/usr/bin/git rev-parse refs/remotes/origin/claude/project-thread-wqe6pr
+2026-12-24T08:00:45.0004180Z 27179c976884821427d89e439e7cc326690a1ece
+2026-12-24T08:00:45.0010111Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +4f4618ec68e4755ccfd054d164963e5ba0acfb47:refs/remotes/origin/claude/project-thread-wqe6pr
+2026-12-24T08:00:45.0087652Z From https://github.com/tlMark/danmachi-life
+2026-12-24T08:00:45.0088523Z  + 27179c9...4f4618e 4f4618ec68e4755ccfd054d164963e5ba0acfb47 -> origin/claude/project-thread-wqe6pr  (forced update)
+2026-12-24T08:00:45.0090019Z ##[endgroup]
+2026-12-24T08:00:45.0090495Z ##[group]Determining the checkout info
+2026-12-24T08:00:45.0091025Z ##[endgroup]
+2026-12-24T08:00:45.0095383Z [command]/usr/bin/git sparse-checkout disable
+2026-12-24T08:00:45.0150490Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T08:00:45.0172187Z ##[group]Checking out the ref
+2026-12-24T08:00:45.0176069Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-wqe6pr refs/remotes/origin/claude/project-thread-wqe6pr
+2026-12-24T08:00:45.5348517Z Switched to a new branch 'claude/project-thread-wqe6pr'
+2026-12-24T08:00:45.5358647Z branch 'claude/project-thread-wqe6pr' set up to track 'origin/claude/project-thread-wqe6pr'.
+2026-12-24T08:00:45.5385024Z ##[endgroup]
+2026-12-24T08:00:45.5435291Z [command]/usr/bin/git log -1 --format=%H
+2026-12-24T08:00:45.5456870Z 4f4618ec68e4755ccfd054d164963e5ba0acfb47
+2026-12-24T08:00:45.5678383Z ##[group]Run actions/setup-node@v4
+2026-12-24T08:00:45.5678678Z with:
+2026-12-24T08:00:45.5678911Z   node-version: 22.23.4
+2026-12-24T08:00:45.5679132Z   always-auth: false
+2026-12-24T08:00:45.5679355Z   check-latest: false
+2026-12-24T08:00:45.5681338Z   token: ***
+2026-12-24T08:00:45.5681541Z ##[endgroup]
+2026-12-24T08:00:45.6796021Z Attempting to download 22.23.4...
+2026-12-24T08:00:45.7013430Z (node:2149) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T08:00:45.7014664Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T08:00:46.3744590Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-24T08:00:46.8555615Z Extracting ...
+2026-12-24T08:00:46.8671915Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/dd2eb4c4-7325-4223-828c-b2ddf9a664f2 -f /home/runner/work/_temp/dc0f3963-820e-483d-874c-2984c4e3690f
+2026-12-24T08:00:47.8868432Z Adding to the cache ...
+2026-12-24T08:00:48.8954832Z ##[group]Environment details
+2026-12-24T08:00:49.2719982Z node: v22.23.4
+2026-12-24T08:00:49.2720335Z npm: 10.9.9
+2026-12-24T08:00:49.2720571Z yarn: 1.22.22
+2026-12-24T08:00:49.2721213Z ##[endgroup]
+2026-12-24T08:00:49.2844554Z ##[group]Run npm install --no-save --no-package-lock playwright@1.63.0
+2026-12-24T08:00:49.2845141Z [36;1mnpm install --no-save --no-package-lock playwright@1.63.0[0m
+2026-12-24T08:00:49.2845517Z [36;1mnpx playwright install --with-deps chromium[0m
+2026-12-24T08:00:49.7048532Z shell: /usr/bin/bash -e {0}
+2026-12-24T08:00:49.7048999Z ##[endgroup]
+2026-12-24T08:00:50.6853052Z 
+2026-12-24T08:00:50.6856978Z added 2 packages in 937ms
+2026-12-24T08:00:51.2143952Z Installing dependencies...
+2026-12-24T08:00:51.2194651Z Switching to root user to install dependencies...
+2026-12-24T08:00:51.3590176Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-24T08:00:51.3756388Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-24T08:00:51.3778831Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-24T08:00:51.3832907Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-24T08:00:51.4250648Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-24T08:00:51.4812415Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-24T08:00:51.5555898Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1597 kB]
+2026-12-24T08:00:51.6016407Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+2026-12-24T08:00:51.6116990Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1760 kB]
+2026-12-24T08:00:51.6571874Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [365 kB]
+2026-12-24T08:00:51.6683580Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2151 kB]
+2026-12-24T08:00:51.6748507Z Get:25 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1023 kB]
+2026-12-24T08:00:51.7169303Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+2026-12-24T08:00:51.7292134Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+2026-12-24T08:00:51.7334843Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+2026-12-24T08:00:51.7370907Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+2026-12-24T08:00:51.7404433Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+2026-12-24T08:00:51.7441252Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1318 kB]
+2026-12-24T08:00:51.7662062Z Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [261 kB]
+2026-12-24T08:00:51.7700585Z Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1292 kB]
+2026-12-24T08:00:51.7732402Z Get:26 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-24T08:00:51.7830718Z Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [275 kB]
+2026-12-24T08:00:51.7890032Z Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1983 kB]
+2026-12-24T08:00:51.7903757Z Get:27 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [945 kB]
+2026-12-24T08:00:51.8071671Z Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [453 kB]
+2026-12-24T08:00:51.8145647Z Get:23 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-24T08:00:51.8169081Z Get:24 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-24T08:01:06.2737670Z Fetched 14.9 MB in 1s (11.3 MB/s)
+2026-12-24T08:01:07.6044354Z Reading package lists...
+2026-12-24T08:01:07.6309348Z Reading package lists...
+2026-12-24T08:01:07.9251399Z Building dependency tree...
+2026-12-24T08:01:07.9256215Z Reading state information...
+2026-12-24T08:01:08.0845101Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-24T08:01:08.0854498Z libatk-bridge2.0-0t64 set to manually installed.
+2026-12-24T08:01:08.0870040Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-24T08:01:08.0870966Z libatk1.0-0t64 set to manually installed.
+2026-12-24T08:01:08.0871645Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-24T08:01:08.0872204Z libatspi2.0-0t64 set to manually installed.
+2026-12-24T08:01:08.0872678Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-12-24T08:01:08.0873096Z libcairo2 set to manually installed.
+2026-12-24T08:01:08.0873728Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-12-24T08:01:08.0874183Z libdrm2 set to manually installed.
+2026-12-24T08:01:08.0874629Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-12-24T08:01:08.0875040Z libgbm1 set to manually installed.
+2026-12-24T08:01:08.0875457Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-12-24T08:01:08.0875884Z libglib2.0-0t64 set to manually installed.
+2026-12-24T08:01:08.0876387Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-12-24T08:01:08.0876805Z libnspr4 set to manually installed.
+2026-12-24T08:01:08.0877280Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-12-24T08:01:08.0877781Z libnss3 set to manually installed.
+2026-12-24T08:01:08.0878288Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-12-24T08:01:08.0878725Z libx11-6 set to manually installed.
+2026-12-24T08:01:08.0879108Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-12-24T08:01:08.0879582Z libxcb1 set to manually installed.
+2026-12-24T08:01:08.0880018Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-12-24T08:01:08.0880491Z libxcomposite1 set to manually installed.
+2026-12-24T08:01:08.0881017Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-12-24T08:01:08.0881548Z libxdamage1 set to manually installed.
+2026-12-24T08:01:08.0881995Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-12-24T08:01:08.0882415Z libxext6 set to manually installed.
+2026-12-24T08:01:08.0882890Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-12-24T08:01:08.0883715Z libxfixes3 set to manually installed.
+2026-12-24T08:01:08.0884228Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-12-24T08:01:08.0884711Z libxkbcommon0 set to manually installed.
+2026-12-24T08:01:08.0885170Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-12-24T08:01:08.0885625Z libxrandr2 set to manually installed.
+2026-12-24T08:01:08.0886135Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-12-24T08:01:08.0886756Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-12-24T08:01:08.0887378Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-12-24T08:01:08.0887873Z libfontconfig1 set to manually installed.
+2026-12-24T08:01:08.0888442Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-12-24T08:01:08.0889017Z libfreetype6 set to manually installed.
+2026-12-24T08:01:08.0889548Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-12-24T08:01:08.0890029Z fonts-liberation set to manually installed.
+2026-12-24T08:01:08.0890525Z The following additional packages will be installed:
+2026-12-24T08:01:08.0891188Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-24T08:01:08.0892282Z   dbus-user-session libasound2-data libpangocairo-1.0-0 libpangoft2-1.0-0
+2026-12-24T08:01:08.0892825Z   xfonts-encodings xfonts-utils
+2026-12-24T08:01:08.0893457Z Suggested packages:
+2026-12-24T08:01:08.0893836Z   alsa-utils libasound2-plugins cups-common
+2026-12-24T08:01:08.0894305Z Recommended packages:
+2026-12-24T08:01:08.0894920Z   fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+2026-12-24T08:01:08.1807314Z The following NEW packages will be installed:
+2026-12-24T08:01:08.1808193Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-12-24T08:01:08.1818546Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-12-24T08:01:08.1819400Z   xfonts-utils
+2026-12-24T08:01:08.1820280Z The following packages will be upgraded:
+2026-12-24T08:01:08.1820904Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-24T08:01:08.1824293Z   dbus-user-session libasound2-data libasound2t64 libcups2t64 libdbus-1-3
+2026-12-24T08:01:08.1829110Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+2026-12-24T08:01:08.1994273Z 13 upgraded, 9 newly installed, 0 to remove and 237 not upgraded.
+2026-12-24T08:01:08.1994790Z Need to get 22.7 MB of archives.
+2026-12-24T08:01:08.1995304Z After this operation, 79.6 MB of additional disk space will be used.
+2026-12-24T08:01:08.1995787Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-24T08:01:08.2133401Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-12-24T08:01:08.2779928Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-system-bus-common all 1.14.10-4ubuntu4.2 [82.4 kB]
+2026-12-24T08:01:08.2829527Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-session-bus-common all 1.14.10-4ubuntu4.2 [81.2 kB]
+2026-12-24T08:01:08.2870486Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-user-session amd64 1.14.10-4ubuntu4.2 [9968 B]
+2026-12-24T08:01:08.2917024Z Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-daemon amd64 1.14.10-4ubuntu4.2 [118 kB]
+2026-12-24T08:01:08.2966350Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-bin amd64 1.14.10-4ubuntu4.2 [39.3 kB]
+2026-12-24T08:01:08.3004825Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus amd64 1.14.10-4ubuntu4.2 [24.3 kB]
+2026-12-24T08:01:08.3035230Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libdbus-1-3 amd64 1.14.10-4ubuntu4.2 [211 kB]
+2026-12-24T08:01:08.3111839Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-12-24T08:01:08.4108337Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-12-24T08:01:08.4147932Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-12-24T08:01:08.4636033Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-12-24T08:01:08.5637746Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+2026-12-24T08:01:08.5725698Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+2026-12-24T08:01:08.5762832Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcups2t64 amd64 2.4.7-1.2ubuntu7.17 [275 kB]
+2026-12-24T08:01:08.5838549Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpangocairo-1.0-0 amd64 1.52.1+ds-1ubuntu0.24.04.1 [28.8 kB]
+2026-12-24T08:01:08.5875933Z Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpangoft2-1.0-0 amd64 1.52.1+ds-1ubuntu0.24.04.1 [42.6 kB]
+2026-12-24T08:01:08.5925380Z Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpango-1.0-0 amd64 1.52.1+ds-1ubuntu0.24.04.1 [232 kB]
+2026-12-24T08:01:08.5972035Z Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-12-24T08:01:08.6087791Z Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-12-24T08:01:08.6149382Z Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+2026-12-24T08:01:08.6277004Z Get:23 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+2026-12-24T08:01:09.7554048Z Fetched 22.7 MB in 0s (51.2 MB/s)
+2026-12-24T08:01:09.8099415Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-12-24T08:01:10.0473097Z (Reading database ... 
+2026-12-24T08:01:10.0473650Z (Reading database ... 5%
+2026-12-24T08:01:10.0473919Z (Reading database ... 10%
+2026-12-24T08:01:10.0474253Z (Reading database ... 15%
+2026-12-24T08:01:10.0474502Z (Reading database ... 20%
+2026-12-24T08:01:10.0474747Z (Reading database ... 25%
+2026-12-24T08:01:10.0475041Z (Reading database ... 30%
+2026-12-24T08:01:10.0475288Z (Reading database ... 35%
+2026-12-24T08:01:10.0475568Z (Reading database ... 40%
+2026-12-24T08:01:10.0475835Z (Reading database ... 45%
+2026-12-24T08:01:10.0476069Z (Reading database ... 50%
+2026-12-24T08:01:10.1220483Z (Reading database ... 55%
+2026-12-24T08:01:10.7386803Z (Reading database ... 60%
+2026-12-24T08:01:11.0390176Z (Reading database ... 65%
+2026-12-24T08:01:11.3923415Z (Reading database ... 70%
+2026-12-24T08:01:11.4610586Z (Reading database ... 75%
+2026-12-24T08:01:12.1929781Z (Reading database ... 80%
+2026-12-24T08:01:13.2726028Z (Reading database ... 85%
+2026-12-24T08:01:15.0492797Z (Reading database ... 90%
+2026-12-24T08:01:15.9292336Z (Reading database ... 95%
+2026-12-24T08:01:15.9293463Z (Reading database ... 100%
+2026-12-24T08:01:15.9294346Z (Reading database ... 216822 files and directories currently installed.)
+2026-12-24T08:01:15.9335877Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+2026-12-24T08:01:15.9414534Z Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-24T08:01:16.1489054Z Preparing to unpack .../01-dbus-system-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-24T08:01:16.1498842Z Unpacking dbus-system-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-24T08:01:16.2171614Z Preparing to unpack .../02-dbus-session-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-24T08:01:16.2181101Z Unpacking dbus-session-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-24T08:01:16.2450357Z Preparing to unpack .../03-dbus-user-session_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-24T08:01:16.2460435Z Unpacking dbus-user-session (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-24T08:01:16.2752228Z Preparing to unpack .../04-dbus-daemon_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-24T08:01:16.2763444Z Unpacking dbus-daemon (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-24T08:01:16.3109641Z Preparing to unpack .../05-dbus-bin_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-24T08:01:16.3120726Z Unpacking dbus-bin (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-24T08:01:16.3834796Z Preparing to unpack .../06-dbus_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-24T08:01:16.3895791Z Unpacking dbus (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-24T08:01:16.4211056Z Preparing to unpack .../07-libdbus-1-3_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-24T08:01:16.4631348Z Unpacking libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-24T08:01:16.4808010Z Selecting previously unselected package fonts-freefont-ttf.
+2026-12-24T08:01:16.4914595Z Preparing to unpack .../08-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+2026-12-24T08:01:16.4919042Z Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-24T08:01:16.5632075Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-12-24T08:01:16.5733836Z Preparing to unpack .../09-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+2026-12-24T08:01:16.5738181Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-24T08:01:16.5892438Z Selecting previously unselected package fonts-unifont.
+2026-12-24T08:01:16.5993870Z Preparing to unpack .../10-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+2026-12-24T08:01:16.5997645Z Unpacking fonts-unifont (1:15.1.01-1build1) ...
+2026-12-24T08:01:16.7216069Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-12-24T08:01:16.7330024Z Preparing to unpack .../11-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+2026-12-24T08:01:16.7435839Z Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-24T08:01:17.1678342Z Preparing to unpack .../12-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+2026-12-24T08:01:17.1701583Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-24T08:01:17.2335781Z Preparing to unpack .../13-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+2026-12-24T08:01:17.2347006Z Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-24T08:01:17.4062187Z Preparing to unpack .../14-libcups2t64_2.4.7-1.2ubuntu7.17_amd64.deb ...
+2026-12-24T08:01:17.4079030Z Unpacking libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) over (2.4.7-1.2ubuntu7.14) ...
+2026-12-24T08:01:17.4924824Z Preparing to unpack .../15-libpangocairo-1.0-0_1.52.1+ds-1ubuntu0.24.04.1_amd64.deb ...
+2026-12-24T08:01:17.4941989Z Unpacking libpangocairo-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) over (1.52.1+ds-1build1) ...
+2026-12-24T08:01:17.5219904Z Preparing to unpack .../16-libpangoft2-1.0-0_1.52.1+ds-1ubuntu0.24.04.1_amd64.deb ...
+2026-12-24T08:01:17.5237374Z Unpacking libpangoft2-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) over (1.52.1+ds-1build1) ...
+2026-12-24T08:01:17.5514100Z Preparing to unpack .../17-libpango-1.0-0_1.52.1+ds-1ubuntu0.24.04.1_amd64.deb ...
+2026-12-24T08:01:17.5530782Z Unpacking libpango-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) over (1.52.1+ds-1build1) ...
+2026-12-24T08:01:17.5698784Z Selecting previously unselected package xfonts-encodings.
+2026-12-24T08:01:17.5801664Z Preparing to unpack .../18-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-12-24T08:01:17.5805727Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-24T08:01:17.5990368Z Selecting previously unselected package xfonts-utils.
+2026-12-24T08:01:17.6090981Z Preparing to unpack .../19-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-12-24T08:01:17.6094838Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-12-24T08:01:17.6704751Z Selecting previously unselected package xfonts-cyrillic.
+2026-12-24T08:01:17.6809029Z Preparing to unpack .../20-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+2026-12-24T08:01:17.6813401Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-24T08:01:17.7017169Z Selecting previously unselected package xfonts-scalable.
+2026-12-24T08:01:17.7121232Z Preparing to unpack .../21-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+2026-12-24T08:01:17.7125077Z Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-24T08:01:17.7403847Z Setting up libpango-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
+2026-12-24T08:01:17.7415380Z Setting up fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-24T08:01:17.7490502Z Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-24T08:01:17.7501659Z Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+2026-12-24T08:01:17.7513160Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+2026-12-24T08:01:17.7524611Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-24T08:01:17.7536614Z Setting up libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) ...
+2026-12-24T08:01:17.7546934Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-24T08:01:17.7557283Z Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-24T08:01:17.7600201Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-12-24T08:01:17.7609913Z Setting up dbus-session-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-24T08:01:17.7620285Z Setting up libpangoft2-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
+2026-12-24T08:01:17.7630726Z Setting up dbus-system-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-24T08:01:17.8361251Z Setting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) ...
+2026-12-24T08:01:17.8372953Z Setting up dbus-bin (1.14.10-4ubuntu4.2) ...
+2026-12-24T08:01:17.8384758Z Setting up libpangocairo-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
+2026-12-24T08:01:17.8397361Z Setting up fonts-unifont (1:15.1.01-1build1) ...
+2026-12-24T08:01:17.8407739Z Setting up dbus-daemon (1.14.10-4ubuntu4.2) ...
+2026-12-24T08:01:17.8468803Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-12-24T08:01:17.8497533Z Setting up dbus-user-session (1.14.10-4ubuntu4.2) ...
+2026-12-24T08:01:17.8516325Z Setting up dbus (1.14.10-4ubuntu4.2) ...
+2026-12-24T08:01:17.8608908Z A reboot is required to replace the running dbus-daemon.
+2026-12-24T08:01:17.8609560Z Please reboot the system when convenient.
+2026-12-24T08:01:18.0444385Z Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-24T08:01:18.0705855Z Setting up xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-24T08:01:18.0902586Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-24T08:01:23.2072230Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-24T08:01:23.2097244Z Not building database; man-db/auto-update is not 'true'.
+2026-12-24T08:01:23.2108630Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-12-24T08:01:23.9020936Z 
+2026-12-24T08:01:23.9021837Z Running kernel seems to be up-to-date.
+2026-12-24T08:01:23.9022213Z 
+2026-12-24T08:01:23.9022514Z Restarting services...
+2026-12-24T08:01:23.9118426Z 
+2026-12-24T08:01:23.9119140Z Service restarts being deferred:
+2026-12-24T08:01:23.9124469Z  /etc/needrestart/restart.d/dbus.service
+2026-12-24T08:01:23.9124922Z  systemctl restart networkd-dispatcher.service
+2026-12-24T08:01:23.9125273Z 
+2026-12-24T08:01:23.9134343Z No containers need to be restarted.
+2026-12-24T08:01:23.9134675Z 
+2026-12-24T08:01:23.9134882Z No user sessions are running outdated binaries.
+2026-12-24T08:01:23.9135156Z 
+2026-12-24T08:01:23.9135576Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-24T08:01:24.9793132Z Downloading Chrome for Testing 153.0.8010.12 (playwright chromium v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/linux64/chrome-linux64.zip
+2026-12-24T08:01:25.3289608Z |                                                                                |   0% of 186.8 MiB
+2026-12-24T08:01:25.4971027Z |■■■■■■■■                                                                        |  10% of 186.8 MiB
+2026-12-24T08:01:25.5904943Z |■■■■■■■■■■■■■■■■                                                                |  20% of 186.8 MiB
+2026-12-24T08:01:25.6911910Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 186.8 MiB
+2026-12-24T08:01:25.7864404Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 186.8 MiB
+2026-12-24T08:01:25.8735125Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 186.8 MiB
+2026-12-24T08:01:25.9698741Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 186.8 MiB
+2026-12-24T08:01:26.0722362Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 186.8 MiB
+2026-12-24T08:01:26.1761230Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 186.8 MiB
+2026-12-24T08:01:26.2900976Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 186.8 MiB
+2026-12-24T08:01:26.4097676Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 186.8 MiB
+2026-12-24T08:01:28.6052938Z Chrome for Testing 153.0.8010.12 (playwright chromium v1243) downloaded to /home/runner/.cache/ms-playwright/chromium-1243
+2026-12-24T08:01:28.6054610Z Downloading FFmpeg (playwright ffmpeg v1011) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+2026-12-24T08:01:29.0188667Z |                                                                                |   0% of 2.3 MiB
+2026-12-24T08:01:29.0740105Z |■■■■■■■■                                                                        |  10% of 2.3 MiB
+2026-12-24T08:01:29.0996009Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+2026-12-24T08:01:29.1409881Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+2026-12-24T08:01:29.1749691Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+2026-12-24T08:01:29.1974750Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+2026-12-24T08:01:29.2409155Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+2026-12-24T08:01:29.2482680Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+2026-12-24T08:01:29.2711461Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+2026-12-24T08:01:29.2800389Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+2026-12-24T08:01:29.2873008Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+2026-12-24T08:01:29.3286944Z FFmpeg (playwright ffmpeg v1011) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+2026-12-24T08:01:29.3289162Z Downloading Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) from https://cdn.playwright.dev/builds/cft/153.0.8010.12/linux64/chrome-headless-shell-linux64.zip
+2026-12-24T08:01:29.6731468Z |                                                                                |   0% of 114.3 MiB
+2026-12-24T08:01:29.7650338Z |■■■■■■■■                                                                        |  10% of 114.3 MiB
+2026-12-24T08:01:29.8247104Z |■■■■■■■■■■■■■■■■                                                                |  20% of 114.3 MiB
+2026-12-24T08:01:29.8835043Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 114.3 MiB
+2026-12-24T08:01:29.9561907Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 114.3 MiB
+2026-12-24T08:01:30.0106770Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 114.3 MiB
+2026-12-24T08:01:30.0755315Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 114.3 MiB
+2026-12-24T08:01:30.1493149Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 114.3 MiB
+2026-12-24T08:01:30.2172111Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 114.3 MiB
+2026-12-24T08:01:30.2750891Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 114.3 MiB
+2026-12-24T08:01:30.3402575Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.3 MiB
+2026-12-24T08:01:31.9001658Z Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1243
+2026-12-24T08:01:31.9184064Z ##[group]Run set +e
+2026-12-24T08:01:31.9184395Z [36;1mset +e[0m
+2026-12-24T08:01:31.9184717Z [36;1mW=$RUNNER_TEMP/wout; mkdir -p "$W"   # 출력은 저장소 밖(일부 시험이 저장소를 통째로 복사함)[0m
+2026-12-24T08:01:31.9185177Z [36;1mprintf '{"name":"%s","cmp":"%s"}\n' "$JOB_NAME" "$P1_CMP_CONFIGS" > "$W/job.json"[0m
+2026-12-24T08:01:31.9185713Z [36;1mecho "node $(node --version) · $(nproc) vCPU · $(uname -a) · $(git rev-parse HEAD) · start $(date -u +%FT%TZ)" | tee "$W/env.txt"[0m
+2026-12-24T08:01:31.9186225Z [36;1mecho "항목: $P1_ONLY · 구성: ${P1_CMP_CONFIGS:-(기본)}"[0m
+2026-12-24T08:01:31.9186703Z [36;1mP1_TIMING_FILE="$W/timing.txt" timeout 110m bash tests/p1_verify.sh "$W/p1" < /dev/null > "$W/p1.out" 2>&1; rc=$?[0m
+2026-12-24T08:01:31.9187273Z [36;1mecho "$rc" > "$W/p1_exit.txt"; echo "p1_verify exit=$rc · end $(date -u +%FT%TZ)" | tee -a "$W/env.txt"[0m
+2026-12-24T08:01:31.9187697Z [36;1mecho "===== 항목별 소요(초) ====="; cat "$W/timing.txt" 2>&1[0m
+2026-12-24T08:01:31.9188204Z [36;1mecho "===== p1.out 끝 30줄 ====="; tail -30 "$W/p1.out"[0m
+2026-12-24T08:01:31.9188917Z [36;1mif [ -f "$W/p1/failed_steps.txt" ]; then for st in $(cut -d' ' -f1 "$W/p1/failed_steps.txt" | grep -v '^bg:'); do f=$W/p1/logs/$st.log; [ -f "$f" ] || continue; case $st in 05*|06*) continue;; esac; echo "===== 실패 항목 $st 끝 15줄 ====="; tail -15 "$f" | cut -c1-300; done; fi[0m
+2026-12-24T08:01:31.9189632Z [36;1mexit 0   # 판정은 merge 작업이 한다(이 작업의 성공 = p1_verify 가 끝까지 돌아 기록을 남김)[0m
+2026-12-24T08:01:31.9218693Z shell: /usr/bin/bash -e {0}
+2026-12-24T08:01:31.9219054Z env:
+2026-12-24T08:01:31.9219416Z   P1_ONLY: 41_cmp_off
+2026-12-24T08:01:31.9219695Z   P1_CMP_CONFIGS: off/8675309
+2026-12-24T08:01:31.9219990Z   JOB_NAME: cmp-off_8675309
+2026-12-24T08:01:31.9220222Z ##[endgroup]
+2026-12-24T08:01:31.9355772Z node v22.23.4 · 4 vCPU · Linux ip-10-0-130-88 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux · 4f4618ec68e4755ccfd054d164963e5ba0acfb47 · start 2026-12-24T08:01:31Z
+2026-12-24T08:01:31.9356782Z 항목: 41_cmp_off · 구성: off/8675309
+2026-12-24T08:23:01.1837306Z p1_verify exit=0 · end 2026-12-24T08:23:01Z
+2026-12-24T08:23:01.1838617Z ===== 항목별 소요(초) =====
+2026-12-24T08:23:01.1844535Z 41_cmp_off 1798099292 1798100580 1288 exit=0
+2026-12-24T08:23:01.1845150Z ===== p1.out 끝 30줄 =====
+2026-12-24T08:23:01.1851074Z ALL_DONE: 모든 항목 종료 코드 0 (1 개 항목)
+2026-12-24T08:23:01.1940197Z ##[group]Run actions/upload-artifact@v4
+2026-12-24T08:23:01.1940491Z with:
+2026-12-24T08:23:01.1940719Z   name: p1fast-cmp-off_8675309
+2026-12-24T08:23:01.1941171Z   path: /home/runner/work/_temp/wout/
+2026-12-24T08:23:01.1941438Z   retention-days: 5
+2026-12-24T08:23:01.1941658Z   if-no-files-found: warn
+2026-12-24T08:23:01.1941925Z   compression-level: 6
+2026-12-24T08:23:01.1942153Z   overwrite: false
+2026-12-24T08:23:01.1942399Z   include-hidden-files: false
+2026-12-24T08:23:01.1942687Z ##[endgroup]
+2026-12-24T08:23:01.3210761Z (node:4396) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T08:23:01.3211738Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T08:23:01.3298423Z With the provided path, there will be 36 files uploaded
+2026-12-24T08:23:01.3299616Z Artifact name is valid!
+2026-12-24T08:23:01.3300112Z Root directory input is valid!
+2026-12-24T08:23:01.8373383Z Beginning upload of artifact content to blob storage
+2026-12-24T08:23:01.8743489Z (node:4396) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-24T08:23:02.2854137Z Uploaded bytes 17670
+2026-12-24T08:23:02.3771831Z Finished uploading artifact content to blob storage!
+2026-12-24T08:23:02.3772460Z SHA256 digest of uploaded artifact zip is 29a7ec471449ae324fa4e441f6da00d59a09cf86ff4bd1cfb96fb06cd4693e0d
+2026-12-24T08:23:02.3773587Z Finalizing artifact upload
+2026-12-24T08:23:02.7933481Z Artifact p1fast-cmp-off_8675309.zip successfully finalized. Artifact ID 17749779056
+2026-12-24T08:23:02.7934200Z Artifact p1fast-cmp-off_8675309 has been successfully uploaded! Final size is 17670 bytes. Artifact ID is 17749779056
+2026-12-24T08:23:02.7938900Z Artifact download URL: https://github.com/tlMark/danmachi-life/actions/runs/51511555925/artifacts/17749779056
+2026-12-24T08:23:02.8094443Z Post job cleanup.
+2026-12-24T08:23:02.9007211Z (node:4408) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T08:23:02.9008099Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T08:23:02.9156137Z Post job cleanup.
+2026-12-24T08:23:02.9846860Z [command]/usr/bin/git version
+2026-12-24T08:23:02.9878565Z git version 2.56.1
+2026-12-24T08:23:02.9904336Z Temporarily overriding HOME='/home/runner/work/_temp/b6f80cf0-5575-4cf1-8d55-192c1cd9ae50' before making global git config changes
+2026-12-24T08:23:02.9905572Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T08:23:02.9908520Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T08:23:02.9938929Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T08:23:02.9964650Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T08:23:03.0179700Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T08:23:03.0206369Z http.https://github.com/.extraheader
+2026-12-24T08:23:03.0215712Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T08:23:03.0241016Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T08:23:03.0469334Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T08:23:03.0503047Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T08:23:03.0858158Z Cleaning up orphan processes
+2026-12-24T08:23:03.1102094Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

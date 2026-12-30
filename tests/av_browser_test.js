@@ -30,7 +30,7 @@ function fileNoAv() { const p = path.join(root, '.av_test_noav.html'); fs.writeF
   console.log(`ENV  chromium=${browser.version()} node=${process.version} os=${process.platform} load=${LOAD} seed=${SEED}`);
   const noAvFile = LOAD !== 'inline' ? fileNoAv() : null;
   let server = null, base0 = '';
-  if (LOAD === 'http') { const http = require('http'); server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } const ext = path.extname(f); r.setHeader('Content-Type', { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.mp3': 'audio/mpeg', '.webp': 'image/webp' }[ext] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }); await new Promise(res => server.listen(0, '127.0.0.1', res)); base0 = 'http://127.0.0.1:' + server.address().port + '/'; }
+  if (LOAD === 'http') { const http = require('http'); server = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!path.resolve(f).startsWith(path.resolve(root)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; return r.end(); } const ext = path.extname(f); r.setHeader('Content-Type', { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.mp3': 'audio/mpeg', '.webp': 'image/webp' }[ext] || 'application/octet-stream'); fs.createReadStream(f).pipe(r); }); await new Promise(res => server.listen(0, '127.0.0.1', res)); base0 = 'http://127.0.0.1:' + server.address().port + '/'; }
 
   async function runLife(opts) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -41,9 +41,11 @@ function fileNoAv() { const p = path.join(root, '.av_test_noav.html'); fs.writeF
     if (opts.sound) await ctx.addInitScript(() => { try { localStorage.setItem('danmachi.av', JSON.stringify({ sound: true, bgm: 0.5, sfx: 0.7, bg: true })); } catch (_) {} });
     if (LOAD === 'inline') await page.setContent(inlineHtml(opts.av), { waitUntil: 'load' });
     else if (LOAD === 'http') await page.goto(base0 + (opts.av ? 'index.html' : path.basename(noAvFile)));
-    else await page.goto('file://' + (opts.av ? path.join(root, 'index.html') : noAvFile));
+    else await page.goto(require('url').pathToFileURL(opts.av ? path.join(root, 'index.html') : noAvFile).href);   // pathToFileURL: Windows 경로도 올바른 file:// 주소로
     if (opts.av) await page.waitForFunction(() => !!window.__AV, null, { timeout: 10000 });
     if (opts.av && opts.sound && !(await page.evaluate(() => window.__AV.cfg.sound))) await page.click('#av-sound');   // inline(about:blank)은 localStorage 를 못 써 단추로 켠다
+    // 2026-12-25 시험 보강(게임 무변경): 배경 이름은 av.js 가 불러온 뒤 다음 화면 프레임(requestAnimationFrame)에 정해진다. 바로 읽으면 느린 실행 환경에서 빈 값을 읽을 수 있어 정해질 때까지 기다린다(10초 안에 안 정해지면 그대로 AV-5 가 판정)
+    if (opts.av) await page.waitForFunction(() => !!window.__AV.state().bg, null, { timeout: 10000 }).catch(() => {});
     const globals = await page.evaluate(() => Object.keys(window).sort());
     const startInfo = opts.av ? await page.evaluate(() => ({ ctl: !!document.getElementById('av-ctl'), label: (document.getElementById('av-sound') || {}).textContent, bg: window.__AV.state().bg, mul: typeof mulberry32 === 'function' ? mulberry32.toString() : null, credits: (document.getElementById('av-credits') || {}).textContent || '' })) : null;
     await page.evaluate(() => { const r = document.getElementById('reflect-show'); if (r.checked) r.click(); });

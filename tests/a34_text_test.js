@@ -13,7 +13,7 @@ const { r8EvOk, r8GOk, stripR8Ev, stripR8G } = require('./lib_canon_r8_text_appr
 const { b1Ok, stripB1 } = require('./lib_b1_approved.js');   // P3/N1 묶음 1(2026-12-03 v49) 의도적 시험 변경: 승인된 문구 5값만 되돌린다
 const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
 const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_w2_gates.js').W2_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF).concat(require('./lib_w3b4_gates.js').W3B4_OFF).concat(require('./lib_sc18_gates.js').SC18_OFF).concat(require('./lib_w15_gates.js').W15_OFF);   /* 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: W15 관문(w15_irregular 사건 · high_excelia 문구)도 끈 사본으로 대조 */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: SC 관문도 끈 사본으로 대조 */   /* 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: W3 · B4 · B2M 도 끈 사본으로 대조 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
+const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_w2_gates.js').W2_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF).concat(require('./lib_w3b4_gates.js').W3B4_OFF).concat(require('./lib_sc18_gates.js').SC18_OFF).concat(require('./lib_w15_gates.js').W15_OFF).concat(require('./lib_pt3_gates.js').PT3_ALL_OFF);   /* 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 활성화 전 기준과의 대조는 PT3 관문 4개도 끈 사본 */   /* 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: W15 관문(w15_irregular 사건 · high_excelia 문구)도 끈 사본으로 대조 */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: SC 관문도 끈 사본으로 대조 */   /* 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: W3 · B4 · B2M 도 끈 사본으로 대조 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
 //   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본   // 2026-12-07 W-2 행운 활성화(루카 승인) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 W-2 도 끈 사본   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
    // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다
 const { p6Ok, stripP6 } = require('./lib_p6_approved.js');
@@ -67,6 +67,12 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   // 4값을 이전 문구로 되돌리면 기준과 같아야 한다
   const ev = JSON.parse(J(EV)); const d1 = ev.find(e => e.id === 'dive1'), lc = ev.find(e => e.id === 'legend_clash');
   d1.text = OLD.dive1; lc.choices[1].label = OLD.lcLabel; lc.choices[1].text = OLD.lcText;
+  // 2026-12-23 theology(학구 종합신학 강의) 문구 정정(루카 결정 카드 "문구만 공개 강의로", 결과 불변 — tr 2시드 기준선 0949957 바이트 동일) 의도적 시험 변경: 승인 값 3개를 확인하고 이전 문구로 되돌려 비교한다.
+  { const TH_NEW = { text: '학구가 외부인에게도 여는 종합신학 공개 강의의 청강생을 뽑는다는 소식을 들었다. 신성문자를 가르치는 강의라 뽑히는 사람은 열에 하나도 되지 않는다.', ok: '높은 벽을 넘어 청강생으로 뽑혔고 신성문자를 읽을 수 있게 되었다.', fail: '선발 시험의 벽은 높았다.' },
+      TH_OLD = { text: '학구에서 신성문자를 가르치는 종합신학 강의를 들어 볼 기회가 생겼다. 합격하는 사람은 열에 하나도 되지 않는다.', ok: '높은 벽을 넘어 합격했고 신성문자를 읽을 수 있게 되었다.', fail: '시험의 벽은 높았다.' };
+    const th = ev.find(e => e.id === 'theology'), ch = th && th.choices[0].chance;
+    check('A34-T2th 승인된 theology 공개 강의 문구 3값이 정확히 승인 값(비교에서 되돌림)', !!ch && th.text === TH_NEW.text && ch.ok.text === TH_NEW.ok && ch.fail.text === TH_NEW.fail, th && th.text);
+    if (ch) { th.text = TH_OLD.text; ch.ok.text = TH_OLD.ok; ch.fail.text = TH_OLD.fail; } }
   check('A34-T2w 승인된 CANON D-1 극동 설명이 정확히 승인 값(비교에서 되돌림)', d1Ok(G));
   check('A34-T2x 승인된 CANON D-2 unknown 이름 · 설명이 정확히 승인 값(비교에서 되돌림)', d2Ok(G));
   check('A34-T2y 승인된 P6 이명 데이터(aliases 문안 · aliasPools)가 정확히 승인 값(비교에서 되돌림)', p6Ok(G));
@@ -76,7 +82,7 @@ test('A34-T2 [정적] ' + BASE + ' 대비 차이는 위 4값뿐(cond·choices �
   check('A34-T2b gachaData: desc 1값을 되돌리면 기준과 바이트 같음', J(g) === J(B.G));
   check('A34-T2c EVENT_AREA 같음', J(A) === J(B.A));
   // 달라진 위치가 정확히 4곳(되돌림 전)
-  const diffEv = EV.map((e, i) => J(e) !== J(B.E[i]) ? e.id : null).filter(Boolean);
+  const diffEv = EV.map((e, i) => J(e) !== J(B.E[i]) ? e.id : null).filter(Boolean).filter(id => id !== 'theology');   // theology 는 위 T2th 에서 승인 값 확인 · 되돌림(2026-12-23)
   check('A34-T2d 달라진 사건 = dive1 · legend_clash', diffEv.join() === 'dive1,legend_clash', diffEv);
   const lcN = EV.find(e => e.id === 'legend_clash'), lcB = B.E.find(e => e.id === 'legend_clash');
   check('A34-T2e legend_clash[0]·사건 문구·조건 그대로', J(lcN.choices[0]) === J(lcB.choices[0]) && lcN.text === lcB.text && J(lcN.cond) === J(lcB.cond));

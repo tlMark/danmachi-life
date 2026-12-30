@@ -1,0 +1,81 @@
+[36;1mset +e[0m
+[36;1mW=$RUNNER_TEMP/wout; mkdir -p "$W"   # 출력은 저장소 밖(일부 시험이 저장소를 통째로 복사함)[0m
+[36;1mprintf '{"name":"%s","cmp":"%s"}\n' "$JOB_NAME" "$P1_CMP_CONFIGS" > "$W/job.json"[0m
+[36;1mecho "node $(node --version) · $(nproc) vCPU · $(uname -a) · $(git rev-parse HEAD) · start $(date -u +%FT%TZ)" | tee "$W/env.txt"[0m
+[36;1mecho "항목: $P1_ONLY · 구성: ${P1_CMP_CONFIGS:-(기본)}"[0m
+[36;1mP1_TIMING_FILE="$W/timing.txt" timeout 110m bash tests/p1_verify.sh "$W/p1" < /dev/null > "$W/p1.out" 2>&1; rc=$?[0m
+[36;1mecho "$rc" > "$W/p1_exit.txt"; echo "p1_verify exit=$rc · end $(date -u +%FT%TZ)" | tee -a "$W/env.txt"[0m
+[36;1mecho "===== 항목별 소요(초) ====="; cat "$W/timing.txt" 2>&1[0m
+[36;1mecho "===== p1.out 끝 30줄 ====="; tail -30 "$W/p1.out"[0m
+[36;1mif [ -f "$W/p1/failed_steps.txt" ]; then for st in $(cut -d' ' -f1 "$W/p1/failed_steps.txt" | grep -v '^bg:'); do f=$W/p1/logs/$st.log; [ -f "$f" ] || continue; case $st in 05*|06*) continue;; esac; echo "===== 실패 항목 $st 끝 15줄 ====="; tail -15 "$f" | cut -c1-300; done; fi[0m
+[36;1mexit 0   # 판정은 merge 작업이 한다(이 작업의 성공 = p1_verify 가 끝까지 돌아 기록을 남김)[0m
+shell: /usr/bin/bash -e {0}
+env:
+  P1_ONLY: 19w3b4_w3b4_mutation 10_d9_conversion_1y_test 96_w15_browser_file 20_browser_file 93_hs15_browser_inline 36_origin_bias_browser_file 98_w15_hazard_qa1 95_w14_browser_inline 19s14_s14_mutation 57_b2f_act_browser_file 87_sc18_act_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 10_b2m_test 10_b2h_test 19f_b1b_features_mutation 76_u2_temperament_inline 10_feat_p5_test 10_b1_text_test 19b2g_b2_gates_mutation 12_jobsince_mutation 27_p8_browser_inline 10_p4_test 10_b1b_seed_test 32_p8_flow_browser_file 10_f1_transition_test 10_canon_r8_text_test 10_region_p3_test 29_n4c_browser_inline 61_n2_browser_rollback_file
+  P1_CMP_CONFIGS: 
+  JOB_NAME: part3
+##[endgroup]
+node v22.23.4 · 4 vCPU · Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux · 4dbf4eabe1f5315243249a17515b3628ecc71a99 · start 2026-12-24T07:49:48Z
+항목: 19w3b4_w3b4_mutation 10_d9_conversion_1y_test 96_w15_browser_file 20_browser_file 93_hs15_browser_inline 36_origin_bias_browser_file 98_w15_hazard_qa1 95_w14_browser_inline 19s14_s14_mutation 57_b2f_act_browser_file 87_sc18_act_browser_inline 51_b2_reflect_browser_file 52_b2_reflect_browser_inline 10_b2m_test 10_b2h_test 19f_b1b_features_mutation 76_u2_temperament_inline 10_feat_p5_test 10_b1_text_test 19b2g_b2_gates_mutation 12_jobsince_mutation 27_p8_browser_inline 10_p4_test 10_b1b_seed_test 32_p8_flow_browser_file 10_f1_transition_test 10_canon_r8_text_test 10_region_p3_test 29_n4c_browser_inline 61_n2_browser_rollback_file · 구성: (기본)
+p1_verify exit=1 · end 2026-12-24T08:20:32Z
+===== 항목별 소요(초) =====
+10_f1_transition_test 1798098588 1798098590 2 exit=0
+10_feat_p5_test 1798098590 1798098597 7 exit=0
+10_p4_test 1798098597 1798098599 2 exit=0
+19f_b1b_features_mutation 1798098588 1798098619 31 exit=0
+19b2g_b2_gates_mutation 1798098619 1798098626 7 exit=0
+10_d9_conversion_1y_test 1798098599 1798098738 139 exit=0
+10_b1_text_test 1798098738 1798098744 6 exit=0
+10_canon_r8_text_test 1798098744 1798098744 0 exit=0
+10_b1b_seed_test 1798098744 1798098745 1 exit=0
+10_region_p3_test 1798098745 1798098747 2 exit=0
+10_b2h_test 1798098747 1798098764 17 exit=0
+10_b2m_test 1798098764 1798098786 22 exit=0
+19w3b4_w3b4_mutation 1798098626 1798099711 1085 exit=0
+19s14_s14_mutation 1798099711 1798099744 33 exit=0
+12_jobsince_mutation 1798099744 1798099749 5 exit=0
+20_browser_file 1798099749 1798099854 105 exit=0
+27_p8_browser_inline 1798099854 1798099858 4 exit=0
+29_n4c_browser_inline 1798099858 1798099859 1 exit=0
+32_p8_flow_browser_file 1798099859 1798099862 3 exit=0
+36_origin_bias_browser_file 1798099862 1798099922 60 exit=0
+51_b2_reflect_browser_file 1798099922 1798099942 20 exit=0
+52_b2_reflect_browser_inline 1798099942 1798099962 20 exit=0
+57_b2f_act_browser_file 1798099962 1798099998 36 exit=0
+61_n2_browser_rollback_file 1798099998 1798099999 1 exit=0
+76_u2_temperament_inline 1798099999 1798100010 11 exit=0
+87_sc18_act_browser_inline 1798100010 1798100040 30 exit=0
+93_hs15_browser_inline 1798100040 1798100140 100 exit=0
+95_w14_browser_inline 1798100140 1798100193 53 exit=0
+96_w15_browser_file 1798100193 1798100352 159 exit=0
+98_w15_hazard_qa1 1798100352 1798100431 79 exit=1
+===== p1.out 끝 30줄 =====
+FAILED_STEPS: 1 (등록 항목 30 개, 기록 실패 0 건)
+98_w15_hazard_qa1 exit=1
+===== 실패 항목 98_w15_hazard_qa1 끝 15줄 =====
+PASS QA-3c [합성] 경계: 사건 문맥 없음 55 · 다른 사건 문맥 55 · 실패 결과 복사본 55 · 다른 이레귤러 사건의 실패 결과 60 · 팔나 기록 없음 55(확률도 보정 없음) · 자기 실패 결과만 93 · apply() 빈 인자 0
+PASS QA-3d [합성] 원본 사건 자료는 그대로(배율은 복사본에만): minotaur 실패 hp −55 · w15_irregular −45/−60
+PASS QA-3e [합성] 보정 계산(세 사건의 확률 · 적용)은 난수 0
+PASS QA-4a [실제 생애] 켠 사본에서 w15_irregular 조건을 통과하는 상태를 찾음
+PASS QA-4b [합성] 같은 상태에서 직업만 비모험자(7종) · 팔나만 없음 · 몸 나이 12 · 71 → 모두 조건 불통과, 되돌리면 통과
+PASS QA-4c [실제 생애] 표시 감시는 결과 · 난수에 영향 없음(감시 있음/없음 6시드 × 2 같음)
+PASS QA-4d [실제 생애] 켬 120생애: 던전 사건 표시 순간 모두 팔나(플래그 · 기록) + 모험자(또는 파밀리아 서포터) · w15_irregular 은 모험자 · 팔나 · 13~70세만 · 팔나 없던 생애의 던전 사건 0
+PASS QA-4e [실제 생애] 꺼짐 120생애: 같은 기준 위반 0 · w15_irregular 0회
+PASS QA-4f [실제 생애] 켬에서 w15_irregular 실제로 1회 이상 표시(시험이 빈 표본이 아님)
+PASS QA-5a [합성] 한 프로세스에서 켬 → 끔 → 켬 문맥 차례로 적재: 켬 둘은 각각 사건 1 · 감싸기, 끔은 사건 0 · 원래 함수 · 영역 없음(가드는 꺼져도 true — 블록이 실행됐다는 뜻만)
+PASS QA-5b [합성] EVENTS 에 넣은 사건은 복사본(p3n1Copy): 넣은 사건을 고쳐도 원본 W15_IRREGULAR_EVENT · 다른 문맥의 사건은 그대로
+PASS QA-5c [실제 생애] 새 생애 시작(startLife) 3회: 가드 · 감싸기 · 사건 수 그대로(재초기화가 가드를 건드리지 않음)
+PASS QA-5d [합성] 같은 문맥에 script.js 재실행: SyntaxError(재선언)로 전체 거부 · 함수 · EVENTS · 가드 그대로
+RESULT: FAIL 30/32 (w15_hazard_qa1_test)
+exit=1
+##[group]Run actions/upload-artifact@v4
+with:
+  name: p1fast-part3
+  path: /home/runner/work/_temp/wout/
+  retention-days: 5
+  if-no-files-found: warn
+  compression-level: 6
+  overwrite: false
+  include-hidden-files: false
+##[endgroup]
+(node:10325) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.

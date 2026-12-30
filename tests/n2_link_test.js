@@ -110,6 +110,8 @@ test('CV-7 공식 코드 불변(convertExcelia·tryLevelUp·addExperience·carry
     const a = fn(rd(BASE, f), n); let b = fn(rd(path.join(__dirname, '..'), f), n);
     // D-6(2026-12-01 v39) 의도적 시험 변경: convertExcelia 는 승인된 출생지 편향 두 곳이 정확히 있을 때만 되돌려 비교한다. 다른 함수는 그대로 비교한다.
     if (n === 'convertExcelia') { check('CV-7w convertExcelia 에 승인된 D-6 변경이 정확히 있음', d6SourceOk(b)); b = stripD6(b); }
+    // 2026-12-22 PT3-H(루카 카드 '9로 낮춤(게임 고유 상한)') 의도적 시험 변경: tryLevelUp 은 승인된 상한 줄(lib_pt3_approved PT3_LINES)만 되돌려 비교한다.
+    if (n === 'tryLevelUp') { const L = require('./lib_pt3_approved.js').PT3_LINES.find(([x]) => /pt3hLevelCap/.test(x)); check('CV-7h tryLevelUp 에 승인된 PT3-H 상한 줄이 정확히 1회', !!L && b.split(L[0].trim()).length === 2); if (L) b = b.replace(L[0].trim(), L[1].trim()); }
     check('CV-7 ' + n + ' 소스 동일', a && a === b);
   }
 });
@@ -231,7 +233,8 @@ test('AB-8 A3 호출 위치·순서(제어 흐름 정적 검사)', () => {
   const ae = body('applyEffects'); const dropIdx = ae.indexOf('if (fx.dropFamilia)');
   check('AB-8 S4 dropFamilia 블록 안, closeMembership 전·applyEffects 공통 위치에 다른 A3 없음',
     ae.indexOf("endPatronAbsenceForTransition('dropFamilia')") > dropIdx && ae.indexOf("endPatronAbsenceForTransition('dropFamilia')") < ae.indexOf("closeMembership('left')", dropIdx) && (ae.match(/endPatronAbsenceForTransition\(/g) || []).length === 1);
-  check('AB-8 Q5: leaveFamilia 는 게임 코드에서 호출되지 않음', !/\bleaveFamilia\(\)/.test(src.replace(/function leaveFamilia\(\)/, '')));
+  // 2026-12-25 PT3-E 학구 활성화 의도적 시험 변경: 졸업(pt3eLeave)이 leaveFamilia 를 1곳에서 부른다. SHA 를 확인한 PT3-E 블록만 빼고 본다(블록 안 1곳은 pt3e_test PT3E-8 이 닫힌 목록으로 본다)
+  check('AB-8 Q5: leaveFamilia 는 게임 코드에서 호출되지 않음', !/\bleaveFamilia\(\)/.test(require('./lib_pt3e_approved.js').pt3eBlank(undefined, src).replace(/function leaveFamilia\(\)/, '')));
 });
 test('AB-6 후속 선택 안의 A3 종료 뒤 예외 → patronAbsence 스냅숏 복원(RB-2)', () => {
   const T = ctx({ seed: 11, reasons: true }); const s = activeMember(T); const pa = absence(); s.patronAbsence = pa;

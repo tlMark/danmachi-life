@@ -1,0 +1,17 @@
+RN-1 활성화 기준선(PT4 합친 판) — 036e9d7 (루카 결정 카드 2026-12-25 05:29Z "5%로 켜기", ChatGPT RN-1 1차 통과 2026-12-25 뒤)
+기준 커밋: 036e9d7 = main 2b33950(PT4 활성화) 합침 (dfdf72b 기준선 구성 + RN_GATES { farEast } true). 그 밖의 관문은 dfdf72b 와 같다.
+포함된 의도적 변경(게임 고유 규칙, 원작 확정 아님): 극동 출생의 르나르 비율 0.4% → 5%, 다른 종족은 남은 몫을 원래 비율대로 나눈다. 종족 추첨 난수 1회는 그대로.
+측정 결과(작성자 실행, 로컬):
+  tr_20261104 · tr_777: dfdf72b 기준선과 다르다. 두 로그 모두 exit=0, completed 3000, allInvariantsPassed true. lifeDigest 20261104 = 1177098199(이전 715823989), 777 = 4159519499(이전 2317613718).
+  digest10: dfdf72b 와 0/10 같다(의도적 변경, 10구성 모두 exit=0 · completed 3000 · inv=true · exc=0). logs/rn1/act/base2/d10_vs_dfdf72b.txt
+  48k: 16구성 모두 exit=0 · allInvariantsPassed true · 예외 0(logs/rn1/act/base2/48k_run.out).
+  끈 사본 대조: 036e9d7 사본의 RN_GATES 줄만 false 로 바꾸면(tests/lib_pt3_gates.js RN_OFF) tr_20261104 · tr_777 이 dfdf72b 기준선과 바이트 동일(logs/rn1/act/base2/off_cmp.txt).
+기존 기준선(logs/v178_f1 · baseline_main_*, dfdf72b · 0949957 포함)은 별개이며 삭제 · 덮어쓰기하지 않았다. logs/baseline_main_78c9484 는 PT4 를 합치기 전 판의 중간 기준선이며 현재 판정에는 쓰지 않는다(기록으로 보존).
+생성 방법: "git archive 036e9d7 | tar -x" 로 꺼낸 깨끗한 사본에서 실행. 48k = logs/rn1/act/base2/mkbase.sh, tr 2시드 = off_cmp.sh(48k 와 별도 실행).
+  digest10.json 은 이전 기준선과 달리 digest10.js 를 따로 돌리지 않고, 같은 실행의 48k 로그 16개 중 10구성에서 derive_digest10.js(같은 정규식)로 뽑았다. 독립 재실행과의 대조는 p1_verify 06v(04 에서 digest10.js 를 새로 실행)로 한다.
+48k 구성표: 시드 20261104 · 777 · 314159 · 8675309 × 모드 physical · calendar · off · newborn_parent_familia × SIM_RUNS=3000 = 16구성 48,000생애
+실행 환경: node v22.24.0, Linux 6.18.44-fc-v5705, Ubuntu 24.04.5 LTS, vCPU 4. 실행자 Claude Code(작성자 실행). Codex 독립 재실행 아님(Codex 미요청).
+verify_after_creation/failed_steps.txt: 사전 작성 예상 목록 = dfdf72b 기준선의 역사적 비교 실패 42개 + 이번 변경으로 새로 역사적 비교가 되는 2개(05u_pt4 · 06u_pt4) = 44개. 새 05v · 06v 는 통과 예상. CI p1_verify 결과로 확인한다.
+사용처: tests/p1_verify.sh 05v_rn_byte_compare · 06v_digest10_strict_rn, .github/workflows/linux-verify.yml(실패 목록 · 48k 해시, p1-fast 도 여기서 읽음) · windows-verify.yml(BL) · p1-diag.yml. 05u · 06u 이하 기존 항목은 재정의하지 않는다.
+생명표 수집 규칙판(ruleset)은 dfdf72b 그대로다(별도 승인 대상, 바꾸지 않음).
+갱신 규칙: 이 기준은 사용자 승인 없이 바꾸지 않는다. 결과가 바뀌는 의도적 변경이 승인되면 새 커밋 기준으로 새 폴더를 만든다(이 폴더는 덮어쓰지 않음).

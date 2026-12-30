@@ -45,13 +45,18 @@ test('FA-T2 정적: 던전 17건 dungeonReach === true, 17건에 locationIn 없�
   const DUN_SC18 = ['b4_sc_expedition_lead'];
   // 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT W15 QA1 1차 통과 뒤) 의도적 시험 변경: 던전 사건 20 → 21(w15_irregular — job adventurer · flags falna · canEnterDungeon · dungeonReach).
   const DUN_W15 = ['w15_irregular'];
-  check('FA-T2a EVENT_AREA dungeon = 설계 17건 + W3/B4 2건 + #18 1건 + W15 1건(순서 무관)', dun.length === 21 && [...DUN17, ...DUN_W3B4, ...DUN_SC18, ...DUN_W15].every(id => dun.includes(id)), dun);
+  // 2026-12-23 PT3-H 활성화(루카 카드 "둘 다 켜고 기준선 갱신", ChatGPT PT3-H r2 보강 1차 통과 뒤) 의도적 시험 변경: 던전 사건 21 → 22(pt3h_upper_irregular — job adventurer · flags falna · canEnterDungeon · dungeonReach · min.level 3).
+  const DUN_PT3H = ['pt3h_upper_irregular'];
+  // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기' · '당일 실습만 예외로 허용') 의도적 시험 변경: 22 → 23(pt3e_practice). 직업(학생) · 위치(dungeonReach 없음) 두 규칙의 유일한 예외다
+  check('FA-T2a6 PT3-E 던전 1건(실습): canEnterDungeon · job student · flags falna · 14~17세 · dungeonReach 없음(당일 실습 예외)', (() => { const c = E(T, 'pt3e_practice').cond; return !('dungeonReach' in c) && c.canEnterDungeon === true && JSON.stringify(c.job) === '["student"]' && c.flags.includes('falna') && JSON.stringify(c.cage) === '[14,17]'; })());
+  check('FA-T2a EVENT_AREA dungeon = 설계 17건 + W3/B4 2건 + #18 1건 + W15 1건 + PT3-H 1건 + PT3-E 실습 1건(순서 무관)', dun.length === 23 && ['pt3e_practice', ...DUN17, ...DUN_W3B4, ...DUN_SC18, ...DUN_W15, ...DUN_PT3H].every(id => dun.includes(id)), dun);
   check('FA-T2a4 W15 던전 1건: dungeonReach · canEnterDungeon · job adventurer · flags falna · locationIn 없음', DUN_W15.every(id => { const c = E(T, id).cond; return c.dungeonReach === true && c.canEnterDungeon === true && JSON.stringify(c.job) === '["adventurer"]' && JSON.stringify(c.flags) === '["falna"]' && !('locationIn' in c); }));
+  check('FA-T2a5 PT3-H 던전 1건: dungeonReach · canEnterDungeon · job adventurer · flags falna · min.level 3 · locationIn 없음', DUN_PT3H.every(id => { const c = E(T, id).cond; return c.dungeonReach === true && c.canEnterDungeon === true && JSON.stringify(c.job) === '["adventurer"]' && JSON.stringify(c.flags) === '["falna"]' && c.min && c.min.level === 3 && !('locationIn' in c); }));
   check('FA-T2a3 #18 던전 1건: dungeonReach · canEnterDungeon · job adventurer · familiaRole officer/captain · locationIn 없음', DUN_SC18.every(id => { const c = E(T, id).cond; return c.dungeonReach === true && c.canEnterDungeon === true && JSON.stringify(c.job) === '["adventurer"]' && JSON.stringify(c.familiaRole) === '["officer","captain"]' && !('locationIn' in c); }));
   check('FA-T2a2 W3/B4 던전 2건: dungeonReach · canEnterDungeon · job adventurer · locationIn 없음', DUN_W3B4.every(id => { const c = E(T, id).cond; return c.dungeonReach === true && c.canEnterDungeon === true && JSON.stringify(c.job) === '["adventurer"]' && !('locationIn' in c); }));
   check('FA-T2b 17건 모두 cond.dungeonReach === true(own)', DUN17.every(id => { const c = E(T, id).cond; return Object.prototype.hasOwnProperty.call(c, 'dungeonReach') && c.dungeonReach === true; }));
   check('FA-T2c 17건 중 locationIn 0건', DUN17.every(id => !('locationIn' in E(T, id).cond)));
-  check('FA-T2d 21건(17 + W3/B4 2 + #18 1 + W15 1) 밖 사건 조건·선택지 조건에 dungeonReach 0건', EV.filter(e => !DUN17.includes(e.id) && !DUN_W3B4.includes(e.id) && !DUN_SC18.includes(e.id) && !DUN_W15.includes(e.id)).every(e => !('dungeonReach' in (e.cond || {})) && (e.choices || []).every(ch => !ch.cond || !('dungeonReach' in ch.cond))));
+  check('FA-T2d 22건(17 + W3/B4 2 + #18 1 + W15 1 + PT3-H 1) 밖 사건 조건·선택지 조건에 dungeonReach 0건', EV.filter(e => !DUN17.includes(e.id) && !DUN_W3B4.includes(e.id) && !DUN_SC18.includes(e.id) && !DUN_W15.includes(e.id) && !DUN_PT3H.includes(e.id)).every(e => !('dungeonReach' in (e.cond || {})) && (e.choices || []).every(ch => !ch.cond || !('dungeonReach' in ch.cond))));
   const withO1 = EV.filter(e => e.cond && Array.isArray(e.cond.locationIn) && e.cond.locationIn.includes('orario')).map(e => e.id).sort();
   check('FA-T2e locationIn:[orario] 사건 = 승인 목록(healer_shift HS-1, hero_sacrifice F-D, clash·festival P3 §3.3, b2_market · b2_school · b2_treatment = B2 4개 활성화 2026-12-08 루카 결정 카드, W3/B4 7건 = 2026-12-11 활성화, 의도적 시험 변경)', JSON.stringify(withO1) === JSON.stringify(['b2_market', 'b2_school', 'b2_treatment', 'b4_city_rumor', 'b4_city_upheaval', 'b4_monster_festival', 'clash', 'festival', 'healer_shift', 'hero_sacrifice', 'w3_denatus_news', 'w3_guild_register', 'w3_magic_stone', 'w3_wargame_watch']), withO1);
   check('HS-1 healer_shift 조건 = {age,job,locationIn:[orario]}', JSON.stringify(E(T, 'healer_shift').cond) === '{"age":[18,80],"job":["healer"],"locationIn":["orario"]}');
@@ -146,7 +151,8 @@ test('DR-T4 변이: match 의 dungeonReach 판정을 지우면 DR-T2 의 14건�
 
 // ── FA2-T0: 입단 성공 지점 전수(정적) ─────────────────────────────────────────────────
 test('FA2-T0 정적: S.familia 대입·입단 성공 지점과 noteFamiliaJoined 호출', () => {
-  const src = fs.readFileSync(path.join(GAME_ROOT, 'script.js'), 'utf8');
+  const full = fs.readFileSync(path.join(GAME_ROOT, 'script.js'), 'utf8'), ac = require('./lib_pt3e_approved.js').pt3eBlock(GAME_ROOT), src = full.replace(ac, () => '\n'.repeat(ac.split('\n').length - 1));   // 2026-12-24 PT3-E 학구 진로(관문 꺼짐): SHA 확인한 블록을 줄 수만 남기고 빼고, 그 안의 대입은 아래 T0a2 로 따로 센다(의도적 시험 변경)
+  check('FA2-T0a2 PT3-E 블록의 S.familia 대입 = 입학 1곳(클래스)뿐', (ac.match(/S\.familia\s*=[^=]/g) || []).length === 1 && /S\.familia = cls;/.test(ac));
   const assigns = src.split('\n').map((l, i) => [i + 1, l]).filter(([, l]) => /S\.familia\s*=[^=]/.test(l));
   const kinds = assigns.map(([, l]) => /S\.familia = null/.test(l) ? 'null' : /S\.familia = cand;/.test(l) ? 'cand' : /S\.familia = fam;/.test(l) ? 'fam' : 'other');
   check('FA2-T0a S.familia 대입 = null 대입(탈퇴·송환) + rollFamiliaBody 2(무효 예외·성공) + completeConversion 1', kinds.filter(k => k === 'cand').length === 2 && kinds.filter(k => k === 'fam').length === 1 && kinds.filter(k => k === 'other').length === 0, assigns.map(a => a[0]));

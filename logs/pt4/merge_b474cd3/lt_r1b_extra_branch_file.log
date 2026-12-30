@@ -1,0 +1,40 @@
+환경: LOAD=file LIVES=1 정책 시드=20261221 node=v22.24.0 chromium=159.0.8154.112 os=linux root=/home/claude/danmachi-life
+
+생애 1 [mixed]: 시드 2688967641 · 시작 설정 {"reflect":true,"heavySoft":false,"heavySkip":false,"w14":"any","origin":"telskyura","auto":false,"hint":false,"speed":"0.25","flow":false} · 입력 115(c 109 · a 3 · f 3 · p 0 · z 0 · d 0) · 자동 콜백 클릭 36(끈 뒤 실행 1) · 키보드 클릭 20 · 예약 90 · 74세 · 연인 있음 · 긴 생을 마치고 조용히 눈을 감았다.
+PASS  L1 기록 중 페이지 오류 0  | []
+PASS  L1 재연 일치(엄격 규칙: 상태 지문 · 자동 상태 · 토큰 · 난수 수)  | {"tok":{"made":88,"used":36,"hs15":[],"occ":["ritual"]}}
+PASS  L1 1 d 는 k = 1 · 이주 후속 선택에서만 · 예약 때 자동 결정 켜짐  | []
+PASS  L1 1 [변조] d 임의 추가 → 거부  | "rng_ahead@60"
+PASS  L1 2 [변조] 자동 결정 전환 1개 삭제 → 거부  | "state@6"
+PASS  L1 2 [변조] 자동 결정 전환 시점 이동(난수 수 그대로) → 거부  | "state@6"
+PASS  L1 2 끈 뒤 실행된 예약 콜백 클릭 1건 포함 생애 재연 일치  | "digest"
+PASS  L1 2 [변조] 사람 클릭을 자동 콜백으로 바꾸고 난수 1개 끼움 → 거부  | "auto_draws@60"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(click) → 거부  | "rng_ahead@59"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(auto) → 거부  | "state@59"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(focus) → 거부  | "state@59"
+PASS  L1 3 [변조] 재연 중 기록 밖 입력 주입(key) → 거부  | "rng_ahead@59"
+PASS  L1 3 [변조] 시드 +1 → 거부(엄격)  | "rng_gap@0"
+PASS  L1 3 [변조] 올해의 초점 값 바꿈(난수 수 같음) → 거부(엄격)  | "state@51"
+PASS  L1 4 무거운 장면 빼기: 후보가 없었으면 같고, 실제로 일어난 사건을 빼면 달라짐  | {"seen":["ritual"],"occ":["ritual"],"differ":true}
+  연인 있던 생애 L1: 연인 성별 뒤집기 → 달라짐
+PASS  L1 4 표시 전용 설정 heavySoft 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 표시 전용 설정 hint 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 표시 전용 설정 speed 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 표시 전용 설정 flow 뒤집어도 재연 일치  | "digest"
+PASS  L1 4 주입 없는 대조 재연 일치(시험 장치 확인)  | "digest"
+
+1 d 생애별 횟수: [0] · d 발생 생애 0/1 · 합계 0
+2 끈 뒤 실행된 예약 콜백 클릭(생애별): [1]
+3 키보드로 누른 클릭 합계: 20
+3 기록 밖 초점 주입: 거부를 본 생애 1 · NOT_REACHED 0
+3 시드 +1 거부 위치(엄격 규칙 vs 버튼 수 · 글자만): [{"life":1,"tamper":"seed+1","strictAt":0,"strictWhy":"rng_gap@0","labelOnlyAt":4,"labelOnlyWhy":"rng_ahead@4"},{"life":1,"tamper":"focus","at":50,"strictAt":51,"strictWhy":"state@51","labelOnlyAt":"end","labelOnlyWhy":"digest"}]
+4 설정 뒤집기 분류(결과 달라짐/같음): {"reflect":{"differ":1,"same":0},"heavySkip":{"differ":1,"same":0},"w14":{"differ":1,"same":0},"origin":{"differ":1,"same":0},"auto":{"differ":1,"same":0},"heavySoft":{"differ":0,"same":1},"hint":{"differ":0,"same":1},"speed":{"differ":0,"same":1},"flow":{"differ":0,"same":1}}
+PASS  1 추가 dhunt 생애(시드 3617913968): d 를 포함해 재연 일치  | "digest"
+1 추가 dhunt 생애 [시드, d 횟수]: [[1012563576,0],[3617913968,1]]
+PASS  1 d 가 실제로 발생한 생애가 1개 이상(dhunt 드라이버)  | {"dPerLife":[0],"dExtra":[[1012563576,0],[3617913968,1]]}
+PASS  2 끈 뒤 실행된 예약 콜백 클릭이 1건 이상 기록됨(toggle 드라이버)  | [1]
+PASS  3 키보드 클릭이 1건 이상 기록됨  | {"c":20,"a":0}
+PASS  4 결과 영향 설정(성찰 지점 · 태어날 곳 · 자동 시작값)은 결과가 달라진 생애가 1개 이상  | {"reflect":{"differ":1,"same":0},"heavySkip":{"differ":1,"same":0},"w14":{"differ":1,"same":0},"origin":{"differ":1,"same":0},"auto":{"differ":1,"same":0},"heavySoft":{"differ":0,"same":1},"hint":{"differ":0,"same":1},"speed":{"differ":0,"same":1},"flow":{"differ":0,"same":1}}
+4 연인 성별: 결과 달라짐 1 / 같음 0
+
+결과: 25/25 통과 (LOAD=file)

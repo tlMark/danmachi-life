@@ -1,0 +1,593 @@
+﻿2026-12-24T09:32:35.4313360Z Current runner version: '2.338.2'
+2026-12-24T09:32:35.4329340Z ##[group]Runner Image Provisioner
+2026-12-24T09:32:35.4329991Z Hosted Compute Agent
+2026-12-24T09:32:35.4330407Z Version: 20261111.635
+2026-12-24T09:32:35.4331104Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-24T09:32:35.4331645Z Build Date: 2026-11-11T01:49:01Z
+2026-12-24T09:32:35.4332187Z Worker ID: {1e311637-22b5-4b04-a2b7-3d6e0fa272f1}
+2026-12-24T09:32:35.4332694Z Region: us-west-2
+2026-12-24T09:32:35.4333084Z Cloud: AWS
+2026-12-24T09:32:35.4333466Z ##[endgroup]
+2026-12-24T09:32:35.4334428Z ##[group]Operating System
+2026-12-24T09:32:35.4334869Z Ubuntu
+2026-12-24T09:32:35.4335256Z 24.04.5
+2026-12-24T09:32:35.4335617Z LTS
+2026-12-24T09:32:35.4335981Z ##[endgroup]
+2026-12-24T09:32:35.4336378Z ##[group]Runner Image
+2026-12-24T09:32:35.4336815Z Image: ubuntu-24.04
+2026-12-24T09:32:35.4337233Z Version: 20261129.29.1
+2026-12-24T09:32:35.4338156Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-24T09:32:35.4339254Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-24T09:32:35.4339933Z ##[endgroup]
+2026-12-24T09:32:35.4340787Z ##[group]GITHUB_TOKEN Permissions
+2026-12-24T09:32:35.4342650Z Contents: read
+2026-12-24T09:32:35.4343088Z Metadata: read
+2026-12-24T09:32:35.4343497Z Packages: read
+2026-12-24T09:32:35.4343891Z ##[endgroup]
+2026-12-24T09:32:35.4345337Z Secret source: Actions
+2026-12-24T09:32:35.4345990Z Cache mode: write
+2026-12-24T09:32:35.4346589Z Prepare workflow directory
+2026-12-24T09:32:35.4567328Z Prepare all required actions
+2026-12-24T09:32:35.4617139Z Getting action download info
+2026-12-24T09:32:35.9619101Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-24T09:32:36.9786909Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-24T09:32:37.1143774Z Download action repository 'actions/download-artifact@v4' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-24T09:32:37.5341486Z Complete job name: merge
+2026-12-24T09:32:37.6044193Z ##[group]Run actions/checkout@v4
+2026-12-24T09:32:37.6045273Z with:
+2026-12-24T09:32:37.6046069Z   repository: tlMark/danmachi-life
+2026-12-24T09:32:37.6052323Z   token: ***
+2026-12-24T09:32:37.6053059Z   ssh-strict: true
+2026-12-24T09:32:37.6053865Z   ssh-user: git
+2026-12-24T09:32:37.6054629Z   persist-credentials: true
+2026-12-24T09:32:37.6055462Z   clean: true
+2026-12-24T09:32:37.6056258Z   sparse-checkout-cone-mode: true
+2026-12-24T09:32:37.6057154Z   fetch-depth: 1
+2026-12-24T09:32:37.6057925Z   fetch-tags: false
+2026-12-24T09:32:37.6058697Z   show-progress: true
+2026-12-24T09:32:37.6059498Z   lfs: false
+2026-12-24T09:32:37.6060238Z   submodules: false
+2026-12-24T09:32:37.6061184Z   set-safe-directory: true
+2026-12-24T09:32:37.6062096Z   allow-unsafe-pr-checkout: false
+2026-12-24T09:32:37.6063174Z ##[endgroup]
+2026-12-24T09:32:39.2472916Z Syncing repository: tlMark/danmachi-life
+2026-12-24T09:32:39.2474830Z ##[group]Getting Git version info
+2026-12-24T09:32:39.2475382Z Working directory is '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-24T09:32:39.2476089Z [command]/usr/bin/git version
+2026-12-24T09:32:39.3028249Z git version 2.56.1
+2026-12-24T09:32:39.3043919Z ##[endgroup]
+2026-12-24T09:32:39.3055801Z Temporarily overriding HOME='/home/runner/work/_temp/0c7b19cb-0427-49ed-b3c3-316db697a46d' before making global git config changes
+2026-12-24T09:32:39.3056802Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T09:32:39.3060132Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T09:32:39.3464400Z Deleting the contents of '/home/runner/work/danmachi-life/danmachi-life'
+2026-12-24T09:32:39.3466860Z ##[group]Initializing the repository
+2026-12-24T09:32:39.3470746Z [command]/usr/bin/git init /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T09:32:39.3610432Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-24T09:32:39.3611285Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-24T09:32:39.3611857Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-24T09:32:39.3612274Z hint: call:
+2026-12-24T09:32:39.3612504Z hint:
+2026-12-24T09:32:39.3612837Z hint: 	git config --global init.defaultBranch <name>
+2026-12-24T09:32:39.3613174Z hint:
+2026-12-24T09:32:39.3613495Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-24T09:32:39.3613968Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-24T09:32:39.3614341Z hint:
+2026-12-24T09:32:39.3614591Z hint: 	git branch -m <name>
+2026-12-24T09:32:39.3614856Z hint:
+2026-12-24T09:32:39.3615216Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-24T09:32:39.3628831Z Initialized empty Git repository in /home/runner/work/danmachi-life/danmachi-life/.git/
+2026-12-24T09:32:39.3636275Z [command]/usr/bin/git remote add origin https://github.com/tlMark/danmachi-life
+2026-12-24T09:32:39.3691605Z ##[endgroup]
+2026-12-24T09:32:39.3692268Z ##[group]Disabling automatic garbage collection
+2026-12-24T09:32:39.3694443Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-24T09:32:39.3716212Z ##[endgroup]
+2026-12-24T09:32:39.3716785Z ##[group]Setting up auth
+2026-12-24T09:32:39.3721254Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T09:32:39.3748228Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T09:32:39.4218894Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T09:32:39.4241566Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T09:32:39.4386082Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T09:32:39.4408920Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T09:32:39.4554654Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-24T09:32:39.4578902Z ##[endgroup]
+2026-12-24T09:32:39.4579724Z ##[group]Fetching the repository
+2026-12-24T09:32:39.4588993Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +4f4618ec68e4755ccfd054d164963e5ba0acfb47:refs/remotes/origin/claude/project-thread-wqe6pr
+2026-12-24T09:32:40.8244089Z From https://github.com/tlMark/danmachi-life
+2026-12-24T09:32:40.8244896Z  * [new ref]         4f4618ec68e4755ccfd054d164963e5ba0acfb47 -> origin/claude/project-thread-wqe6pr
+2026-12-24T09:32:40.8254065Z ##[endgroup]
+2026-12-24T09:32:40.8254731Z ##[group]Determining the checkout info
+2026-12-24T09:32:40.8255362Z ##[endgroup]
+2026-12-24T09:32:40.8255795Z [command]/usr/bin/git sparse-checkout disable
+2026-12-24T09:32:40.8323790Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-24T09:32:40.8346031Z ##[group]Checking out the ref
+2026-12-24T09:32:40.8349474Z [command]/usr/bin/git checkout --progress --force -B claude/project-thread-wqe6pr refs/remotes/origin/claude/project-thread-wqe6pr
+2026-12-24T09:32:41.3241656Z Switched to a new branch 'claude/project-thread-wqe6pr'
+2026-12-24T09:32:41.3247712Z branch 'claude/project-thread-wqe6pr' set up to track 'origin/claude/project-thread-wqe6pr'.
+2026-12-24T09:32:41.3305809Z ##[endgroup]
+2026-12-24T09:32:41.3308385Z [command]/usr/bin/git log -1 --format=%H
+2026-12-24T09:32:41.3328318Z 4f4618ec68e4755ccfd054d164963e5ba0acfb47
+2026-12-24T09:32:41.3539409Z ##[group]Run actions/setup-node@v4
+2026-12-24T09:32:41.3539824Z with:
+2026-12-24T09:32:41.3540096Z   node-version: 22.23.4
+2026-12-24T09:32:41.3540340Z   always-auth: false
+2026-12-24T09:32:41.3540605Z   check-latest: false
+2026-12-24T09:32:41.3542513Z   token: ***
+2026-12-24T09:32:41.3542771Z ##[endgroup]
+2026-12-24T09:32:41.5029896Z Attempting to download 22.23.4...
+2026-12-24T09:32:41.5218452Z (node:2221) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T09:32:41.5219319Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T09:32:42.1999395Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-linux-x64.tar.gz
+2026-12-24T09:32:42.6543380Z Extracting ...
+2026-12-24T09:32:42.6651843Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/0ed9de1f-a52d-4bb2-a5b6-577c7360bb1f -f /home/runner/work/_temp/73b7532c-8454-4ea3-855c-7a93fc1e7053
+2026-12-24T09:32:43.6852172Z Adding to the cache ...
+2026-12-24T09:32:44.6302768Z ##[group]Environment details
+2026-12-24T09:32:45.0809216Z node: v22.23.4
+2026-12-24T09:32:45.0809580Z npm: 10.9.9
+2026-12-24T09:32:45.0831530Z yarn: 1.22.22
+2026-12-24T09:32:45.0832275Z ##[endgroup]
+2026-12-24T09:32:45.0973771Z ##[group]Run actions/download-artifact@v4
+2026-12-24T09:32:45.0974079Z with:
+2026-12-24T09:32:45.0974306Z   pattern: p1fast-*
+2026-12-24T09:32:45.0974582Z   path: /home/runner/work/_temp/parts
+2026-12-24T09:32:45.0974845Z   merge-multiple: false
+2026-12-24T09:32:45.0975092Z   repository: tlMark/danmachi-life
+2026-12-24T09:32:45.0975367Z   run-id: 51511555925
+2026-12-24T09:32:45.0975587Z ##[endgroup]
+2026-12-24T09:32:45.2220334Z (node:2258) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-24T09:32:45.2221750Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-24T09:32:45.5395363Z Found 16 artifact(s)
+2026-12-24T09:32:45.5401936Z Filtering artifacts by pattern 'p1fast-*'
+2026-12-24T09:32:45.5409532Z Preparing to download the following artifacts:
+2026-12-24T09:32:45.5410550Z - p1fast-cmp-off_314159 (ID: 17755242037, Size: 17674, Expected Digest: sha256:c14853ee135667841411ed7a7f35a2b7d1565ef1d18314e6cb210a8fa321ec24)
+2026-12-24T09:32:45.5411578Z - p1fast-part1 (ID: 17754943443, Size: 90678, Expected Digest: sha256:1da2f448f972609d6bcfccc603085d66df0285e9676b46e707dde48a502d2c60)
+2026-12-24T09:32:45.5412366Z - p1fast-part5 (ID: 17754579507, Size: 75283, Expected Digest: sha256:356807c1964c05bcb1a647ce20035369ebbaed8eff64651589e4fd897b5658e8)
+2026-12-24T09:32:45.5413227Z - p1fast-cmp-physical_8675309 (ID: 17754110581, Size: 17849, Expected Digest: sha256:32bb6bb6efdca296c297603a09295e8a660bd4d2326fdd33010d31fbd278f6f5)
+2026-12-24T09:32:45.5414180Z - p1fast-core06 (ID: 17753495825, Size: 28754, Expected Digest: sha256:37f340db4871dc78270b37952404faaa5fca586d2253c57720b57288327f6b24)
+2026-12-24T09:32:45.5415165Z - p1fast-part2 (ID: 17752955931, Size: 91481, Expected Digest: sha256:aca46f4b3cc212b815a143ec1dcd2a2914a70e301cfc87cf682b8fa2e48df996)
+2026-12-24T09:32:45.5416235Z - p1fast-cmp-off_777 (ID: 17752824877, Size: 17640, Expected Digest: sha256:5d298956fa4d7db5b8ee19b7a071a749b49f14d68d259991542e12a52bd1e6f7)
+2026-12-24T09:32:45.5417460Z - p1fast-cmp-newborn_parent_familia_20261104 (ID: 17752620801, Size: 18118, Expected Digest: sha256:eeed005c4c5d372ec0648458c7a06f6d49700ea647724e19ab822b79a09a9f9f)
+2026-12-24T09:32:45.5418769Z - p1fast-cmp-physical_20261104 (ID: 17752249705, Size: 17831, Expected Digest: sha256:2f242f0702dc260683476a611dbdaece1fba345c6ef74077d8326bd908720dfd)
+2026-12-24T09:32:45.5419963Z - p1fast-part4 (ID: 17750963234, Size: 55732, Expected Digest: sha256:705fa18a209bda55d7014dccb831c99a53a4b8de355cc6c92de5bb9bdc5108a0)
+2026-12-24T09:32:45.5421011Z - p1fast-cmp-calendar_20261104 (ID: 17750338740, Size: 17888, Expected Digest: sha256:4488fad6d59efb7339c7f300adbc065b357b69f58c7fa2ad4f4eea346c44dc57)
+2026-12-24T09:32:45.5422567Z - p1fast-cmp-physical_777 (ID: 17749866649, Size: 17803, Expected Digest: sha256:773858deba168620dff6dbc961c902f7716c88de4901338cd3af869116fe9b46)
+2026-12-24T09:32:45.5423461Z - p1fast-cmp-off_8675309 (ID: 17749779056, Size: 17670, Expected Digest: sha256:29a7ec471449ae324fa4e441f6da00d59a09cf86ff4bd1cfb96fb06cd4693e0d)
+2026-12-24T09:32:45.5424255Z - p1fast-part3 (ID: 17749576824, Size: 53003, Expected Digest: sha256:55d36cd8a49bd167f8f7ad76c6c210f595d0198ffb6b843d754e1d369cf7fc07)
+2026-12-24T09:32:45.5425079Z - p1fast-cmp-off_20261104 (ID: 17749343452, Size: 17719, Expected Digest: sha256:7cdebce3d64587af71176d867d881a4742c26bd8f56005bde304a7953662cf09)
+2026-12-24T09:32:45.5425966Z - p1fast-cmp-physical_314159 (ID: 17747629837, Size: 17824, Expected Digest: sha256:dc359d0807749ed3200b1875da1778f874ba60c0a0e635974770e0f445bb44eb)
+2026-12-24T09:32:45.8526046Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-390f8b82-23e2-5b83-ab80-401b35de4a31/artifacts/4e94535bb84d642481e0a87ebbaf84a4a8e1e26d15000d0d72393cd894e0ef38.zip
+2026-12-24T09:32:45.8527648Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-off_314159
+2026-12-24T09:32:45.9935983Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-5dc1dacd-d955-5e8d-beec-eeb576a87432/artifacts/f75a0ffef0fcdb0b5127f3c4cd32c42763c203170719e1bc21dded195cfb83ea.zip
+2026-12-24T09:32:45.9937572Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-calendar_20261104
+2026-12-24T09:32:46.0289380Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-0e08fcdc-b1ea-51c2-90f0-d300b6a2e551/artifacts/7fabcba43256b67f76aae9ce7cb7449f42e070791f6dba63cbd9c4f5c3b87cd0.zip
+2026-12-24T09:32:46.0290601Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-core06
+2026-12-24T09:32:46.0316408Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-1d7095ea-d75f-5adb-a1ee-311177cdc5b4/artifacts/8e594ea5445e81b941eb26d4ec5f71b3a7599641187cf126655a65fc30d279a3.zip
+2026-12-24T09:32:46.0317906Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-off_20261104
+2026-12-24T09:32:46.0366289Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-d6f9e712-839c-5867-8931-f1b7d65b3460/artifacts/9058d153a0f8e198c542dd3f898e37bb63bffd6a749a21de6814882b90fbd60e.zip
+2026-12-24T09:32:46.0367922Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-physical_777
+2026-12-24T09:32:46.0399201Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-b1810393-220f-5eea-8188-7604c8b36381/artifacts/a03b843140512d81191b500b4de220068a2e4b157eeab9375e43e358a0bbc3f5.zip
+2026-12-24T09:32:46.0400808Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-physical_20261104
+2026-12-24T09:32:46.0406750Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-3117414f-cb92-5969-b852-06c710760f63/artifacts/56f5d27fe8cbd46bf6410472bd59ca84e1a500d786dfab222bf4885b465cbf1a.zip
+2026-12-24T09:32:46.0408508Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-part3
+2026-12-24T09:32:46.0538604Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-8daaf7a1-c275-588e-bb37-5f6e7af543ce/artifacts/d0074aa4d36d76dc0968514e6899f2c7079873f3cc47ba1f1d8bc5f8786be35b.zip
+2026-12-24T09:32:46.0540028Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-physical_8675309
+2026-12-24T09:32:46.0627635Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-f4239691-599d-529d-ac5d-4ef6512e20f4/artifacts/0ad4935cd1875918199150cbe31029f3202ca83d3f3be9e9ada07da4d0bbfdea.zip
+2026-12-24T09:32:46.0628718Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-part4
+2026-12-24T09:32:46.0658664Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-c6507eaa-fd3e-54aa-b0b4-6d8aaefe3326/artifacts/da0bfd366cd978cbecf9aa7d0830a5cdae78a887be46865f6446640eb1377c74.zip
+2026-12-24T09:32:46.0660614Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-physical_314159
+2026-12-24T09:32:46.0667248Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-afc13aea-fc5a-5576-a671-c7ec655452f8/artifacts/a7498ce207fbd91785daaad4503d3b3f2a8b34b1aab1b02d83baa98757a8836f.zip
+2026-12-24T09:32:46.0669021Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-part2
+2026-12-24T09:32:46.0684566Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-c477f05f-da15-591f-ac52-30ac03ae2ce2/artifacts/6906f121636f9dd3cf97ff4501ddd203cee2854a7ffb5e3a747cb861d11a7c71.zip
+2026-12-24T09:32:46.0685714Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-part1
+2026-12-24T09:32:46.0723789Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-ae88f58e-ab85-5136-ac08-7ae4f5deea98/artifacts/c25ba6f6e274fee31e5e1f99c04f81143dcf62191304a1015c6948b9a07b1f66.zip
+2026-12-24T09:32:46.0725981Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-newborn_parent_familia_20261104
+2026-12-24T09:32:46.0758633Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-65728e98-cb56-511e-b212-37c9583dcf96/artifacts/c3f072a0d112bbc9b71709f27e2288822d0012c42e8b1b975e60c76ce0affad1.zip
+2026-12-24T09:32:46.0760076Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-off_8675309
+2026-12-24T09:32:46.0882973Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-c5579929-4f51-5774-be09-b9bf5bf98b27/artifacts/62540856f0312acd4b5ae7c935a3cdcaf5ca282e3439c7ab4b1c47f5a95eb724.zip
+2026-12-24T09:32:46.0884707Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-part5
+2026-12-24T09:32:46.1056170Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/0b16810b-64b1-89b9-b860-89c66c39aad7/workflow-job-run-55212d31-0c88-57c3-b878-233a5ebd7a9d/artifacts/f1842b382a2d087d787040d2ce98e0d601d478d9fb74649816c89aa7462f1b6a.zip
+2026-12-24T09:32:46.1058127Z Starting download of artifact to: /home/runner/work/_temp/parts/p1fast-cmp-off_777
+2026-12-24T09:32:46.1838056Z (node:2258) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-24T09:32:46.2012438Z SHA256 digest of downloaded artifact is c14853ee135667841411ed7a7f35a2b7d1565ef1d18314e6cb210a8fa321ec24
+2026-12-24T09:32:46.2013235Z Artifact download completed successfully.
+2026-12-24T09:32:46.3332734Z SHA256 digest of downloaded artifact is 4488fad6d59efb7339c7f300adbc065b357b69f58c7fa2ad4f4eea346c44dc57
+2026-12-24T09:32:46.3333374Z Artifact download completed successfully.
+2026-12-24T09:32:46.4538686Z SHA256 digest of downloaded artifact is 7cdebce3d64587af71176d867d881a4742c26bd8f56005bde304a7953662cf09
+2026-12-24T09:32:46.4539647Z Artifact download completed successfully.
+2026-12-24T09:32:46.4599432Z SHA256 digest of downloaded artifact is 773858deba168620dff6dbc961c902f7716c88de4901338cd3af869116fe9b46
+2026-12-24T09:32:46.4600234Z Artifact download completed successfully.
+2026-12-24T09:32:46.4636881Z SHA256 digest of downloaded artifact is 2f242f0702dc260683476a611dbdaece1fba345c6ef74077d8326bd908720dfd
+2026-12-24T09:32:46.4637719Z Artifact download completed successfully.
+2026-12-24T09:32:46.4638646Z SHA256 digest of downloaded artifact is 32bb6bb6efdca296c297603a09295e8a660bd4d2326fdd33010d31fbd278f6f5
+2026-12-24T09:32:46.4639333Z Artifact download completed successfully.
+2026-12-24T09:32:46.4686278Z SHA256 digest of downloaded artifact is dc359d0807749ed3200b1875da1778f874ba60c0a0e635974770e0f445bb44eb
+2026-12-24T09:32:46.4686910Z Artifact download completed successfully.
+2026-12-24T09:32:46.4690016Z SHA256 digest of downloaded artifact is eeed005c4c5d372ec0648458c7a06f6d49700ea647724e19ab822b79a09a9f9f
+2026-12-24T09:32:46.4690789Z Artifact download completed successfully.
+2026-12-24T09:32:46.4693318Z SHA256 digest of downloaded artifact is 29a7ec471449ae324fa4e441f6da00d59a09cf86ff4bd1cfb96fb06cd4693e0d
+2026-12-24T09:32:46.4694008Z Artifact download completed successfully.
+2026-12-24T09:32:46.4766125Z SHA256 digest of downloaded artifact is 37f340db4871dc78270b37952404faaa5fca586d2253c57720b57288327f6b24
+2026-12-24T09:32:46.4766858Z Artifact download completed successfully.
+2026-12-24T09:32:46.4789105Z SHA256 digest of downloaded artifact is 5d298956fa4d7db5b8ee19b7a071a749b49f14d68d259991542e12a52bd1e6f7
+2026-12-24T09:32:46.4790070Z Artifact download completed successfully.
+2026-12-24T09:32:46.4794397Z SHA256 digest of downloaded artifact is 55d36cd8a49bd167f8f7ad76c6c210f595d0198ffb6b843d754e1d369cf7fc07
+2026-12-24T09:32:46.4795133Z Artifact download completed successfully.
+2026-12-24T09:32:46.4899470Z SHA256 digest of downloaded artifact is 705fa18a209bda55d7014dccb831c99a53a4b8de355cc6c92de5bb9bdc5108a0
+2026-12-24T09:32:46.4900233Z Artifact download completed successfully.
+2026-12-24T09:32:46.5648713Z SHA256 digest of downloaded artifact is aca46f4b3cc212b815a143ec1dcd2a2914a70e301cfc87cf682b8fa2e48df996
+2026-12-24T09:32:46.5649732Z Artifact download completed successfully.
+2026-12-24T09:32:46.5892604Z SHA256 digest of downloaded artifact is 1da2f448f972609d6bcfccc603085d66df0285e9676b46e707dde48a502d2c60
+2026-12-24T09:32:46.5894039Z Artifact download completed successfully.
+2026-12-24T09:32:46.5899621Z SHA256 digest of downloaded artifact is 356807c1964c05bcb1a647ce20035369ebbaed8eff64651589e4fd897b5658e8
+2026-12-24T09:32:46.5900236Z Artifact download completed successfully.
+2026-12-24T09:32:46.5900731Z Total of 16 artifact(s) downloaded
+2026-12-24T09:32:46.5904957Z Download artifact has finished successfully
+2026-12-24T09:32:46.6064094Z ##[group]Run printf '%s' "$SEL" > "$RUNNER_TEMP/sel.json"
+2026-12-24T09:32:46.6064714Z [36;1mprintf '%s' "$SEL" > "$RUNNER_TEMP/sel.json"[0m
+2026-12-24T09:32:46.6065458Z [36;1mBL=$(grep -o 'logs/baseline_main_[0-9a-f]*/verify_after_creation/failed_steps.txt' .github/workflows/linux-verify.yml | head -1)[0m
+2026-12-24T09:32:46.6066056Z [36;1mecho "기준선 실패 목록: $BL"[0m
+2026-12-24T09:32:46.6066572Z [36;1mnode tests/ci/p1_ci.js merge "$RUNNER_TEMP/parts" "$RUNNER_TEMP/sel.json" "$BL"[0m
+2026-12-24T09:32:47.1099355Z shell: /usr/bin/bash -e {0}
+2026-12-24T09:32:47.1099988Z env:
+2026-12-24T09:32:47.1111723Z   SEL: {"mode":"all","steps":["01_syntax","02_tr_20261104","03_tr_777","04_digest10_vs_F1","05_f1_byte_compare","05m_main_byte_compare","05p_p5_byte_compare","05g_g1_byte_compare","05n_n3b_byte_compare","05a_a1_byte_compare","05b_p8n4c_byte_compare","05c_d6_byte_compare","05d_p3n1_byte_compare","05e_c8_byte_compare","05f_w1_byte_compare","05h_w2_byte_compare","05i_b2_byte_compare","05j_b2f_byte_compare","05k_b2h_byte_compare","05l_w3b4_byte_compare","05o_sc18_byte_compare","05q_fi0_byte_compare","05r_w15_byte_compare","05s_pt3_byte_compare","05t_pt3h_byte_compare","06_digest10_strict","06m_digest10_strict_main","06p_digest10_strict_p5","06g_digest10_strict_g1","06n_digest10_strict_n3b","06a_digest10_strict_a1","06b_digest10_strict_p8n4c","06c_digest10_strict_d6","06d_digest10_strict_p3n1","06e_digest10_strict_c8","06f_digest10_strict_w1","06h_digest10_strict_w2","06i_digest10_strict_b2","06j_digest10_strict_b2f","06k_digest10_strict_b2h","06l_digest10_strict_w3b4","06o_digest10_strict_sc18","06q_digest10_strict_fi0","06r_digest10_strict_w15","06s_digest10_strict_pt3","06t_digest10_strict_pt3h","07_verify_run_selftest","10_followup_pf_test","10_followup_halt_test","10_f1_joinhard_test","10_f1_transition_test","10_god_gone_2ba_test","10_residence_ri_test","10_sync_2i_test","10_jobsince_test","10_recruit_2bb_test","10_feat_p5_test","10_p4_test","10_fsr_g1_test","10_n3a_test","10_n3b_test","10_a34_text_test","10_a1_city_test","10_p8_test","10_n4c_test","10_n4b_test","10_canon_d1_test","10_canon_d2_test","10_origin_bias_test","10_d9_conversion_1y_test","10_d9_qa1_test","10_p6_alias_test","10_b1_text_test","10_p3n1_gates_test","10_p3n1_harness_test","10_c8_sites_test","10_c8_text_test","10_ko_terms_test","10_c8_revert_lib_test","10_canon_r8_text_test","10_c8_step2_test","10_b1a_hint_test","10_b1a_speed_test","10_b1a_life_test","10_devabil_test","10_w1_test","10_w1_chance_test","10_w1_rollback_test","10_b1b_screens_test","10_b1b_seed_test","10_b1b_birth_test","10_b1b_heavy_test","10_b1b_source_test","10_b1b_storage_test","10_w2_luck_test","10_w2_gate_combo_test","10_b2_reflect_test","10_b2_gates_test","10_b2_family_test","10_b2_focus_draw_test","10_engine_p2_test","10_eventcond_test","10_n2_rollback_test","10_region_p3_test","10_b2f_qa1_test","10_b2f_legacy_flow_test","10_b2h_test","10_b2m_test","10_w3b4_test","10_sc18_test","10_sc18_qa1_test","11_f1_mutation","12_jobsince_mutation","13_recruit_2bb_mutation","14_d3_wiring_mutation","15_b1_text_mutation","16_p3n1_gates_mutation","17_c8_sites_mutation","18_c8_step2_mutation","19_b1a_hint_mutation","19s_b1a_speed_mutation","19l_b1a_life_mutation","19w_w1_mutation","19c_w1_chance_mutation","19r_w1_rollback_mutation","19b_b1b_screens_mutation","19f_b1b_features_mutation","19l2_w2_luck_mutation","19b2r_b2_reflect_mutation","19b2g_b2_gates_mutation","19b2f_b2_family_mutation","19b2d_b2_focus_draw_mutation","19b2h_b2h_mutation","19b2m_b2m_mutation","19w3b4_w3b4_mutation","19s14_s14_mutation","19sc18_sc18_mutation","20_browser_file","21_browser_inline","22_a34_browser_file","23_a34_browser_inline","24_a1_browser_file","25_a1_browser_inline","26_p8_browser_file","27_p8_browser_inline","28_n4c_browser_file","29_n4c_browser_inline","32_p8_flow_browser_file","33_p8_flow_browser_inline","34_n4b_browser_file","35_n4b_browser_inline","36_origin_bias_browser_file","37_origin_bias_browser_inline","38_d9_browser_file","39_d9_browser_inline","43_p6_browser_file","44_p6_browser_inline","45_p3n1_browser_file","46_p3n1_browser_inline","47_b1a_browser_file","48_b1a_browser_inline","49_b1b_browser_file","50_b1b_browser_inline","51_b2_reflect_browser_file","52_b2_reflect_browser_inline","53_b2_focus_browser_file","54_b2_focus_browser_inline","55_b2_act_browser_file","56_b2_act_browser_inline","57_b2f_act_browser_file","58_b2f_act_browser_inline","59_n2_array_realm_browser_file","60_n2_array_realm_browser_inline","61_n2_browser_rollback_file","62_n2_browser_rollback_inline","63_b2h_browser_file","64_b2h_browser_inline","65_b2m_browser_file","66_b2m_browser_inline","67_w3b4_browser_file","68_w3b4_browser_inline","30_rng_sites_test","31_rng_timer_test","40_cmp_physical","41_cmp_off","42_cmp_cal_newborn","69_pt1_browser_file","70_pt1_browser_inline","71_u1_browser_file","72_u1_browser_inline","73_u2_browser_file","74_u2_browser_inline","75_u2_temperament_file","76_u2_temperament_inline","77_u3_browser_file","78_u3_browser_inline","79_u4_browser_file","80_u4_browser_inline","81_s14_browser_file","82_s14_browser_inline","83_sc18_browser_file","84_sc18_browser_inline","85_sc18_off_evidence","86_sc18_act_browser_file","87_sc18_act_browser_inline","10_w4_magic_test","88_w4_browser_file","89_w4_browser_inline","90_sc18_branch_browser_file","91_sc18_branch_browser_inline","10_hs15_skip_test","10_w14_gender_test","92_hs15_browser_file","93_hs15_browser_inline","94_w14_browser_file","95_w14_browser_inline","10_w15_test","96_w15_browser_file","97_w15_browser_inline","98_w15_hazard_qa1","99_w15_hazard_browser_file","100_w15_hazard_browser_inline","101_pt2_timebar_browser_file","102_pt2_timebar_browser_inline","10_pt3b_test","10_pt3cd_test","10_pt3g_test","10_pt3h_test","103_pt3_on_browser_file","104_pt3_on_browser_inline","105_pt3h_browser_file","106_pt3h_browser_inline","05u_pt4_byte_compare","06u_digest10_strict_pt4","10_pt4_test","107_pt4_browser_file","108_pt4_browser_inline"],"reasons":["mode=full → 전체"],"run48k":true}
+2026-12-24T09:32:47.1123250Z ##[endgroup]
+2026-12-24T09:32:47.1213204Z 기준선 실패 목록: logs/baseline_main_dfdf72b/verify_after_creation/failed_steps.txt
+2026-12-24T09:32:47.1457482Z 고른 항목 237 · 실행된 항목 237
+2026-12-24T09:32:47.1458286Z ===== 실패 항목(이번) =====
+2026-12-24T09:32:47.1458737Z 05_f1_byte_compare exit=1
+2026-12-24T09:32:47.1459168Z 05a_a1_byte_compare exit=1
+2026-12-24T09:32:47.1461958Z 05b_p8n4c_byte_compare exit=1
+2026-12-24T09:32:47.1469951Z 05c_d6_byte_compare exit=1
+2026-12-24T09:32:47.1470725Z 05d_p3n1_byte_compare exit=1
+2026-12-24T09:32:47.1471446Z 05e_c8_byte_compare exit=1
+2026-12-24T09:32:47.1471940Z 05f_w1_byte_compare exit=1
+2026-12-24T09:32:47.1472705Z 05g_g1_byte_compare exit=1
+2026-12-24T09:32:47.1473296Z 05h_w2_byte_compare exit=1
+2026-12-24T09:32:47.1473782Z 05i_b2_byte_compare exit=1
+2026-12-24T09:32:47.1474310Z 05j_b2f_byte_compare exit=1
+2026-12-24T09:32:47.1474772Z 05k_b2h_byte_compare exit=1
+2026-12-24T09:32:47.1475245Z 05l_w3b4_byte_compare exit=1
+2026-12-24T09:32:47.1475782Z 05m_main_byte_compare exit=1
+2026-12-24T09:32:47.1476265Z 05n_n3b_byte_compare exit=1
+2026-12-24T09:32:47.1476696Z 05o_sc18_byte_compare exit=1
+2026-12-24T09:32:47.1477083Z 05p_p5_byte_compare exit=1
+2026-12-24T09:32:47.1477462Z 05q_fi0_byte_compare exit=1
+2026-12-24T09:32:47.1477879Z 05r_w15_byte_compare exit=1
+2026-12-24T09:32:47.1478257Z 05s_pt3_byte_compare exit=1
+2026-12-24T09:32:47.1478641Z 05t_pt3h_byte_compare exit=1
+2026-12-24T09:32:47.1479048Z 06_digest10_strict exit=1
+2026-12-24T09:32:47.1479458Z 06a_digest10_strict_a1 exit=1
+2026-12-24T09:32:47.1479851Z 06b_digest10_strict_p8n4c exit=1
+2026-12-24T09:32:47.1480275Z 06c_digest10_strict_d6 exit=1
+2026-12-24T09:32:47.1480702Z 06d_digest10_strict_p3n1 exit=1
+2026-12-24T09:32:47.1481282Z 06e_digest10_strict_c8 exit=1
+2026-12-24T09:32:47.1481814Z 06f_digest10_strict_w1 exit=1
+2026-12-24T09:32:47.1482202Z 06g_digest10_strict_g1 exit=1
+2026-12-24T09:32:47.1482600Z 06h_digest10_strict_w2 exit=1
+2026-12-24T09:32:47.1482992Z 06i_digest10_strict_b2 exit=1
+2026-12-24T09:32:47.1483380Z 06j_digest10_strict_b2f exit=1
+2026-12-24T09:32:47.1484004Z 06k_digest10_strict_b2h exit=1
+2026-12-24T09:32:47.1484406Z 06l_digest10_strict_w3b4 exit=1
+2026-12-24T09:32:47.1484881Z 06m_digest10_strict_main exit=1
+2026-12-24T09:32:47.1485283Z 06n_digest10_strict_n3b exit=1
+2026-12-24T09:32:47.1485697Z 06o_digest10_strict_sc18 exit=1
+2026-12-24T09:32:47.1486076Z 06p_digest10_strict_p5 exit=1
+2026-12-24T09:32:47.1486477Z 06q_digest10_strict_fi0 exit=1
+2026-12-24T09:32:47.1486888Z 06r_digest10_strict_w15 exit=1
+2026-12-24T09:32:47.1487274Z 06s_digest10_strict_pt3 exit=1
+2026-12-24T09:32:47.1487708Z 06t_digest10_strict_pt3h exit=1
+2026-12-24T09:32:47.1488101Z 104_pt3_on_browser_inline exit=1
+2026-12-24T09:32:47.1488535Z 90_sc18_branch_browser_file exit=1
+2026-12-24T09:32:47.1488994Z 91_sc18_branch_browser_inline exit=1
+2026-12-24T09:32:47.1489529Z ===== 기준선 실패 목록 중 고른 항목 =====
+2026-12-24T09:32:47.1490187Z 05_f1_byte_compare exit=1
+2026-12-24T09:32:47.1490585Z 05a_a1_byte_compare exit=1
+2026-12-24T09:32:47.1491167Z 05b_p8n4c_byte_compare exit=1
+2026-12-24T09:32:47.1491587Z 05c_d6_byte_compare exit=1
+2026-12-24T09:32:47.1492029Z 05d_p3n1_byte_compare exit=1
+2026-12-24T09:32:47.1492681Z 05e_c8_byte_compare exit=1
+2026-12-24T09:32:47.1493182Z 05f_w1_byte_compare exit=1
+2026-12-24T09:32:47.1493613Z 05g_g1_byte_compare exit=1
+2026-12-24T09:32:47.1494087Z 05h_w2_byte_compare exit=1
+2026-12-24T09:32:47.1494598Z 05i_b2_byte_compare exit=1
+2026-12-24T09:32:47.1494976Z 05j_b2f_byte_compare exit=1
+2026-12-24T09:32:47.1495442Z 05k_b2h_byte_compare exit=1
+2026-12-24T09:32:47.1495856Z 05l_w3b4_byte_compare exit=1
+2026-12-24T09:32:47.1496315Z 05m_main_byte_compare exit=1
+2026-12-24T09:32:47.1496699Z 05n_n3b_byte_compare exit=1
+2026-12-24T09:32:47.1497124Z 05o_sc18_byte_compare exit=1
+2026-12-24T09:32:47.1497492Z 05p_p5_byte_compare exit=1
+2026-12-24T09:32:47.1497864Z 05q_fi0_byte_compare exit=1
+2026-12-24T09:32:47.1498286Z 05r_w15_byte_compare exit=1
+2026-12-24T09:32:47.1498650Z 05s_pt3_byte_compare exit=1
+2026-12-24T09:32:47.1499067Z 05t_pt3h_byte_compare exit=1
+2026-12-24T09:32:47.1499451Z 06_digest10_strict exit=1
+2026-12-24T09:32:47.1499863Z 06a_digest10_strict_a1 exit=1
+2026-12-24T09:32:47.1500269Z 06b_digest10_strict_p8n4c exit=1
+2026-12-24T09:32:47.1500660Z 06c_digest10_strict_d6 exit=1
+2026-12-24T09:32:47.1501245Z 06d_digest10_strict_p3n1 exit=1
+2026-12-24T09:32:47.1501651Z 06e_digest10_strict_c8 exit=1
+2026-12-24T09:32:47.1502076Z 06f_digest10_strict_w1 exit=1
+2026-12-24T09:32:47.1502463Z 06g_digest10_strict_g1 exit=1
+2026-12-24T09:32:47.1502865Z 06h_digest10_strict_w2 exit=1
+2026-12-24T09:32:47.1503255Z 06i_digest10_strict_b2 exit=1
+2026-12-24T09:32:47.1503644Z 06j_digest10_strict_b2f exit=1
+2026-12-24T09:32:47.1504068Z 06k_digest10_strict_b2h exit=1
+2026-12-24T09:32:47.1504476Z 06l_digest10_strict_w3b4 exit=1
+2026-12-24T09:32:47.1504896Z 06m_digest10_strict_main exit=1
+2026-12-24T09:32:47.1505283Z 06n_digest10_strict_n3b exit=1
+2026-12-24T09:32:47.1505752Z 06o_digest10_strict_sc18 exit=1
+2026-12-24T09:32:47.1506147Z 06p_digest10_strict_p5 exit=1
+2026-12-24T09:32:47.1506519Z 06q_digest10_strict_fi0 exit=1
+2026-12-24T09:32:47.1506950Z 06r_digest10_strict_w15 exit=1
+2026-12-24T09:32:47.1507362Z 06s_digest10_strict_pt3 exit=1
+2026-12-24T09:32:47.1507768Z 06t_digest10_strict_pt3h exit=1
+2026-12-24T09:32:47.1508235Z ===== 기준선에 없는 새 실패 =====
+2026-12-24T09:32:47.1508675Z 104_pt3_on_browser_inline exit=1
+2026-12-24T09:32:47.1509076Z 90_sc18_branch_browser_file exit=1
+2026-12-24T09:32:47.1509496Z 91_sc18_branch_browser_inline exit=1
+2026-12-24T09:32:47.1509987Z ===== 기준선에는 실패인데 이번엔 통과 =====
+2026-12-24T09:32:47.1510388Z ===== bg · 기타 실패 줄 =====
+2026-12-24T09:32:47.1510821Z ===== 문제(빠진 결과 · 준비 실패) =====
+2026-12-24T09:32:47.1511532Z ===== 항목별 소요 시간(작업 이름 · 항목 · 시작 · 끝 · 초 · 종료 코드) =====
+2026-12-24T09:32:47.1512293Z p1fast-cmp-calendar_20261104 42_cmp_cal_newborn 1798099862 1798101150 1288 exit=0 cmp=calendar/20261104
+2026-12-24T09:32:47.1513101Z p1fast-cmp-newborn_parent_familia_20261104 42_cmp_cal_newborn 1798100013 1798101356 1343 exit=0 cmp=newborn_parent_familia/20261104
+2026-12-24T09:32:47.1513998Z p1fast-cmp-off_20261104 41_cmp_off 1798097468 1798099125 1657 exit=0 cmp=off/20261104
+2026-12-24T09:32:47.1514631Z p1fast-cmp-off_314159 41_cmp_off 1798102462 1798104108 1646 exit=0 cmp=off/314159
+2026-12-24T09:32:47.1515232Z p1fast-cmp-off_777 41_cmp_off 1798102277 1798103520 1243 exit=0 cmp=off/777
+2026-12-24T09:32:47.1515855Z p1fast-cmp-off_8675309 41_cmp_off 1798099292 1798100580 1288 exit=0 cmp=off/8675309
+2026-12-24T09:32:47.1516570Z p1fast-cmp-physical_20261104 40_cmp_physical 1798101192 1798102873 1681 exit=0 cmp=physical/20261104
+2026-12-24T09:32:47.1517292Z p1fast-cmp-physical_314159 40_cmp_physical 1798097328 1798098645 1317 exit=0 cmp=physical/314159
+2026-12-24T09:32:47.1517974Z p1fast-cmp-physical_777 40_cmp_physical 1798098676 1798099568 892 exit=0 cmp=physical/777
+2026-12-24T09:32:47.1518675Z p1fast-cmp-physical_8675309 40_cmp_physical 1798101944 1798103029 1085 exit=0 cmp=physical/8675309
+2026-12-24T09:32:47.1519274Z p1fast-core06 04_digest10_vs_F1 1798100477 1798102238 1761 exit=0
+2026-12-24T09:32:47.1519853Z p1fast-core06 06_digest10_strict 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1520462Z p1fast-core06 06m_digest10_strict_main 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1521187Z p1fast-core06 06p_digest10_strict_p5 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1521735Z p1fast-core06 06g_digest10_strict_g1 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1522328Z p1fast-core06 06n_digest10_strict_n3b 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1522859Z p1fast-core06 06a_digest10_strict_a1 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1523412Z p1fast-core06 06b_digest10_strict_p8n4c 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1523991Z p1fast-core06 06c_digest10_strict_d6 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1524520Z p1fast-core06 06d_digest10_strict_p3n1 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1525083Z p1fast-core06 06e_digest10_strict_c8 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1525631Z p1fast-core06 06f_digest10_strict_w1 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1526191Z p1fast-core06 06h_digest10_strict_w2 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1526768Z p1fast-core06 06i_digest10_strict_b2 1798102239 1798102239 0 exit=1
+2026-12-24T09:32:47.1527344Z p1fast-core06 06j_digest10_strict_b2f 1798102239 1798102240 1 exit=1
+2026-12-24T09:32:47.1527889Z p1fast-core06 06k_digest10_strict_b2h 1798102240 1798102240 0 exit=1
+2026-12-24T09:32:47.1528434Z p1fast-core06 06l_digest10_strict_w3b4 1798102240 1798102240 0 exit=1
+2026-12-24T09:32:47.1529008Z p1fast-core06 06o_digest10_strict_sc18 1798102240 1798102240 0 exit=1
+2026-12-24T09:32:47.1529579Z p1fast-core06 06q_digest10_strict_fi0 1798102240 1798102240 0 exit=1
+2026-12-24T09:32:47.1530106Z p1fast-core06 06r_digest10_strict_w15 1798102240 1798102240 0 exit=1
+2026-12-24T09:32:47.1530670Z p1fast-core06 06s_digest10_strict_pt3 1798102240 1798102240 0 exit=1
+2026-12-24T09:32:47.1531387Z p1fast-core06 06t_digest10_strict_pt3h 1798102240 1798102240 0 exit=1
+2026-12-24T09:32:47.1531921Z p1fast-core06 06u_digest10_strict_pt4 1798102240 1798102240 0 exit=0
+2026-12-24T09:32:47.1532513Z p1fast-part1 10_followup_pf_test 1798101491 1798101491 0 exit=0
+2026-12-24T09:32:47.1533044Z p1fast-part1 10_f1_joinhard_test 1798101491 1798101492 1 exit=0
+2026-12-24T09:32:47.1533608Z p1fast-part1 10_residence_ri_test 1798101492 1798101492 0 exit=0
+2026-12-24T09:32:47.1534131Z p1fast-part1 10_jobsince_test 1798101492 1798101493 1 exit=0
+2026-12-24T09:32:47.1534670Z p1fast-part1 10_feat_p5_test 1798101493 1798101499 6 exit=0
+2026-12-24T09:32:47.1535181Z p1fast-part1 10_fsr_g1_test 1798101499 1798101499 0 exit=0
+2026-12-24T09:32:47.1535671Z p1fast-part1 10_n3a_test 1798101499 1798101500 1 exit=0
+2026-12-24T09:32:47.1536200Z p1fast-part1 10_a34_text_test 1798101500 1798101501 1 exit=0
+2026-12-24T09:32:47.1536712Z p1fast-part1 10_a1_city_test 1798101501 1798101502 1 exit=0
+2026-12-24T09:32:47.1537271Z p1fast-part1 10_p8_test 1798101502 1798101503 1 exit=0
+2026-12-24T09:32:47.1537926Z p1fast-part1 10_n4b_test 1798101503 1798101540 37 exit=0
+2026-12-24T09:32:47.1538487Z p1fast-part1 10_canon_d1_test 1798101540 1798101540 0 exit=0
+2026-12-24T09:32:47.1538989Z p1fast-part1 10_canon_d2_test 1798101540 1798101540 0 exit=0
+2026-12-24T09:32:47.1539563Z p1fast-part1 10_origin_bias_test 1798101540 1798101546 6 exit=0
+2026-12-24T09:32:47.1540081Z p1fast-part1 10_d9_qa1_test 1798101546 1798101547 1 exit=0
+2026-12-24T09:32:47.1540584Z p1fast-part1 10_b1_text_test 1798101547 1798101553 6 exit=0
+2026-12-24T09:32:47.1541268Z p1fast-part1 10_p3n1_gates_test 1798101553 1798101680 127 exit=0
+2026-12-24T09:32:47.1541792Z p1fast-part1 10_c8_text_test 1798101680 1798101680 0 exit=0
+2026-12-24T09:32:47.1542309Z p1fast-part1 10_ko_terms_test 1798101680 1798101680 0 exit=0
+2026-12-24T09:32:47.1542864Z p1fast-part1 10_c8_revert_lib_test 1798101680 1798101680 0 exit=0
+2026-12-24T09:32:47.1543412Z p1fast-part1 10_c8_step2_test 1798101680 1798101680 0 exit=0
+2026-12-24T09:32:47.1543902Z p1fast-part1 10_b1a_hint_test 1798101680 1798101680 0 exit=0
+2026-12-24T09:32:47.1544457Z p1fast-part1 10_b1b_birth_test 1798101680 1798101681 1 exit=0
+2026-12-24T09:32:47.1545112Z p1fast-part1 10_b1b_source_test 1798101681 1798101681 0 exit=0
+2026-12-24T09:32:47.1545661Z p1fast-part1 10_b1b_storage_test 1798101681 1798101681 0 exit=0
+2026-12-24T09:32:47.1546196Z p1fast-part1 10_w2_luck_test 1798101681 1798101682 1 exit=0
+2026-12-24T09:32:47.1546720Z p1fast-part1 10_w2_gate_combo_test 1798101682 1798101682 0 exit=0
+2026-12-24T09:32:47.1547265Z p1fast-part1 10_b2_reflect_test 1798101682 1798101684 2 exit=0
+2026-12-24T09:32:47.1547792Z p1fast-part1 10_b2_gates_test 1798101684 1798101685 1 exit=0
+2026-12-24T09:32:47.1548321Z p1fast-part1 10_b2_family_test 1798101685 1798101685 0 exit=0
+2026-12-24T09:32:47.1548818Z p1fast-part1 10_engine_p2_test 1798101685 1798101690 5 exit=0
+2026-12-24T09:32:47.1549363Z p1fast-part1 10_w3b4_test 1798101690 1798101725 35 exit=0
+2026-12-24T09:32:47.1549897Z p1fast-part1 16_p3n1_gates_mutation 1798101491 1798103500 2009 exit=0
+2026-12-24T09:32:47.1550475Z p1fast-part1 17_c8_sites_mutation 1798103500 1798103501 1 exit=0
+2026-12-24T09:32:47.1551120Z p1fast-part1 18_c8_step2_mutation 1798103501 1798103502 1 exit=0
+2026-12-24T09:32:47.1551695Z p1fast-part1 19_b1a_hint_mutation 1798103502 1798103504 2 exit=0
+2026-12-24T09:32:47.1552317Z p1fast-part1 22_a34_browser_file 1798103504 1798103505 1 exit=0
+2026-12-24T09:32:47.1552849Z p1fast-part1 23_a34_browser_inline 1798103505 1798103506 1 exit=0
+2026-12-24T09:32:47.1553413Z p1fast-part1 24_a1_browser_file 1798103506 1798103507 1 exit=0
+2026-12-24T09:32:47.1553957Z p1fast-part1 27_p8_browser_inline 1798103507 1798103511 4 exit=0
+2026-12-24T09:32:47.1554486Z p1fast-part1 28_n4c_browser_file 1798103511 1798103511 0 exit=0
+2026-12-24T09:32:47.1555045Z p1fast-part1 33_p8_flow_browser_inline 1798103511 1798103518 7 exit=0
+2026-12-24T09:32:47.1555643Z p1fast-part1 36_origin_bias_browser_file 1798103518 1798103577 59 exit=0
+2026-12-24T09:32:47.1556164Z p1fast-part1 39_d9_browser_inline 1798103577 1798103578 1 exit=0
+2026-12-24T09:32:47.1556726Z p1fast-part1 43_p6_browser_file 1798103578 1798103579 1 exit=0
+2026-12-24T09:32:47.1557306Z p1fast-part1 59_n2_array_realm_browser_file 1798103579 1798103580 1 exit=0
+2026-12-24T09:32:47.1557878Z p1fast-part1 64_b2h_browser_inline 1798103580 1798103600 20 exit=0
+2026-12-24T09:32:47.1558426Z p1fast-part1 65_b2m_browser_file 1798103600 1798103620 20 exit=0
+2026-12-24T09:32:47.1558951Z p1fast-part1 72_u1_browser_inline 1798103620 1798103640 20 exit=0
+2026-12-24T09:32:47.1559495Z p1fast-part1 79_u4_browser_file 1798103640 1798103669 29 exit=0
+2026-12-24T09:32:47.1560044Z p1fast-part1 84_sc18_browser_inline 1798103669 1798103701 32 exit=0
+2026-12-24T09:32:47.1560596Z p1fast-part1 10_w4_magic_test 1798103701 1798103737 36 exit=0
+2026-12-24T09:32:47.1561324Z p1fast-part1 88_w4_browser_file 1798103737 1798103858 121 exit=0
+2026-12-24T09:32:47.1561925Z p1fast-part1 90_sc18_branch_browser_file 1798103858 1798103888 30 exit=1
+2026-12-24T09:32:47.1562558Z p1fast-part1 10_w14_gender_test 1798103888 1798103945 57 exit=0
+2026-12-24T09:32:47.1563130Z p1fast-part1 95_w14_browser_inline 1798103945 1798104041 96 exit=0
+2026-12-24T09:32:47.1563658Z p1fast-part1 10_pt3g_test 1798104041 1798104042 1 exit=0
+2026-12-24T09:32:47.1564239Z p1fast-part1 105_pt3h_browser_file 1798104042 1798104112 70 exit=0
+2026-12-24T09:32:47.1564742Z p1fast-part2 03_tr_777 1798101018 1798101256 238 exit=0
+2026-12-24T09:32:47.1565262Z p1fast-part2 02_tr_20261104 1798101018 1798101264 246 exit=0
+2026-12-24T09:32:47.1565786Z p1fast-part2 05_f1_byte_compare 1798101264 1798101264 0 exit=1
+2026-12-24T09:32:47.1566356Z p1fast-part2 05m_main_byte_compare 1798101264 1798101264 0 exit=1
+2026-12-24T09:32:47.1566870Z p1fast-part2 05p_p5_byte_compare 1798101264 1798101264 0 exit=1
+2026-12-24T09:32:47.1567441Z p1fast-part2 05g_g1_byte_compare 1798101264 1798101265 1 exit=1
+2026-12-24T09:32:47.1567983Z p1fast-part2 05n_n3b_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1568525Z p1fast-part2 05a_a1_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1569057Z p1fast-part2 05b_p8n4c_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1569681Z p1fast-part2 05c_d6_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1570207Z p1fast-part2 05d_p3n1_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1570728Z p1fast-part2 05e_c8_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1571449Z p1fast-part2 05f_w1_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1571961Z p1fast-part2 05h_w2_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1572506Z p1fast-part2 05i_b2_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1573045Z p1fast-part2 05j_b2f_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1573603Z p1fast-part2 05k_b2h_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1574140Z p1fast-part2 05l_w3b4_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1574697Z p1fast-part2 05o_sc18_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1575225Z p1fast-part2 05q_fi0_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1575770Z p1fast-part2 05r_w15_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1576302Z p1fast-part2 05s_pt3_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1576836Z p1fast-part2 05t_pt3h_byte_compare 1798101265 1798101265 0 exit=1
+2026-12-24T09:32:47.1577390Z p1fast-part2 05u_pt4_byte_compare 1798101265 1798101265 0 exit=0
+2026-12-24T09:32:47.1577910Z p1fast-part2 10_sync_2i_test 1798101265 1798101267 2 exit=0
+2026-12-24T09:32:47.1578452Z p1fast-part2 10_c8_sites_test 1798101267 1798101267 0 exit=0
+2026-12-24T09:32:47.1578978Z p1fast-part2 19s_b1a_speed_mutation 1798101265 1798101276 11 exit=0
+2026-12-24T09:32:47.1579542Z p1fast-part2 10_b1a_life_test 1798101267 1798101278 11 exit=0
+2026-12-24T09:32:47.1580084Z p1fast-part2 19r_w1_rollback_mutation 1798101276 1798101278 2 exit=0
+2026-12-24T09:32:47.1580637Z p1fast-part2 10_w1_test 1798101278 1798101288 10 exit=0
+2026-12-24T09:32:47.1581291Z p1fast-part2 10_b1b_heavy_test 1798101288 1798101291 3 exit=0
+2026-12-24T09:32:47.1581813Z p1fast-part2 10_b2f_qa1_test 1798101291 1798101296 5 exit=0
+2026-12-24T09:32:47.1582380Z p1fast-part2 10_b2f_legacy_flow_test 1798101296 1798101297 1 exit=0
+2026-12-24T09:32:47.1582915Z p1fast-part2 30_rng_sites_test 1798101265 1798101305 40 exit=0
+2026-12-24T09:32:47.1583465Z p1fast-part2 10_b2m_test 1798101297 1798101311 14 exit=0
+2026-12-24T09:32:47.1583953Z p1fast-part2 10_sc18_test 1798101311 1798101323 12 exit=0
+2026-12-24T09:32:47.1584496Z p1fast-part2 19b2m_b2m_mutation 1798101278 1798101434 156 exit=0
+2026-12-24T09:32:47.1585032Z p1fast-part2 19s14_s14_mutation 1798101434 1798101496 62 exit=0
+2026-12-24T09:32:47.1585593Z p1fast-part2 19sc18_sc18_mutation 1798101496 1798101706 210 exit=0
+2026-12-24T09:32:47.1586122Z p1fast-part2 21_browser_inline 1798101706 1798101799 93 exit=0
+2026-12-24T09:32:47.1586778Z p1fast-part2 25_a1_browser_inline 1798101799 1798101800 1 exit=0
+2026-12-24T09:32:47.1587308Z p1fast-part2 26_p8_browser_file 1798101800 1798101803 3 exit=0
+2026-12-24T09:32:47.1587856Z p1fast-part2 37_origin_bias_browser_inline 1798101803 1798101862 59 exit=0
+2026-12-24T09:32:47.1588463Z p1fast-part2 48_b1a_browser_inline 1798101862 1798101864 2 exit=0
+2026-12-24T09:32:47.1589004Z p1fast-part2 55_b2_act_browser_file 1798101864 1798101884 20 exit=0
+2026-12-24T09:32:47.1589547Z p1fast-part2 57_b2f_act_browser_file 1798101884 1798101909 25 exit=0
+2026-12-24T09:32:47.1590213Z p1fast-part2 62_n2_browser_rollback_inline 1798101909 1798101910 1 exit=0
+2026-12-24T09:32:47.1590794Z p1fast-part2 67_w3b4_browser_file 1798101910 1798101949 39 exit=0
+2026-12-24T09:32:47.1591439Z p1fast-part2 73_u2_browser_file 1798101949 1798101955 6 exit=0
+2026-12-24T09:32:47.1592030Z p1fast-part2 85_sc18_off_evidence 1798101955 1798101962 7 exit=0
+2026-12-24T09:32:47.1592674Z p1fast-part2 87_sc18_act_browser_inline 1798101962 1798101978 16 exit=0
+2026-12-24T09:32:47.1593259Z p1fast-part2 89_w4_browser_inline 1798101978 1798102084 106 exit=0
+2026-12-24T09:32:47.1593859Z p1fast-part2 93_hs15_browser_inline 1798102084 1798102147 63 exit=0
+2026-12-24T09:32:47.1594370Z p1fast-part2 10_w15_test 1798102147 1798102164 17 exit=0
+2026-12-24T09:32:47.1594925Z p1fast-part2 97_w15_browser_inline 1798102164 1798102197 33 exit=0
+2026-12-24T09:32:47.1595428Z p1fast-part2 10_pt3h_test 1798102197 1798102197 0 exit=0
+2026-12-24T09:32:47.1595972Z p1fast-part3 10_f1_transition_test 1798098118 1798098119 1 exit=0
+2026-12-24T09:32:47.1596509Z p1fast-part3 10_god_gone_2ba_test 1798098119 1798098124 5 exit=0
+2026-12-24T09:32:47.1597070Z p1fast-part3 19c_w1_chance_mutation 1798098118 1798098198 80 exit=0
+2026-12-24T09:32:47.1597622Z p1fast-part3 19b2f_b2_family_mutation 1798098198 1798098226 28 exit=0
+2026-12-24T09:32:47.1598220Z p1fast-part3 19b2d_b2_focus_draw_mutation 1798098226 1798098233 7 exit=0
+2026-12-24T09:32:47.1598753Z p1fast-part3 19b2h_b2h_mutation 1798098233 1798098547 314 exit=0
+2026-12-24T09:32:47.1599321Z p1fast-part3 12_jobsince_mutation 1798098547 1798098552 5 exit=0
+2026-12-24T09:32:47.1599862Z p1fast-part3 13_recruit_2bb_mutation 1798098552 1798098594 42 exit=0
+2026-12-24T09:32:47.1600389Z p1fast-part3 14_d3_wiring_mutation 1798098594 1798098626 32 exit=0
+2026-12-24T09:32:47.1601083Z p1fast-part3 10_p3n1_harness_test 1798098124 1798098815 691 exit=0
+2026-12-24T09:32:47.1601639Z p1fast-part3 10_canon_r8_text_test 1798098815 1798098815 0 exit=0
+2026-12-24T09:32:47.1602171Z p1fast-part3 10_b1b_seed_test 1798098815 1798098816 1 exit=0
+2026-12-24T09:32:47.1602718Z p1fast-part3 10_region_p3_test 1798098816 1798098817 1 exit=0
+2026-12-24T09:32:47.1603272Z p1fast-part3 29_n4c_browser_inline 1798098818 1798098820 2 exit=0
+2026-12-24T09:32:47.1603788Z p1fast-part3 32_p8_flow_browser_file 1798098820 1798098825 5 exit=0
+2026-12-24T09:32:47.1604370Z p1fast-part3 34_n4b_browser_file 1798098825 1798098899 74 exit=0
+2026-12-24T09:32:47.1604889Z p1fast-part3 49_b1b_browser_file 1798098899 1798098980 81 exit=0
+2026-12-24T09:32:47.1605441Z p1fast-part3 54_b2_focus_browser_inline 1798098980 1798098987 7 exit=0
+2026-12-24T09:32:47.1606023Z p1fast-part3 58_b2f_act_browser_inline 1798098987 1798099012 25 exit=0
+2026-12-24T09:32:47.1606574Z p1fast-part3 61_n2_browser_rollback_file 1798099012 1798099013 1 exit=0
+2026-12-24T09:32:47.1607130Z p1fast-part3 63_b2h_browser_file 1798099013 1798099029 16 exit=0
+2026-12-24T09:32:47.1607674Z p1fast-part3 68_w3b4_browser_inline 1798099029 1798099068 39 exit=0
+2026-12-24T09:32:47.1608221Z p1fast-part3 69_pt1_browser_file 1798099068 1798099107 39 exit=0
+2026-12-24T09:32:47.1608752Z p1fast-part3 75_u2_temperament_file 1798099107 1798099116 9 exit=0
+2026-12-24T09:32:47.1609324Z p1fast-part3 78_u3_browser_inline 1798099116 1798099133 17 exit=0
+2026-12-24T09:32:47.1609848Z p1fast-part3 80_u4_browser_inline 1798099133 1798099160 27 exit=0
+2026-12-24T09:32:47.1610416Z p1fast-part3 81_s14_browser_file 1798099160 1798099167 7 exit=0
+2026-12-24T09:32:47.1611154Z p1fast-part3 86_sc18_act_browser_file 1798099167 1798099183 16 exit=0
+2026-12-24T09:32:47.1611781Z p1fast-part3 91_sc18_branch_browser_inline 1798099183 1798099211 28 exit=1
+2026-12-24T09:32:47.1612362Z p1fast-part3 99_w15_hazard_browser_file 1798099211 1798099232 21 exit=0
+2026-12-24T09:32:47.1612905Z p1fast-part3 104_pt3_on_browser_inline 1798099232 1798099484 252 exit=1
+2026-12-24T09:32:47.1613475Z p1fast-part3 107_pt4_browser_file 1798099484 1798099509 25 exit=0
+2026-12-24T09:32:47.1613991Z p1fast-part4 01_syntax 1798099607 1798099611 4 exit=0
+2026-12-24T09:32:47.1614501Z p1fast-part4 10_followup_halt_test 1798099611 1798099612 1 exit=0
+2026-12-24T09:32:47.1615058Z p1fast-part4 19b2r_b2_reflect_mutation 1798099611 1798099624 13 exit=0
+2026-12-24T09:32:47.1615652Z p1fast-part4 19b2g_b2_gates_mutation 1798099624 1798099630 6 exit=0
+2026-12-24T09:32:47.1616177Z p1fast-part4 10_d9_conversion_1y_test 1798099612 1798099724 112 exit=0
+2026-12-24T09:32:47.1616744Z p1fast-part4 10_b1a_speed_test 1798099724 1798099725 1 exit=0
+2026-12-24T09:32:47.1617277Z p1fast-part4 10_devabil_test 1798099725 1798099726 1 exit=0
+2026-12-24T09:32:47.1617868Z p1fast-part4 10_b1b_screens_test 1798099726 1798099730 4 exit=0
+2026-12-24T09:32:47.1618400Z p1fast-part4 10_eventcond_test 1798099730 1798099732 2 exit=0
+2026-12-24T09:32:47.1618910Z p1fast-part4 10_b2h_test 1798099732 1798099745 13 exit=0
+2026-12-24T09:32:47.1619431Z p1fast-part4 10_sc18_qa1_test 1798099745 1798099783 38 exit=0
+2026-12-24T09:32:47.1619973Z p1fast-part4 19w3b4_w3b4_mutation 1798099630 1798100470 840 exit=0
+2026-12-24T09:32:47.1620524Z p1fast-part4 20_browser_file 1798100471 1798100571 100 exit=0
+2026-12-24T09:32:47.1621171Z p1fast-part4 35_n4b_browser_inline 1798100571 1798100644 73 exit=0
+2026-12-24T09:32:47.1621758Z p1fast-part4 38_d9_browser_file 1798100644 1798100645 1 exit=0
+2026-12-24T09:32:47.1622292Z p1fast-part4 46_p3n1_browser_inline 1798100645 1798100646 1 exit=0
+2026-12-24T09:32:47.1622886Z p1fast-part4 52_b2_reflect_browser_inline 1798100646 1798100673 27 exit=0
+2026-12-24T09:32:47.1623447Z p1fast-part4 53_b2_focus_browser_file 1798100673 1798100680 7 exit=0
+2026-12-24T09:32:47.1623997Z p1fast-part4 56_b2_act_browser_inline 1798100680 1798100700 20 exit=0
+2026-12-24T09:32:47.1624584Z p1fast-part4 60_n2_array_realm_browser_inline 1798100700 1798100700 0 exit=0
+2026-12-24T09:32:47.1625148Z p1fast-part4 70_pt1_browser_inline 1798100700 1798100739 39 exit=0
+2026-12-24T09:32:47.1625707Z p1fast-part4 71_u1_browser_file 1798100739 1798100757 18 exit=0
+2026-12-24T09:32:47.1626250Z p1fast-part4 76_u2_temperament_inline 1798100757 1798100767 10 exit=0
+2026-12-24T09:32:47.1626802Z p1fast-part4 77_u3_browser_file 1798100767 1798100783 16 exit=0
+2026-12-24T09:32:47.1627339Z p1fast-part4 82_s14_browser_inline 1798100783 1798100790 7 exit=0
+2026-12-24T09:32:47.1627901Z p1fast-part4 92_hs15_browser_file 1798100790 1798100854 64 exit=0
+2026-12-24T09:32:47.1628404Z p1fast-part4 96_w15_browser_file 1798100854 1798100886 32 exit=0
+2026-12-24T09:32:47.1628967Z p1fast-part4 98_w15_hazard_qa1 1798100886 1798100948 62 exit=0
+2026-12-24T09:32:47.1629532Z p1fast-part4 102_pt2_timebar_browser_inline 1798100948 1798100957 9 exit=0
+2026-12-24T09:32:47.1630050Z p1fast-part4 10_pt3cd_test 1798100957 1798100959 2 exit=0
+2026-12-24T09:32:47.1630578Z p1fast-part4 10_pt4_test 1798100959 1798100960 1 exit=0
+2026-12-24T09:32:47.1631284Z p1fast-part4 108_pt4_browser_inline 1798100960 1798100985 25 exit=0
+2026-12-24T09:32:47.1631870Z p1fast-part5 07_verify_run_selftest 1798103312 1798103621 309 exit=0
+2026-12-24T09:32:47.1632491Z p1fast-part5 10_recruit_2bb_test 1798103621 1798103627 6 exit=0
+2026-12-24T09:32:47.1633061Z p1fast-part5 10_p4_test 1798103627 1798103629 2 exit=0
+2026-12-24T09:32:47.1633548Z p1fast-part5 10_n3b_test 1798103629 1798103631 2 exit=0
+2026-12-24T09:32:47.1634059Z p1fast-part5 10_n4c_test 1798103631 1798103634 3 exit=0
+2026-12-24T09:32:47.1634587Z p1fast-part5 15_b1_text_mutation 1798103621 1798103663 42 exit=0
+2026-12-24T09:32:47.1635203Z p1fast-part5 10_p6_alias_test 1798103634 1798103667 33 exit=0
+2026-12-24T09:32:47.1635733Z p1fast-part5 10_w1_chance_test 1798103667 1798103677 10 exit=0
+2026-12-24T09:32:47.1636260Z p1fast-part5 10_w1_rollback_test 1798103677 1798103678 1 exit=0
+2026-12-24T09:32:47.1636814Z p1fast-part5 10_b2_focus_draw_test 1798103678 1798103679 1 exit=0
+2026-12-24T09:32:47.1637338Z p1fast-part5 11_f1_mutation 1798103621 1798103679 58 exit=0
+2026-12-24T09:32:47.1637877Z p1fast-part5 10_n2_rollback_test 1798103679 1798103680 1 exit=0
+2026-12-24T09:32:47.1638392Z p1fast-part5 31_rng_timer_test 1798103621 1798103790 169 exit=0
+2026-12-24T09:32:47.1638944Z p1fast-part5 19l_b1a_life_mutation 1798103663 1798103791 128 exit=0
+2026-12-24T09:32:47.1639477Z p1fast-part5 19w_w1_mutation 1798103791 1798104018 227 exit=0
+2026-12-24T09:32:47.1640040Z p1fast-part5 19b_b1b_screens_mutation 1798104018 1798104048 30 exit=0
+2026-12-24T09:32:47.1640593Z p1fast-part5 19f_b1b_features_mutation 1798104048 1798104063 15 exit=0
+2026-12-24T09:32:47.1641313Z p1fast-part5 19l2_w2_luck_mutation 1798104063 1798104067 4 exit=0
+2026-12-24T09:32:47.1641854Z p1fast-part5 44_p6_browser_inline 1798104067 1798104067 0 exit=0
+2026-12-24T09:32:47.1642507Z p1fast-part5 45_p3n1_browser_file 1798104067 1798104068 1 exit=0
+2026-12-24T09:32:47.1643076Z p1fast-part5 47_b1a_browser_file 1798104068 1798104071 3 exit=0
+2026-12-24T09:32:47.1643626Z p1fast-part5 50_b1b_browser_inline 1798104071 1798104173 102 exit=0
+2026-12-24T09:32:47.1644193Z p1fast-part5 51_b2_reflect_browser_file 1798104173 1798104200 27 exit=0
+2026-12-24T09:32:47.1644738Z p1fast-part5 66_b2m_browser_inline 1798104200 1798104215 15 exit=0
+2026-12-24T09:32:47.1645306Z p1fast-part5 74_u2_browser_inline 1798104215 1798104221 6 exit=0
+2026-12-24T09:32:47.1645821Z p1fast-part5 83_sc18_browser_file 1798104221 1798104245 24 exit=0
+2026-12-24T09:32:47.1646367Z p1fast-part5 10_hs15_skip_test 1798104245 1798104303 58 exit=0
+2026-12-24T09:32:47.1646901Z p1fast-part5 94_w14_browser_file 1798104303 1798104375 72 exit=0
+2026-12-24T09:32:47.1647478Z p1fast-part5 100_w15_hazard_browser_inline 1798104375 1798104396 21 exit=0
+2026-12-24T09:32:47.1648035Z p1fast-part5 101_pt2_timebar_browser_file 1798104396 1798104405 9 exit=0
+2026-12-24T09:32:47.1648581Z p1fast-part5 10_pt3b_test 1798104405 1798104405 0 exit=0
+2026-12-24T09:32:47.1649141Z p1fast-part5 103_pt3_on_browser_file 1798104405 1798104653 248 exit=0
+2026-12-24T09:32:47.1649678Z p1fast-part5 106_pt3h_browser_inline 1798104653 1798104707 54 exit=0
+2026-12-24T09:32:47.1650251Z 판정: 다름 또는 결과 빠짐
+2026-12-24T09:32:47.1659480Z ##[error]Process completed with exit code 1.
+2026-12-24T09:32:47.1766275Z Post job cleanup.
+2026-12-24T09:32:47.2412896Z [command]/usr/bin/git version
+2026-12-24T09:32:47.2440156Z git version 2.56.1
+2026-12-24T09:32:47.2465409Z Temporarily overriding HOME='/home/runner/work/_temp/6460bdc5-8669-4954-be7d-a43fc89b7e0e' before making global git config changes
+2026-12-24T09:32:47.2466793Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-24T09:32:47.2469104Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/danmachi-life/danmachi-life
+2026-12-24T09:32:47.2496356Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-24T09:32:47.2518615Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-24T09:32:47.2687906Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-24T09:32:47.2717290Z http.https://github.com/.extraheader
+2026-12-24T09:32:47.2724283Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-24T09:32:47.2749418Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-24T09:32:47.2949088Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-24T09:32:47.2970228Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-24T09:32:47.3257063Z Cleaning up orphan processes
+2026-12-24T09:32:47.3525024Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/download-artifact@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

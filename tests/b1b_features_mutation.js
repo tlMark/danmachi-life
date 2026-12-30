@@ -10,7 +10,7 @@ const MUT = [
   ['FM3 시드 생성기 대신 원래 난수원 유지', 'b1b_seed_test', 'script.js', "Math.random = b1bSeededRandom(b1bSeed); b1bSeedGen", "b1bSeedGen"],
   ['FM4 시드 표시가 세대를 보지 않음', 'b1b_seed_test', 'script.js', "typeof b1bSeed === 'number' && b1bSeedGen === lifeGen ? b1bSeed : null", "typeof b1bSeed === 'number' ? b1bSeed : null"],
   ['FM5 고른 출신지가 다음 세대에도 남음', 'b1b_birth_test', 'script.js', "if (b1bBirthPick != null && b1bBirthGen === lifeGen) { const o", "if (b1bBirthPick != null) { const o"],
-  ['FM6 고른 출신지 무시', 'b1b_birth_test', 'script.js', "origin: b1bBirthOrigin(origin),", "origin: origin,"],
+  ['FM6 고른 출신지 무시', 'b1b_birth_test', 'script.js', "const origin = b1bBirthOrigin(getRandomItemByWeight(gachaData.origins));", "const origin = getRandomItemByWeight(gachaData.origins);"],   // PT3-A 의도적 시험 변경: 고르기 적용 지점이 startLife 첫 추첨 줄로 옮겨 감(S.origin 줄의 감싸기는 이제 중복 · 무효)
   ['FM7 목록에 없는 출신지 허용', 'b1b_birth_test', 'script.js', "b1bBirthPick = o ? o.id : null; b1bBirthGen = o ? lifeGen + 1 : -1;", "b1bBirthPick = id || null; b1bBirthGen = id ? lifeGen + 1 : -1;"],
   ['FM8 요약이 연표 기록까지 바꿈', 'b1b_heavy_test', 'script.js', "text: String(text).replace(/<[^>]*>/g, '') });", "text: String(typeof heavySoften === 'function' ? heavySoften(text) : text).replace(/<[^>]*>/g, '') });"],
   ['FM9 요약 기본 켜짐', 'b1b_heavy_test', 'script.js', "return typeof localStorage !== 'undefined' && localStorage.getItem(HEAVY_KEY) === '1';", "return true;"],

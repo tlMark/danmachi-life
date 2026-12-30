@@ -3,7 +3,7 @@
 // JB1 블록을 고치면 SHA256 도 함께 고친다.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const HEAD = '\n// JB1(2026-12-24', TAIL = '\napplyJB1Gates();\n', SHA256 = 'a923b08f17c28abb92968461dc3cfdc222886e09b7598e79ddad49bd2d1ff090';
+const HEAD = '\n// JB1(2026-12-24', TAIL = '\napplyJB1Gates();\n', SHA256 = 'f5ca44ba2a7d4d715431988e4e933602b9fdfd8e2a7af888b2f1d75b4913f4d1';
 const GRADE = " jb1_work_again: ['original', '진로 장면(JB1, 게임 고유)'],";
 function jb1Block(src) {
   const i = src.indexOf(HEAD), j = src.indexOf(TAIL);

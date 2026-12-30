@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
 const { makeCtx, makeReporter, setAge, snap, GAME_ROOT } = require('./lib_f1_ctx.js');
 const { P3N1_OFF: P3N1_ONLY_OFF } = require('./lib_p3n1_approved.js');
 const { C8_OFF } = require('./lib_c8_approved.js');   // C8 2단계 활성화(사용자 결정 2026-12-05) 의도적 시험 변경: 활성화 전 기준과 비교할 때 C8 관문도 끈 사본을 쓴다
-const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF).concat(require('./lib_w3b4_gates.js').W3B4_OFF).concat(require('./lib_sc18_gates.js').SC18_OFF).concat(require('./lib_w15_gates.js').W15_OFF);   /* 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: W15 관문(w15_irregular 사건 · high_excelia 문구)도 끈 사본으로 대조 */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: SC 관문도 끈 사본으로 대조 */   /* 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: W3 · B4 · B2M 도 끈 사본으로 대조 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
+const P3N1_OFF = P3N1_ONLY_OFF.concat(C8_OFF).concat(require('./lib_b2_gates.js').B2_OFF).concat(require('./lib_b2f_gates.js').B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF).concat(require('./lib_w3b4_gates.js').W3B4_OFF).concat(require('./lib_sc18_gates.js').SC18_OFF).concat(require('./lib_w15_gates.js').W15_OFF).concat(require('./lib_pt3_gates.js').PT3_ALL_OFF);   /* 2026-12-21 PT3 활성화(루카 카드 '넷 다 켜고 기준선 갱신') 의도적 시험 변경: 활성화 전 기준과의 대조는 PT3 관문 4개도 끈 사본 */   /* 2026-12-18 W15 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신") 의도적 시험 변경: W15 관문(w15_irregular 사건 · high_excelia 문구)도 끈 사본으로 대조 */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: SC 관문도 끈 사본으로 대조 */   /* 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신") 의도적 시험 변경: W3 · B4 · B2M 도 끈 사본으로 대조 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2H 도 끈 사본
 //   // 2026-12-08 B2 4개 활성화(루카 결정 카드) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조에 B2 도 끈 사본 ·   // P3/N1 묶음 2 · 3 · 4 활성화(사용자 승인 2026-12-04, ChatGPT 1차 QA1b 확인 뒤) 의도적 시험 변경: 활성화 전 기준과의 바이트 대조는 관문을 끈 사본으로 한다   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인) 의도적 시험 변경: 활성화 전 기준과의 비교 사본에서 가족 관문도 끔(B2F_OFF)
 const R = makeReporter(); const { check, test } = R;
 const T1 = ['mid_floor_expedition', 'deep_floor_survey'];
@@ -68,7 +68,9 @@ test('RF-9b [정적] e6f8a51(N3-a) 대비: 대상 2건 사건 cond 는 floorReac
   check('RF-9b 승인된 C8 마검 문구가 정확히 승인 값', c8tEvOk(EV));
   check('RF-9b 승인된 한국어판 표기가 정확히 승인 값', koEvOk(EV));
   check('RF-9b 승인된 CANON r8 문구가 정확히 승인 값', r8EvOk(EV));
-  const EVr = revertTxtN3cA34(stripA1(stripN4C(stripP8(stripR8Ev(stripKoEv(stripC8T(stripB1(EV))))))));
+  // 2026-12-23 theology 공개 강의 문구 정정(루카 카드, 결과 불변) 의도적 시험 변경: 승인 값 확인 뒤 되돌려 비교(tests/lib_theology_text.js)
+  check('RF-9b 승인된 theology 공개 강의 문구 3값이 정확히 승인 값', require('./lib_theology_text').thOk(EV));
+  const EVr = require('./lib_theology_text').stripTh(revertTxtN3cA34(stripA1(stripN4C(stripP8(stripR8Ev(stripKoEv(stripC8T(stripB1(EV)))))))));
   check('RF-9b 승인된 A1 선택지 [2]·[3] 이 정확히 승인 값', a1Ok(EV));
   check('RF-9b 승인된 문구 3값(N3C·A3·A4)이 정확히 새 값', txtN3cA34Ok(EV));
   const diffIds = EVr.filter((e, i) => JSON.stringify(e) !== JSON.stringify(B.E[i])).map(e => e.id);
@@ -106,8 +108,9 @@ test('RF-9c [합성] floorReachOk 직접 + 두 경로: 비정상·특수 객체 
 });
 
 // ═════════ RF-9d F2a 범위 한정 · F2b 진단 ═════════
+// 2026-12-21 PT3 활성화 의도적 시험 변경: PT3-B timeline 이 xenos 에도 floorReach {min:13} 을 더하므로, N3-b 대상 2건 설계 검사는 PT3_GATES 만 끈 사본에서 한다(xenos 조건은 pt3b_test · pt3_on_browser_test 가 본다)
 test('RF-9d [합성] floorReach 없는 조건은 deepestFloor 를 읽지 않음 · 있을 때만 상태 검사 · 진단 생애당 (종류, 사건) 1회', () => {
-  const T = makeCtx(); mk(T, { d: 13 });
+  const T = makeCtx({ patch: require('./lib_pt3_gates.js').pt3OffPatch(['PT3_GATES']) }); mk(T, { d: 13 });
   T.G("var __dr = 0; Object.defineProperty(S, 'deepestFloor', { get() { __dr++; return 13; }, configurable: true, enumerable: true })");
   const evs = T.G('EVENTS').filter(e => !T1.includes(e.id));
   for (const e of evs) T.G(`(() => { const e = EVENTS.find(x => x.id === ${JSON.stringify(e.id)}); const cs = eventCondSnapshot(e.cond); if (cs.ok) match(cs.snap, e); })()`);
@@ -215,7 +218,10 @@ function rf19(roots, sources, ctxProto) {
   }
   if (JSON.stringify(hit.sort()) !== JSON.stringify([...T1].sort())) v.push('대상 누락 ' + JSON.stringify(hit));
   for (const [file, text] of Object.entries(sources)) {
+    // PT3-B 의도적 시험 변경(2026-12-20): 파일 끝 PT3-B 블록(관문 PT3_GATES.timeline, 기본 꺼짐)은 켤 때만 제노스 조건에 floorReach 를 넣는다 → 그 블록 줄은 허용. 꺼짐 상태의 선언 데이터 검사(대상 · 값)는 그대로.
+    const pt3L = file === 'script.js' ? text.slice(0, Math.max(0, text.indexOf('// PT3-B(2026-12-20'))).split('\n').length : Infinity, pt3On = text.includes('// PT3-B(2026-12-20');
     text.split('\n').forEach((l, i) => { if (!l.includes('floorReach')) return;
+      if (file === 'script.js' && pt3On && i + 1 >= pt3L) return;
       const okLine = file === 'script.js' && (/F1D4A N3-b/.test(l) || /^\s*\/\/ /.test(l) || /floorReachOk\(|floorCondDiag|floor_reach_cond_malformed/.test(l));
       if (!okLine) v.push(`소스 ${file}@${i + 1}`); });
   }
@@ -223,8 +229,9 @@ function rf19(roots, sources, ctxProto) {
 }
 const SRC = ['script.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js'];
 const srcs = () => Object.fromEntries(SRC.map(f => [f, fs.readFileSync(path.join(GAME_ROOT, f), 'utf8')]));
+// 2026-12-21 PT3 활성화 의도적 시험 변경: PT3-B timeline 이 xenos 에도 floorReach {min:13} 을 더하므로, N3-b 대상 2건 설계 검사는 PT3_GATES 만 끈 사본에서 한다(xenos 조건은 pt3b_test · pt3_on_browser_test 가 본다)
 test('RF-19 [정적] 선언 데이터(로드 직후 EVENTS·EVENT_AREA·다른 루트)와 소스 문자열: 위반 0, 변이 검출', () => {
-  const T = makeCtx(); const proto = T.G('Object.getPrototypeOf({})');
+  const T = makeCtx({ patch: require('./lib_pt3_gates.js').pt3OffPatch(['PT3_GATES']) }); const proto = T.G('Object.getPrototypeOf({})');
   const roots = () => ({ EVENTS: T.G('EVENTS'), EVENT_AREA: T.G('EVENT_AREA'), MODS: T.G('MODS'), gachaData: T.G('gachaData'), FAMILIA_BIAS: T.G('FAMILIA_BIAS'), FOLLOWUP_KINDS: T.G('FOLLOWUP_KINDS') });
   check('RF-19 실제 선언 데이터 위반 0', rf19(roots(), srcs(), proto).length === 0, rf19(roots(), srcs(), proto));
   const mut = (label, code, srcEdit) => { const M = makeCtx(); M.G(code || ''); const p2 = M.G('Object.getPrototypeOf({})');
@@ -257,8 +264,9 @@ test('RF-20 [합성] 대상 2건: 다른 조건 모두 참일 때 deepestFloor 0
 });
 
 // ═════════ RF-21 노출 차단 조합(M-4) ═════════
+// 2026-12-21 PT3 활성화 의도적 시험 변경: PT3-B timeline 이 xenos 에도 floorReach {min:13} 을 더하므로, N3-b 대상 2건 설계 검사는 PT3_GATES 만 끈 사본에서 한다(xenos 조건은 pt3b_test · pt3_on_browser_test 가 본다)
 test('RF-21 [합성] 상태 조합 C1~C8 × deepestFloor 0·13: 17건 노출, D-2 는 C4 만, deepestFloor 13 이 노출을 늘리는 경우는 대상 2건(C8)뿐', () => {
-  const T = makeCtx();
+  const T = makeCtx({ patch: require('./lib_pt3_gates.js').pt3OffPatch(['PT3_GATES']) });
   const hit = () => DUN17.filter(id => T.G(`(() => { const e = EVENTS.find(x => x.id === '${id}'); const cs = eventCondSnapshot(e.cond); return cs.ok && match(cs.snap, e); })()`));
   const C = [
     ['C1 비모험자(farmer) + 팔나 active(member)', { job: 'farmer' }, []],

@@ -953,7 +953,7 @@ function pickFamiliaCandidate(forcedId, opts) {
     const pool = gachaData.familias.filter(f => f.id !== 'civilian' && !exclude.includes(f.id)).map(f => {
         const bias = (FAMILIA_BIAS[S.origin.id] || {})[f.id] || 1;
         const parentBias = (S.parentFamilia && S.parentFamilia.id === f.id) ? PARENT_FAMILIA_BIAS : 1;   // 부모 소속 파밀리아 추천(임의 가중치)
-        return { ...f, w: f.weight * bias * parentBias };
+        return { ...f, w: f.weight * bias * parentBias * pt3cTalentMul(f.id) };   // PT3-C talentFit: 관문 꺼짐 = 1
     });
     return forcedId ? pool.find(f => f.id === forcedId) : getRandomItemByWeight(pool, 'w');
 }
@@ -1451,7 +1451,7 @@ function tryLevelUp() {
     const level = Number.isFinite(S.level) ? Math.max(1, S.level) : 1;
     const feat = Number.isFinite(S.feat) ? Math.max(0, S.feat) : 0;
     const validStats = ABIL.map(([k]) => Number.isFinite(S.abil[k]) ? Math.max(0, S.abil[k]) : 0);
-    if (level >= MAX_LEVEL || feat < level) return false;
+    if (level >= pt3hLevelCap() || feat < level) return false;   // PT3-H levelCap: 관문 꺼짐 = MAX_LEVEL(12) 그대로
     if (Math.max(...validStats) < LEVELUP_ABIL) return false;
     const sum = validStats.reduce((total, value) => total + value, 0);
     S.feat = Math.max(0, feat - level);
@@ -1732,8 +1732,8 @@ function startLife() {
     lastRollbackFailure = null; rollbackFailureUnrecorded = false; lastRollbackReport = null; clearAutoTimers();   // 새 게임: 정지 해제는 여기서만. 이전 생애의 자동 진행 타이머는 세대 불일치로 무효
     // v1.7.8-2i(U3): 깊이는 검사만 하고 바꾸지 않는다(모듈 로드 시 1회 0).
     if (syncDepth !== 0) syncInvariantLog.push({ kind: 'sync_depth_nonzero_at_life_start', value: syncDepth });
-    const origin = getRandomItemByWeight(gachaData.origins);
-    const race = getRandomItemByWeight(gachaData.races);
+    const origin = b1bBirthOrigin(getRandomItemByWeight(gachaData.origins));   // PT3-A: 고른 출생지를 출생 문구 · 거주지 · 위치 · 보정 모두에 쓴다(추첨 난수 1회는 그대로, 시뮬레이터 경로는 추첨값)
+    const race = getRandomItemByWeight(gachaData.races, pt3dRaceKey(origin));   // PT3-D: 관문 꺼짐 = 'weight'(같은 목록 · 같은 호출 1회)
     const talent = getRandomItemByWeight(gachaData.talents);
     S = { age: 0, chronologicalAge: 0, physicalAge: 0, phase: 0, hp: 70, power: 0,
           potential: 0, excelia: 0, feat: 0, level: 0, hidden: 0, bond: 0, valis: 0,
@@ -1996,7 +1996,7 @@ function showReflection(p, skipped) {
     const leave = raw => { const t = reflectionText(raw); if (t && reflectionResume === token) line(`남긴 말: ${t}`, 'reflect-answer'); return closeReflection(token, p, raw); };
     ptReflectionAnswers(p, button, leave);   // 답 단추들 · 직접 적기(파일 끝 쪽) — 난수 지점의 줄 번호를 옮기지 않으려고 따로 둔다
     button('마음에 담기', 'keep', () => closeReflection(token, p, null));
-    if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); closeReflection(token, p, null); });
+    if (first) button('다음부터 띄우지 않기', 'off', () => { setReflectionOff(true); try { const rs = $('reflect-show'); if (rs) rs.checked = false; } catch (_) {} closeReflection(token, p, null); });   // LT-R3(2026-12-24): 시작 화면 확인란도 함께 끈다(표시 전용, S · 난수 무관) — 전에는 확인란이 켜진 채로 남아 다음 생애의 기록 설정(reflect)이 실제와 달라 재연 검증에서 걸렀다
     return true;
 }
 function closeReflection(token, p, raw) {
@@ -2048,8 +2048,8 @@ function nextYear() {
             if (!cs.ok) { noteEventCondMalformed(e, cs.reason); return false; }
             yearCondSnaps.set(e, cs.snap); if (hs15Skip(e, cs.snap)) return false;   // 후보가 되지 않은 사건의 스냅숏은 후보 레코드에 연결되지 않으므로 쓰이지 않는다 · #15 장면 빼기(파일 끝, 관문 HS15_GATES.skip 꺼지면 언제나 false = 이전과 같음)
             return match(cs.snap, e) && visibleChoices(e).length > 0;   // E-1.2 ⑩: 보이는 선택지 0개 사건은 추첨 전에 제외
-        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; });
-        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // B2 QA1b: 초점은 그해 추첨 1번에만 쓰고 자동으로 돌린다(S · 난수 0)
+        }).map(e => { const rec = { ...e, w: e.w * (S.recentEvents.slice(-4).includes(e.id) ? 0.12 : 1) * b2FocusWeight(e) }; eventCondSnapByCand.set(rec, yearCondSnaps.get(e)); return rec; }).filter(pt3gKeep);   // PT3-G: 관문 꺼짐 = 모두 남김(후보 · 가중치 그대로)
+        const e = getRandomItemByWeight([...pool, { w: 5, none: true }], 'w'); b2FocusAfterDraw();   // FK-1: 초점은 플레이어가 바꿀 때까지 유지, 여기서는 화면 칸만 맞춘다(S · 난수 0)
         if (!e.none) {
             // E-1.2 ⑫: 표시 전 재검사(정상 흐름에서는 ⑩ 과 같은 결과). 실패하면 진단을 남기고 "사건 없음"과 똑같이 처리한다.
             const recSnap = eventCondSnapByCand.get(e);   // LUCK-12: ⑩ 에서 만든 같은 스냅숏을 다시 쓴다(원본 e.cond 를 다시 읽지 않음). 없으면 fail-closed
@@ -2121,11 +2121,11 @@ function showEvent(e) {
         b.onclick = () => clickEventChoice(show, e, ch);   // P2 보완 4: 클릭 시 참조 재검증 후 choose()
         $('choices').appendChild(b);
     });
-    if ($('auto').checked) scheduleAuto(() => {
-        const bs = $('choices').querySelectorAll('button');
+    if ($('auto').checked) { const own = [...$('choices').querySelectorAll('button')]; scheduleAuto(() => {   // 2026-12-24 RN-AUTO: 이 사건의 단추를 기억
+        const bs = [...$('choices').querySelectorAll('button')].filter(x => own.includes(x)); if (!bs.length) return;   // 사람이 먼저 골라 화면이 바뀌었으면 남은 예약은 아무것도 누르지 않는다(난수 0) — 다음 화면을 대신 누르던 문제
         const def = [...bs].find(x => x.dataset && x.dataset.auto === 'default');   // F1D4A P-8(P8-D): 기본 선택이 있으면 그것(난수 0)
         if (def) def.click(); else if (bs.length) bs[Math.floor(Math.random() * bs.length)].click();
-    }, 800);
+    }, 800); }
     return true;   // E-1.3: 정상 표시
 }
 
@@ -3391,7 +3391,7 @@ function b2fGuardianWeight(e) {   // OR-3: 신이 거둔 아이(성인 전) → 
 }
 
 // ── B2 QA1b 올해의 초점 연도 · 생애 범위 · 직업별 선택지(ChatGPT B2 재검수 2026-12-07 수정 요청, D-B2_REQUEST_r1 B2-4) ──
-// 화면에서 고른 초점은 '다음 추첨 1번(= 다가오는 그해)'에만 쓰고, 추첨 직후 자동으로 돌린다. 나이가 고른 때 + 1 을 넘으면(사건 없이 해가 지난 경우 포함) 쓰지 않는다.
+// FK-1(루카 2026-12-24 "플레이어가 바꾸기 전까지 내비두는 게 맞는 것 같아요"): 고른 초점은 플레이어가 바꿀 때까지 해마다 쓴다(예전: 추첨 1번 뒤 자동으로 돌림). 직업이 바뀌어 고를 수 없게 되면 자동으로.
 // 같은 해 안의 흐름(후속 선택 대기 · 재개, 성찰 카드, 팔나 수여 카드)은 추첨 전에 돌아오므로 초점을 지우지 않는다. 새 생애(startLife)는 자동으로 초기화한다.
 // 선택 칸은 다가오는 해의 나이가 12세 이상일 때(지금 나이 11세 이상) 켜진다. 직업별 선택지: 비모험자 자동 · 수련 · 일 · 가족 · 휴식 / 모험자 자동 · 던전 · 수련 · 휴식 · 가족.
 // 모두 S 밖 변수만 쓰고 난수를 부르지 않는다. 관문이 꺼지면 선택 칸이 없고 b2FocusUi 는 언제나 'auto' → 결과 불변.
@@ -3399,10 +3399,10 @@ const B2_FOCUS_ALLOWED = Object.freeze({ adventurer: Object.freeze(['auto', 'dun
 function b2FocusAllowed() { return S && S.job === 'adventurer' ? B2_FOCUS_ALLOWED.adventurer : B2_FOCUS_ALLOWED.other; }
 function b2FocusValid() {   // 읽기만(S · 모듈 변수 불변)
     if (!S || b2FocusUi === 'auto' || !Number.isInteger(b2FocusAge) || !Number.isInteger(S.age)) return false;
-    return S.age <= b2FocusAge + 1 && b2FocusAllowed().includes(b2FocusUi);
+    return b2FocusAllowed().includes(b2FocusUi);   // FK-1: 나이 제한 없음(바꿀 때까지 유지)
 }
 function b2FocusReset() { b2FocusUi = 'auto'; b2FocusAge = null; if (b2FocusSelect) { try { b2FocusSelect.value = 'auto'; } catch (_) {} } }
-function b2FocusAfterDraw() { if (b2FocusUi !== 'auto' || b2FocusAge !== null) b2FocusReset(); b2FocusRefresh(); }
+function b2FocusAfterDraw() { b2FocusRefresh(); }   // FK-1: 추첨 뒤에도 초점을 지우지 않는다
 function b2FocusRefresh() {   // 화면 칸 맞추기: 직업별 선택지 · 켜짐 여부 · 허용되지 않거나 지난 선택은 자동으로
     const sel = b2FocusSelect; if (!sel || typeof document === 'undefined') return;
     try {
@@ -3770,7 +3770,7 @@ function renderPtFeedback(s) {
         const info = ptFeedbackInfo(s), url = ptFeedbackUrl(info);
         if (!url) return;
         const head = document.createElement('div'); head.className = 'b1b-head'; head.textContent = '의견 · 오류 보내기'; box.appendChild(head);
-        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지). 게임은 이번 생애의 시드 · 요약 · 화면 설정 · 브라우저 종류만 미리 채우며, 플레이어 이름과 성찰 글은 넣지 않습니다.'; box.appendChild(note);
+        const note = document.createElement('div'); note.className = 'b1b-note'; note.textContent = '게임 화면 안에서 설문을 작성합니다(구글 설문지).\n게임은 이번 생애의 시드 · 요약 · 화면 설정 · 브라우저 종류만 미리 채우며, 플레이어 이름과 성찰 글은 넣지 않습니다.'; box.appendChild(note);
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pt-feedback-open'; btn.textContent = '의견 · 오류 남기기'; box.appendChild(btn);
         const frameUrl = url + (url.includes('?') ? '&' : '?') + 'embedded=true';
         btn.addEventListener('click', () => {   // 사이트 안 설문(iframe). 누를 때만 불러온다(끝 화면마다 구글에 접속하지 않음)
@@ -4259,7 +4259,7 @@ function u2RenderPanel() {
 function u3El(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
 // UI-1(루카 2026-12-23 "이런 걸 알려주는 뭔가가 필요해 보이네요"): 고른 초점이 무엇을 하는지 한 줄로. 배율은 B2_DATA 값을 그대로 읽는다(표시 전용).
 function u3FocusNote(sel) {
-    const D = B2_DATA, once = ' 다음에 나올 사건을 한 번 고를 때만 쓰이고, 그 뒤 자동으로 돌아갑니다.';
+    const D = B2_DATA, once = ' 바꾸기 전까지 해마다 계속 적용됩니다.';
     if (sel.disabled) return `올해의 초점은 ${D.focusFrom}세부터 쓸 수 있습니다. 고른 쪽의 사건이 더 잘 나오게 합니다.`;
     const more = t => `${t} 나올 비중이 ${D.focusMul}배가 됩니다.${once}`;
     switch (sel.value) {
@@ -4418,7 +4418,7 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         festival: ['unverified', '몬스터 필리아 = 괴물 축제(2차 자료 N-F1 · 사용자 판단 S-1)'], sea: ['unverified', '바다의 몬스터 · 멜렌(출신지 등급 2차 자료)'],
         elf_touch: ['unverified', '종족 성향(종족 등급 미조사)'], pallum_scorn: ['unverified', '종족 성향(종족 등급 미조사)'], amazon_duel: ['unverified', '종족 성향(종족 등급 미조사)'],
         neglect: ['original', '주신 방임(게임 구성)'], god_gone: ['unverified', '송환 → 팔나 봉인은 사용자 제시 원작 U-2, \'규칙을 어겨\'(송환 사유)는 근거 미기록'], purple_moth: ['unverified', '퍼플 모스(등록부 미조사)'],
-        theology: ['original', '합격률 문구 G-25 게임 고유, 학구는 미조사'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
+        theology: ['original', '합격률 문구 G-25 게임 고유 · 외부인 공개 강의 청강 선발 설정도 게임 고유(루카 2026-12-23, 학구 원작 근거 아님)'], hieroglyph_unlock: ['original', '벌금 규칙 G-26 게임 고유'], gods_whim: ['unverified', '지루함에 하계로 내려온 신들(원작 일반 설정, 권 · 쪽 미기재)'],
         high_excelia: ['unverified', '위업 · 상위 엑세리아(C5-15 미확인, 3권 2차 인용)'], curse_awaken: ['original', '저주 설명 요약 G-28 게임 고유'], blacksmith_forge: ['unverified', '단야 어빌리티(발전 어빌리티 등급 검증 대기)'],
         have_child: ['original', '가족 장면'], hero_sacrifice: ['unverified', '흑룡(2차 자료 V-1 · V-2), 습격 사건은 게임 구성'], guild_advisor: ['unverified', '길드 어드바이저(2차 자료 N-G10 지지)'],
         buy_pyonkichi: ['unverified', '바벨 헤파이스토스 매장 · 말단 작품 · 염가 상자 구매는 원작 2권(사용자 제시 스크린샷, C8 시설 표), \'메탈 래빗의 모피로 만든 경갑\'은 근거 미기록'], magic_sword_crozzo: ['unverified', '마검(사용자 제시 4권: 만들 수 있으나 팔지 않음), 가격 G-24 게임 고유'],
@@ -4441,8 +4441,8 @@ const TEXT_SOURCE_GRADES = Object.freeze({
         w3_denatus_news: ['unverified', '신회 · 이명(C5-16 미확인, 4권 2차 인용)'],
         b4_companion_dive: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_work: ['original', '동기 · 동료(원작 인물 아님)'], b4_companion_news: ['original', '동기 · 동료(원작 인물 아님)'], b4_promotion: ['original', '직급 · 승진(게임 고유)'],
         b4_monster_festival: ['unverified', '괴물제(2차 자료 N-F1 · 사용자 판단 S-1)'], b4_city_rumor: ['original', '이름 없는 소문(원작 인물 아님)'], b4_city_upheaval: ['original', '도시 몬스터 소동(게임 고유)'],
-        ...scGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유)
-        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
+        ...scGradeEntries(), ...pt3eGradeEntries(),   // #18 특별 진로 사건 6개(모두 게임 고유) · PT3-E 학구 사건 6개
+        w15_irregular: ['original', '이레귤러 · 신참 대처 미숙(W15 2단계 게임 고유 규칙 — 루카 2026-12-17, 원작 근거 없음)'], pt3h_upper_irregular: ['original', '상층 이레귤러 해결 의뢰(PT3-H, 루카 2026-12-23 요청 · 게임 고유 규칙, 원작 근거 없음)'],   // 2026-12-17 W15 2단계: S14-3 은 소스의 사건 id 전부를 요구(관문과 무관)
     }),
     endings: Object.freeze({
         minotaur: ['unverified', '상층의 미노타우로스(원작 근거 미기록)'], rakia_army: ['unverified', '라키아는 사용자 제시 원작 U-1, 징집군 결말은 게임 구성'], goliath: ['original', '골라이아스 · 17계층은 원작(G-07 · G-08), 도전 · 반파 · 도주 결말 줄거리는 게임 구성'],
@@ -4480,7 +4480,7 @@ if (typeof say === 'function' && !say.__s14) {
             const c = String(cls || '');
             // 팔나 수여 줄(noteFamiliaJoined)은 입단 사건 안에서 나와 currentEventId 가 있으므로 일반 사건 분기보다 먼저 본다(S14 QA1 수정 1).
             if (/\bevent\b/.test(c) && typeof text === 'string' && /팔나를 받았다/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '팔나 수여(팔나 규칙 C-5, 항목별 등급은 고증 등록부)' });
-            else if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId));
+            else if (/\bevent\b/.test(c) && S && S.currentEventId) s14Tag(s14LastEntry(), textSourceOf('events', S.currentEventId)); else if (/\blevelup\b/.test(c) && typeof text === 'string' && /승화/.test(text)) s14Tag(s14LastEntry(), { grade: 'unverified', label: SOURCE_GRADE_LABELS.unverified, basis: '사건 밖 랭크업 줄(위업 → 승화, 팔나 규칙 · 항목별 등급은 고증 등록부)' });   // PT3 활성화 때 사건 밖 랭크업 줄이 꼬리표 없이 남던 것(S14-9) — 표시 전용
             else if (/\bevent\b/.test(c) && S && S.origin && typeof text === 'string' && text.indexOf('<b>' + S.origin.label + '</b>에서') === 0) {   // 출생 줄: 출신지 등급(B1b SOURCE_GRADES) + 종족은 미조사
                 const g = sourceGradeOf('origins', S.origin.id); s14Tag(s14LastEntry(), { grade: g.grade, label: g.label, basis: `출신지 ${g.basis} · 종족은 등급 미조사` });
             }
@@ -4709,7 +4709,8 @@ function hs15Groups(ids) { return HS15_DATA.groups.filter(g => g.events.some(id 
 // 무엇: 출생 때 주인공 성별(S.gender: 'female' | 'male', 제노스는 null)을 정하고, 연인 · 자녀 성별을 기록해 화면 · 기록에만 보여 준다(1단계 = 표시 · 기록).
 //   정하는 법: 출생 직후 파생 시드(S.lineageSeed — 출신 · 종족 · 재능 · 가족 구성의 해시)로 50 : 50. 게임 난수열(페이지 난수 함수)을 부르지 않는다 → 생애 결과 · 난수열 불변이 목표.
 //   아마조네스는 항상 여성 = 게임 기존 규칙(종족 설명 · 부모 규칙과 같음. 원작 근거 권 · 쪽이 확보되기 전까지 이 등급으로 표시). 제노스는 성별을 두지 않는다(게임 고유 규칙).
-//   연인 성별: 시작 화면 '연인 성별'(상관없음 = 파생 시드 50 : 50 · 이성 · 동성, S 밖 설정, 환생하기 때 그 생애에 적용). 자녀 성별: 파생 시드 50 : 50.
+//   연인 성별: 언제나 이성(2026-12-24 루카 요청 — 시작 화면의 고르는 칸을 없앰). 주인공에게 성별이 없는 제노스만 파생 시드 50 : 50. 자녀 성별: 파생 시드 50 : 50.
+//     '상관없음 · 동성'은 그 전에 모은 플레이 기록을 원래 값대로 재연할 때만 쓴다(w14SetPref, 화면에서는 부르지 않음).
 //   무작위 이름(이름 칸을 비운 경우)은 성별 목록에서 다시 고른다(이름 표 게임 고유, 원작 인물 이름 없음). 직접 쓴 이름은 그대로.
 //   사건 조건 · 확률 · 수치, 팔나 · 능력치 · 레벨업, 사망 · 은퇴 판정, 소속 · 직업 · 가족 · 연애 상태 전이는 바꾸지 않는다(성별은 그 어디에도 조건으로 쓰지 않는다).
 //   lifeDigest 입력(test_runner.js 나이 · 레벨 · 직업 · 소속 · hp · 발리스 · 인연 · 힘 · 사인 · 사건)에 들어가지 않는다. 비율 50 : 50 은 게임 고유 규칙.
@@ -4725,12 +4726,13 @@ const W14_DATA = Object.freeze({
         male: Object.freeze(['알렌', '카일', '노아', '루크', '테오', '레온', '단테', '오린', '하이스', '바르트', '로이', '펠릭스', '도란', '케이', '에반']),
     }),
 });
-let w14PrefMemory = null, w14LifePref = { gen: -1, pref: 'any' };
-function w14CleanPref(v) { return W14_DATA.prefs.some(p => p[0] === v) ? v : 'any'; }
-function w14StoredPref() { if (w14PrefMemory !== null) return w14PrefMemory; try { return typeof localStorage !== 'undefined' ? w14CleanPref(localStorage.getItem(W14_PREF_KEY)) : 'any'; } catch (_) { return 'any'; } }
-function w14SetPref(v) { w14PrefMemory = w14CleanPref(v); try { if (typeof localStorage !== 'undefined') { if (w14PrefMemory !== 'any') localStorage.setItem(W14_PREF_KEY, w14PrefMemory); else localStorage.removeItem(W14_PREF_KEY); } } catch (_) {} return w14PrefMemory; }
-function w14Prepare() { w14LifePref = { gen: lifeGen + 1, pref: W14_GATES.gender ? w14StoredPref() : 'any' }; return w14LifePref.pref; }   // 환생하기 처리기에서만(startLife 가 lifeGen 을 1 올리기 전)
-function w14PrefNow() { return w14LifePref.gen === lifeGen ? w14LifePref.pref : 'any'; }   // 시뮬레이터 · 시험 하네스(startLife 직접)는 언제나 '상관없음'
+const W14_PARTNER = 'opposite';
+let w14PrefMemory = null, w14LifePref = { gen: -1, pref: W14_PARTNER };
+function w14CleanPref(v) { return W14_DATA.prefs.some(p => p[0] === v) ? v : W14_PARTNER; }
+function w14StoredPref() { return w14PrefMemory !== null ? w14PrefMemory : W14_PARTNER; }
+function w14SetPref(v) { w14PrefMemory = w14CleanPref(v); return w14PrefMemory; }   // 옛 기록 재연 전용(저장하지 않음)
+function w14Prepare() { w14LifePref = { gen: lifeGen + 1, pref: W14_GATES.gender ? w14StoredPref() : W14_PARTNER }; return w14LifePref.pref; }   // 환생하기 처리기에서만(startLife 가 lifeGen 을 1 올리기 전)
+function w14PrefNow() { return w14LifePref.gen === lifeGen ? w14LifePref.pref : W14_PARTNER; }   // 시뮬레이터 · 시험 하네스(startLife 직접)도 이성
 function w14Hash(tag) {   // FNV 의 낮은 비트는 입력 글자의 낮은 비트와 선형이라 섞기(murmur3 fmix32)를 한 번 더 한다
     let h = GameCore.Lineage.fnv((Number(S && S.lineageSeed) >>> 0), 'w14:' + tag) >>> 0;
     h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b) >>> 0; h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35) >>> 0; h ^= h >>> 16;
@@ -4765,24 +4767,9 @@ function w14PartnerGender(rel) {
     return w14Pick('partner:' + (rel && rel.id));
 }
 function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
-{   // 관문이 꺼지면 설정 칸 · 감싸기 모두 만들지 않는다 → 화면 · 호출 그대로.
+{   // 관문이 꺼지면 감싸기를 만들지 않는다 → 화면 · 호출 그대로.
     if (W14_GATES.gender) {
-        try {
-            const anchor = typeof document !== 'undefined' ? ($('heavy-skip') || $('heavy-soft')) : null, row = anchor && anchor.closest ? anchor.closest('.opt-row') : null;
-            if (row && row.parentNode && typeof document.createElement === 'function') {
-                const tip = '연인이 생길 때 상대의 성별입니다. 상관없음이면 반반으로 정해집니다. 주인공의 성별은 태어날 때 정해지며 고를 수 없습니다(아마조네스는 언제나 여성). 성별은 표시와 기록에만 쓰이고 삶의 결과는 바뀌지 않습니다.';
-                const r = document.createElement('div'); r.className = 'opt-row w14-row';
-                const lab = document.createElement('label'); lab.className = 'auto'; lab.appendChild(document.createTextNode('연인 성별 '));
-                const sel = document.createElement('select'); sel.id = 'w14-partner';
-                for (const [v, t] of W14_DATA.prefs) { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); }
-                sel.value = w14StoredPref();
-                lab.appendChild(sel);
-                const h = document.createElement('span'); h.className = 'help'; h.tabIndex = 0; h.setAttribute('role', 'note'); h.setAttribute('aria-label', tip); h.setAttribute('data-tip', tip); h.textContent = '?';
-                r.appendChild(lab); r.appendChild(h);
-                row.parentNode.insertBefore(r, row.nextSibling);
-                sel.addEventListener('change', () => { sel.value = w14SetPref(sel.value); });
-            }
-        } catch (_) {}
+        try { if (typeof localStorage !== 'undefined') localStorage.removeItem(W14_PREF_KEY); } catch (_) {}   // 예전에 고른 값은 쓰지 않으므로 지운다
         const pb0 = b1bPrepareBirth, hi0 = b2hInit, rp0 = GameCore.Relations.createRomanticPartner, ch0 = GameCore.Relations.createChild;
         const bl0 = bondListLines, u2p0 = u2RenderPanel, u4r0 = u4RenderResult;
         b1bPrepareBirth = function () { const r = pb0.apply(this, arguments); w14Prepare(); return r; };   // 환생하기 처리기 안 — 처리기를 새로 달지 않는다
@@ -4826,7 +4813,7 @@ function w14Tag(s) { const g = s && s.gender; return g ? w14Label(g) : ''; }
 // 연결: endLife 를 감싸 시작 때 S.currentEventId(사망 사건, endLife 가 지우기 전)를 읽어 두고, 결과 화면 그리기(u4RenderResult)를 감싸 기록 · 칸을 만든다. 관문이 꺼지면 아무것도 감싸지 않는다.
 const W15_GATES = { record: true, narrative: true, table: true, hazard: true };   // 2026-12-18 활성화(루카 카드 "1·2단계 함께 켜고 기준선 갱신", ChatGPT QA1 1차 통과 뒤). 이전: 2026-12-17 관문 끈 채 제출(LT-1 루카 카드 '1단계 먼저'). record · narrative · table 은 켬 · 끔 결과 동일이 목표. hazard 는 2단계(결과 변경, 사전 승인 — D-W15B r2)
 const W15_PLACE = Object.freeze({   // 사건 → 장소(게임 고유 분류. 사건 문구에 적힌 층 기준)
-    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper',
+    dive1: 'upper', minotaur: 'upper', purple_moth: 'upper', floor_boss_upper: 'upper', guild_advisor: 'upper', pt3h_upper_irregular: 'upper',
     encounter_goliath: 'middle', mid_floor_expedition: 'middle', buy_elemental_cloth: 'middle',
     deep_floor_survey: 'lower', expedition: 'deep', daedalus_orb: 'knossos',
 });
@@ -5013,6 +5000,164 @@ let w15HazardApplied = false;
         };
     }
 }
+// EL(2026-12-24, 루카 플레이 피드백 — 엘프의 숲 '엘리' 생애): 사는 곳과 맞지 않는 사건 글 · 쓴 돈 · 소식 속 동기를 화면에서 바로잡는다.
+//   표시 전용이다: 사건 데이터 · 조건 · 가중치 · 효과 · 상태 판정 · 난수를 바꾸지 않는다(S 쓰기 0 · 난수 0). 연표 기록(logHistory)에는 화면과 같은 글이 남는다. 사인(S.cause)은 원래 글 그대로다.
+//   글은 모두 게임 고유(원작 문구 아님). 도시로 보는 곳: 오라리오 · 라키아 · 멜렌 · 텔스큐라 = 원래 글 그대로 / 숲: 엘프의 숲 / 마을: 극동(게임 고유 분류) / 분류하지 않아 원래 글: 용의 계곡 부근.
+//   열쇠는 events.js 의 원래 글(정확히 같은 글자)이고, 다르면 원래 글을 그대로 쓴다. 열쇠가 실제 사건 글과 맞는지는 tests/el_text_test.js 가 본다.
+const EL_PLACE_OF = Object.freeze({ elven_forest: 'forest', far_east: 'village' });   // 용의 계곡 부근(unknown)은 마을이라는 근거가 부족해 넣지 않는다 = 원래 사건 글(ChatGPT 1차 수정 1)
+const EL_RETIRED = '위험한 현장을 떠난 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.';
+const EL_PLACE = Object.freeze({
+    forest: Object.freeze({
+        market: { '시장 골목에서 모험자들의 무용담을 엿들었다.': '숲 어귀에 들른 행상에게서 모험자들의 무용담을 엿들었다.' },
+        seasonal_fair: { '계절 축제가 열려 거리마다 노점과 놀이판이 들어섰다. 사람들 사이에서 오랜만에 여유를 느낄 수 있었다.': '계절 축제가 열려 숲속 공터에 노점과 놀이판이 들어섰다. 사람들 사이에서 오랜만에 여유를 느낄 수 있었다.' },
+        street_performance: { '광장에서 악사와 이야기꾼들이 사람들을 모으고 있었다. 잠시 발걸음을 멈추자 하루의 피로가 가시는 듯했다.': '숲속 공터에서 악사와 이야기꾼들이 사람들을 모으고 있었다. 잠시 발걸음을 멈추자 하루의 피로가 가시는 듯했다.' },
+        unexpected_rain: { '갑작스러운 폭우가 도시를 덮쳤다. 배수로가 넘치기 전에 주변을 정리해야 했다.': '갑작스러운 폭우가 숲을 덮쳤다. 개울이 넘치기 전에 주변을 정리해야 했다.', '배수로의 낙엽과 쓰레기를 치운다': '개울을 막은 낙엽과 나뭇가지를 치운다', '침수 피해를 줄이는 데 보탬이 되었다.': '집들이 물에 잠기는 것을 막는 데 보탬이 되었다.' },
+        city_disaster: { '도시 외곽에서 화재가 번져 주민들이 대피하기 시작했다. 불길은 바람을 타고 주거 구역으로 향하고 있었다.': '숲 가장자리에서 불이 번져 주민들이 대피하기 시작했다. 불길은 바람을 타고 집들이 모인 곳으로 향하고 있었다.', '다치지는 않았지만 며칠 동안 도시의 피해 소식을 들어야 했다.': '다치지는 않았지만 며칠 동안 숲의 피해 소식을 들어야 했다.' },
+        lost_child: { '시장 한복판에서 길을 잃고 울고 있는 아이를 발견했다. 아이는 보호자의 이름조차 제대로 말하지 못했다.': '숲길에서 길을 잃고 울고 있는 아이를 발견했다. 아이는 보호자의 이름조차 제대로 말하지 못했다.', '주변 상인들과 함께 아이를 찾는다': '이웃들과 함께 아이의 가족을 찾는다', '상인들의 협력으로 아이의 가족을 찾아냈다.': '이웃들의 도움으로 아이의 가족을 찾아냈다.' },
+        charity_work: { '도시 빈민가에서 식량과 의약품을 나누는 자원봉사자를 모집하고 있었다.': '흉작을 겪은 이웃 마을에 식량과 의약품을 나눌 일손을 모으고 있었다.' }
+    }),
+    village: Object.freeze({
+        market: { '시장 골목에서 모험자들의 무용담을 엿들었다.': '마을 장터에서 모험자들의 무용담을 엿들었다.' },
+        unexpected_rain: { '갑작스러운 폭우가 도시를 덮쳤다. 배수로가 넘치기 전에 주변을 정리해야 했다.': '갑작스러운 폭우가 마을을 덮쳤다. 도랑이 넘치기 전에 주변을 정리해야 했다.', '배수로의 낙엽과 쓰레기를 치운다': '도랑을 막은 낙엽과 흙을 치운다' },
+        city_disaster: { '도시 외곽에서 화재가 번져 주민들이 대피하기 시작했다. 불길은 바람을 타고 주거 구역으로 향하고 있었다.': '마을 외곽에서 불이 번져 주민들이 대피하기 시작했다. 불길은 바람을 타고 집들이 모인 곳으로 향하고 있었다.', '다치지는 않았지만 며칠 동안 도시의 피해 소식을 들어야 했다.': '다치지는 않았지만 며칠 동안 마을의 피해 소식을 들어야 했다.' },
+        lost_child: { '시장 한복판에서 길을 잃고 울고 있는 아이를 발견했다. 아이는 보호자의 이름조차 제대로 말하지 못했다.': '마을 장터에서 길을 잃고 울고 있는 아이를 발견했다. 아이는 보호자의 이름조차 제대로 말하지 못했다.' },
+        charity_work: { '도시 빈민가에서 식량과 의약품을 나누는 자원봉사자를 모집하고 있었다.': '흉작을 겪은 이웃 마을에 식량과 의약품을 나눌 일손을 모으고 있었다.' }
+    }),
+    // 오라리오 밖에서 파밀리아를 찾는 일: 오라리오까지 찾아간다고 분명히 적는다(입단 뒤 이주 여부는 기존 후속 선택이 묻는다).
+    outside: Object.freeze({
+        join: { '스스로 파밀리아를 찾아 나설 때가 되었다. 마법과 신체 재능이 있는 종족은 신들이 먼저 눈여겨본다.': '스스로 파밀리아를 찾아 나설 때가 되었다. 신들의 파밀리아는 대부분 오라리오에 모여 있어, 받아 줄 신을 만나려면 길을 떠나야 한다.', '파밀리아의 문을 두드리고 다닌다': '오라리오까지 찾아가 파밀리아의 문을 두드린다', '파밀리아의 문을 두드리고 다녔다.': '먼 길을 걸어 오라리오에 닿아, 파밀리아의 문을 두드리고 다녔다.', '모험자들 곁에서 서포터 일을 구한다': '고향에 남아, 지나는 모험자들의 짐을 나르는 서포터 일을 구한다' },
+        join_hard: { '팔나를 받으려 파밀리아를 찾아다니지만, 특별한 재능이 없어 보이면 문전박대를 당하기 쉽다.': '팔나를 받으려면 파밀리아가 모인 오라리오까지 찾아가야 한다. 특별한 재능이 없어 보이면 문전박대를 당하기 쉽다.', '끈질기게 문을 두드린다': '오라리오까지 찾아가 끈질기게 문을 두드린다', '끈질기게 문을 두드렸다.': '먼 길을 걸어 오라리오에 닿아, 끈질기게 문을 두드렸다.', '모험자들 곁에서 서포터 일을 구한다': '고향에 남아, 지나는 모험자들의 짐을 나르는 서포터 일을 구한다' },
+        latejoin: { '오랜 서포터 생활 끝에 받아 주겠다는 신이 나타났다.': '오랜 서포터 생활 끝에, 어느 신에게서 받아 주겠다는 전갈이 왔다.' },
+        career_choice: { '모험자 파밀리아에 들어간다': '오라리오까지 찾아가 모험자 파밀리아의 문을 두드린다', '모험자 파밀리아의 문을 두드렸다.': '먼 길을 걸어 오라리오에 닿아, 모험자 파밀리아의 문을 두드렸다.' }
+    }),
+    // 고향을 떠나 사는 파밀리아 단원이 부모를 찾아뵐 때: 주신에게 허락을 얻고 다녀온다(언제나 허락 · 결과 그대로).
+    awayMember: Object.freeze({
+        parent_wellbeing: { '직접 찾아뵙고 곁에서 돌본다': '주신에게 허락을 얻어, 고향에 다녀오며 곁에서 돌본다', '오랜만에 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.': '주신의 허락을 얻어 고향에 다녀왔다. 오랜만에 함께 식탁에 앉으니, 말수는 적어도 마음이 오갔다.' }
+    }),
+    away: Object.freeze({
+        parent_wellbeing: { '직접 찾아뵙고 곁에서 돌본다': '고향에 다녀오며 곁에서 돌본다', '오랜만에 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.': '고향에 다녀왔다. 오랜만에 함께 식탁에 앉으니, 말수는 적어도 마음이 오갔다.' },
+        family_empty_home: { '고향 집을 지나다가, 이제 돌아갈 가족이 곁에 남아 있지 않다는 사실을 새삼 느꼈다.': '고향 소식을 전해 듣다가, 이제 돌아갈 가족이 곁에 남아 있지 않다는 사실을 새삼 느꼈다.', '오래도록 집 앞에 서 있다 돌아선다': '오래도록 고향 쪽 하늘을 바라본다' }
+    }),
+    // 아래는 '클로에' 생애 의견(2026-12-24): 사는 곳이 아니라 처지(나이 · 가족 · 가진 돈 · 해 온 일)에 맞춘 글. 선택지 · 효과는 그대로.
+    // 고향에 그대로 사는 사람: 부모와 떨어져 있지 않으므로 소식 · 편지 · 찾아뵙기가 아니다.
+    near: Object.freeze({
+        parent_wellbeing: { '부모님에게서 소식이 전해졌다. 요즘 몸이 예전 같지 않다고 한다.': '부모님의 몸이 요즘 예전 같지 않아 보인다.', '직접 찾아뵙고 곁에서 돌본다': '일을 덜어 드리고 곁에서 돌본다', '오랜만에 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.': '하루 일을 덜어 드리고 함께 식탁에 앉았다. 말수는 적어도 마음이 오갔다.', '편지와 약간의 생활비를 보낸다': '몸에 좋은 것을 사시라고 돈을 조금 드린다', '짧은 답장이 돌아왔다. 걱정하지 말라는 말이 먼저였다.': '괜찮다며 손을 내저으셨다. 걱정하지 말라는 말이 먼저였다.' },
+        parent_worry: { '부모님이 모험자의 길을 걱정하는 편지를 보냈다. 던전에서 돌아오지 못한 이웃의 이야기가 적혀 있었다.': '부모님이 모험자의 길을 걱정했다. 던전에서 돌아오지 못한 이웃의 이야기를 꺼냈다.', '답장에는 한참 만에 짧은 응원이 적혀 있었다.': '한참 말이 없다가, 짧은 응원이 돌아왔다.' }
+    }),
+    nearChild: Object.freeze({
+        sibling_visit: { '형제자매가 일 때문에 근처를 지나다 안부를 물으러 들렀다.': '형제자매와 모처럼 둘이 이야기할 틈이 생겼다.', '바쁜 와중에도 서로의 안부를 확인했다.': '짧은 이야기였지만 서로의 하루를 알게 되었다.' }
+    }),
+    // 약값: 어린아이의 약은 어른이 마련하고, 돈이 없는 어른은 얻어 먹는다(줄어드는 돈은 원래 규칙 그대로 가진 만큼).
+    sickParent: Object.freeze({ sick: { '약을 사 먹는다': '부모님이 구해 온 약을 먹는다', '돈은 들었지만 금방 나았다.': '부모님이 구해 온 약을 먹고 금방 나았다.' } }),
+    sickGuardian: Object.freeze({ sick: { '약을 사 먹는다': '돌봐 주는 어른이 구해 온 약을 먹는다', '돈은 들었지만 금방 나았다.': '돌봐 주는 어른이 구해 온 약을 먹고 금방 나았다.' } }),
+    sickNone: Object.freeze({ sick: { '약을 사 먹는다': '주변 사람에게 약을 얻어 먹는다', '돈은 들었지만 금방 나았다.': '주변 사람이 나눠 준 약 덕분에 금방 나았다.' } }),
+    sickShort: Object.freeze({ sick: { '약을 사 먹는다': '가진 돈을 다 털어 약을 산다', '돈은 들었지만 금방 나았다.': '가진 돈은 다 나갔지만 금방 나았다.' } }),
+    // 은퇴한 뒤의 나날은 마지막으로 하던 일에 맞춘다. 위험한 일(모험자 · 서포터 · 병사)을 한 적이 있으면 원래 글.
+    ...Object.fromEntries(Object.entries({ 대장장이: '망치를 내려놓은', 상인: '장사를 접은', 농부: '밭일을 놓은', 치유사: '환자를 돌보는 일을 놓은', '길드 직원': '길드 일을 그만둔', 종업원: '가게 일을 그만둔' }).map(([job, how]) => ['retired:' + job, Object.freeze({
+        retired_days: { [EL_RETIRED]: `${how} 뒤의 하루는 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.`, '후배와 가족을 돌본다': '일을 배우려는 후배와 가까운 사람들을 돌본다' }
+    })])),
+    // 직업을 가진 적이 없는 사람
+    noJob: Object.freeze({
+        retired_days: { [EL_RETIRED]: '나이가 드니 하루가 전보다 길고 조용하다. 이제 무엇에 시간을 쓸지 스스로 정할 수 있다.', '후배와 가족을 돌본다': '가까운 사람들을 돌본다', '쌓아 온 경험을 나누며 주변 사람들과 평온한 시간을 보냈다.': '살아온 이야기를 나누며 주변 사람들과 평온한 시간을 보냈다.', '작은 일을 찾아 다시 사회에 보탠다': '작은 일거리를 찾아 이웃을 돕는다' },
+        retire: { '후배를 가르친다': '이웃 아이들을 가르친다', '후배들이 따르는 사람이 되었다.': '아이들이 따르는 사람이 되었다.' },
+        career_pivot: { '지금까지 해 온 일을 계속할지, 새로운 길을 찾아볼지 고민하게 되었다. 익숙한 삶을 바꾸는 데에는 용기가 필요하다.': '지금처럼 지낼지, 새로운 길을 찾아볼지 고민하게 되었다. 익숙한 삶을 바꾸는 데에는 용기가 필요하다.', '현재 직업을 유지한다': '지금처럼 지낸다', '지금까지 쌓아 온 경험을 더 깊게 다지기로 했다.': '익숙한 하루를 더 소중히 여기기로 했다.', '안전한 생업으로 전환한다': '안정된 생업을 찾는다', '위험을 줄이고 꾸준히 살아갈 수 있는 일을 택했다.': '꾸준히 살아갈 수 있는 일을 택했다.', '은퇴하고 후배를 돕는다': '욕심을 내려놓고 이웃을 돕는다', '현역에서 물러나 경험을 전하는 삶을 시작했다.': '한발 물러나 이웃을 돕는 삶을 시작했다.' }
+    }),
+    notAdventurer: Object.freeze({
+        have_child: { '은퇴하고 아이에게 전념한다': '일을 내려놓고 아이에게 전념한다', '위험한 일을 내려놓고 부모로서의 삶을 시작했다.': '하던 일을 내려놓고 부모로서의 삶을 시작했다.', '모험을 계속하며 아이를 키운다': '지금 생활을 이어 가며 아이를 키운다' }
+    })
+});
+function elJobs() {   // 읽기만. 지금까지 가진 직업 이름(오래된 것부터, 유년기 · 은퇴자 제외). 연표의 직업 변화 줄 + 지금 직업
+    const past = (Array.isArray(S.logHistory) ? S.logHistory : []).map(h => { const m = h && h.type === 'job' && /^직업이 (.+)\(으\)로 바뀌었다\.$/.exec(h.text || ''); return m ? m[1] : ''; });
+    return [...past, JOB_LABELS[S.job] || ''].filter(j => j && j !== JOB_LABELS.child && j !== JOB_LABELS.retired);
+}
+function elCarer() {   // 고향에 사는 18세 전 아이를 돌보는 어른: 'sickParent' | 'sickGuardian' | null
+    if (!(S.age < B2F_DATA.adultAge) || !S.location || !S.origin || S.location.regionId !== S.origin.id) return null;
+    return b2fLivingParents().length ? 'sickParent' : (S.household && S.household.guardian ? 'sickGuardian' : null);
+}
+function elState(id, away) {   // 처지에 맞는 표 이름(없으면 null)
+    if (id === 'sick') { const k = elCarer(), have = Number(S.valis) || 0; return k || (have <= 0 ? 'sickNone' : (have < Math.abs(b2fChildShare('valis', -400)) ? 'sickShort' : null)); }
+    if (id === 'retired_days') { const jobs = elJobs(); return !jobs.length ? 'noJob' : (jobs.some(j => [JOB_LABELS.adventurer, JOB_LABELS.supporter, JOB_LABELS.soldier].includes(j)) ? null : 'retired:' + jobs[jobs.length - 1]); }
+    if (id === 'retire' || id === 'career_pivot') return elJobs().length ? null : 'noJob';
+    if (id === 'have_child') return S.job === 'adventurer' ? null : 'notAdventurer';
+    if (id === 'sibling_visit') return !away && S.age < B2F_DATA.adultAge ? 'nearChild' : null;
+    return null;
+}
+function elText(id, text) {   // 읽기만. 지금 위치 · 고향 · 소속에 맞는 글(없으면 원래 글)
+    try {
+        const here = S && S.location && S.location.regionId; if (!here || typeof text !== 'string') return text;
+        const home = S.origin && S.origin.id, away = !!home && home !== here, layers = [EL_PLACE_OF[here], here !== 'orario' ? 'outside' : null, away && S.familia ? 'awayMember' : null, home ? (away ? 'away' : 'near') : null, elState(id, away)];
+        for (const k of layers) { const t = k && EL_PLACE[k][id]; if (t && Object.prototype.hasOwnProperty.call(t, text)) return t[text]; }
+    } catch (_) {}
+    return text;
+}
+// 쓴 돈: 고른 결과가 발리스를 줄이면 실제로 얼마가 줄었는지 결과 줄 옆에 보인다. 18세 전에는 집안 형편에 따라 집에서 내 주고(B2 가족), 가진 돈이 모자라면 있는 만큼만 줄어든다 — 둘 다 기존 규칙이고 여기서는 알려 주기만 한다.
+//   고향에 사는 18세 전 아이가 가진 돈이 모자라면 모자란 만큼은 집에서 낸 것으로 적는다(줄어드는 돈은 원래 규칙 그대로).
+function elPay(v) {   // v = 결과의 발리스 변화(음수). 효과를 적용하기 전에 부른다
+    const full = Math.abs(v), due = Math.abs(b2fChildShare('valis', v)), have = Math.max(0, Number(S.valis) || 0), paid = Math.min(have, due);
+    return { paid, have, due, home: elCarer() ? full - paid : full - due, short: paid < due && !elCarer() };
+}
+function elPayNote(v) {
+    const p = elPay(v), free = p.have <= 0 && S.currentEventId === 'sick';
+    const why = [p.home > 0 ? `${p.home}은 집에서 냄` : '', p.short && !free ? (p.have > 0 ? `가진 돈이 모자람 · 원래 ${p.due}` : `가진 돈 없음 · 원래 ${p.due}`) : ''].filter(Boolean).join(' · ');
+    return (p.paid > 0 ? `−${p.paid} 발리스` : '발리스 그대로') + (why ? ` (${why})` : '');
+}
+function elResultFx(text) {   // 지금 사건의 선택지 결과 가운데 글이 같은 것의 효과
+    const e = S && S.currentEventId && EVENTS.find(x => x && x.id === S.currentEventId); if (!e) return null;
+    for (const c of e.choices) for (const r of [c, c.chance && c.chance.ok, c.chance && c.chance.fail]) if (r && r.text === text) return r.fx || {};
+    return null;
+}
+// 소식 속 동기가 누구인지: 관계 · 종족을 이름 앞에 붙인다(사망 소식의 '함께 입단했던'과 같은 뜻).
+function elCompanionNews(text) {
+    const C = S.b4Companions, n = C && C.news, c = n && C.list[n.i]; if (!c || n.kind === 'dead' || !text.startsWith(c.name)) return text;
+    const who = c.familia ? '함께 입단한' : (c.adventurer ? '같은 해에 모험을 시작한' : '같은 해에 일을 시작한');
+    return `${who} ${c.race ? b4RaceLabel(c.race) + ' ' : ''}동기 ${text}`;
+}
+// 동기가 보이게(루카 2026-12-24 "관계도에도 안 보여서 친구가 없는 줄 알았어요. 이력에도 없었고요."): 처음 알게 된 해에 기록 한 줄, '가족 · 관계' 칸에 이름. 상태 모델(S.relations · S.b4Companions)은 그대로 읽기만 한다.
+function elCompanionMeet(before) {   // 새로 생긴 동기(목록의 before 번째부터)를 알리는 줄. 연표에도 남는다
+    const list = S.b4Companions.list.slice(before); if (!list.length) return;
+    const c = list[0], how = c.familia ? '함께 파밀리아에 들어온' : (c.adventurer ? '같은 해에 모험을 시작한' : '같은 해에 일을 시작한');
+    say(`${how} 동기를 알게 되었다: ${list.map(x => `${x.trait} ${x.race ? b4RaceLabel(x.race) + ' ' : ''}${x.name}`).join(', ')}.`, 'event', S.age);
+    s14Tag(s14LastEntry(), { grade: 'original', label: SOURCE_GRADE_LABELS.original, basis: '동기 · 동료(원작 인물 아님)' });
+}
+function elCompanionLines(s) {   // 칸에 보일 동기: 지금 곁에 있는 사람과 은퇴 · 이직한 사람(죽음 · 헤어짐은 끝 화면 '동기' 줄에만)
+    const C = s && s.b4Companions, word = { active: '', retired: ' · 은퇴', moved: ' · 이직' };
+    return (C ? C.list : []).filter(c => Object.prototype.hasOwnProperty.call(word, c.status)).map(c => `동기 ${c.name}(${[c.race ? b4RaceLabel(c.race) : '', c.adventurer ? 'Lv.' + c.level : ''].filter(Boolean).join(', ')})${word[c.status]}${c.status === 'active' && c.injured != null ? ' · 부상' : ''}`);
+}
+{   // 기존 화면 함수 감싸기(파일 중간 줄 · 난수 지점의 줄 번호를 바꾸지 않기 위해). 실패하면 원래대로.
+    const t0 = ptEventText, c0 = b4EventText, h0 = applyChoiceHint, s0 = say;
+    ptEventText = function (e) { const t = t0.apply(this, arguments); return e ? elText(e.id, t) : t; };
+    b4EventText = function (e) { const t = c0.apply(this, arguments); try { if (e && e.id === 'b4_companion_news') return elCompanionNews(t); } catch (_) {} return t; };
+    applyChoiceHint = function (b, ch) {
+        const r = h0.apply(this, arguments);
+        try {
+            const l = elText(S && S.currentEventId, ch.label); if (l !== ch.label) b.textContent = l;
+            const v = ch.fx && Number(ch.fx.valis); if (v < 0 && b.dataset.hint) { const p = elPay(v); if (p.paid === 0) b.dataset.hint = b.dataset.hint.replace('돈↓', p.home > 0 ? '돈은 집에서' : (S.currentEventId === 'sick' ? '돈 안 듦' : '돈 없음')); }
+        } catch (_) {}
+        return r;
+    };
+    say = function (text, cls = '', age) {
+        let shown = text, note = '';
+        try { if (S && S.currentEventId && /^result\b/.test(cls)) { const fx = elResultFx(text); if (fx) { shown = elText(S.currentEventId, text); if (Number(fx.valis) < 0) note = elPayNote(Number(fx.valis)); } } } catch (_) { shown = text; note = ''; }
+        const r = s0.call(this, shown, cls, age);
+        try { if (note) { const el = $('log').lastChild; if (el && el.dataset) el.dataset.pay = note; } } catch (_) {}
+        return r;
+    };
+    say.__s14 = s0.__s14;
+    const i0 = b4CompanionsInit, u0 = u2RenderPanel;
+    b4CompanionsInit = function () {
+        const n = S && S.b4Companions ? S.b4Companions.list.length : 0, r = i0.apply(this, arguments);
+        try { if (r) elCompanionMeet(n); } catch (_) {}
+        return r;
+    };
+    u2RenderPanel = function () {
+        const r = u0.apply(this, arguments);
+        try {
+            const lines = elCompanionLines(S), card = lines.length && [...document.querySelectorAll('#u2-panel .u2-card')].find(c => /^가족 · 관계/.test(c.textContent));
+            if (card) { const none = card.querySelector('.u2-none'), box = (card.querySelector('.u2-rel') || none).parentNode; if (none && !card.querySelector('.u2-rel')) none.remove(); lines.forEach(t => box.appendChild(u2El('div', 'el-cmp', t))); }
+        } catch (_) {}
+        return r;
+    };
+}
 // PT-2(2026-12-20, 표시 전용): 나이 아래 막대는 '다음 해로'가 저절로 눌리기를 기다리는 동안만 보인다.
 // 다 차면(해가 넘어가면) 숨기고, 다음 '다음 해로'가 다시 예약될 때 나타난다. 선택지 · 성찰 카드 · 멈춤 상태에서는 숨김.
 function ptTrackShow(on) {
@@ -5026,14 +5171,226 @@ function ptTrackShow(on) {
     if (p && p.addEventListener) p.addEventListener('transitionend', e => { if (!e || e.propertyName === 'width') ptTrackShow(false); });
 }
 
+// PT3-E(2026-12-24, 외부 플레이 피드백 4 — 학구 진로, 설계 docs/f1d4a/D-PT3E_ACADEMY_r1.md 권장안. 루카 2026-12-24 "지금 설계만 있고 구현 전인 것들 전부 구현해 주세요")
+// academy  : 학구 진로 전체. 12세 진학 카드(b2_school)로 입학 → 클래스 소속 + 바로 팔나 → 재학 6년 → 18세 졸업(길드 직원 / 스카우트 / 학과 직업 / 교사).
+//            입학 = none → active(checkFalna), 졸업 = active → unbound(leaveFamilia), 스카우트 = 이어서 unbound → active(completeConversion). 새 전이 종류는 없다.
+//            직업 값 student · academy_teacher, 소속 이력 표지 kind 'academy', 기록 S.academy 를 더한다(상태 모델 변경 = 사전 승인 항목). 능력치 5종 · 레벨업 공식 · 위업 구조 · 사망 판정은 그대로.
+//            클래스는 gachaData.familias 에 넣지 않는다 → 입단 후보 · 부모 소속 추첨은 켜도 그대로다.
+// practice : 재학 중 던전 실습(결정 D-2). '비모험자에게 던전 사건을 노출하지 않는다'는 불변식의 예외라 관문을 따로 둔다. academy 가 꺼져 있으면 켜도 아무 일도 없다.
+// 등급: 원작 확정(한국어판 19권, 쪽 번호 없음) — 학구는 아카데미계 파밀리아의 집합, 입학 조건은 배우려는 뜻, 교사 · 학생은 예외 없이 팔나, 클래스 = 파밀리아(발두르 · 이둔 · 브라기 이름 확인), 졸업생은 다른 파벌이나 길드로, 파벌 설명 자리.
+//       2차 자료 — 학과 이름, 멜렌 계류, 졸업 뒤 컨버전 대기. 게임 고유 규칙 — 입학 · 졸업 나이, 배정 방식, 모든 확률 · 수치 · 문구. 신이나 원작 인물은 나오지 않는다(클래스 이름만).
+// 난수: 클래스 · 학과 · 스카우트 파벌 · 교사 제안은 생애 시드의 해시로 정한다(게임 난수 0). 관문이 꺼지면 사건 · 표 · 함수 · 난수 · 상태 모두 그대로.
+const PT3E_GATES = { academy: true, practice: true };   // 2026-12-25 활성화(루카 결정 카드 '권장값 그대로 켜기', ChatGPT PT3-E 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3E_OFF
+// 활성화 전에 바꿀 수 있는 값(결정 D-1 · D-3 · D-4 · D-5 의 권장안). academy 가 켜져야 쓰인다.
+const PT3E_OPTIONS = Object.freeze({
+    melen: true,            // D-1 멜렌에 있는 아이도 진학 카드를 받는다
+    teacher: true,          // D-3 교사로 남는 갈래
+    teacherPercent: 12,     // D-3 교사 제안을 받는 학생 비율(%)
+    scoutCombat: 0.70,      // D-4 스카우트 기본 확률 · 전투기술학과
+    scoutOther: 0.35,       // D-4 스카우트 기본 확률 · 그 밖의 학과
+    alumniBonus: 0.10       // D-5 학구 출신 가산(0 = 올리지 않음)
+});
+const PT3E_DATA = Object.freeze({
+    graduateAge: 18, port: 'melen', guildHome: 'orario', scoutPer: 0.002,
+    classes: Object.freeze([
+        Object.freeze({ id: 'academy_balder', label: '발두르 클래스', kind: 'academy', official: true, desc: '학구의 여러 클래스 가운데 하나. 대표를 맡은 클래스지만 다른 클래스와 대등하다.' }),
+        Object.freeze({ id: 'academy_idun', label: '이둔 클래스', kind: 'academy', official: true, desc: '학구의 여러 클래스 가운데 하나.' }),
+        Object.freeze({ id: 'academy_bragi', label: '브라기 클래스', kind: 'academy', official: true, desc: '학구의 여러 클래스 가운데 하나.' })
+    ]),
+    depts: Object.freeze({ combat: '전투기술학과', commerce: '상업학과', craft: '공예학과', alchemy: '연금술학과' }),
+    deptWeights: Object.freeze({   // 재능 묶음 → 학과 가중치
+        combat: Object.freeze({ combat: 70, commerce: 10, craft: 10, alchemy: 10 }),
+        craft: Object.freeze({ combat: 10, commerce: 10, craft: 40, alchemy: 40 }),
+        none: Object.freeze({ combat: 20, commerce: 50, craft: 15, alchemy: 15 })
+    }),
+    scoutClassBias: Object.freeze({ academy_balder: Object.freeze({ loki: 3 }) }),   // 루카 예시(발두르 클래스 → 로키 파밀리아)
+    jobs: Object.freeze({ student: '학구 학생', academy_teacher: '학구 교사' }),
+    jobClass: Object.freeze({ student: 'none', academy_teacher: 'noncombat' }),
+    activity: Object.freeze({ student: Object.freeze({ exp: Object.freeze([0.4, 1]), levelScale: 0.05 }), academy_teacher: Object.freeze({ exp: Object.freeze([0.3, 0.8]), levelScale: 0.05 }) }),
+    // 학생에게 어울리지 않는 사건: 바다에 나가는 일 · 상단 동행 · 외부인 공개 강의 · 동기의 '일자리' 소식
+    studentDeny: Object.freeze(['sea', 'travel_offer', 'theology', 'b4_companion_news']),
+    denyFx: Object.freeze(['job', 'organization', 'godReturn', 'dropFamilia', 'familia', 'recruit', 'clearFlags', 'leaveEmployer', 'service', 'residence', 'location']),
+    denyFlags: Object.freeze(['supporter', 'soldier']),
+    enrollText: '학구의 배에 올랐다. 배우려는 뜻만 있으면 종족도 형편도 묻지 않는 곳이었다.'
+});
+const PT3E_EVENTS = Object.freeze({
+    lecture: { id: 'pt3e_lecture', w: 30, cool: 2, maxTimes: 3, cond: { cage: [13, 17], job: ['student'] }, text: '학구의 강의가 한창이다. 이번 학기에는 무엇에 힘을 쏟을까?', choices: [
+        { label: '전투 훈련에 매달린다', cond: { flags: ['pt3e_combat'] }, text: '교관에게 몇 번이고 넘어지며 자세를 고쳤다.', fx: { power: 3, hp: -2 } },
+        { label: '셈과 장부 쓰는 법을 익힌다', cond: { flags: ['pt3e_commerce'] }, text: '모의 장터에서 작은 이문을 남겼다.', fx: { valis: 300, bond: 1 } },
+        { label: '공방에서 손을 놀린다', cond: { flags: ['pt3e_craft'] }, text: '처음으로 쓸 만한 물건을 만들어 냈다.', fx: { power: 1, valis: 200 } },
+        { label: '약초와 시약을 다룬다', cond: { flags: ['pt3e_alchemy'] }, text: '쓴 약을 직접 맛보며 배합을 외웠다.', fx: { power: 1, hp: 3 } },
+        { label: '동기들과 함께 공부한다', text: '서로 모르는 것을 가르쳐 주다 보니 밤이 깊었다.', fx: { bond: 2 } }] },
+    port: { id: 'pt3e_port', w: 20, cool: 3, maxTimes: 2, cond: { cage: [13, 17], job: ['student'] }, text: '학구의 배가 항구에 머무는 동안 하루 외출을 허락받았다.', choices: [
+        { label: '동기들과 거리를 구경한다', text: '낯선 음식을 나눠 먹으며 해 질 때까지 돌아다녔다.', fx: { valis: -100, bond: 2 } },
+        { label: '배에 남아 책을 읽는다', text: '조용한 교실에서 밀린 책을 끝까지 읽었다.', fx: { power: 1 } }] },
+    recruit: { id: 'pt3e_recruit', w: 120, once: true, cond: { cage: [16, 17], job: ['student'] }, text: '오라리오의 여러 파벌이 학생들에게 자기 파벌을 알리는 자리가 열렸다.', choices: [
+        { label: '모험자 파벌의 설명을 듣는다', text: '던전 이야기에 귀를 기울이며 필요한 것을 받아 적었다.', fx: { power: 2 } },
+        { label: '길드 직원의 이야기를 듣는다', text: '모험자를 뒤에서 돕는 일이 어떤 것인지 알게 되었다.', fx: { bond: 1, valis: 100 } },
+        { label: '교사에게 진로를 상담한다', text: '서두르지 않아도 된다는 말에 마음이 놓였다.', fx: { bond: 2 } }] },
+    practice: { id: 'pt3e_practice', w: 40, cool: 2, maxTimes: 2, cond: { canEnterDungeon: true, cage: [14, 17], job: ['student'], flags: ['falna', 'pt3e_combat'], min: { hp: 30 } }, text: '교사의 인솔을 받아 오라리오 던전 상층에서 하루 실습을 하게 되었다.', choices: [
+        { label: '교사의 지시를 그대로 따른다', text: '대열을 지키며 약한 몬스터를 상대하고 모두 함께 돌아왔다.', fx: { power: 3 } },
+        { label: '앞에 나서서 싸워 본다', chance: { p: 0.65, stat: 'power', per: 0.004, ok: { text: '배운 대로 몸이 움직였다. 교사가 고개를 끄덕였다.', fx: { power: 6, bond: 1 } }, fail: { text: '다쳤지만 교사가 곧바로 막아 주었다.', fx: { hp: -10, power: 2 } } } }] },
+    graduate: { id: 'pt3e_graduate', w: 1000, once: true, cond: { cage: [18, 400], job: ['student'] }, text: '학구를 졸업할 때가 되었다. 이제 어디로 나아갈까?', choices: [
+        { label: '오라리오 길드의 직원이 된다', text: '학구에서 배운 것을 살려 길드 창구 안쪽에 자리를 얻었다.', fx: { academy: 'leave', job: 'guild_staff', residence: 'orario', residenceReason: 'relocation', location: 'orario', locationReason: 'relocation', organization: 'guild' } },
+        { label: '모험자 파벌의 제안을 받아들인다', cond: { flags: ['pt3e_combat'] }, chance: { p: 'scoutCombat', stat: 'power', per: 0.002, ok: { text: '입단 시험을 마치자 단원이 손을 내밀었다. 클래스를 떠나 새 파벌의 문을 넘었다.', fx: { academy: 'scouted' } }, fail: { text: '마지막 시험에서 제안이 거두어졌다. 짐꾼 일부터 시작하기로 했다.', fx: { academy: 'leave', job: 'supporter' } } } },
+        { label: '모험자 파벌의 입단 시험을 본다', cond: { noFlags: ['pt3e_combat'] }, chance: { p: 'scoutOther', stat: 'power', per: 0.002, ok: { text: '전투를 배운 학생은 아니었지만 가능성을 인정받았다. 클래스를 떠나 새 파벌의 문을 넘었다.', fx: { academy: 'scouted' } }, fail: { text: '시험의 벽은 높았다. 짐꾼 일부터 시작하기로 했다.', fx: { academy: 'leave', job: 'supporter' } } } },
+        { label: '배운 것을 살려 상인이 된다', cond: { flags: ['pt3e_commerce'] }, text: '학구에서 익힌 셈과 인맥을 밑천으로 장사를 시작했다.', fx: { academy: 'leave', job: 'merchant', valis: 500 } },
+        { label: '배운 것을 살려 대장장이가 된다', cond: { flags: ['pt3e_craft'] }, text: '학구 공방에서 익힌 솜씨로 일자리를 얻었다.', fx: { academy: 'leave', job: 'blacksmith', valis: 300 } },
+        { label: '배운 것을 살려 치유사가 된다', cond: { flags: ['pt3e_alchemy'] }, text: '약을 다루는 솜씨를 인정받아 치료소에 들어갔다.', fx: { academy: 'leave', job: 'healer', valis: 300 } },
+        { label: '학구에 남아 교사가 된다', cond: { flags: ['pt3e_teach'] }, text: '가르쳐 준 이들 곁에 남아 다음 학생들을 맞기로 했다.', fx: { academy: 'teach', bond: 3 } }] },
+    teaching: { id: 'pt3e_teaching', w: 16, cool: 3, maxTimes: 4, cond: { age: [18, 80], job: ['academy_teacher'] }, text: '새 학기가 시작되어 신입생들이 교실을 채웠다.', choices: [
+        { label: '뒤처지는 학생을 따로 봐 준다', text: '늦은 밤까지 남아 준 보람이 있었다.', fx: { bond: 3, hp: -2 } },
+        { label: '새 교재를 쓴다', text: '여러 해의 강의를 한 권으로 묶어 사례를 받았다.', fx: { valis: 700 } }] }
+});
+function pt3eGradeEntries() {   // 문구별 출처 표(TEXT_SOURCE_GRADES.events)에 더할 줄. 사건 id 는 관문과 무관하게 모두 적는다(S14-3). 표시는 사건이 나올 때만
+    return {
+        pt3e_lecture: ['unverified', '학구의 강의(교육기관은 원작 19권, 학과 구분은 2차 자료) · 장면은 게임 구성'], pt3e_port: ['unverified', '학구의 배와 항구 정박(2차 자료) · 장면은 게임 구성'],
+        pt3e_recruit: ['unverified', '오라리오 파벌이 학생에게 자기 파벌을 알리는 자리(원작 19권, 쪽 미기재) · 선택지는 게임 구성'], pt3e_practice: ['original', '던전 실습(게임 고유 규칙)'],
+        pt3e_graduate: ['unverified', '졸업생이 다른 파벌이나 길드로 가는 것은 원작 19권(쪽 미기재) · 나이와 확률은 게임 고유'], pt3e_teaching: ['original', '교사 생활(게임 구성)']
+    };
+}
+function pt3eHash(tag) { return GameCore.Lineage.fnv(2166136261, JSON.stringify(['pt3e', tag, S.lineageSeed])) >>> 0; }
+function pt3ePick(entries, tag) {   // [값, 가중치] 목록에서 해시로 하나(난수 0)
+    const total = entries.reduce((a, [, w]) => a + w, 0); let r = pt3eHash(tag) / 4294967296 * total;
+    for (const [v, w] of entries) { if (r < w) return v; r -= w; }
+    return entries[entries.length - 1][0];
+}
+function pt3eIsClass(f) { return !!f && f.kind === 'academy'; }
+function pt3eTalentGroup() {
+    const t = S.talent ? S.talent.id : 'none';
+    return PT3C_DATA.combatTalents.includes(t) ? 'combat' : PT3C_DATA.craftTalents.includes(t) ? 'craft' : 'none';
+}
+function pt3eScoutFor(classId) {   // 오라리오에 본거지를 둔, 단원이 모험자가 되는 파밀리아 가운데 하나
+    const bias = PT3E_DATA.scoutClassBias[classId] || {};
+    const pool = gachaData.familias.filter(f => FAMILIA_HOME[f.id] === PT3E_DATA.guildHome && (MODS.familias[f.id] || {}).adv && !Object.prototype.hasOwnProperty.call(JOB_FAMILIA, f.id));
+    return pt3ePick(pool.map(f => [f.id, f.weight * (bias[f.id] || 1)]), 'scout');
+}
+function pt3eScoutLabel() { const f = S.academy && gachaData.familias.find(x => x.id === S.academy.scout); return f ? f.label : '오라리오 파밀리아'; }
+function pt3eReject(kind) { syncInvariantLog.push({ kind, at: S.age, eventId: S.currentEventId ?? null }); return false; }
+function pt3eEnroll() {
+    if (S.familia || deriveFalnaState() !== 'none') return pt3eReject('academy_enroll_precondition');
+    const cls = PT3E_DATA.classes[pt3eHash('class') % PT3E_DATA.classes.length];
+    const dept = pt3ePick(Object.entries(PT3E_DATA.deptWeights[pt3eTalentGroup()]), 'dept');
+    S.academy = { classId: cls.id, dept, enrolledAt: S.age, leftAt: null, path: null, scout: pt3eScoutFor(cls.id) };
+    S.flags.push('pt3e_' + dept);
+    if (PT3E_OPTIONS.teacher && pt3eHash('teacher') % 100 < PT3E_OPTIONS.teacherPercent) S.flags.push('pt3e_teach');
+    moveLocation(PT3E_DATA.port, 'academy');   // 학구의 배에서 지낸다. 거주지는 집 그대로
+    setJob('student');
+    S.familia = cls; S.familiaAt = S.age; S.falnaAt = S.age;
+    openMembership();
+    const mem = openMembershipOf(); mem.role = 'member'; mem.kind = 'academy';
+    say(`${cls.label} · ${PT3E_DATA.depts[dept]}에 배정되었다. 학구의 학생은 누구나 클래스의 주신에게 팔나를 받는다.`, 'result');
+    checkFalna();
+    return true;
+}
+function pt3eLeave(path) {   // 졸업: 클래스를 떠난다(active → unbound). 배에서 내려 집이 있는 곳으로 돌아간다
+    if (!pt3eIsClass(S.familia) || !leaveFamilia()) return pt3eReject('academy_leave_precondition');
+    rebaseSyncAfterTransition();
+    S.academy.leftAt = S.age; S.academy.path = path;
+    S.flags = S.flags.filter(f => !f.startsWith('pt3e_'));
+    moveLocation(S.residence.regionId, 'academy_graduate');
+    return true;
+}
+function pt3eScouted() {
+    const id = S.academy && S.academy.scout;
+    if (!pt3eLeave('scouted')) return false;
+    setJob('adventurer');
+    if (!completeConversion(id, 'academy_graduate')) return pt3eReject('academy_conversion_failed');
+    rebaseSyncAfterTransition();
+    say(`소속이 정해졌다: ${S.familia.label} — ${S.familia.desc}`, 'result');
+    apply((MODS.familias[id] || {}).fx);   // 입단 보정은 다른 입단 경로와 같다
+    return true;
+}
+function pt3eTeach() {
+    if (!pt3eIsClass(S.familia)) return pt3eReject('academy_teach_precondition');
+    S.academy.path = 'teacher';
+    S.flags = S.flags.filter(f => !f.startsWith('pt3e_'));
+    setJob('academy_teacher');
+    return true;
+}
+function pt3eStep(fx) {
+    if (fx.academy === 'enroll') return pt3eEnroll();
+    if (fx.academy === 'leave') return pt3eLeave(fx.job);
+    if (fx.academy === 'scouted') return pt3eScouted();
+    if (fx.academy === 'teach') return pt3eTeach();
+    return pt3eReject('academy_unknown_step');
+}
+function pt3eReconcile() {   // applyEffects 의 끝마다 부른다. 송환(godReturn) · 탈퇴(dropFamilia) 등 다른 사건으로 클래스 소속이 끝났으면 떠난 나이를 적고, 아직 학생 · 교사이면 그 직업도 끝낸다
+    if (!S.academy || pt3eIsClass(S.familia)) return;
+    if (S.academy.leftAt == null) { S.academy.leftAt = S.age; S.flags = S.flags.filter(f => !f.startsWith('pt3e_')); }   // path 는 그대로: 졸업으로 적지 않는다
+    if (S.job !== 'student' && S.job !== 'academy_teacher') return;   // 같은 효과나 앞선 사건이 정한 다른 직업은 덮어쓰지 않는다
+    setJob(S.job === 'student' ? 'child' : 'retired');
+    renderStats();
+}
+function pt3eAllFx(e) {   // 사건 안의 모든 효과 묶음(선택지 · 성공 · 실패 · 더 깊은 구조). 조건(cond)은 읽지 않는다
+    const out = [], seen = new Set();
+    const walk = o => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o); for (const k of Object.keys(o)) { if (k === 'cond') continue; if (k === 'fx' && o.fx && typeof o.fx === 'object') out.push(o.fx); walk(o[k]); } };
+    walk(e); return out;
+}
+function pt3eDeniedForStudent(e) {   // 학생에게 내지 않는 사건. 목록을 저장해 두지 않고 볼 때마다 판단하므로 나중에 더한 사건도 걸린다. 선택지 하나라도 걸리면(조건부 선택지 포함) 사건 전체를 내지 않는다
+    if (e.cond && Array.isArray(e.cond.job) && e.cond.job.includes('student')) return false;
+    return PT3E_DATA.studentDeny.includes(e.id) || pt3eAllFx(e).some(fx => PT3E_DATA.denyFx.some(k => fx[k] !== undefined) || (Array.isArray(fx.flags) ? fx.flags : []).some(f => PT3E_DATA.denyFlags.includes(f)));
+}
+function pt3eKeep(rec, arr) {   // nextYear 후보 거르기. 난수 0
+    if (S.job === 'student') {
+        if (arr.some(r => r.id === 'pt3e_graduate')) { if (rec.id !== 'pt3e_graduate') return false; rec.w = PT3G_DATA.w; return true; }   // 졸업하는 해에는 졸업이 그해 사건이 된다(PT3-G 와 같은 방식)
+        if (pt3eDeniedForStudent(rec)) return false;
+    }
+    return !(pt3eIsClass(S.familia) && rec.cond && rec.cond.hasFamilia === true);   // 파밀리아 일(전쟁유희 · 신회 등)은 클래스에 해당하지 않는다
+}
+function pt3eEventText(e) {   // 읽기만
+    if (e.id === 'pt3e_recruit') return `오라리오의 여러 파벌이 학생들에게 자기 파벌을 알리는 자리가 열렸다. ${pt3eScoutLabel()}의 단원이 앞에 서서 이야기를 시작했다.`;
+    if (e.id === 'pt3e_graduate') return `학구에서 ${S.age - S.academy.enrolledAt}년을 보내고 졸업할 때가 되었다. ${pt3eScoutLabel()}의 단원도 졸업생들을 만나러 왔다. 이제 어디로 나아갈까?`;
+    return null;
+}
+function pt3eSummaryLines(s) {
+    const a = s && s.academy; if (!a) return [];
+    const cls = PT3E_DATA.classes.find(c => c.id === a.classId), how = a.path === 'teacher' ? (a.leftAt == null ? '교사로 남음' : `교사로 지내다 ${a.leftAt}세에 떠남`) : a.leftAt == null ? '재학' : a.path ? `${a.leftAt}세 졸업` : `${a.leftAt}세에 떠남`;
+    return [`학구: ${cls ? cls.label : a.classId} · ${PT3E_DATA.depts[a.dept]}(${a.enrolledAt}세 입학, ${how})`];
+}
+let pt3eApplied = false;   // S 밖
+function applyPT3EGates(G = PT3E_GATES, O = PT3E_OPTIONS) {
+    if (pt3eApplied) return false;
+    pt3eApplied = true;
+    for (const k of Object.keys(G)) if (!['academy', 'practice'].includes(k) || typeof G[k] !== 'boolean') throw new Error('PT3-E: 관문 키 · 값 오류 ' + k);
+    if (!G.academy) return true;
+    const school = EVENTS.find(e => e && e.id === 'b2_school');
+    if (!school) throw new Error('PT3-E: 진학 카드(b2_school)가 없음');
+    school.cond.hasFamilia = false; school.cond.noFlags = ['falna'];
+    if (O.melen) school.cond.locationIn = ['orario', PT3E_DATA.port];
+    school.choices[0].text = PT3E_DATA.enrollText; school.choices[0].fx.academy = 'enroll';
+    for (const [key, src] of Object.entries(PT3E_EVENTS)) {
+        if ((key === 'practice' && !G.practice) || (key === 'teaching' && !O.teacher)) continue;
+        const D = p3n1Copy(src);
+        if (EVENTS.some(x => x && x.id === D.id)) throw new Error('PT3-E: 사건 중복 ' + D.id);
+        for (const ch of D.choices) if (ch.chance && typeof ch.chance.p === 'string') ch.chance.p = Math.min(0.95, O[ch.chance.p] + O.alumniBonus);
+        EVENTS.push(D); EVENT_AREA[D.id] = [key === 'practice' ? 'dungeon' : 'surface'];
+    }
+    Object.assign(JOB_LABELS, PT3E_DATA.jobs); Object.assign(JOB_ROLE_CLASS, PT3E_DATA.jobClass); Object.assign(ANNUAL_ACTIVITY, p3n1Copy(PT3E_DATA.activity));
+    const fx0 = applyEffects, keep0 = pt3gKeep, text0 = ptEventText, sum0 = b4SummaryLines, grade0 = sourceGradeOf;
+    applyEffects = function (fx, token) {   // 학구 단계는 효과 묶음의 맨 앞(같은 동기화 범위 안)에서 처리한다
+        if (fx.academy) pt3eStep(fx);
+        const r = fx0(fx, token);
+        if (!fx.academy) pt3eReconcile();
+        return r;
+    };
+    pt3gKeep = function (rec, i, arr) { return keep0(rec, i, arr) && pt3eKeep(rec, arr); };
+    ptEventText = function (e) { return (e && S && S.academy && pt3eEventText(e)) || text0(e); };
+    b4SummaryLines = function (s) { return sum0(s).concat(pt3eSummaryLines(s)); };
+    sourceGradeOf = function (kind, id) { return kind === 'familias' && PT3E_DATA.classes.some(c => c.id === id) ? { grade: 'canon', label: SOURCE_GRADE_LABELS.canon, basis: '학구의 클래스 이름, 한국어판 19권(쪽 미기재)' } : grade0(kind, id); };
+    return true;
+}
+applyPT3EGates();
+// PT3-E 끝
+
 // JB1(2026-12-24, 루카 플레이 피드백 — "직업이나 진로 선택지가 한 번 뜨고 이후에 안 떠서 … 그냥 플레이 했습니다"): 직업을 정하지 못한 채 유년기로 남은 인물에게 일을 고를 기회를 다시 준다.
 //   원인: career_choice(13 ~ 19세, once)에서 입단에 떨어지면 그 사건은 소진되고, join · join_hard(once)도 '얼마 전 거절당한 기억' 때문에 지원조차 못 한 채 소진된다. 그 뒤 직업을 얻을 길은 25세부터의 career_pivot 뿐이었다.
 // again : 직업이 없는 동안(job child) jb1_work_again 이 되풀이해 나온다. 일자리 효과는 career_choice 와 같은 값. 입단은 latejoin 과 같은 35세까지, 떨어지면 기존 후속 선택(서포터 / 지금 생활)이 이어진다.
 //         입단에 지원할 수 없는 해(쉬는 기간 · 생애 지원 상한)에는 입단 재도전 선택지만 숨기고 일자리는 그대로 고를 수 있다(QA1, ChatGPT 1차 수정 2026-12-25).
 //         직업이 없는 인물에게는 '현재 직업을 유지한다'가 있는 career_pivot 을 내지 않는다.
 // wait  : 입단 거절 뒤 쉬는 기간(RECRUIT_TUNING.rejectCooldownYears)에는 입단을 고를 수 있는 사건(join · join_hard · career_choice)을 미룬다. 기간이 끝나도 그 사건의 나이 범위 안일 때만 미루므로 기회가 사라지지 않는다.
-// 결과가 바뀌므로 관문 꺼짐. 꺼지면 사건 데이터 · 판정 · 난수 모두 그대로. 나이 · 가중치 · 간격 · 횟수 · 문구는 모두 게임 고유 규칙(원작 근거 아님).
-const JB1_GATES = { again: false, wait: false };
+// 결과가 바뀌므로 꺼짐으로 제출한 뒤 활성화했다. 꺼지면 사건 데이터 · 판정 · 난수 모두 그대로. 나이 · 가중치 · 간격 · 횟수 · 문구는 모두 게임 고유 규칙(원작 근거 아님).
+const JB1_GATES = { again: true, wait: true };   // 2026-12-30 활성화(루카 결정 카드 2026-12-26 '둘 다 켜기', ChatGPT JB1 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js JB1_OFF
 const JB1_DATA = Object.freeze({
     after: 'career_choice', pivotId: 'career_pivot', waitIds: Object.freeze(['join', 'join_hard', 'career_choice']),
     event: { id: 'jb1_work_again', w: 60, cool: 3, maxTimes: 14, cond: { cage: [16, 400], age: [0, 60], job: ['child'] }, text: '주변 사람들은 저마다 제 일을 찾았는데, 아직 정해 둔 일이 없다. 더 늦기 전에 마땅한 일자리를 알아보기로 했다.', choices: [
@@ -5076,3 +5433,393 @@ function applyJB1Gates(G = JB1_GATES) {
     return true;
 }
 applyJB1Gates();
+
+// FX2(2026-12-24, 루카 "설계만 있고 구현 전인 것들 전부 구현"): 올해의 초점 '휴식' · '일'의 실제 효과(docs/f1d4a/D-FX2_FOCUS_REST_WORK_r1.md)
+// 꺼짐으로 제출한 뒤 2026-12-28 활성화. 꺼지면 아무 함수도 감싸지 않는다(b2FocusWeight · u3FocusNote 원래 함수 그대로).
+// 기존 초점과 같은 방식: 직접 고른 초점이 유지되는 동안(FK-1) 사건 가중치만 바꾼다. S · 능력치 · hp · 판정 확률은 건드리지 않고 난수를 부르지 않으며, 자격 없는 사건을 만들지 않는다. 배율 · 분류는 모두 게임 고유 규칙(원작 근거 아님).
+//   rest = 쉬어 가는 사건(목록) ×1.5 · 던전 사건과 크게 다칠 수 있는 사건(결과 hp 가 riskHp 이하) ×0.7. 예전에는 던전 ×0.7 뿐이라 던전에 가지 않는 직업에는 효과가 없었다
+//   work = 직업이 없는 유년기(child)에 품삯 · 심부름 · 직업 선택 사건(목록) ×1.5. 다른 직업의 '일'은 예전 분류 그대로
+const FX2_GATES = { rest: true, work: true };   // 2026-12-28 활성화(루카 결정 카드 '둘 다 켜기', ChatGPT FX2 · FK-1 재검수 1차 통과 뒤). 초점을 고르지 않은 생애 · 기준선은 그대로
+const FX2_DATA = Object.freeze({ riskHp: -10,
+    calm: Object.freeze(['tavern', 'local_tavern', 'festival', 'b4_monster_festival', 'seasonal_fair', 'street_performance', 'old_friend', 'family_gathering', 'retired_days', 'b2_treatment']),
+    childWork: Object.freeze(['market', 'neighborhood_help', 'street_performance', 'seasonal_fair', 'career_choice', 'jb1_work_again']) });   // jb1_work_again = JB1 의 직업 다시 고르기(2026-12-30 합친 판)
+let fx2Applied = false; const fx2RiskById = new Map();   // S 밖
+function fx2Risky(e) {   // 읽기만. 처음 볼 때 한 번 분류한다(뒤에 등록되는 사건도 포함하려고 미리 만들지 않는다)
+    if (!fx2RiskById.has(e.id)) {
+        const c = e.cond || {};
+        fx2RiskById.set(e.id, (EVENT_AREA[e.id] || []).includes('dungeon') || !!c.dungeonReach || b2EventFx(e).some(fx => typeof fx.hp === 'number' && fx.hp <= FX2_DATA.riskHp));
+    }
+    return fx2RiskById.get(e.id);
+}
+function applyFx2Gates(G = FX2_GATES) {
+    if (fx2Applied) return false;
+    for (const k of Object.keys(G)) if (!['rest', 'work'].includes(k) || typeof G[k] !== 'boolean') throw new Error('FX2: 관문 키 · 값 오류 ' + k);
+    fx2Applied = true;
+    if (!B2_GATES.focus || !(G.rest || G.work)) return false;
+    const weight0 = b2FocusWeight, note0 = u3FocusNote;
+    const common = e => {   // 초점과 무관한 공통 가중치(보호자 등) = 초점을 잠시 자동으로 두고 원래 함수를 부른 값. 원래 함수에 공통 항이 늘어도 빠지지 않는다(ChatGPT FX2 1차 2026-12-24)
+        const ui = b2FocusUi; b2FocusUi = 'auto';
+        try { return weight0(e); } finally { b2FocusUi = ui; }
+    };
+    b2FocusWeight = function (e) {   // 새 배율 대상만 배율 × 공통 가중치. 나머지는 모두 원래 함수의 값 그대로
+        const f = e ? b2FocusNow() : null;
+        if (G.rest && f === 'rest') {
+            if (FX2_DATA.calm.includes(e.id)) return B2_DATA.focusMul * common(e);
+            if (fx2Risky(e)) return B2_DATA.focusRestDungeon * common(e);
+        }
+        if (G.work && f === 'work' && S.job === 'child' && FX2_DATA.childWork.includes(e.id)) return B2_DATA.focusMul * common(e);
+        return weight0(e);
+    };
+    u3FocusNote = function (sel) {
+        const once = ' 바꾸기 전까지 해마다 계속 적용됩니다.';   // FK-1(2026-12-26 main 20c84f1 맞춤): 고른 초점은 바꿀 때까지 유지
+        if (!sel.disabled && G.rest && sel.value === 'rest') return `쉬어 가는 사건이 나올 비중은 ${B2_DATA.focusMul}배로 늘고, ${S && ['adventurer', 'supporter'].includes(S.job) ? '던전 사건과 ' : ''}크게 다칠 수 있는 사건이 나올 비중은 ${B2_DATA.focusRestDungeon}배로 줄어듭니다(그해에 나올 그런 사건이 없으면 그대로).${once}`;
+        if (!sel.disabled && G.work && sel.value === 'work' && S && S.job === 'child') return `품삯을 받는 일이나 앞으로의 직업을 고르는 사건이 나올 비중이 ${B2_DATA.focusMul}배가 됩니다(그해에 나올 그런 사건이 없으면 그대로).${once}`;
+        return note0(sel);
+    };
+    return true;
+}
+applyFx2Gates();
+
+// PT5(2026-12-24, 루카 플레이 피드백 — "레벨에 비해 위업이 맞지 않달까요", 결정 카드 '뺀다(Lv.4부터 중층 이하)' 12:44Z)
+// easyFeat : Lv.4 이상이면 층이 상층 · 중층으로 적힌 던전 사건(W15_PLACE)에서 얻는 위업을 쌓지 않는다. 돈 · 힘 · 체력 · 도달 층 등 다른 결과와 판정은 그대로.
+//   층이 적히지 않은 던전 사건(w3_guild_quest · high_excelia · w15_irregular 등)과 던전 밖 사건(wargame · city_disaster 등)은 대상이 아니다.
+//   이미 쌓은 위업은 줄이지 않는다. 레벨업 조건 · 계산(tryLevelUp)은 그대로. 선택지 힌트에서도 '위업'을 뺀다(얻지 못하는 것을 보이지 않게).
+// 등급: '낮은 층의 일은 높은 레벨에게 위업이 되지 않는다'는 방향은 원작 추론(권 · 쪽 미확인), Lv.4 라는 경계와 층 묶음은 게임 고유 규칙.
+// 2026-12-25 활성화(루카 결정 카드 '둘 다 켠다', ChatGPT PT5 · PT6 1차 통과 뒤). 끄면 함수를 감싸지 않으므로 사건 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
+const PT5_GATES = { easyFeat: true };
+const PT5_DATA = Object.freeze({ minLevel: 4, places: Object.freeze(['upper', 'middle']) });
+function pt5EasyFeat(s) {   // 읽기만. 지금 사건이 이 사람에게 위업이 되지 않는 쉬운 사건인지
+    const id = s && s.currentEventId;
+    return !!s && s.level >= PT5_DATA.minLevel && typeof id === 'string' && Object.prototype.hasOwnProperty.call(W15_PLACE, id) && PT5_DATA.places.includes(W15_PLACE[id]);
+}
+if (PT5_GATES.easyFeat) {
+    const a0 = applyEffects, h0 = fxHintParts;
+    applyEffects = function (fx, token) {
+        return a0.call(this, fx && Number(fx.feat) > 0 && pt5EasyFeat(S) ? { ...fx, feat: 0 } : fx, token);
+    };
+    fxHintParts = function (fx) {
+        const out = h0.apply(this, arguments);
+        return pt5EasyFeat(S) ? out.filter(x => x !== '위업') : out;
+    };
+}
+
+// PT6(2026-12-24, 루카 플레이 피드백 — "발리스가 0인데 약을 사먹는다는 선택지는 좀 그런 거 아닐까요?", 결정 카드 '못 고르게 한다' 14:37Z)
+// needMoney : 고르면 바로 돈이 나가는 선택지(fx.valis < 0)와 값을 치르는 거래 판정(PT6_DATA.deals)은 가진 돈이 그 값보다 적으면 보이지 않는다.
+//   값은 실제로 내는 돈이다(18세 전 집안 분담 뒤). 고향에서 어른과 함께 사는 18세 전 아이는 모자란 돈을 집에서 내 주므로 막지 않는다.
+//   남는 선택지가 하나도 없으면(모임 · 부모님 안부) 기존 규칙(E-1.2 ⑩)대로 그해 후보에서 빠진다.
+//   예외: 감기(sick)의 약은 막지 않는다 — 돈이 없으면 얻어 먹는 것으로 글을 바꿨다(EL). 판정에 실패해 잃는 돈(벌금 · 손해)은 값이 아니므로 대상이 아니다.
+// 등급: 게임 고유 규칙. 2026-12-25 활성화(루카 결정 카드 '둘 다 켠다', ChatGPT PT5 · PT6 1차 통과 뒤). 끄면 함수를 감싸지 않으므로 사건 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
+const PT6_GATES = { needMoney: true };
+const PT6_DATA = Object.freeze({ exempt: Object.freeze(['sick']), deals: Object.freeze(['hieroglyph_unlock', 'craft_drop_weapon']) });
+function pt6Cost(ch, e) {   // 읽기만. 고르려면 있어야 하는 돈(없으면 0)
+    if (!e || PT6_DATA.exempt.includes(e.id)) return 0;
+    const deal = PT6_DATA.deals.includes(e.id) && ch.chance && ch.chance.ok && ch.chance.ok.fx, v = Number((deal || ch.fx || {}).valis);
+    return v < 0 ? Math.abs(b2fChildShare('valis', v)) : 0;
+}
+function pt6HomePays(s) {   // 고향에서 부모나 돌봐 주는 어른과 사는 18세 전 아이
+    return s.age < B2F_DATA.adultAge && !!s.location && !!s.origin && s.location.regionId === s.origin.id && (b2fLivingParents().length > 0 || !!(s.household && s.household.guardian));
+}
+if (PT6_GATES.needMoney) {
+    const v0 = choiceVerdict;
+    choiceVerdict = function (ch, e) {
+        const r = v0.apply(this, arguments);
+        if (!r.ok || !S) return r;
+        const need = pt6Cost(ch, e);
+        return need > Math.max(0, Number(S.valis) || 0) && !pt6HomePays(S) ? { ok: false, reason: 'money_short' } : r;
+    };
+}
+
+// PT4(2026-12-23, 루카 플레이 피드백 — "파밀리아 일원이 상단 여행을 바로 갈 수 있는 것은 그렇다, 주신에 따라 다를 것 같다")
+// travelPermit : 상단 동행 사건(travel_offer)의 "합류한다"를 무소속에게만 그대로(판정 없이) 보이고, 파밀리아 소속에게는 "주신에게 허락을 구한다"(판정)로 바꾼다.
+//   소속마다 보이는 허락 선택지는 정확히 하나 → 보이는 선택지 수는 켜기 전과 같은 2개. "지금의 생활을 지킨다"는 그대로 마지막.
+//   성공 확률 = p + 레벨 × per(레벨이 높을수록 파밀리아가 오래 비우게 두기 어렵다). Lv.1 기준 너그러움 90% · 다정함 70% · 신중함 50% · 엄격함 25%.
+//   신중함은 notFamiliaIn 으로 "나머지 전부"라 목록에 없는 파밀리아가 생겨도 선택지가 빠지지 않는다.
+//   허락하면 켜기 전과 같은 결과, 거절되면 변화 없음(once 사건이라 그 생애에 다시 나오지 않는 것도 그대로).
+// 등급: 주신별 묶음 · 확률 · 문구는 모두 게임 고유 규칙(원작에서 확인한 값 아님). 문구에 신의 이름 · 대사를 쓰지 않는다(원작 인물은 스쳐 지나가는 정도만 — 루카 2026-12-11).
+// 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 켜면 허락 선택지를 고를 때만 기존 chooseBody 판정 난수 1회가 쓰인다(새 난수 지점 없음).
+const PT4_GATES = { travelPermit: true, promoTiming: true };   // 2026-12-24 활성화(루카 결정 카드 '둘 다 켜기', ChatGPT PT4 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT4_OFF
+const PT4_DATA = Object.freeze({
+    eventId: 'travel_offer', per: -0.04,
+    tiers: Object.freeze([
+        { p: 0.94, familiaIn: ['hermes', 'soma'], label: '주신에게 말하고 상단에 합류한다', fail: '하필 파밀리아에 일손이 모자란 때였다. 이번에는 남아 달라는 말에 짐을 풀었다.' },
+        { p: 0.74, familiaIn: ['demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '주신은 먼 길을 걱정하며 고개를 저었다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.54, notFamiliaIn: ['hermes', 'soma', 'demeter', 'miach', 'takemikazuchi', 'astraea', 'hestia', 'freya', 'ares', 'kali'], label: '주신에게 허락을 구하고 상단에 합류한다', fail: '맡은 일을 오래 비울 수 없다는 대답이 돌아왔다. 상단은 다른 동행자를 구해 떠났다.' },
+        { p: 0.29, familiaIn: ['freya', 'ares', 'kali'], label: '주신에게 어렵게 허락을 청한다', fail: '주신은 곁을 떠나는 것을 허락하지 않았다. 멀어지는 상단을 바라보기만 했다.' }
+    ])
+});
+let pt4Applied = false;   // S 밖
+function applyPT4Gates(G = PT4_GATES) {
+    if (pt4Applied) return false;
+    pt4Applied = true;
+    if (!G.travelPermit) return true;
+    const e = EVENTS.find(x => x && x.id === PT4_DATA.eventId), go = e && e.choices[0];
+    if (!go || e.choices.length !== 2 || go.cond || go.chance) throw new Error('PT4: 상단 동행 사건 구조가 다름');
+    const permits = PT4_DATA.tiers.map(t => ({
+        label: t.label,
+        cond: t.familiaIn ? { hasFamilia: true, familiaIn: [...t.familiaIn] } : { hasFamilia: true, notFamiliaIn: [...t.notFamiliaIn] },
+        chance: { p: t.p, stat: 'level', per: PT4_DATA.per, ok: { text: '주신의 허락을 얻어 길을 나섰다. ' + go.text, fx: p3n1Copy(go.fx) }, fail: { text: t.fail, fx: {} } }
+    }));
+    go.cond = { hasFamilia: false };
+    e.choices.splice(1, 0, ...permits);
+    return true;
+}
+applyPT4Gates();
+
+// PT4 문구(2026-12-23, 루카 플레이 피드백 — "저기서 연장자는 대체 무슨 존재인가요?"): mentor 의 '연장자'와 b4_promotion 의 '윗사람'이 누구인지 지금 일 · 소속으로 드러낸다.
+//   화면 본문만 바꾼다(PT-1 과 같은 방식): 사건 데이터 · 조건 · 효과 · 상태 · 난수 그대로라 관문 없이 넣는다. 정해진 인물이 아니라 이름 없는 사람이고 원작 인물이 아니다. 문구는 모두 게임 고유.
+const PT4_WHO = Object.freeze({
+    mentor: Object.freeze({ adventurer: '은퇴를 앞둔 고참 모험자', supporter: '평생 짐을 져 온 고참 서포터', blacksmith: '이름난 공방의 노장인', merchant: '거래로 알게 된 노상인', farmer: '이웃 밭의 나이 든 농부', healer: '치료소를 오래 지켜 온 노치유사', guild_staff: '퇴직을 앞둔 선배 직원', soldier: '제대를 앞둔 고참 병사', waitstaff: '가게를 오래 지켜 온 주방장' }),
+    mentorElse: '동네에서 오래 존경받아 온 어르신',
+    boss: Object.freeze({ blacksmith: '공방 주인', merchant: '상점 주인', farmer: '농장 주인', healer: '치료소 원장', guild_staff: '길드 상관', soldier: '부대장', waitstaff: '가게 주인', supporter: '늘 짐을 맡기던 파티의 대장' }),
+    bossFamilia: '파밀리아 간부', lateAge: 45, lateYears: 5
+});
+function pt4MentorText() {   // 읽기만
+    const w = Object.prototype.hasOwnProperty.call(PT4_WHO.mentor, S.job) ? PT4_WHO.mentor[S.job] : PT4_WHO.mentorElse;
+    const who = (S.familia && (S.job === 'adventurer' || S.job === 'supporter') ? '같은 파밀리아의 ' : '') + w;
+    return S.phase >= PT4_WHO.lateAge ? `배움에는 늦은 때가 없다며, ${who}${josa(who, '이가')} 평생 쌓은 경험을 전해 주겠다고 했다.` : `당신의 성실함을 눈여겨본 ${who}${josa(who, '이가')} 자신의 경험을 전해 주겠다고 했다.`;
+}
+function pt4PromotionText(e) {   // 읽기만. 자격이 생긴 지 lateYears 년이 넘었으면 '이제야'
+    const R = S.b4JobRank, N = R && W3B4_DATA.rankNames[R.job]; if (!N || R.offer == null) return e.text;
+    const y = S.age - R.since, inFam = !!S.familia && (R.job === 'supporter' || (R.job !== 'soldier' && JOB_FAMILIA[S.familia.id] === R.job));
+    const who = inFam ? PT4_WHO.bossFamilia : (PT4_WHO.boss[R.job] || '윗사람');
+    return `${JOB_LABELS[R.job] || R.job} 일을 한 지 ${y}년, ${who}${josa(who, '이가')} ${y - W3B4_DATA.rankYears[R.offer] > PT4_WHO.lateYears ? '이제야 ' : ''}'${N[R.offer]}' 자리를 맡아 달라고 했다.`;
+}
+{   // 기존 화면 문구 함수 감싸기(파일 중간 줄을 바꾸지 않기 위해). 실패하면 원래 문구.
+    const m0 = ptEventText, p0 = b4EventText;
+    ptEventText = function (e) { try { if (e && e.id === 'mentor' && S) return pt4MentorText(); } catch (_) {} return m0.apply(this, arguments); };
+    b4EventText = function (e) { try { if (e && e.id === 'b4_promotion' && S) return pt4PromotionText(e); } catch (_) {} return p0.apply(this, arguments); };
+}
+
+// PT4 promoTiming(2026-12-23, 같은 피드백 — 서포터 25년째에 첫 승진): 승진 제안이 기다린 햇수만큼 뽑힐 가중치를 올린다(20 → 해마다 +PT4_PROMO.perYear, 최대 maxYears 년치).
+//   자격 연수(0 · 3 · 8년) · 직급 이름 · 보상은 그대로. 그해에 새로 만든 후보 레코드의 w 만 고친다(EVENTS · S 그대로, 난수 호출 수 그대로 — PT3-G 와 같은 방식).
+//   길드 등록이 먼저인 해(PT3-G)에는 후보에서 빠지므로 그대로 등록이 먼저다. 꺼짐으로 제출한 뒤 2026-12-24 활성화. 꺼지면 감싸지 않는다. 값은 게임 고유 규칙.
+const PT4_PROMO = Object.freeze({ id: 'b4_promotion', perYear: 80, maxYears: 5 });
+function pt4PromoWait() { const R = S && S.b4JobRank; return R && R.offer != null ? Math.max(0, S.age - R.since - W3B4_DATA.rankYears[R.offer]) : 0; }
+if (PT4_GATES.promoTiming) {
+    const k0 = pt3gKeep;
+    pt3gKeep = function (rec) {
+        const keep = k0.apply(this, arguments);
+        if (keep && rec && rec.id === PT4_PROMO.id) rec.w += PT4_PROMO.perYear * Math.min(PT4_PROMO.maxYears, pt4PromoWait());
+        return keep;
+    };
+}
+
+// PT3-B(2026-12-20, 외부 플레이 피드백 1 · 7, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
+// floors  : 깊은 층 사건이 성공하면 도달 층을 기록한다(하층 조사 25 · 계층 주인 토벌 30 · 심층 원정 37 · 규격 외 몬스터 37). 층 값은 게임 고유 규칙,
+//           층 구분(상층 1~12 · 중층 13~24 · 하층 25~36 · 심층 37~)은 원작 일반 설정이나 권 · 쪽 근거 없음 → 미확인.
+// timeline: 시간 순서 모순 보정 — 골라이아스 첫 돌파는 Lv.3 이하만, 제노스는 중층(13층) 도달 · Lv.2 이상, 길드 모험자 등록은 Lv.1 동안 · 가중치 30 → 200(모험자가 된 첫해에 거의 바로).
+//           수치 · 조건은 모두 게임 고유 규칙. 원작에서 제노스와 만나는 층은 미확인.
+// 관문은 모두 꺼짐(결과가 바뀌는 기능은 켠 사본에서 먼저 측정). 꺼지면 사건 데이터 · 난수 · 상태 모두 그대로. 원작 인물 이름 · 문구 추가 없음.
+const PT3_GATES = { floors: true, timeline: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3_DATA = Object.freeze({
+    reach: Object.freeze([['deep_floor_survey', 0, 25], ['floor_lord_hunt', 0, 30], ['expedition', 0, 37], ['legend_clash', 0, 37]]),
+    goliathMaxLevel: 3, xenosMinFloor: 13, xenosMinLevel: 2, registerMaxLevel: 1, registerWeight: 200
+});
+let pt3Applied = false;   // S 밖
+function applyPT3Gates(G = PT3_GATES) {
+    if (pt3Applied) return false;
+    pt3Applied = true;
+    const D = PT3_DATA, ev = id => { const e = EVENTS.find(x => x && x.id === id); if (!e) throw new Error('PT3: 사건 없음 ' + id); return e; };
+    if (G.floors) {
+        for (const [id, ci, floor] of D.reach) {
+            const c = ev(id).choices[ci];
+            if (!c || !c.chance || !c.chance.ok || !c.chance.ok.fx) throw new Error('PT3: 성공 결과 없음 ' + id);
+            c.chance.ok.fx.reachFloor = floor;
+        }
+    }
+    if (G.timeline) {
+        const g = ev('encounter_goliath');
+        g.cond.max = { level: D.goliathMaxLevel };
+        const x = ev('xenos');
+        x.cond.floorReach = { min: D.xenosMinFloor };
+        x.cond.min = { level: D.xenosMinLevel };
+        const r = EVENTS.find(e => e && e.id === 'w3_guild_register');
+        if (r) { r.cond.max = { level: D.registerMaxLevel }; r.w = D.registerWeight; }   // W3 길드 관문이 꺼져 있으면 사건이 없으므로 건너뛴다
+    }
+    return true;
+}
+applyPT3Gates();
+
+// PT3-C(2026-12-20, 외부 플레이 피드백 3 · 5 · 6, 반영안 docs/f1d4a/D-PT3_PLAY_FEEDBACK_r1.md, 루카 카드 "권장 순서대로 진행")
+// weights   : 생산계 파밀리아 추첨 가중치를 낮춘다(헤파이스토스 90 → 45 · 데메테르 50 → 25 · 미아흐 25 → 12). 이 셋은 입단하면 모험자가 아닌 직업이 된다(JOB_FAMILIA).
+// talentFit : 일반 지원 · 스카우트 후보 추첨(pickFamiliaCandidate 가중치 줄에서 pt3cTalentMul 을 곱함)에서 재능을 본다 — 전투 · 마법 재능은 '모험자가 되는' 파밀리아 ×1.5, 단야/조합 재능은 헤파이스토스 · 미아흐 ×2. 추첨 난수 1회 · 지점은 그대로.
+// roles     : 오라리오 항쟁 · 소동 사건에 파밀리아 역할 선택지를 더한다(가네샤 = 군중 통제 · 대피 유도, 아스트레아 = 주민 보호). 팔나 · 소속이 있을 때만 보인다.
+// 수치 · 문구는 모두 게임 고유 규칙. 가네샤의 치안 역할은 원작 일반 설정(권 · 쪽 미기재 → 미확인), 본편 시점 아스트레아 파밀리아의 존속 여부는 미확인. 원작 인물 이름 없음.
+// 관문은 모두 꺼짐. 꺼지면 사건 · 데이터 · 난수 · 상태 모두 그대로.
+const PT3C_GATES = { weights: true, talentFit: true, roles: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3C_DATA = Object.freeze({
+    weights: Object.freeze({ hephaestus: 45, demeter: 25, miach: 12 }),
+    combatTalents: Object.freeze(['dev_ability_hunter', 'basic_magic', 'chantless', 'rare_skill', 'liaris', 'curse']), combatMul: 1.5,
+    craftTalents: Object.freeze(['dev_ability_craft']), craftFamilias: Object.freeze(['hephaestus', 'miach']), craftMul: 2,
+    roleMinHp: 13
+});
+let pt3cApplied = false;   // S 밖
+function pt3cTalentMul(famId) {   // 읽기만. 관문 talentFit 이 꺼지면 1
+    if (!PT3C_GATES.talentFit || !S || !S.talent) return 1;
+    const D = PT3C_DATA, t = S.talent.id;
+    const adventurerFamilia = !!(MODS.familias[famId] || {}).adv && !Object.prototype.hasOwnProperty.call(JOB_FAMILIA, famId);
+    if (D.combatTalents.includes(t) && adventurerFamilia) return D.combatMul;
+    if (D.craftTalents.includes(t) && D.craftFamilias.includes(famId)) return D.craftMul;
+    return 1;
+}
+function applyPT3CGates(G = PT3C_GATES) {
+    if (pt3cApplied) return false;
+    pt3cApplied = true;
+    const D = PT3C_DATA, ev = id => EVENTS.find(x => x && x.id === id) || null;
+    if (G.weights) for (const f of gachaData.familias) if (Object.prototype.hasOwnProperty.call(D.weights, f.id)) f.weight = D.weights[f.id];
+    if (G.roles) {
+        const hp = D.roleMinHp;
+        const ganesha = { label: '가네샤 파밀리아 단원으로서 군중을 통제하고 대피로를 연다', cond: { familia: ['ganesha'], flags: ['falna'], min: { hp: hp } },
+            chance: { p: 0.7, stat: 'power', per: 0.002, ok: { text: '동료 단원들과 길을 막아서며 사람들을 안전한 곳으로 이끌었다. 질서를 지킨 일로 도시의 신뢰를 얻었다.', fx: { bond: 4 } }, fail: { text: '밀려드는 사람들 사이에서 다쳤지만 끝까지 자리를 지켰다.', fx: { hp: -12, bond: 2 } } } };
+        const astraea = { label: '정의의 파벌 단원답게 주민들 앞을 막아선다', cond: { familia: ['astraea'], flags: ['falna'], min: { hp: hp } },
+            chance: { p: 0.65, stat: 'power', per: 0.002, ok: { text: '도망치지 못한 주민들 앞에 서서 끝까지 지켜 냈다.', fx: { bond: 5 } }, fail: { text: '주민들을 지켰지만 그 대가로 상처를 입었다.', fx: { hp: -12, bond: 3 } } } };
+        for (const id of ['clash', 'city_disaster', 'b4_city_upheaval']) {
+            const e = ev(id); if (!e) continue;   // b4_city_upheaval 은 B4 canonEvents 관문이 꺼지면 없다
+            e.choices.push({ label: ganesha.label, cond: { familia: ['ganesha'], flags: ['falna'], min: { hp: hp } }, chance: { p: ganesha.chance.p, stat: 'power', per: ganesha.chance.per, ok: { text: ganesha.chance.ok.text, fx: { bond: 4 } }, fail: { text: ganesha.chance.fail.text, fx: { hp: -12, bond: 2 } } } });
+            e.choices.push({ label: astraea.label, cond: { familia: ['astraea'], flags: ['falna'], min: { hp: hp } }, chance: { p: astraea.chance.p, stat: 'power', per: astraea.chance.per, ok: { text: astraea.chance.ok.text, fx: { bond: 5 } }, fail: { text: astraea.chance.fail.text, fx: { hp: -12, bond: 3 } } } });
+        }
+    }
+    return true;
+}
+applyPT3CGates();
+
+// PT3-D(2026-12-20, 외부 플레이 피드백 3 — 출생지별 종족, 루카 결정 2026-12-20 "종족은 90%로 강하게 기울이고")
+// 엘프의 숲 출생은 엘프, 투국 텔스큐라 출생은 아마조네스가 90%. 나머지 10%는 다른 종족들이 원래 가중치 비율대로 나눈다. 다른 출신지는 지금처럼 무작위.
+// 난수: startLife 의 종족 추첨(getRandomItemByWeight 1회)은 그대로 두고, 가중치 키만 pt3dRaceKey 가 돌려준다(새 난수 지점 없음). 직접 고른 출생지에도 같은 규칙.
+// 등급: 텔스큐라 = 아마조네스의 나라 · 엘프의 숲 = 엘프의 땅은 원작 일반 설정(권 · 쪽 미기재 → 미확인). 90% 라는 값은 게임 고유 규칙.
+// 아마조네스는 여성만(W14 기존 규칙)이므로 텔스큐라 출생은 대부분 여성이 된다. 관문은 꺼짐. 꺼지면 키 'weight' 를 돌려주고 종족 객체에 아무것도 덧붙이지 않는다.
+const PT3D_GATES = { originRace: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3D_DATA = Object.freeze({ originRace: Object.freeze({ elven_forest: 'elf', telskyura: 'amazon' }), share: 0.9 });
+// 종족 객체는 그대로 두고(S.race 가 같은 객체를 가리킨다), 출신지별 가중치를 열거되지 않는 속성(pt3w_<출신지>)으로 덧붙인다 → JSON · 화면 불변.
+let pt3dApplied = false;   // S 밖
+function applyPT3DGates(G = PT3D_GATES) {
+    if (pt3dApplied) return false;
+    pt3dApplied = true;
+    if (!G.originRace) return true;
+    for (const [oid, forced] of Object.entries(PT3D_DATA.originRace)) {
+        const others = gachaData.races.filter(r => r.id !== forced).reduce((a, r) => a + r.weight, 0), share = PT3D_DATA.share;
+        for (const r of gachaData.races) Object.defineProperty(r, 'pt3w_' + oid, { value: r.id === forced ? others * share / (1 - share) : r.weight, enumerable: false, writable: false, configurable: false });
+    }
+    return true;
+}
+function pt3dRaceKey(origin) {   // startLife 의 종족 추첨 키. 관문 꺼짐 · 대상 아닌 출신지 = 'weight'
+    try { const rn = rnRaceKey(origin); if (rn) return rn; } catch (_) {}   // RN-1(극동 르나르): 관문 꺼짐 · 극동 아님 = null → 아래 PT3-D 규칙 그대로
+    try { return (PT3D_GATES.originRace && origin && Object.prototype.hasOwnProperty.call(PT3D_DATA.originRace, origin.id)) ? 'pt3w_' + origin.id : 'weight'; } catch (_) { return 'weight'; }
+}
+applyPT3DGates();
+
+// PT3-G(2026-12-20, 외부 플레이 피드백 1 후속 — ChatGPT PT3 1차 "길드 등록 시점 수정은 별도 의도적 변경으로 분리하고 별도 측정")
+// registerOnAdventurer: 모험자가 된 뒤 길드 등록 사건(w3_guild_register)이 그해 후보에 들어오면, 후보를 등록 하나로 좁히고 가중치를 크게 한다.
+//   그해 추첨(난수 1회)은 그대로 하므로 난수 소비 횟수는 같고, '사건 없음'(가중치 5)이 뽑힐 확률은 5 / (1e9 + 5) 로 사실상 0 → 등록이 그해 사건이 된다.
+//   후보 조건 판정 · 스냅숏 재검사 · showEvent 는 원래 nextYear 경로 그대로(LUCK-12 · LUCK-16 · LUCK-19 유지). 고치는 것은 그해에 새로 만든 후보 레코드의 w 뿐(EVENTS · S 그대로).
+//   결과가 바뀌므로 관문 꺼짐. 꺼지면 pt3gKeep 은 언제나 true(후보 · 가중치 그대로).
+// 등급: 길드에 모험자로 등록해야 던전에 들어간다는 것은 2차 자료 N-G6 지지(미확인). '모험자가 된 뒤 첫 사건'이라는 시점은 게임 고유 규칙.
+const PT3G_GATES = { registerOnAdventurer: true };   // 2026-12-21 활성화(루카 결정 카드 '넷 다 켜고 기준선 갱신', ChatGPT PT3 재검수 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js PT3_ALL_OFF
+const PT3G_DATA = Object.freeze({ id: 'w3_guild_register', w: 1e9 });
+function pt3gKeep(rec, i, arr) {   // nextYear 후보 배열의 filter 콜백. 관문 꺼짐 · 모험자 아님 · 등록 후보 없음 = true
+    if (!PT3G_GATES.registerOnAdventurer || !S || S.job !== 'adventurer' || !arr.some(r => r && r.id === PT3G_DATA.id)) return true;
+    if (rec && rec.id === PT3G_DATA.id) { rec.w = PT3G_DATA.w; return true; }
+    return false;
+}
+
+// PT3-H(2026-12-22, 외부 플레이 피드백 추가 2건, 루카 결정 카드 '9로 낮춤(게임 고유 상한)' 2026-12-22 11:04Z)
+// levelCap  : 레벨 상한 12 → 9. 레벨업 조건 줄(tryLevelUp)의 상한만 pt3hLevelCap() 으로 바꾼다. 위업 · 능력치 조건 · 계산은 그대로.
+//             등급: 원작에서 확인된 것은 '알려진 최고 레벨 Lv.9'(고증 등록부 C5-15)이고 상한 규정은 아니다 → 9 라는 상한은 '원작에 알려진 최고 레벨에 맞춘 게임 고유 규칙'.
+// upperBoss : 상층 터주급 토벌 의뢰(floor_boss_upper)는 Lv.2 까지만 후보가 된다(높은 레벨인데 상층 터주급을 파티를 모아 토벌하는 서술이 어색하다는 피드백). 값은 게임 고유 규칙.
+//             r2(루카 2026-12-23 요청 "최대 레벨 2로 제한, 레벨 3 이상부터는 아주 가끔 상층의 이레귤러를 해결해 달라는 의뢰"): 같은 관문으로
+//             새 던전 사건 pt3h_upper_irregular(Lv.3 이상 · 가중치 3 · 쉬는 해 8)을 더한다. 위업 · 레벨 변화 없음(보수 · 인연 · 힘만), 실패는 가벼운 부상.
+//             사건 이름 · 문구 · 수치는 모두 게임 고유 규칙(원작 인물 · 고유 명칭 없음). W15 신참 이레귤러 보정 대상(W15_IRREGULAR)이 아니다.
+// 관문은 꺼짐으로 제출(켠 사본에서 먼저 측정) → 2026-12-23 활성화(루카 결정 카드 07:54Z "둘 다 켜고 기준선 갱신", ChatGPT r2 보강 1차 통과 뒤): 관문 2개 true. 활성화 전 구성은 tests/lib_pt3_gates.js PT3H_OFF 끈 사본. 꺼지면 상한 = MAX_LEVEL, 사건 데이터 · 난수 · 상태 모두 그대로. 새 난수 지점 없음.
+const PT3H_GATES = { levelCap: true, upperBoss: true };
+const PT3H_DATA = Object.freeze({ levelCap: 9, upperBossId: 'floor_boss_upper', upperBossMaxLevel: 2 });
+const PT3H_IRREGULAR_EVENT = { id: 'pt3h_upper_irregular', w: 3, cool: 8, cond: { dungeonReach: true, canEnterDungeon: true, flags: ['falna'], job: ['adventurer'], age: [18, 80], min: { level: 3 } }, text: '상층에 그 층에 있을 리 없는 강한 몬스터가 나타나 하급 모험자들이 다치고 있다는 소식이 들어왔다. 길드가 상급 모험자인 당신에게 해결을 의뢰했다.', choices: [
+    { label: '직접 내려가 해결한다', chance: { p: 0.8, stat: 'power', per: 0.001, ok: { text: '상층으로 내려가 이레귤러를 처리하고, 몰려 있던 하급 모험자들을 지상까지 데려왔다.', fx: { valis: 3000, bond: 3, power: 2 } }, fail: { text: '처리는 했지만 하급 모험자들을 감싸다가 상처를 입었다.', fx: { hp: -15, valis: 1500, bond: 2 } } } },
+    { label: '파벌의 후배들을 이끌고 간다', text: '후배들을 앞세우고 뒤를 받쳐 주며 이레귤러를 정리했다. 후배들에게 좋은 경험이 되었다.', fx: { valis: 1500, bond: 4 } },
+    { label: '다른 일이 있어 정중히 거절한다', text: '의뢰를 사양했다. 며칠 뒤 다른 상급 모험자가 처리했다는 소식을 들었다.', fx: {} }] };
+let pt3hApplied = false;   // S 밖
+function pt3hLevelCap() {   // 읽기만. 관문 꺼짐 = MAX_LEVEL
+    return PT3H_GATES.levelCap ? Math.min(MAX_LEVEL, PT3H_DATA.levelCap) : MAX_LEVEL;
+}
+function applyPT3HGates(G = PT3H_GATES) {
+    if (pt3hApplied) return false;
+    pt3hApplied = true;
+    if (G.upperBoss) {
+        const e = EVENTS.find(x => x && x.id === PT3H_DATA.upperBossId);
+        if (!e) throw new Error('PT3-H: 사건 없음 ' + PT3H_DATA.upperBossId);
+        e.cond.max = Object.assign({}, e.cond.max, { level: PT3H_DATA.upperBossMaxLevel });
+        const D = p3n1Copy(PT3H_IRREGULAR_EVENT);
+        if (EVENTS.some(x => x && x.id === D.id)) throw new Error('PT3-H: 사건 중복 ' + D.id);
+        const i = EVENTS.indexOf(e); EVENTS.splice(i + 1, 0, D); EVENT_AREA[D.id] = ['dungeon'];
+    }
+    return true;
+}
+applyPT3HGates();
+
+// RN-1(2026-12-24, 루카 요청 "극동에서 르나르가 더 자주 태어나게" — 안을 만들고 생애 결과 차이를 재기)
+// 극동 출생만 르나르 비율을 RN_DATA.share 로 올린다. 나머지 종족은 원래 가중치 비율대로 남은 몫을 나눈다. 다른 출신지는 그대로.
+// 난수: PT3-D 와 같다. startLife 의 종족 추첨(getRandomItemByWeight 1회)은 그대로 두고 가중치 키만 바꾼다(새 난수 지점 없음). 직접 고른 출생지에도 같은 규칙.
+// 등급: 비율(극동 5% · 그 밖 0.4%)은 게임 고유 규칙. 원작에서 확인되는 것은 르나르인 산죠노 하루히메가 극동 귀족 출신이라는 사례(2차 자료: 일본어 위키백과)까지이고,
+//       '르나르는 극동 출신이 많다 · 희귀하다'는 종족 전체의 서술은 권 · 쪽을 찾지 못해 미확인이다(data.js 종족 설명 문구는 그대로 둔다).
+// 관문은 꺼짐으로 제출(켠 사본에서만 측정) → 2026-12-25 활성화. 꺼지면 rnRaceKey 는 null 이고 종족 객체에 아무것도 덧붙이지 않는다.
+const RN_GATES = { farEast: true };   // 2026-12-25 활성화(루카 결정 카드 05:29Z "5%로 켜기", ChatGPT RN-1 1차 통과 뒤). 끈 사본은 tests/lib_pt3_gates.js RN_OFF
+const RN_DATA = Object.freeze({ originId: 'far_east', raceId: 'renard', share: 0.05 });
+let rnApplied = false;   // S 밖
+function applyRNGates(G = RN_GATES) {
+    if (rnApplied) return false;
+    rnApplied = true;
+    if (!G.farEast) return true;
+    const share = RN_DATA.share, others = gachaData.races.filter(r => r.id !== RN_DATA.raceId).reduce((a, r) => a + r.weight, 0);
+    for (const r of gachaData.races) Object.defineProperty(r, 'rnw_' + RN_DATA.originId, { value: r.id === RN_DATA.raceId ? others * share / (1 - share) : r.weight, enumerable: false, writable: false, configurable: false });
+    return true;
+}
+function rnRaceKey(origin) {   // 관문 꺼짐 · 극동 아님 = null
+    return (RN_GATES.farEast && origin && origin.id === RN_DATA.originId) ? 'rnw_' + RN_DATA.originId : null;
+}
+applyRNGates();
+
+// [LT-R4 실제 플레이 생명표 열] 설계 D-LT_REAL_PLAY_LIFE_TABLE r7 §8, 게임 고유 운영 규칙 · 원작 통계 아님. (블록 머리에 "// ── " 를 쓰지 않는다 — W15-0b)
+// 관문 LT_REAL_GATES.show 꺼짐이면 아무것도 하지 않는다(G-6: 실제 열 표시 · 스냅숏 병합은 루카 승인). 표시 전용 — S · 난수 · 사망 판정 무관.
+// 자료 LT_REAL_TABLE_DATA 는 재연 검증을 통과한 기록의 무리별 · 나이별 사망 건수만 담는다(lt_r3/aggregate.js 가 이 한 줄만 바꿈, 스냅숏 PR).
+// 표본 기준(LT-6): 무리 n ≥ 200 이어야 표를 보인다(못 넘으면 '자료 모으는 중(n/200)'), 구간 시작 생존 수 lx ≥ 30 미만 칸은 '표본 부족'. 구간 사망률 95% 범위는 Wilson.
+const LT_REAL_GATES = { show: false };
+const LT_REAL_MIN_N = 200, LT_REAL_MIN_LX = 30;
+const LT_REAL_TABLE_DATA = Object.freeze({"base":"실제 플레이 — 재연 검증 통과 · 무작위 시드 · 같은 시드 1건, 규칙판 602675e","ruleset":"602675e","asOf":null,"lives":0,"groups":{},"side":{"typed":0,"again":0}});
+function ltRealTableData() { return LT_REAL_TABLE_DATA; }
+function ltWilson(k, n, z = 1.96) {   // 이항 비율 k/n 의 Wilson 점수 구간 [낮음, 높음]
+    if (!(n > 0)) return [0, 0];
+    const p = k / n, z2 = z * z, den = 1 + z2 / n, mid = (p + z2 / (2 * n)) / den, half = (z / den) * Math.sqrt(p * (1 - p) / n + z2 / (4 * n * n));
+    return [Math.max(0, mid - half), Math.min(1, mid + half)];
+}
+function ltRealRender() {
+    if (typeof document === 'undefined' || !LT_REAL_GATES.show || !W15_GATES.record) return;
+    const box = document.getElementById('w15-death'), rec = w15Last;
+    if (!box || !rec) return;
+    const old = document.getElementById('lt-real'); if (old && old.parentNode) old.parentNode.removeChild(old);
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+    const T = ltRealTableData(), g = T && T.groups && T.groups[rec.group], n = g ? g.n : 0, label = W15_LABEL.group[rec.group];
+    const det = el('details', 'w15-table lt-real'); det.id = 'lt-real';
+    const src = `출처: 실제 플레이 — 익명 통계에 동의한 플레이어의 생애 ${Number(T.lives || 0).toLocaleString('ko-KR')}건(재연 검증 통과, 규칙판 ${T.ruleset}${T.asOf ? `, 집계일 ${T.asOf}` : ''}). 원작 통계가 아니며, 보낸 사람만의 결과라 치우칠 수 있다(끝까지 플레이한 생애만 · 동의한 사람만). 모의 표와 합치지 않는다.`;
+    if (n < LT_REAL_MIN_N) {
+        det.appendChild(el('summary', null, `실제 플레이 생명표 — ${label}: 자료 모으는 중(${n}/${LT_REAL_MIN_N})`));
+        det.appendChild(el('p', 'w15-src', src));
+        box.appendChild(det); return;
+    }
+    const before = w15DiedBefore(g, rec.age);
+    box.appendChild(el('p', 'w15-pos lt-real-pos', `실제 플레이에서는 같은 무리 1,000명 중 약 ${Math.round(1000 * before / n)}명이 ${rec.age}세가 되기 전에 세상을 떠났다.`));
+    det.appendChild(el('summary', null, `실제 플레이 생명표 — ${label} (${n.toLocaleString('ko-KR')}명)`));
+    const tb = el('table'); const hr = el('tr'); for (const h of ['나이', '살아 있던 수(1,000명 기준)', '이 구간 사망률', '95% 범위', '그중 사고 · 사건']) hr.appendChild(el('th', null, h)); tb.appendChild(hr);
+    for (const r of w15BandRows(g)) {
+        if (!r.lx) continue;
+        const tr = el('tr'), last = r.hi >= 9999, few = r.lx < LT_REAL_MIN_LX, ci = ltWilson(r.dx, r.lx);
+        const cells = [last ? `${r.lo}세 이상` : `${r.lo} ~ ${r.hi}세`, Math.round(1000 * r.lx / n)].concat(few ? ['표본 부족', '—', '—'] : [(100 * r.qx).toFixed(1) + '%', `${(100 * ci[0]).toFixed(1)} ~ ${(100 * ci[1]).toFixed(1)}%`, r.dx ? Math.round(100 * r.ex / r.dx) + '%' : '—']);
+        for (const v of cells) tr.appendChild(el('td', null, v));
+        tb.appendChild(tr);
+    }
+    det.appendChild(tb);
+    det.appendChild(el('p', 'w15-src', src));
+    box.appendChild(det);
+}
+if (LT_REAL_GATES.show) {   // 관문이 꺼져 있으면 감싸지도 않는다(w15Render 원본 그대로)
+    const w15Render0 = w15Render;
+    w15Render = function (s) { const r = w15Render0.apply(this, arguments); try { ltRealRender(); } catch (_) {} return r; };
+}

@@ -1,0 +1,559 @@
+﻿2026-12-21T02:16:50.8888216Z Current runner version: '2.338.2'
+2026-12-21T02:16:50.8912284Z ##[group]Runner Image Provisioner
+2026-12-21T02:16:50.8913003Z Hosted Compute Agent
+2026-12-21T02:16:50.8913464Z Version: 20261207.648
+2026-12-21T02:16:50.8913968Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-21T02:16:50.8914582Z Build Date: 2026-12-07T12:11:09Z
+2026-12-21T02:16:50.8915154Z Worker ID: {57c4d362-9dec-45f9-ae16-d6d4e4bde53d}
+2026-12-21T02:16:50.8915822Z Region: westcentralus
+2026-12-21T02:16:50.8916445Z Cloud: Azure
+2026-12-21T02:16:50.8916998Z ##[endgroup]
+2026-12-21T02:16:50.8918140Z ##[group]Operating System
+2026-12-21T02:16:50.8918767Z Microsoft Windows Server 2025
+2026-12-21T02:16:50.8919267Z 10.0.26100
+2026-12-21T02:16:50.8919701Z Datacenter
+2026-12-21T02:16:50.8920139Z ##[endgroup]
+2026-12-21T02:16:50.8920874Z ##[group]Runner Image
+2026-12-21T02:16:50.8921356Z Image: windows-2025-vs2026
+2026-12-21T02:16:50.8921821Z Version: 20261213.340.1
+2026-12-21T02:16:50.8923150Z Included Software: https://github.com/actions/runner-images/blob/win25-vs2026/20261213.340/images/windows/Windows2025-VS2026-Readme.md
+2026-12-21T02:16:50.8924302Z Image Release: https://github.com/actions/runner-images/releases/tag/win25-vs2026%2F20261213.340
+2026-12-21T02:16:50.8924834Z ##[endgroup]
+2026-12-21T02:16:50.8925525Z ##[group]GITHUB_TOKEN Permissions
+2026-12-21T02:16:50.8926786Z Contents: read
+2026-12-21T02:16:50.8927091Z Metadata: read
+2026-12-21T02:16:50.8927411Z Packages: read
+2026-12-21T02:16:50.8927700Z ##[endgroup]
+2026-12-21T02:16:50.8929033Z Secret source: Actions
+2026-12-21T02:16:50.8929639Z Cache mode: write
+2026-12-21T02:16:50.8930005Z Prepare workflow directory
+2026-12-21T02:16:50.9223245Z Prepare all required actions
+2026-12-21T02:16:50.9277571Z Getting action download info
+2026-12-21T02:16:51.3021479Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-21T02:16:51.3837994Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-21T02:16:51.4875897Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-21T02:16:51.7101908Z Complete job name: verify (true)
+2026-12-21T02:16:51.8088489Z ##[group]Run git config --global core.autocrlf true
+2026-12-21T02:16:51.8089068Z [36;1mgit config --global core.autocrlf true[0m
+2026-12-21T02:16:51.8104641Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-21T02:16:51.8105200Z ##[endgroup]
+2026-12-21T02:16:52.5356115Z ##[group]Run actions/checkout@v4
+2026-12-21T02:16:52.5356572Z with:
+2026-12-21T02:16:52.5356804Z   fetch-depth: 0
+2026-12-21T02:16:52.5357069Z   repository: tlMark/danmachi-life
+2026-12-21T02:16:52.5359514Z   token: ***
+2026-12-21T02:16:52.5359883Z   ssh-strict: true
+2026-12-21T02:16:52.5360154Z   ssh-user: git
+2026-12-21T02:16:52.5360402Z   persist-credentials: true
+2026-12-21T02:16:52.5360671Z   clean: true
+2026-12-21T02:16:52.5360916Z   sparse-checkout-cone-mode: true
+2026-12-21T02:16:52.5361229Z   fetch-tags: false
+2026-12-21T02:16:52.5361473Z   show-progress: true
+2026-12-21T02:16:52.5361714Z   lfs: false
+2026-12-21T02:16:52.5362779Z   submodules: false
+2026-12-21T02:16:52.5363200Z   set-safe-directory: true
+2026-12-21T02:16:52.5363507Z   allow-unsafe-pr-checkout: false
+2026-12-21T02:16:52.5363798Z ##[endgroup]
+2026-12-21T02:16:52.6440133Z Syncing repository: tlMark/danmachi-life
+2026-12-21T02:16:52.6441300Z ##[group]Getting Git version info
+2026-12-21T02:16:52.6441796Z Working directory is 'D:\a\danmachi-life\danmachi-life'
+2026-12-21T02:16:52.6792818Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-21T02:16:52.7088260Z git version 2.56.1.windows.2
+2026-12-21T02:16:52.7120725Z ##[endgroup]
+2026-12-21T02:16:52.7131334Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\2549f3fb-52c8-4229-b7f0-a614fd9c7bc9\.gitconfig'
+2026-12-21T02:16:52.7145479Z Temporarily overriding HOME='D:\a\_temp\2549f3fb-52c8-4229-b7f0-a614fd9c7bc9' before making global git config changes
+2026-12-21T02:16:52.7149379Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T02:16:52.7153803Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\danmachi-life\danmachi-life
+2026-12-21T02:16:52.7410520Z Deleting the contents of 'D:\a\danmachi-life\danmachi-life'
+2026-12-21T02:16:52.7414564Z ##[group]Initializing the repository
+2026-12-21T02:16:52.7421371Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\danmachi-life\danmachi-life
+2026-12-21T02:16:52.8066012Z Initialized empty Git repository in D:/a/danmachi-life/danmachi-life/.git/
+2026-12-21T02:16:52.8100844Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/tlMark/danmachi-life
+2026-12-21T02:16:52.8655093Z ##[endgroup]
+2026-12-21T02:16:52.8656347Z ##[group]Disabling automatic garbage collection
+2026-12-21T02:16:52.8661583Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-21T02:16:52.8933124Z ##[endgroup]
+2026-12-21T02:16:52.8934055Z ##[group]Setting up auth
+2026-12-21T02:16:52.8942544Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T02:16:52.9204442Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-21T02:16:53.9298901Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T02:16:53.9563623Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-21T02:16:54.3702203Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T02:16:54.3980466Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-21T02:16:54.8298095Z [command]"C:\Program Files\Git\bin\git.exe" config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-21T02:16:54.8638671Z ##[endgroup]
+2026-12-21T02:16:54.8639239Z ##[group]Fetching the repository
+2026-12-21T02:16:54.8654386Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-21T02:16:56.5869428Z From https://github.com/tlMark/danmachi-life
+2026-12-21T02:16:56.5870743Z  * [new branch]      claude/affectionate-allen-za239g -> origin/claude/affectionate-allen-za239g
+2026-12-21T02:16:56.5871236Z  * [new branch]      claude/project-thread-14jhlr -> origin/claude/project-thread-14jhlr
+2026-12-21T02:16:56.5871754Z  * [new branch]      claude/project-thread-2z4gxa -> origin/claude/project-thread-2z4gxa
+2026-12-21T02:16:56.5872278Z  * [new branch]      claude/project-thread-3cjxqw -> origin/claude/project-thread-3cjxqw
+2026-12-21T02:16:56.5872714Z  * [new branch]      claude/project-thread-9wo6d2 -> origin/claude/project-thread-9wo6d2
+2026-12-21T02:16:56.5873180Z  * [new branch]      claude/project-thread-e8c4ey -> origin/claude/project-thread-e8c4ey
+2026-12-21T02:16:56.5873851Z  * [new branch]      claude/project-thread-fdccka -> origin/claude/project-thread-fdccka
+2026-12-21T02:16:56.5874370Z  * [new branch]      claude/project-thread-h1ce2v -> origin/claude/project-thread-h1ce2v
+2026-12-21T02:16:56.5874830Z  * [new branch]      claude/project-thread-k0k6i0 -> origin/claude/project-thread-k0k6i0
+2026-12-21T02:16:56.5875269Z  * [new branch]      claude/project-thread-m6w6j8 -> origin/claude/project-thread-m6w6j8
+2026-12-21T02:16:56.5875784Z  * [new branch]      claude/project-thread-o4ojy3 -> origin/claude/project-thread-o4ojy3
+2026-12-21T02:16:56.5939695Z  * [new branch]      claude/project-thread-tpjne1 -> origin/claude/project-thread-tpjne1
+2026-12-21T02:16:56.5940285Z  * [new branch]      claude/project-thread-xff2vv -> origin/claude/project-thread-xff2vv
+2026-12-21T02:16:56.5940786Z  * [new branch]      claude/project-thread-yi9cth -> origin/claude/project-thread-yi9cth
+2026-12-21T02:16:56.5941177Z  * [new branch]      main       -> origin/main
+2026-12-21T02:16:56.5946582Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/claude/project-thread-xff2vv
+2026-12-21T02:16:56.6486847Z   origin/claude/project-thread-xff2vv
+2026-12-21T02:16:56.6526681Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/claude/project-thread-xff2vv
+2026-12-21T02:16:56.6800255Z 3b13b1f7a2dcfeecbd435a2dc64d8481304d9313
+2026-12-21T02:16:56.6825485Z ##[endgroup]
+2026-12-21T02:16:56.6825794Z ##[group]Determining the checkout info
+2026-12-21T02:16:56.6826713Z ##[endgroup]
+2026-12-21T02:16:56.6832904Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-21T02:16:56.7159605Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-21T02:16:56.7414028Z ##[group]Checking out the ref
+2026-12-21T02:16:56.7420728Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B claude/project-thread-xff2vv refs/remotes/origin/claude/project-thread-xff2vv
+2026-12-21T02:16:57.7895350Z Updating files:  73% (7738/10486)
+2026-12-21T02:16:57.8004993Z Updating files:  74% (7760/10486)
+2026-12-21T02:16:57.8421138Z Updating files:  75% (7865/10486)
+2026-12-21T02:16:57.8738866Z Updating files:  76% (7970/10486)
+2026-12-21T02:16:57.9070448Z Updating files:  77% (8075/10486)
+2026-12-21T02:16:57.9326991Z Updating files:  78% (8180/10486)
+2026-12-21T02:16:57.9459006Z Updating files:  79% (8284/10486)
+2026-12-21T02:16:57.9562992Z Updating files:  80% (8389/10486)
+2026-12-21T02:16:57.9692394Z Updating files:  81% (8494/10486)
+2026-12-21T02:16:57.9801189Z Updating files:  82% (8599/10486)
+2026-12-21T02:16:57.9906306Z Updating files:  83% (8704/10486)
+2026-12-21T02:16:58.0011865Z Updating files:  84% (8809/10486)
+2026-12-21T02:16:58.0138619Z Updating files:  85% (8914/10486)
+2026-12-21T02:16:58.0269524Z Updating files:  86% (9018/10486)
+2026-12-21T02:16:58.0367985Z Updating files:  87% (9123/10486)
+2026-12-21T02:16:58.0491112Z Updating files:  88% (9228/10486)
+2026-12-21T02:16:58.0626128Z Updating files:  89% (9333/10486)
+2026-12-21T02:16:58.2211158Z Updating files:  90% (9438/10486)
+2026-12-21T02:16:58.2312929Z Updating files:  91% (9543/10486)
+2026-12-21T02:16:58.2425595Z Updating files:  92% (9648/10486)
+2026-12-21T02:16:58.2557214Z Updating files:  93% (9752/10486)
+2026-12-21T02:16:58.2670186Z Updating files:  94% (9857/10486)
+2026-12-21T02:16:58.2814782Z Updating files:  95% (9962/10486)
+2026-12-21T02:16:58.2923872Z Updating files:  96% (10067/10486)
+2026-12-21T02:16:58.3071739Z Updating files:  97% (10172/10486)
+2026-12-21T02:16:58.3256431Z Updating files:  98% (10277/10486)
+2026-12-21T02:16:58.3436377Z Updating files:  99% (10382/10486)
+2026-12-21T02:16:58.3436616Z Updating files: 100% (10486/10486)
+2026-12-21T02:16:58.3436763Z Updating files: 100% (10486/10486), done.
+2026-12-21T02:16:58.3611329Z Switched to a new branch 'claude/project-thread-xff2vv'
+2026-12-21T02:16:58.3628994Z branch 'claude/project-thread-xff2vv' set up to track 'origin/claude/project-thread-xff2vv'.
+2026-12-21T02:16:58.3714855Z ##[endgroup]
+2026-12-21T02:16:58.4078554Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-21T02:16:58.4326344Z 3b13b1f7a2dcfeecbd435a2dc64d8481304d9313
+2026-12-21T02:16:58.4639884Z ##[group]Run actions/setup-node@v4
+2026-12-21T02:16:58.4640072Z with:
+2026-12-21T02:16:58.4640191Z   node-version: 22.23.4
+2026-12-21T02:16:58.4640323Z   always-auth: false
+2026-12-21T02:16:58.4640440Z   check-latest: false
+2026-12-21T02:16:58.4641964Z   token: ***
+2026-12-21T02:16:58.4642077Z ##[endgroup]
+2026-12-21T02:16:58.5764757Z Attempting to download 22.23.4...
+2026-12-21T02:16:58.5902972Z (node:10236) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-21T02:16:58.5903815Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-21T02:16:59.4492028Z Acquiring 22.23.4 - x64 from https://github.com/actions/node-versions/releases/download/22.23.4-39619033003/node-22.23.4-win32-x64.7z
+2026-12-21T02:17:00.0187666Z Extracting ...
+2026-12-21T02:17:01.5343348Z Adding to the cache ...
+2026-12-21T02:17:05.4912564Z ##[group]Environment details
+2026-12-21T02:17:06.7192922Z node: v22.23.4
+2026-12-21T02:17:06.7193186Z npm: 10.9.9
+2026-12-21T02:17:06.7193334Z yarn: 1.22.22
+2026-12-21T02:17:06.7193769Z ##[endgroup]
+2026-12-21T02:17:06.7457962Z ##[group]Run npm install --no-save --no-package-lock playwright@1.63.0
+2026-12-21T02:17:06.7458356Z [36;1mnpm install --no-save --no-package-lock playwright@1.63.0[0m
+2026-12-21T02:17:06.7458592Z [36;1mnpx playwright install chromium[0m
+2026-12-21T02:17:06.7470727Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-21T02:17:06.7470956Z ##[endgroup]
+2026-12-21T02:17:08.3503303Z 
+2026-12-21T02:17:08.3508655Z added 2 packages in 1s
+2026-12-21T02:17:10.9897036Z Downloading Chrome for Testing 153.0.8010.12 (playwright chromium v1243)[2m from https://cdn.playwright.dev/builds/cft/153.0.8010.12/win64/chrome-win64.zip[22m
+2026-12-21T02:17:11.3855342Z |                                                                                |   0% of 195.6 MiB
+2026-12-21T02:17:11.5643209Z |■■■■■■■■                                                                        |  10% of 195.6 MiB
+2026-12-21T02:17:11.6573646Z |■■■■■■■■■■■■■■■■                                                                |  20% of 195.6 MiB
+2026-12-21T02:17:11.7416187Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 195.6 MiB
+2026-12-21T02:17:11.8468285Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 195.6 MiB
+2026-12-21T02:17:11.9212487Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 195.6 MiB
+2026-12-21T02:17:11.9968956Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 195.6 MiB
+2026-12-21T02:17:12.0995891Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 195.6 MiB
+2026-12-21T02:17:12.1737198Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 195.6 MiB
+2026-12-21T02:17:12.2531629Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 195.6 MiB
+2026-12-21T02:17:12.3466492Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 195.6 MiB
+2026-12-21T02:17:16.1840772Z Chrome for Testing 153.0.8010.12 (playwright chromium v1243) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\chromium-1243
+2026-12-21T02:17:16.1846673Z Downloading FFmpeg (playwright ffmpeg v1011)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-win64.zip[22m
+2026-12-21T02:17:16.5843617Z |                                                                                |   1% of 1.3 MiB
+2026-12-21T02:17:16.6106164Z |■■■■■■■■                                                                        |  10% of 1.3 MiB
+2026-12-21T02:17:16.6268018Z |■■■■■■■■■■■■■■■■                                                                |  20% of 1.3 MiB
+2026-12-21T02:17:16.6368235Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 1.3 MiB
+2026-12-21T02:17:16.6438345Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 1.3 MiB
+2026-12-21T02:17:16.6501826Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 1.3 MiB
+2026-12-21T02:17:16.6550588Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 1.3 MiB
+2026-12-21T02:17:16.6594664Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 1.3 MiB
+2026-12-21T02:17:16.6627279Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 1.3 MiB
+2026-12-21T02:17:16.6650424Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 1.3 MiB
+2026-12-21T02:17:16.6683649Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 1.3 MiB
+2026-12-21T02:17:16.7184299Z FFmpeg (playwright ffmpeg v1011) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\ffmpeg-1011
+2026-12-21T02:17:16.7189492Z Downloading Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243)[2m from https://cdn.playwright.dev/builds/cft/153.0.8010.12/win64/chrome-headless-shell-win64.zip[22m
+2026-12-21T02:17:17.1713778Z |                                                                                |   0% of 114.6 MiB
+2026-12-21T02:17:17.3187104Z |■■■■■■■■                                                                        |  10% of 114.6 MiB
+2026-12-21T02:17:17.3975036Z |■■■■■■■■■■■■■■■■                                                                |  20% of 114.6 MiB
+2026-12-21T02:17:17.4723456Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 114.6 MiB
+2026-12-21T02:17:17.5225499Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 114.6 MiB
+2026-12-21T02:17:17.5790833Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 114.6 MiB
+2026-12-21T02:17:17.6401986Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 114.6 MiB
+2026-12-21T02:17:17.6887061Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 114.6 MiB
+2026-12-21T02:17:17.7376206Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 114.6 MiB
+2026-12-21T02:17:17.7862085Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 114.6 MiB
+2026-12-21T02:17:17.8324211Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 114.6 MiB
+2026-12-21T02:17:22.7297738Z Chrome Headless Shell 153.0.8010.12 (playwright chromium-headless-shell v1243) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\chromium_headless_shell-1243
+2026-12-21T02:17:22.7302382Z Downloading Winldd (playwright winldd v1007)[2m from https://cdn.playwright.dev/dbazure/download/playwright/builds/winldd/1007/winldd-win64.zip[22m
+2026-12-21T02:17:23.1157153Z |■■■■■■■■                                                                        |  12% of 0.1 MiB
+2026-12-21T02:17:23.1162847Z |■■■■■■■■■■■■■■■■                                                                |  25% of 0.1 MiB
+2026-12-21T02:17:23.1185958Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  38% of 0.1 MiB
+2026-12-21T02:17:23.1303275Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  51% of 0.1 MiB
+2026-12-21T02:17:23.1332180Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 0.1 MiB
+2026-12-21T02:17:23.1364675Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  89% of 0.1 MiB
+2026-12-21T02:17:23.1388400Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 0.1 MiB
+2026-12-21T02:17:23.1593812Z Winldd (playwright winldd v1007) downloaded to C:\Users\runneradmin\AppData\Local\ms-playwright\winldd-1007
+2026-12-21T02:17:23.2383370Z ##[group]Run set +e   # 시험 하나가 실패해도 나머지를 끝까지 실행한다(판정은 summary 에서)
+2026-12-21T02:17:23.2383743Z [36;1mset +e   # 시험 하나가 실패해도 나머지를 끝까지 실행한다(판정은 summary 에서)[0m
+2026-12-21T02:17:23.2383932Z [36;1mmkdir -p wout[0m
+2026-12-21T02:17:23.2384098Z [36;1mS=wout/summary.txt; : > $S[0m
+2026-12-21T02:17:23.2384338Z [36;1mecho "node $(node --version) · $(uname -a) · crlf=true · $(date -u +%FT%TZ)" | tee -a $S[0m
+2026-12-21T02:17:23.2385674Z [36;1mBL=logs/baseline_main_602675e   # 20회차(2026-12-18): W15 1·2단계 활성화 새 기준선(602675e, 루카 결정 카드). 19회차(2026-12-15): 팔나 I0 활성화 새 기준선(3d82f63). 18회차(2026-12-14): #18 특별 진로 활성화 새 기준선(645796b, 루카 결정 카드). 16회차(2026-12-11): W3 · B4 · B2M 활성화 새 기준선(b148962, 루카 결정 카드). 15회차(2026-12-10): B2H 활성화 새 기준선(a29b041, 루카 승인). 14회차(2026-12-09): B2F 가족 3개 활성화 새 기준선(fc5ae5c, 루카 사전 승인). 13회차(2026-12-08): B2 4개 활성화 새 기준선(f02ca56, 루카 결정 카드). 12회차(2026-12-07): W-2 행운 활성화 새 기준선(875fb92, 루카 승인). 11회차(2026-12-06): W-1 활성화 새 기준선(d938034, 루카 승인). 10회차(2026-12-05): C8 활성화 · G-04 새 기준선(3a502b8, 사용자 결정 2026-12-05). 9회차(2026-12-04): P3/N1 활성화 새 기준선(36813b5, 사용자 승인 2026-12-04). 8회차(2026-12-01): D-6 새 기준선(40a7c7a, 사용자 승인 v40)과 대조. 7회차는 logs/baseline_main_8f94cc0, 6회차는 logs/v178_n4c/linux_ref_f316550[0m
+2026-12-21T02:17:23.2387447Z [36;1mstep() { n=$1; shift; "$@" > "wout/$n.log" 2>&1; rc=$?; echo "exit=$rc" >> "wout/$n.log"; echo "$n exit=$rc" | tee -a $S; if [ $rc -ne 0 ]; then echo "----- $n 실패 로그(FAIL 줄·끝 25줄) -----"; grep -a -E '^FAIL|RESULT|Error|error' "wout/$n.log" | head -40; tail -25 "wout/$n.log"; echo "----- 끝 -----"; fi; }[0m
+2026-12-21T02:17:23.2388032Z [36;1mfor s in 20261104 777; do[0m
+2026-12-21T02:17:23.2388274Z [36;1m  SIM_SEED=$s node test_runner.js > wout/tr_$s.log 2>&1; printf 'exit=%s\n' $? >> wout/tr_$s.log[0m
+2026-12-21T02:17:23.2388738Z [36;1m  if cmp -s wout/tr_$s.log $BL/tr_$s.log; then echo "A tr_$s: 기준선($BL)과 바이트 동일" | tee -a $S; else echo "A tr_$s: 다름 ($(grep '^lifeDigest' wout/tr_$s.log | tr -d '\r'))" | tee -a $S; fi[0m
+2026-12-21T02:17:23.2389222Z [36;1mdone[0m
+2026-12-21T02:17:23.2389422Z [36;1mstep A_digest10 node logs/v178_f1/tools/digest10.js "$(pwd)" wout/digest10.json[0m
+2026-12-21T02:17:23.2389774Z [36;1mstep A_digest10_strict node tests/digest10_strict.js wout/digest10.json $BL/digest10.json "기준선 $BL"[0m
+2026-12-21T02:17:23.2391315Z [36;1mfor t in p4_test fsr_g1_test engine_p2_test region_p3_test eventcond_test devabil_test n2_rollback_test followup_pf_test followup_halt_test f1_joinhard_test f1_transition_test god_gone_2ba_test residence_ri_test sync_2i_test jobsince_test recruit_2bb_test feat_p5_test rng_sites_test n3a_test n3b_test a34_text_test a1_city_test p8_test n4c_test n4b_test canon_d1_test canon_d2_test origin_bias_test w1_test w2_luck_test b2_reflect_test b2_gates_test b2_gates_mutation b2_focus_draw_test b2_focus_draw_mutation b2_family_test b2_family_mutation b2f_qa1_test b2f_legacy_flow_test b2h_test b2m_test w3b4_test; do step B_$t node tests/$t.js; done   # 14회차(2026-12-09 B2F 활성화): b2_family_mutation · b2f_qa1 · b2f_legacy_flow 추가. 13회차(2026-12-08 B2 활성화, 루카 Windows 시험 승인 2026-12-09): w1 · w2 · b2 시험 추가[0m
+2026-12-21T02:17:23.2392732Z [36;1mstep C_browser_file node tests/browser_test.js 24[0m
+2026-12-21T02:17:23.2392985Z [36;1mBROWSER_LOAD=inline step C_browser_inline node tests/browser_test.js 24[0m
+2026-12-21T02:17:23.2393273Z [36;1mstep C_origin_bias_browser_file node tests/origin_bias_browser_test.js[0m
+2026-12-21T02:17:23.2393584Z [36;1mBROWSER_LOAD=inline step C_origin_bias_browser_inline node tests/origin_bias_browser_test.js[0m
+2026-12-21T02:17:23.2393888Z [36;1mstep C_b2_focus_browser_file node tests/b2_focus_browser_test.js[0m
+2026-12-21T02:17:23.2394174Z [36;1mBROWSER_LOAD=inline step C_b2_focus_browser_inline node tests/b2_focus_browser_test.js[0m
+2026-12-21T02:17:23.2394454Z [36;1mstep C_b2_act_browser_file node tests/b2_act_browser_test.js[0m
+2026-12-21T02:17:23.2394724Z [36;1mBROWSER_LOAD=inline step C_b2_act_browser_inline node tests/b2_act_browser_test.js[0m
+2026-12-21T02:17:23.2396025Z [36;1mstep C_b2f_act_browser_file node tests/b2f_act_browser_test.js   # 14회차(2026-12-09 B2F 활성화)[0m
+2026-12-21T02:17:23.2396361Z [36;1mBROWSER_LOAD=inline step C_b2f_act_browser_inline node tests/b2f_act_browser_test.js[0m
+2026-12-21T02:17:23.2396737Z [36;1mstep C_n2_array_realm_browser_file node tests/n2_array_realm_browser_test.js   # 14회차: N2 Chromium 2개(ChatGPT B2F QA2)[0m
+2026-12-21T02:17:23.2397135Z [36;1mBROWSER_LOAD=inline step C_n2_array_realm_browser_inline node tests/n2_array_realm_browser_test.js[0m
+2026-12-21T02:17:23.2397467Z [36;1mstep C_b2h_browser_file node tests/b2h_browser_test.js   # 2026-12-09 B2H(켠 임시 사본)[0m
+2026-12-21T02:17:23.2397767Z [36;1mBROWSER_LOAD=inline step C_b2h_browser_inline node tests/b2h_browser_test.js[0m
+2026-12-21T02:17:23.2398083Z [36;1mstep C_b2m_browser_file node tests/b2m_browser_test.js   # 2026-12-11 A2 늦게 발현(켠 임시 사본, 대상 100%)[0m
+2026-12-21T02:17:23.2398403Z [36;1mBROWSER_LOAD=inline step C_b2m_browser_inline node tests/b2m_browser_test.js[0m
+2026-12-21T02:17:23.2398715Z [36;1mstep C_w3b4_browser_file node tests/w3b4_browser_test.js   # 2026-12-11 W-3 · B4 · W13(켠 임시 사본)[0m
+2026-12-21T02:17:23.2399031Z [36;1mBROWSER_LOAD=inline step C_w3b4_browser_inline node tests/w3b4_browser_test.js[0m
+2026-12-21T02:17:23.2399522Z [36;1mstep C_s14_browser_file node tests/s14_source_browser_test.js   # 2026-12-13 17회차: #14 문구별 출처(표시 전용) · U1~U4 화면 개편 — Codex 최종 QA 전 Windows 확인(main 1f6c609)[0m
+2026-12-21T02:17:23.2400017Z [36;1mBROWSER_LOAD=inline step C_s14_browser_inline node tests/s14_source_browser_test.js[0m
+2026-12-21T02:17:23.2400325Z [36;1mstep C_u1_browser_file node tests/u1_layout_browser_test.js[0m
+2026-12-21T02:17:23.2400593Z [36;1mBROWSER_LOAD=inline step C_u1_browser_inline node tests/u1_layout_browser_test.js[0m
+2026-12-21T02:17:23.2400867Z [36;1mstep C_u3_browser_file node tests/u3_log_browser_test.js[0m
+2026-12-21T02:17:23.2401131Z [36;1mBROWSER_LOAD=inline step C_u3_browser_inline node tests/u3_log_browser_test.js[0m
+2026-12-21T02:17:23.2401398Z [36;1mstep C_u2_browser_file node tests/u2_panel_browser_test.js[0m
+2026-12-21T02:17:23.2401661Z [36;1mBROWSER_LOAD=inline step C_u2_browser_inline node tests/u2_panel_browser_test.js[0m
+2026-12-21T02:17:23.2401937Z [36;1mstep C_u4_browser_file node tests/u4_screens_browser_test.js[0m
+2026-12-21T02:17:23.2402204Z [36;1mBROWSER_LOAD=inline step C_u4_browser_inline node tests/u4_screens_browser_test.js[0m
+2026-12-21T02:17:23.2402541Z [36;1mstep B_hs15_skip_test node tests/hs15_skip_test.js   # 2026-12-16 #15 무거운 장면 빼기(관문 꺼짐, 켠 동작은 격리 사본)[0m
+2026-12-21T02:17:23.2402826Z [36;1mstep C_hs15_browser_file node tests/hs15_browser_test.js[0m
+2026-12-21T02:17:23.2403081Z [36;1mBROWSER_LOAD=inline step C_hs15_browser_inline node tests/hs15_browser_test.js[0m
+2026-12-21T02:17:23.2403403Z [36;1mstep B_w14_gender_test node tests/w14_gender_test.js   # 2026-12-16 W14 성별(관문 꺼짐, 켠 동작은 격리 사본)[0m
+2026-12-21T02:17:23.2403681Z [36;1mstep C_w14_browser_file node tests/w14_browser_test.js[0m
+2026-12-21T02:17:23.2403931Z [36;1mBROWSER_LOAD=inline step C_w14_browser_inline node tests/w14_browser_test.js[0m
+2026-12-21T02:17:23.2404245Z [36;1mstep B_w15_test node tests/w15_test.js   # 2026-12-17 W15 사망 기록 · 생명표 1단계(관문 꺼짐, 켠 동작은 격리 사본)[0m
+2026-12-21T02:17:23.2404653Z [36;1mstep C_w15_browser_file node tests/w15_browser_test.js[0m
+2026-12-21T02:17:23.2404896Z [36;1mBROWSER_LOAD=inline step C_w15_browser_inline node tests/w15_browser_test.js[0m
+2026-12-21T02:17:23.2405297Z [36;1mmkdir -p wout/w15base && git archive c895218 | tar x -C wout/w15base   # 2026-12-17 W15 QA1: BASE = main c895218(W15 전) — 같은 autocrlf 설정으로 꺼냄[0m
+2026-12-21T02:17:23.2405670Z [36;1mstep B_w15_hazard_qa1 node tests/w15_hazard_qa1_test.js wout/w15base[0m
+2026-12-21T02:17:23.2405929Z [36;1mstep C_w15_hazard_browser_file node tests/w15_hazard_browser_test.js[0m
+2026-12-21T02:17:23.2406629Z [36;1mBROWSER_LOAD=inline step C_w15_hazard_browser_inline node tests/w15_hazard_browser_test.js[0m
+2026-12-21T02:17:23.2406940Z [36;1mstep C_n2_browser_rollback_file node tests/n2_browser_rollback_test.js[0m
+2026-12-21T02:17:23.2407246Z [36;1mBROWSER_LOAD=inline step C_n2_browser_rollback_inline node tests/n2_browser_rollback_test.js[0m
+2026-12-21T02:17:23.2407555Z [36;1mstep D_ast_check node measure/ast_check.js[0m
+2026-12-21T02:17:23.2407843Z [36;1mstep D_ast_neg node measure/tests/ast_neg_test.js[0m
+2026-12-21T02:17:23.2408094Z [36;1mstep D_meas_fault node measure/tests/meas_fault_test.js "$RUNNER_TEMP/meas_fault"[0m
+2026-12-21T02:17:23.2408437Z [36;1mstep D_meas_noninterf node measure/tests/meas_noninterf.js "$RUNNER_TEMP/noninterf" 3000 20261104,777[0m
+2026-12-21T02:17:23.2408780Z [36;1m# E·F(3회차 추가, 읽기 전용 확인): 체크아웃 줄바꿈 상태와 CRLF 진단 도구(logs/v178_windows/tools, 게임·시험 코드 아님)[0m
+2026-12-21T02:17:23.2409366Z [36;1mecho "E autocrlf=$(git config core.autocrlf) · ls-files --eol 작업 트리: $(git ls-files --eol | awk '{print $2}' | sort | uniq -c | tr -s ' ' | tr '\n' ';')" | tee -a $S[0m
+2026-12-21T02:17:23.2409829Z [36;1m# E-fix(4회차, 사용자 승인 2026-11-28): CR 계수·SHA 묶음을 Node 도구로 계산(3회차의 grep $'\r'·sha256sum 은 Windows Git Bash 에서 오작동)[0m
+2026-12-21T02:17:23.2410307Z [36;1mstep E_check_selftest node logs/v178_windows/tools/e_check.js --selftest "$RUNNER_TEMP/e_selftest"; grep -a -E '^(PASS|FAIL|SELFTEST)' wout/E_check_selftest.log[0m
+2026-12-21T02:17:23.2410891Z [36;1mstep E_check node logs/v178_windows/tools/e_check.js . wout/E_manifest.tsv; grep -a '^E ' wout/E_check.log | tee -a $S[0m
+2026-12-21T02:17:23.2411366Z [36;1mecho "E git status 변경 수=$(git status --porcelain | grep -v '^?? wout/' | wc -l) · 목록: $(git status --porcelain | grep -v '^?? wout/' | tr '\n' ';')" | tee -a $S[0m
+2026-12-21T02:17:23.2411876Z [36;1mnode logs/v178_windows/tools/crlf_diag.js . > wout/F_crlf_diag.json 2>&1; echo "F crlf_diag: $(tr -d '\n ' < wout/F_crlf_diag.json | cut -c1-400)"[0m
+2026-12-21T02:17:23.2412328Z [36;1mstep F_mf_diag bash logs/v178_windows/tools/mf_diag.sh . "$RUNNER_TEMP/mf_diag"; cat wout/F_mf_diag.log[0m
+2026-12-21T02:17:23.2412610Z [36;1mecho "end $(date -u +%FT%TZ)" | tee -a $S[0m
+2026-12-21T02:17:23.2412783Z [36;1mecho "===== summary ====="; cat $S[0m
+2026-12-21T02:17:23.2412955Z [36;1mif grep -q 'exit=[1-9]' $S; then exit 1; fi[0m
+2026-12-21T02:17:23.2421400Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-21T02:17:23.2421627Z ##[endgroup]
+2026-12-21T02:17:23.4038231Z node v22.23.4 · MINGW64_NT-10.0-26100 runnervm8z2it 3.6.12-d25c02bd.x86_64 2026-11-13 15:51 UTC x86_64 Msys · crlf=true · 2026-12-21T02:17:23Z
+2026-12-21T02:22:42.3559245Z A tr_20261104: 기준선(logs/baseline_main_602675e)과 바이트 동일
+2026-12-21T02:28:13.5965771Z A tr_777: 기준선(logs/baseline_main_602675e)과 바이트 동일
+2026-12-21T02:55:07.7812514Z A_digest10 exit=0
+2026-12-21T02:55:07.8487781Z A_digest10_strict exit=0
+2026-12-21T02:55:09.2401614Z B_p4_test exit=0
+2026-12-21T02:55:09.3928454Z B_fsr_g1_test exit=0
+2026-12-21T02:55:12.8040314Z B_engine_p2_test exit=0
+2026-12-21T02:55:13.8726436Z B_region_p3_test exit=0
+2026-12-21T02:55:15.1102533Z B_eventcond_test exit=0
+2026-12-21T02:55:15.8950609Z B_devabil_test exit=0
+2026-12-21T02:55:16.9455115Z B_n2_rollback_test exit=0
+2026-12-21T02:55:17.2212459Z B_followup_pf_test exit=0
+2026-12-21T02:55:17.9246416Z B_followup_halt_test exit=0
+2026-12-21T02:55:18.2730586Z B_f1_joinhard_test exit=0
+2026-12-21T02:55:19.6048421Z B_f1_transition_test exit=0
+2026-12-21T02:55:23.6824620Z B_god_gone_2ba_test exit=0
+2026-12-21T02:55:23.8851509Z B_residence_ri_test exit=0
+2026-12-21T02:55:24.7074876Z B_sync_2i_test exit=0
+2026-12-21T02:55:25.1642730Z B_jobsince_test exit=0
+2026-12-21T02:55:28.5350647Z B_recruit_2bb_test exit=0
+2026-12-21T02:55:32.5232368Z B_feat_p5_test exit=0
+2026-12-21T02:56:09.6112171Z B_rng_sites_test exit=0
+2026-12-21T02:56:10.5035565Z B_n3a_test exit=0
+2026-12-21T02:56:11.5736998Z B_n3b_test exit=0
+2026-12-21T02:56:11.7697980Z B_a34_text_test exit=0
+2026-12-21T02:56:12.3075697Z B_a1_city_test exit=0
+2026-12-21T02:56:13.0157756Z B_p8_test exit=0
+2026-12-21T02:56:14.8036560Z B_n4c_test exit=0
+2026-12-21T02:56:37.7098658Z B_n4b_test exit=0
+2026-12-21T02:56:37.8007814Z B_canon_d1_test exit=0
+2026-12-21T02:56:37.8925766Z B_canon_d2_test exit=0
+2026-12-21T02:56:41.6922855Z B_origin_bias_test exit=0
+2026-12-21T02:56:50.9805679Z B_w1_test exit=0
+2026-12-21T02:56:51.3561898Z B_w2_luck_test exit=0
+2026-12-21T02:56:53.0313935Z B_b2_reflect_test exit=0
+2026-12-21T02:56:53.3055639Z B_b2_gates_test exit=0
+2026-12-21T02:56:58.4229600Z B_b2_gates_mutation exit=0
+2026-12-21T02:56:58.9878649Z B_b2_focus_draw_test exit=0
+2026-12-21T02:57:02.5112813Z B_b2_focus_draw_mutation exit=0
+2026-12-21T02:57:02.7359064Z B_b2_family_test exit=0
+2026-12-21T02:57:15.5612531Z B_b2_family_mutation exit=0
+2026-12-21T02:57:19.4551233Z B_b2f_qa1_test exit=0
+2026-12-21T02:57:20.5398559Z B_b2f_legacy_flow_test exit=0
+2026-12-21T02:57:30.6915510Z B_b2h_test exit=0
+2026-12-21T02:57:43.9769369Z B_b2m_test exit=0
+2026-12-21T02:58:04.2884164Z B_w3b4_test exit=0
+2026-12-21T02:59:38.6459714Z C_browser_file exit=0
+2026-12-21T03:01:17.6315602Z C_browser_inline exit=0
+2026-12-21T03:02:16.5697440Z C_origin_bias_browser_file exit=0
+2026-12-21T03:03:15.7373371Z C_origin_bias_browser_inline exit=0
+2026-12-21T03:03:22.2126138Z C_b2_focus_browser_file exit=0
+2026-12-21T03:03:28.7115612Z C_b2_focus_browser_inline exit=0
+2026-12-21T03:03:49.9827914Z C_b2_act_browser_file exit=0
+2026-12-21T03:04:11.2834595Z C_b2_act_browser_inline exit=0
+2026-12-21T03:04:38.4663556Z C_b2f_act_browser_file exit=0
+2026-12-21T03:05:06.3128274Z C_b2f_act_browser_inline exit=0
+2026-12-21T03:05:07.0184938Z C_n2_array_realm_browser_file exit=0
+2026-12-21T03:05:07.6988737Z C_n2_array_realm_browser_inline exit=0
+2026-12-21T03:05:25.5538108Z C_b2h_browser_file exit=0
+2026-12-21T03:05:43.7006070Z C_b2h_browser_inline exit=0
+2026-12-21T03:06:00.4790123Z C_b2m_browser_file exit=0
+2026-12-21T03:06:17.8064662Z C_b2m_browser_inline exit=0
+2026-12-21T03:06:58.1265120Z C_w3b4_browser_file exit=0
+2026-12-21T03:07:39.0394751Z C_w3b4_browser_inline exit=0
+2026-12-21T03:07:42.4292717Z C_s14_browser_file exit=0
+2026-12-21T03:07:45.7934935Z C_s14_browser_inline exit=0
+2026-12-21T03:08:04.6661279Z C_u1_browser_file exit=0
+2026-12-21T03:08:24.3863613Z C_u1_browser_inline exit=0
+2026-12-21T03:08:42.2015756Z C_u3_browser_file exit=0
+2026-12-21T03:08:59.5249424Z C_u3_browser_inline exit=0
+2026-12-21T03:09:06.0776796Z C_u2_browser_file exit=0
+2026-12-21T03:09:12.6708531Z C_u2_browser_inline exit=0
+2026-12-21T03:09:24.2474052Z C_u4_browser_file exit=0
+2026-12-21T03:09:35.9248662Z C_u4_browser_inline exit=0
+2026-12-21T03:10:44.7372467Z B_hs15_skip_test exit=0
+2026-12-21T03:12:00.9338575Z C_hs15_browser_file exit=0
+2026-12-21T03:13:16.9804045Z C_hs15_browser_inline exit=0
+2026-12-21T03:13:51.4503306Z B_w14_gender_test exit=0
+2026-12-21T03:14:30.7594485Z C_w14_browser_file exit=0
+2026-12-21T03:15:10.2714771Z C_w14_browser_inline exit=0
+2026-12-21T03:15:30.4676279Z B_w15_test exit=0
+2026-12-21T03:17:41.5563504Z C_w15_browser_file exit=0
+2026-12-21T03:19:55.2531696Z C_w15_browser_inline exit=0
+2026-12-21T03:20:49.7772215Z B_w15_hazard_qa1 exit=0
+2026-12-21T03:21:11.7739051Z C_w15_hazard_browser_file exit=0
+2026-12-21T03:21:34.2230095Z C_w15_hazard_browser_inline exit=0
+2026-12-21T03:21:34.8681360Z C_n2_browser_rollback_file exit=0
+2026-12-21T03:21:35.5376308Z C_n2_browser_rollback_inline exit=0
+2026-12-21T03:21:35.6617135Z D_ast_check exit=0
+2026-12-21T03:21:36.2622579Z D_ast_neg exit=0
+2026-12-21T03:21:54.1197154Z D_meas_fault exit=0
+2026-12-21T03:29:04.6087908Z D_meas_noninterf exit=0
+2026-12-21T03:29:05.6610263Z E autocrlf=true · ls-files --eol 작업 트리:  25 w/-text; 10020 w/lf; 441 w/none;
+2026-12-21T03:29:05.9401662Z E_check_selftest exit=0
+2026-12-21T03:29:06.0007873Z PASS ST-1 양성: CRLF 텍스트 1개를 검출 — {"crTextFiles":1,"list":["crlf.txt"]}
+2026-12-21T03:29:06.0008336Z PASS ST-2 바이너리 판정 제외: 0x0D 바이트는 따로 셈 — {"binaryFiles":1,"binaryCrBytes":2}
+2026-12-21T03:29:06.0009714Z PASS ST-3 공백·한글·특수문자 경로가 입력 집합에 그대로 포함 — {"files":4}
+2026-12-21T03:29:06.0010369Z PASS ST-4 입력 순서와 무관한 묶음(역순 입력 → 같은 값) — {"a":"eaea9115993e2a35","b":"eaea9115993e2a35"}
+2026-12-21T03:29:06.0010855Z PASS ST-5 정렬 = UTF-8 바이트 순서
+2026-12-21T03:29:06.0011546Z PASS ST-6 묶음 = 규칙대로 독립 계산한 값
+2026-12-21T03:29:06.0011799Z PASS ST-7 음성: CR 없는 저장소 → 0 — {"crTextFiles":0}
+2026-12-21T03:29:06.0012031Z PASS ST-8 내용 변경 → 묶음 변경
+2026-12-21T03:29:06.0012309Z SELFTEST: PASS 8/8 · work=D:\a\_temp\e_selftest\e_selftest_nTJ1hv
+2026-12-21T03:29:08.0645823Z E_check exit=0
+2026-12-21T03:29:08.0868338Z E 텍스트 파일 중 CR 포함=0 · 추적 파일=10486(텍스트 10461 · 바이너리 25) · SHA 묶음=17fd9ff32eaf0e928468462b5bf4b3e9b1770f6a6823f925e41004d151466095
+2026-12-21T03:29:08.3671002Z E git status 변경 수=1 · 목록: ?? node_modules/;
+2026-12-21T03:29:08.4614702Z F crlf_diag: {"rng_sites_grep":{"asIs":{"n":21,"commentLinesCounted":[]},"crStripped":{"n":21,"commentLinesCounted":[]},"crCount":{"data.js":0,"events.js":0,"core/aging.js":0,"core/growth.js":0,"core/relations.js":0,"core/items.js":0,"core/recruit.js":0,"core/lineage.js":0,"script.js":0}},"devabil_DA3f":{"asIs":{"len":8367,"hasMathRandom":false},"crStripped":{"len":8367,"hasMathRandom":false}},"sync_2i_body":{
+2026-12-21T03:29:40.4544951Z F_mf_diag exit=0
+2026-12-21T03:29:40.4764683Z meas_fault_test exit=0 RESULT: PASS 51/51 (meas_fault_test, work=D:\a\_temp\mf_diag\mf) · LIMIT 2건(미검출 관측, PASS 집계 제외)
+2026-12-21T03:29:40.4765397Z R0 exit=0 | measurement: state=active reason=null | game=y vm=y | 
+2026-12-21T03:29:40.4765955Z 25n11 exit=0 | measurement: state=inactive_clean reason=exception_at_stage_2 | game=y vm=y | 
+2026-12-21T03:29:40.4766576Z K1p exit=0 | measurement: state=inactive_clean reason=orig_invalid:on | game=y vm=y | 
+2026-12-21T03:29:40.4767186Z T4f exit=0 | measurement: state=inactive_clean reason=read_api_not_data | game=y vm=y | 
+2026-12-21T03:29:40.4767853Z 25n10a exit=0 | measurement: state=inactive_clean reason=exception_at_stage_2 | game=y vm=y | 
+2026-12-21T03:29:40.4768346Z exit=0
+2026-12-21T03:29:40.5002628Z end 2026-12-21T03:29:40Z
+2026-12-21T03:29:40.5008105Z ===== summary =====
+2026-12-21T03:29:40.5133384Z node v22.23.4 · MINGW64_NT-10.0-26100 runnervm8z2it 3.6.12-d25c02bd.x86_64 2026-11-13 15:51 UTC x86_64 Msys · crlf=true · 2026-12-21T02:17:23Z
+2026-12-21T03:29:40.5135020Z A tr_20261104: 기준선(logs/baseline_main_602675e)과 바이트 동일
+2026-12-21T03:29:40.5135728Z A tr_777: 기준선(logs/baseline_main_602675e)과 바이트 동일
+2026-12-21T03:29:40.5136074Z A_digest10 exit=0
+2026-12-21T03:29:40.5136323Z A_digest10_strict exit=0
+2026-12-21T03:29:40.5136570Z B_p4_test exit=0
+2026-12-21T03:29:40.5136799Z B_fsr_g1_test exit=0
+2026-12-21T03:29:40.5137069Z B_engine_p2_test exit=0
+2026-12-21T03:29:40.5137321Z B_region_p3_test exit=0
+2026-12-21T03:29:40.5137576Z B_eventcond_test exit=0
+2026-12-21T03:29:40.5137836Z B_devabil_test exit=0
+2026-12-21T03:29:40.5138083Z B_n2_rollback_test exit=0
+2026-12-21T03:29:40.5138363Z B_followup_pf_test exit=0
+2026-12-21T03:29:40.5139828Z B_followup_halt_test exit=0
+2026-12-21T03:29:40.5140111Z B_f1_joinhard_test exit=0
+2026-12-21T03:29:40.5140359Z B_f1_transition_test exit=0
+2026-12-21T03:29:40.5140601Z B_god_gone_2ba_test exit=0
+2026-12-21T03:29:40.5140852Z B_residence_ri_test exit=0
+2026-12-21T03:29:40.5141100Z B_sync_2i_test exit=0
+2026-12-21T03:29:40.5141333Z B_jobsince_test exit=0
+2026-12-21T03:29:40.5141597Z B_recruit_2bb_test exit=0
+2026-12-21T03:29:40.5141833Z B_feat_p5_test exit=0
+2026-12-21T03:29:40.5142061Z B_rng_sites_test exit=0
+2026-12-21T03:29:40.5142297Z B_n3a_test exit=0
+2026-12-21T03:29:40.5142511Z B_n3b_test exit=0
+2026-12-21T03:29:40.5142725Z B_a34_text_test exit=0
+2026-12-21T03:29:40.5142960Z B_a1_city_test exit=0
+2026-12-21T03:29:40.5143169Z B_p8_test exit=0
+2026-12-21T03:29:40.5143383Z B_n4c_test exit=0
+2026-12-21T03:29:40.5143589Z B_n4b_test exit=0
+2026-12-21T03:29:40.5143810Z B_canon_d1_test exit=0
+2026-12-21T03:29:40.5144037Z B_canon_d2_test exit=0
+2026-12-21T03:29:40.5144357Z B_origin_bias_test exit=0
+2026-12-21T03:29:40.5144589Z B_w1_test exit=0
+2026-12-21T03:29:40.5144761Z B_w2_luck_test exit=0
+2026-12-21T03:29:40.5144931Z B_b2_reflect_test exit=0
+2026-12-21T03:29:40.5145108Z B_b2_gates_test exit=0
+2026-12-21T03:29:40.5145503Z B_b2_gates_mutation exit=0
+2026-12-21T03:29:40.5145693Z B_b2_focus_draw_test exit=0
+2026-12-21T03:29:40.5145888Z B_b2_focus_draw_mutation exit=0
+2026-12-21T03:29:40.5146109Z B_b2_family_test exit=0
+2026-12-21T03:29:40.5146275Z B_b2_family_mutation exit=0
+2026-12-21T03:29:40.5146455Z B_b2f_qa1_test exit=0
+2026-12-21T03:29:40.5146639Z B_b2f_legacy_flow_test exit=0
+2026-12-21T03:29:40.5146843Z B_b2h_test exit=0
+2026-12-21T03:29:40.5146991Z B_b2m_test exit=0
+2026-12-21T03:29:40.5147142Z B_w3b4_test exit=0
+2026-12-21T03:29:40.5147314Z C_browser_file exit=0
+2026-12-21T03:29:40.5147485Z C_browser_inline exit=0
+2026-12-21T03:29:40.5147680Z C_origin_bias_browser_file exit=0
+2026-12-21T03:29:40.5147883Z C_origin_bias_browser_inline exit=0
+2026-12-21T03:29:40.5148118Z C_b2_focus_browser_file exit=0
+2026-12-21T03:29:40.5148308Z C_b2_focus_browser_inline exit=0
+2026-12-21T03:29:40.5148834Z C_b2_act_browser_file exit=0
+2026-12-21T03:29:40.5149029Z C_b2_act_browser_inline exit=0
+2026-12-21T03:29:40.5149352Z C_b2f_act_browser_file exit=0
+2026-12-21T03:29:40.5149564Z C_b2f_act_browser_inline exit=0
+2026-12-21T03:29:40.5149770Z C_n2_array_realm_browser_file exit=0
+2026-12-21T03:29:40.5149978Z C_n2_array_realm_browser_inline exit=0
+2026-12-21T03:29:40.5150173Z C_b2h_browser_file exit=0
+2026-12-21T03:29:40.5150344Z C_b2h_browser_inline exit=0
+2026-12-21T03:29:40.5150539Z C_b2m_browser_file exit=0
+2026-12-21T03:29:40.5150715Z C_b2m_browser_inline exit=0
+2026-12-21T03:29:40.5150887Z C_w3b4_browser_file exit=0
+2026-12-21T03:29:40.5151067Z C_w3b4_browser_inline exit=0
+2026-12-21T03:29:40.5151245Z C_s14_browser_file exit=0
+2026-12-21T03:29:40.5151416Z C_s14_browser_inline exit=0
+2026-12-21T03:29:40.5151591Z C_u1_browser_file exit=0
+2026-12-21T03:29:40.5151765Z C_u1_browser_inline exit=0
+2026-12-21T03:29:40.5151934Z C_u3_browser_file exit=0
+2026-12-21T03:29:40.5152113Z C_u3_browser_inline exit=0
+2026-12-21T03:29:40.5152305Z C_u2_browser_file exit=0
+2026-12-21T03:29:40.5152475Z C_u2_browser_inline exit=0
+2026-12-21T03:29:40.5152650Z C_u4_browser_file exit=0
+2026-12-21T03:29:40.5152821Z C_u4_browser_inline exit=0
+2026-12-21T03:29:40.5152991Z B_hs15_skip_test exit=0
+2026-12-21T03:29:40.5153160Z C_hs15_browser_file exit=0
+2026-12-21T03:29:40.5153357Z C_hs15_browser_inline exit=0
+2026-12-21T03:29:40.5153534Z B_w14_gender_test exit=0
+2026-12-21T03:29:40.5153711Z C_w14_browser_file exit=0
+2026-12-21T03:29:40.5153891Z C_w14_browser_inline exit=0
+2026-12-21T03:29:40.5154060Z B_w15_test exit=0
+2026-12-21T03:29:40.5154226Z C_w15_browser_file exit=0
+2026-12-21T03:29:40.5154395Z C_w15_browser_inline exit=0
+2026-12-21T03:29:40.5154592Z B_w15_hazard_qa1 exit=0
+2026-12-21T03:29:40.5154766Z C_w15_hazard_browser_file exit=0
+2026-12-21T03:29:40.5155099Z C_w15_hazard_browser_inline exit=0
+2026-12-21T03:29:40.5155310Z C_n2_browser_rollback_file exit=0
+2026-12-21T03:29:40.5155511Z C_n2_browser_rollback_inline exit=0
+2026-12-21T03:29:40.5155695Z D_ast_check exit=0
+2026-12-21T03:29:40.5155869Z D_ast_neg exit=0
+2026-12-21T03:29:40.5156027Z D_meas_fault exit=0
+2026-12-21T03:29:40.5156192Z D_meas_noninterf exit=0
+2026-12-21T03:29:40.5156597Z E autocrlf=true · ls-files --eol 작업 트리:  25 w/-text; 10020 w/lf; 441 w/none;
+2026-12-21T03:29:40.5156892Z E_check_selftest exit=0
+2026-12-21T03:29:40.5157054Z E_check exit=0
+2026-12-21T03:29:40.5157520Z E 텍스트 파일 중 CR 포함=0 · 추적 파일=10486(텍스트 10461 · 바이너리 25) · SHA 묶음=17fd9ff32eaf0e928468462b5bf4b3e9b1770f6a6823f925e41004d151466095
+2026-12-21T03:29:40.5157915Z E git status 변경 수=1 · 목록: ?? node_modules/;
+2026-12-21T03:29:40.5158111Z F_mf_diag exit=0
+2026-12-21T03:29:40.5158282Z end 2026-12-21T03:29:40Z
+2026-12-21T03:29:40.5535882Z ##[group]Run actions/upload-artifact@v4
+2026-12-21T03:29:40.5536152Z with:
+2026-12-21T03:29:40.5536340Z   name: windows-verify-crlf-true
+2026-12-21T03:29:40.5536521Z   path: wout/
+2026-12-21T03:29:40.5536682Z   if-no-files-found: warn
+2026-12-21T03:29:40.5536854Z   compression-level: 6
+2026-12-21T03:29:40.5537026Z   overwrite: false
+2026-12-21T03:29:40.5537374Z   include-hidden-files: false
+2026-12-21T03:29:40.5537555Z ##[endgroup]
+2026-12-21T03:29:40.6932209Z (node:6888) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-21T03:29:40.6932738Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-21T03:29:41.7812145Z With the provided path, there will be 10313 files uploaded
+2026-12-21T03:29:41.7816241Z Artifact name is valid!
+2026-12-21T03:29:41.7817176Z Root directory input is valid!
+2026-12-21T03:29:42.1915693Z Beginning upload of artifact content to blob storage
+2026-12-21T03:29:43.2559153Z (node:6888) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-21T03:29:44.0530444Z Uploaded bytes 8388608
+2026-12-21T03:29:44.5820317Z Uploaded bytes 16777216
+2026-12-21T03:29:46.1396983Z Uploaded bytes 25165824
+2026-12-21T03:29:47.3711005Z Uploaded bytes 33554432
+2026-12-21T03:29:48.2303288Z Uploaded bytes 39275939
+2026-12-21T03:29:48.2885984Z Finished uploading artifact content to blob storage!
+2026-12-21T03:29:48.2894589Z SHA256 digest of uploaded artifact zip is d87bb0126a6f5050401fe94a98e23a7f7b82923f287d95b7d21a80d991046bcc
+2026-12-21T03:29:48.2899789Z Finalizing artifact upload
+2026-12-21T03:29:48.7379361Z Artifact windows-verify-crlf-true.zip successfully finalized. Artifact ID 17404945588
+2026-12-21T03:29:48.7379975Z Artifact windows-verify-crlf-true has been successfully uploaded! Final size is 39275939 bytes. Artifact ID is 17404945588
+2026-12-21T03:29:48.7393052Z Artifact download URL: https://github.com/tlMark/danmachi-life/actions/runs/50707491928/artifacts/17404945588
+2026-12-21T03:29:48.7904738Z Post job cleanup.
+2026-12-21T03:29:48.8999506Z (node:9056) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-21T03:29:48.8999983Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-21T03:29:48.9245731Z Post job cleanup.
+2026-12-21T03:29:49.0492454Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-21T03:29:49.0842104Z git version 2.56.1.windows.2
+2026-12-21T03:29:49.0890686Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\b0476e3d-20c8-48b5-8ef0-bbce5b2afdb6\.gitconfig'
+2026-12-21T03:29:49.0908100Z Temporarily overriding HOME='D:\a\_temp\b0476e3d-20c8-48b5-8ef0-bbce5b2afdb6' before making global git config changes
+2026-12-21T03:29:49.0909079Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-21T03:29:49.0916360Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\danmachi-life\danmachi-life
+2026-12-21T03:29:49.1201988Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-21T03:29:49.1484361Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-21T03:29:49.5815827Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-21T03:29:49.6060008Z http.https://github.com/.extraheader
+2026-12-21T03:29:49.6095768Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all http.https://github.com/.extraheader
+2026-12-21T03:29:49.6374112Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-21T03:29:50.1012909Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-21T03:29:50.1306209Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-21T03:29:50.5935472Z Cleaning up orphan processes
+2026-12-21T03:29:50.6338464Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

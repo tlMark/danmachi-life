@@ -16,7 +16,8 @@ function makeCopy() {
   const p = path.join(dir, 'script.js'), s = fs.readFileSync(p, 'utf8');
   const cur = (s.match(/const B2_GATES = \{[^}]*\};/g) || []);   // 2026-12-08 활성화 뒤 의도적 시험 변경: 디스크 줄(4개 켬)을 읽어 초점만 켠 사본으로 바꾼다
   if (cur.length !== 1) throw new Error('관문 줄 1회 일치 아님: ' + cur.length);
-  fs.writeFileSync(p, s.replace(cur[0], ON));
+  let t = s.replace(cur[0], ON); for (const [, a, b] of require('./lib_pt3_gates.js').PT3E_OFF) t = t.replace(a, b);   // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기') 의도적 시험 변경: 학구는 진학 카드(b2_school)가 있어야 하므로 school 을 끈 사본에서는 학구도 끈다
+  fs.writeFileSync(p, t);
   return dir;
 }
 function inlineHtml(dir) {
@@ -106,8 +107,8 @@ const check = (name, ok, note) => { total++; if (!ok) fail++; console.log(`${ok 
   for (let i = 0; i < 6; i++) { await clickFirst(); if (await page.evaluate(a0 => S.age > a0 || document.getElementById('screen-result').classList.contains('active'), selAge)) break; }   // 결과 문구 뒤 '다음' 버튼까지 눌러 해를 넘긴다
   const yr = await page.evaluate(() => ({ draws: window.__draws.slice(), ui: b2FocusUi, val: document.getElementById('b2-focus').value, age: S.age, res: document.getElementById('screen-result').classList.contains('active') }));
   const drawn = yr.draws.map(k => k.split(':'));
-  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 11세 화면에서 고른 초점(수련)은 12세 추첨에만 쓰이고 그다음 해 추첨은 자동`, selAge === 11 && drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn[0][1] === 'training' && drawn.slice(1).every(d => d[1] === 'null'), yr.draws);
-  check(`B2FB-Q3 [실제 진행 · ${LOAD}] 해가 넘어간 뒤 화면 칸 · b2FocusUi 모두 자동`, yr.ui === 'auto' && yr.val === 'auto', yr);
+  check(`B2FB-Q2 [실제 진행 · ${LOAD}] 11세 화면에서 고른 초점(수련)은 12세 추첨부터 해마다 쓰임(FK-1 2026-12-24 의도적 시험 변경: 예전에는 12세 추첨 한 번만)`, selAge === 11 && drawn.length > 0 && drawn[0][0] === String(selAge + 1) && drawn.every(d => d[1] === 'training'), yr.draws);
+  check(`B2FB-Q3 [실제 진행 · ${LOAD}] 해가 넘어간 뒤에도 화면 칸 · b2FocusUi 모두 수련 유지(FK-1)`, yr.ui === 'training' && yr.val === 'training', yr);
   // QA1b-5 · 6 [합성 상태] 모험자 선택지, 직업 변경으로 허용되지 않게 되면 자동
   await page.evaluate(() => { S.job = 'adventurer'; renderStats(); });
   const optsAdv = await page.evaluate(() => [...document.querySelectorAll('#b2-focus option')].map(o => o.value).join());

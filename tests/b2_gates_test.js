@@ -12,7 +12,7 @@ const GATE_LINE = (JS.match(/const B2_GATES = \{[^}]*\};/g) || [])[0];
 const OFF = 'const B2_GATES = { market: false, school: false, treatment: false, focus: false };';
 const ACT = 'const B2_GATES = { market: true, school: true, treatment: true, focus: true };';   // 2026-12-08 활성화(루카 결정 카드 "4개 활성화·기준선·병합 진행") 의도적 시험 변경: 디스크 기본값 = 4개 켬, 꺼진 동작은 끈 사본(gate({}))
 const B2F_OFF = require('./lib_b2f_gates.js').B2F_OFF;   // 2026-12-09 B2F 가족 3개 활성화(루카 사전 승인, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: B2 관문 시험의 격리 사본은 가족 관문을 끈다(B2 사건만 보려고)
-const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return (GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []).concat(B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF); };   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: B2 관문 시험의 격리 사본은 B2H 관문도 끈다
+const gate = o => { const to = `const B2_GATES = { market: ${!!o.market}, school: ${!!o.school}, treatment: ${!!o.treatment}, focus: ${!!o.focus} };`; return (GATE_LINE && GATE_LINE !== to ? [['script.js', GATE_LINE, to]] : []).concat(B2F_OFF).concat(require('./lib_b2h_gates.js').B2H_OFF).concat(require('./lib_pt3_gates.js').PT3E_OFF); };   // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기') 의도적 시험 변경: 학구는 진학 카드(b2_school)가 있어야 하므로 school 을 끈 사본에서는 학구도 끈다   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: B2 관문 시험의 격리 사본은 B2H 관문도 끈다
 const ALL = { market: true, school: true, treatment: true, focus: true };
 const ids = T => T.G('EVENTS.map(e => e.id)');
 const life = (T, o = {}) => { T.G('startLife()'); const s = T.S(); setAge(s, o.age == null ? 20 : o.age); T.G(`S.job = ${J(o.job || 'adventurer')}; S.valis = ${o.valis == null ? 5000 : o.valis}; S.hp = ${o.hp == null ? 80 : o.hp}; S.pendingFollowup = null; S.currentEventId = null`);
@@ -107,8 +107,8 @@ test('B2G-8 [합성 · 켠 사본] QA1b 초점 연도 · 생애 범위 · 직업
   const dun = T.G("EVENTS.find(e => (EVENT_AREA[e.id] || []).includes('dungeon')).id");
   T.G("b2FocusUi = 'dungeon'; b2FocusAge = 20; S.age = 21");
   check('B2G-8a 20세에 고른 초점은 21세 추첨에 적용', T.G('b2FocusNow()') === 'dungeon' && T.G(`b2FocusWeight(EVENTS.find(e => e.id === ${J(dun)}))`) === 1.5);
-  T.G('S.age = 22'); check('B2G-8b 사건 없이 해가 더 지나 22세 → 적용 안 함(자동)', T.G('b2FocusNow()') === null);
-  T.G("S.age = 21; b2FocusAfterDraw()"); check('B2G-8c 추첨 직후 자동으로 돌림(b2FocusUi auto · 나이 null)', T.G('b2FocusUi') === 'auto' && T.G('b2FocusAge') === null && T.G('b2FocusNow()') === null);
+  T.G('S.age = 22'); check('B2G-8b 해가 더 지나 22세에도 그대로 적용(FK-1 2026-12-24 의도적 시험 변경)', T.G('b2FocusNow()') === 'dungeon');
+  T.G("S.age = 21; b2FocusAfterDraw()"); check('B2G-8c 추첨 직후에도 유지(FK-1)', T.G('b2FocusUi') === 'dungeon' && T.G('b2FocusNow()') === 'dungeon');
   const cA = T.calls(); T.G("b2FocusUi = 'rest'; b2FocusAge = S.age; globalThis.__sel = b2FocusSelect; b2FocusSelect = null; globalThis.__ad = b2FocusAfterDraw; b2FocusAfterDraw = function () {}; startLife(); b2FocusAfterDraw = globalThis.__ad; b2FocusSelect = globalThis.__sel"); check('B2G-8d 새 생애(startLife) → 자동 초기화(화면 칸 맞추기와 별개로 startLife 자신이 초기화)', T.G('b2FocusUi') === 'auto' && T.G('b2FocusAge') === null);
   life(T, { age: 20 }); const c1 = T.calls();
   check('B2G-8e 직업별 선택지: 모험자 자동 · 던전 · 수련 · 휴식 · 가족', T.G('b2FocusAllowed().join()') === 'auto,dungeon,training,rest,family');

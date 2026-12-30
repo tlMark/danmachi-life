@@ -1,0 +1,31 @@
+ENV {"node":"v22.24.0","os":"linux","bash":"GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)"}
+PASS S1 트리거는 workflow_dispatch 만(예약 · push · pull_request 없음)
+PASS S2 run 본문에 ${{ }} 끼워 넣기 0(입력 · 단계 출력 · 저장소 이름 모두 env 로만)
+PASS S3 job 전체 env 에 LT_ADMIN_TOKEN 없음
+PASS S4 LT_ADMIN_TOKEN 은 토큰 확인 · 내보내기 두 단계에만
+PASS S5 checkout persist-credentials: false
+PASS S6 규칙판 검사 단계가 내보내기 · 검증 · 집계보다 앞
+PASS S7 규칙판 입력은 env LT_RULESET_IN 으로만 전달
+PASS S8 PR 단계 push 는 그 단계 env 의 GH_TOKEN 으로만(체크아웃 자격 증명 재사용 없음) · 업로드(upload-artifact) 단계 0
+PASS S9 permissions 는 contents · pull-requests 쓰기만
+PASS D1 빈 입력 → lt_collect.js 규칙판으로 통과 · rs= 한 줄
+PASS D2 허용 규칙판(602675e) → 통과
+PASS D3 형식은 맞지만 허용 목록 밖(0949957) → 거부 · 출력 없음
+PASS E 큰따옴표 닫고 명령 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 작은따옴표 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 명령 치환 $() → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 백틱 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 세미콜론 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 개행 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 개행 + GITHUB_OUTPUT 주입 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 파이프 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E && → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 변수 확장 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 경로 탈출 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 워크플로 명령 주입 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 대문자 16진 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 너무 김(41자) → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS E 앞뒤 공백 → 거부 · 명령 미실행 · 출력 없음 · 로그에 원문 없음
+PASS M checkRuleset: 비문자 · null 은 기본값, 배열 · 객체는 형식 거부
+RESULT: PASS 28/28 (lt_snapshot_wf_test)
+exit=0

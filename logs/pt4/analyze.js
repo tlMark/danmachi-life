@@ -1,0 +1,4 @@
+const fs=require('fs');for(const v of ['off','on']){const m=JSON.parse(fs.readFileSync(`${__dirname}/tr_20261104_${v}_measure.log`,'utf8').match(/^pt4m: (.*)$/m)[1]);
+for(const o of ['1','2']){const a=[];for(const[k,n]of Object.entries(m.promo)){const[x,y]=k.split(':');if(x===o)for(let i=0;i<n;i++)a.push(+y)}a.sort((p,q)=>p-q);console.log(v,'승진',o,'n',a.length,'중앙값',a[a.length>>1],'p90',a[Math.floor(a.length*.9)],'최대',a.at(-1),'5년 초과 %',(a.filter(x=>x>5).length/a.length*100).toFixed(1))}
+const T={easy:['hermes','soma'],kind:['demeter','miach','takemikazuchi','astraea','hestia'],care:['loki','hephaestus','ganesha'],strict:['freya','ares','kali'],none:['none']};
+for(const t in T){const g=x=>T[t].reduce((s,f)=>s+(m.travel[f+'|'+x]||0),0);console.log(v,t,'go',g('go'),'ok',g('permit_ok'),'no',g('permit_no'),'stay',g('stay'))}}

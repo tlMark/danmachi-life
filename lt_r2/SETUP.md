@@ -17,7 +17,7 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 - 하루 접수 상한(기본 5,000건)
 
 ## 1. 기준선 id 맞추기(Claude, 병합 커밋 안)
-- `lt_collect.js` 의 `LT_CONFIG.ruleset` 과 Worker 의 `ACCEPT_RULESETS` 는 **배포 시점 main 의 현재 기준선 id** 와 같아야 한다. 지금 값 `602675e`.
+- `lt_collect.js` 의 `LT_CONFIG.ruleset` 과 Worker 의 `ACCEPT_RULESETS` 는 **배포 시점 main 의 현재 수집 규칙판 id** 와 같아야 한다. 보통은 기준선 id 이고, 자동 생애(기준선)는 그대로인데 플레이어가 겪는 규칙이 바뀐 때에는 그 커밋 id 를 쓴다(같은 id 를 쓰면 시드가 같은 새 기록이 조용히 빠지고 집계가 섞임: `tests/lt_ruleset_mix_test.js`). 지금 값 `d19ba99`(2026-12-30 PT3-E 학구 병합 때 3b83840 → d19ba99, 루카 결정 카드. 그 전 3b83840: 2026-12-28 FX2 병합 때 64af570 → 3b83840, 루카 결정 카드, 기준선은 64af570 그대로. 그 전 64af570: 2026-12-28 PT5 · PT6 병합 때 036e9d7 → 64af570, 루카 결정 카드. 그 전 036e9d7: 2026-12-26 RN-1 병합 때 dfdf72b → 036e9d7, 루카 결정 카드. 그 전 dfdf72b: 2026-12-25 PT4 병합 때 0949957 → dfdf72b, 루카 결정 카드. 그 전 0949957: 2026-12-25 PT3 · PT3-H 병합 때 602675e 에서 바꿈).
 - 다른 작업(예: 플레이 피드백 PT3 의 새 기준선 `9a39927`)이 먼저 main 에 들어가면 두 값을 그 id 로 바꾼다. 둘이 다르면 서버가 모든 기록을 409 로 거절한다(수집이 조용히 0건).
 - 기준선이 바뀔 때마다 같은 일을 한다(옛 규칙 기록과 섞이지 않게 — 설계 §6.3).
 
@@ -61,3 +61,20 @@ Cloudflare 계정에서 하는 일은 모두 루카가 한다. Claude 는 Cloudf
 - 가장 빠름: Worker 의 `TURNSTILE_SECRET` 을 지우면 접수가 즉시 멈춘다(503).
 - 화면까지 없애려면 `lt_collect.js` 의 `siteKey` 를 다시 빈 값으로(병합 → 배포).
 - 기록 내보내기: `GET /api/admin/export`(헤더 `Authorization: Bearer <ADMIN_TOKEN>`).
+
+---
+
+# 명예의 전당 켜기 순서(2026-12-28 루카 카드 "위업·돈 규칙 배포 뒤에" — 1 · 2 를 마친 뒤 3 · 4 를 한 번에 병합)
+이 문서가 있는 판은 화면 `HALL_CONFIG.upload = true` · 서버 `HALL_ENABLED = "1"` 이다. 표(1번)가 없는 채 배포하면 올리기와 모두의 기록만 오류가 나고, 게임과 익명 통계에는 영향이 없다.
+빌드 명령은 바꿀 필요 없다(`core` 폴더째 복사). 이전 판(`old/`)을 쓰게 되면 그때 빌드 명령에 `old` 를 더한다.
+1. (루카) D1 `lt-real` Console 에 `lt_r2/worker/hall_schema_console.sql` 붙여 Execute → 표 `hall` · `hall_reports` 확인.
+2. (루카) Worker → Settings → Variables and Secrets 에 Secret `HF_BANNED`(이름 금칙어, 쉼표 구분. 목록은 저장소 · 대화에 남기지 않음).
+3. (Claude, 승인 뒤) 저장소 `wrangler.jsonc` vars 에 `"HALL_ENABLED": "1"`(필요하면 `"HALL_DAILY_CAP": "500"`) 추가 → main 병합 · 자동 배포. `/api/hf/v1/list?board=recent` 가 빈 목록이면 성공.
+4. (Claude, 승인 뒤) `core/hall.js` `upload: true` → main 병합 · 자동 배포.
+5. (운영) 새로 올라온 기록은 확인 전까지 공개되지 않는다. GitHub Actions → **hall-verify** → Run workflow(먼저 apply `false` 로 판정만 보고, 괜찮으면 `true`)로 재연 확인한다. 자동(예약) 실행은 아직 없다.
+   - 직접 쓴 이름은 사람이 정한다. D1 Console: `SELECT pid, name FROM hall WHERE verify = 'ok' AND name_state = 'pending';` → 공개 `UPDATE hall SET name_state = 'ok' WHERE pid = '번호';` · 이름만 빼기 `UPDATE hall SET name = NULL, name_state = 'none' WHERE pid = '번호';`
+   - 신고로 숨은 기록: `SELECT pid, name, card FROM hall WHERE hidden = 1 AND reviewed = 0;` → 다시 보이기 `UPDATE hall SET hidden = 0, reviewed = 1 WHERE pid = '번호';` · 계속 숨기기 `UPDATE hall SET reviewed = 1 WHERE pid = '번호';`
+- 검증기의 `error` · `skip:build` 는 **실행 화면에만 나오는 판정**이고 서버에 저장되는 상태가 아니다. 재생이 멈췄거나 카드를 읽지 못했거나(error) 게임판이 다른(skip:build) 기록에는 아무 결정도 보내지 않으므로, 서버에는 확인 전(`verify = 'pending'`)으로 남고 공개되지 않는다. 원인을 고친 뒤(또는 `--root` 로 그 기록의 게임판을 지정해) 다시 실행한다.
+- 끄는 법: `HALL_ENABLED` 를 지우면 서버가 즉시 닫히고, `upload: false` 면 화면에서 사라진다.
+- 기준선(규칙 id)이 바뀌면: `ACCEPT_RULESETS` · `LT_CONFIG.ruleset` 과 함께, 바뀌기 전 판에서 `node lt_r2/hall_archive.js` 를 한 번 실행하고 `HALL_CONFIG.archive` 에 등록해야 옛 기록을 다시 볼 수 있다.
+- 신고: 3건이 모이면 자동으로 숨는다. 신고자 정보를 저장하지 않으므로 **서로 다른 3명이라는 뜻이 아니다**(한 사람이 여러 번 신고했을 수 있음). 숨은 기록은 운영자가 보고 `decide` 의 show · remove 로 정한다.

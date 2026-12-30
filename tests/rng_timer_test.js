@@ -163,7 +163,13 @@ async function chromiumPage(browser, timerCapMs) {
                 // 2026-12-15 팔나 I0 활성화(루카 요청 "켜 주시고") 의도적 시험 변경: 켠 게임에서 팔나 수여 직후 능력치 합은 0(I0)이고 이월분은 숨은 기반으로 간다. F1 러너의 고정 단언(능력치 합 > 0)을
                 //   현재 러너의 관문 인식 단언(켬 = 합 0 · 숨은 기반 > 0, 꺼짐 = 합 > 0)으로 바꾼다. 사본에만 적용, F1 원본 · 기대값 불변.
                 ["assert(S.flags.includes('falna') && S.potential === 0 && sum > 0 && S.power >= Math.floor(powerBefore / 2), 'potential carry-over failed: ' + JSON.stringify(T.potentialCarry));",
-                 "assert(S.flags.includes('falna') && S.potential === 0 && ((typeof FALNA_I0_GATES !== 'undefined' && FALNA_I0_GATES.atGrant) ? sum === 0 && S.hidden > 0 : sum > 0) && S.power >= Math.floor(powerBefore / 2), 'potential carry-over failed: ' + JSON.stringify(T.potentialCarry));"]
+                 "assert(S.flags.includes('falna') && S.potential === 0 && ((typeof FALNA_I0_GATES !== 'undefined' && FALNA_I0_GATES.atGrant) ? sum === 0 && S.hidden > 0 : sum > 0) && S.power >= Math.floor(powerBefore / 2), 'potential carry-over failed: ' + JSON.stringify(T.potentialCarry));"],
+                // 2026-12-25 PT3-E 학구 활성화(루카 카드 "권장값 그대로 켜기" · "실습 허용(예외 인정)") 의도적 시험 변경: 비모험자 던전 금지의 예외 1건(학구 학생의 pt3e_practice)을
+                //   현재 러너와 같은 두 곳(정적 목록 검사 · 표시 시점 검사)에 맞춘다. 사본에만 적용, F1 원본 · 기대값 불변.
+                ["const okJob = jobs.includes('adventurer') || (jobs.includes('supporter') && jobs.length === 1 && c.hasFamilia === true); return",
+                 "const okJob = jobs.includes('adventurer') || (jobs.includes('supporter') && jobs.length === 1 && c.hasFamilia === true) || (id === 'pt3e_practice' && jobs.length === 1 && jobs[0] === 'student'); return"],
+                ["if (area === 'dungeon' && !(S.flags.includes('falna') && (S.job === 'adventurer' || S.job === 'supporter'))) bad.push('dungeon-without-falna-or-job');",
+                 "if (area === 'dungeon' && !(S.flags.includes('falna') && (S.job === 'adventurer' || S.job === 'supporter' || (event.id === 'pt3e_practice' && S.job === 'student' && !!S.familia && S.familia.kind === 'academy')))) bad.push('dungeon-without-falna-or-job');"]
             ];
             const p3compat = src => P3_COMPAT.reduce((acc, [from, to], i) => { if (acc.split(from).length !== 2) throw new Error('TM-2b P3 어댑터 #' + i + ': 치환 대상이 1곳이 아님'); return acc.replace(from, () => to); }, src);
             check('TM-2b P3 어댑터: 두 치환문이 현재 러너에 그대로 들어 있음(현재 러너와 같은 입력 상태) · F1 원본에는 각 1곳', P3_COMPAT.every(([from, to]) => cur.split(to).length === 2 && g.stdout.split(from).length === 2));

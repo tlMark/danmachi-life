@@ -14,7 +14,7 @@ const ON4 = 'const W15_GATES = { record: true, narrative: true, table: true, haz
 const onLine = (r, n, t, h = false) => `const W15_GATES = { record: ${r}, narrative: ${n}, table: ${t}, hazard: ${h} };`;
 const gate = (r = true, n = true, t = true, h = false) => (LINE && LINE !== onLine(r, n, t, h)) ? [['script.js', LINE, onLine(r, n, t, h)]] : [];
 const MARK = '// ── W15 던전 사망 양상 · 생명표 1단계';
-const BLK = (() => { const a = JS.indexOf(MARK); return a < 0 ? '' : JS.slice(a); })();
+const BLK = (() => { const a = JS.indexOf(MARK); return a < 0 ? '' : JS.slice(a).replace(require('./lib_pt3e_approved.js').pt3eBlock(ROOT), () => ''); })();   // 2026-12-24 PT3-E 학구 진로 블록(생애 기록 S.academy 등을 쓴다)은 W15 의 '상태를 바꾸지 않음' 검사 대상이 아니므로 SHA 확인 뒤 뺀다(의도적 시험 변경)
 const CODE = BLK.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
 const STEPS = Number(process.env.W15_STEPS || 1500), SEEDS = Number(process.env.W15_SEEDS || 60);
 const KEY = T => T.G('JSON.stringify([S.age, +S.physicalAge.toFixed(3), S.level, S.job, S.familia ? S.familia.id : null, Math.round(S.hp * 1000), S.valis, S.bond, S.power, S.cause, S.done, S.eventCounts, S.flags])');

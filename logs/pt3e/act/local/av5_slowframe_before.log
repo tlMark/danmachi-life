@@ -1,0 +1,25 @@
+PASS  AV-1 [정적] av.js 코드(주석 제외)에 Math.random 없음
+PASS  AV-2 [정적] av.js 는 S 에 대입하지 않음
+PASS  AV-3 [정적] 합성 효과음 코드는 닫힌 범위 안(전역 mulberry32 를 덮지 않음)
+PASS  AV-4 [정적] index.html 은 av.js 불러오기 2줄만 더함(<script src> 추가 없음)
+ENV  chromium=159.0.8154.112 node=v22.24.0 os=linux load=http seed=7
+INFO  생애 av=false 소리=false 소재막힘=false 씨앗=7 선택 146회 경로 sha256=0361f8e463c24a6d S 전체 sha256=469348c0d0160a06 길이=19952 최상위 키 80개
+INFO  생애 av=true 소리=false 소재막힘=false 씨앗=7 선택 146회 경로 sha256=0361f8e463c24a6d S 전체 sha256=469348c0d0160a06 길이=19952 최상위 키 80개
+INFO  생애 av=true 소리=true 소재막힘=false 씨앗=7 선택 146회 경로 sha256=0361f8e463c24a6d S 전체 sha256=469348c0d0160a06 길이=19952 최상위 키 80개
+INFO  생애 av=true 소리=true 소재막힘=true 씨앗=7 선택 146회 경로 sha256=0361f8e463c24a6d S 전체 sha256=469348c0d0160a06 길이=19952 최상위 키 80개
+FAIL  AV-5 시작 화면: 조절 단추 있음 · 소리 기본 꺼짐 · 배경 bg_title  | {"ctl":true,"label":"소리 꺼짐","bg":"","mul":null,"credits":"소재 출처\n- 배경 그림 22장: ChatGPT 이미지 생성(OpenAI)으로 만든 게임 고유 그림\n- 배경음 11곡: Google Gemini 음악 만들기로 만든 게임 고유 곡\n- 효과음(합성 12개): Google Gemini 가 작성한 Web Audio 코드로 실시간 합성\n- 효과음(녹음 6개): Kenney (www.kenney.nl) — Interface Sounds · Impact Sounds · RPG Audio, CC0 1.0 (creativecommons.org/publicdomain/zero/1.0/)\n이 게임의 그림·음악 일부는 생성형 AI 로 만들었습니다. 원작 그림·음악을 사용하거나 모방하지 않았습니다."}
+PASS  AV-6 av.js 가 더한 전역 이름은 __AV_LOADED · __AV 뿐(합성 코드 함수 · 게임 함수 덮어쓰기 없음)
+PASS  AV-7 출처 문구(ChatGPT · Gemini · Kenney CC0 · AI 고지) 들어 있음
+PASS  AV-8 결과 불변: av.js 있음 = 없음(결과 화면 글 · 상태 요약)
+PASS  AV-9 결과 불변: 소리 켬 = 없음
+PASS  AV-10 결과 불변: 소재 파일 전부 막힘(소리 켬) = 없음 · 오류 없음
+PASS  AV-15 같은 씨앗 · 같은 선택 경로: 네 실행(av 없음 · 있음 · 소리 켬 · 소재 막힘)의 선택 순서(나이:선택지 글) 같음
+PASS  AV-16 결과 불변(S 전체): av.js 있음 = 없음
+PASS  AV-17 결과 불변(S 전체): 소리 켬 = 없음
+PASS  AV-18 결과 불변(S 전체): 소재 파일 전부 막힘(소리 켬) = 없음
+PASS  AV-11 페이지 오류 없음(av 있음 · 소리 켬)
+PASS  AV-12 생애 중 배경이 bg_title 이 아닌 그림으로 바뀜
+PASS  AV-13 결과 화면 배경 = 결말 그림(bg_end_*)
+PASS  AV-14 소리 꺼짐에서는 배경음 이름 없음 · 소리 켬에서는 생애 중 배경음 선택됨
+INFO  bg 목록(av): ["bg_home","bg_familia_hall","bg_dungeon_upper","bg_dungeon_deep","bg_orario","bg_war"]  bgm 목록(소리 켬): ["hometown","town","dungeon","sorrow","war"]
+SUMMARY 17/18 PASS

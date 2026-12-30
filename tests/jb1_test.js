@@ -1,4 +1,4 @@
-// JB1 시험 — 직업을 정하지 못한 인물에게 일을 고를 기회 다시 주기(루카 플레이 피드백 2026-12-24). 관문 JB1_GATES 꺼짐 제출, 켠 동작은 격리 사본(patch)에서만 본다.
+// JB1 시험 — 직업을 정하지 못한 인물에게 일을 고를 기회 다시 주기(루카 플레이 피드백 2026-12-24). 꺼짐으로 제출한 뒤 2026-12-30 활성화(디스크 = 켬). 끈 동작과 하나만 켠 동작은 격리 사본(patch)에서 본다.
 // 표기: [정적] 소스 · 데이터 검사. [합성] startLife() 뒤 나이 · 직업 · 지원 이력을 맞추고 match · showEvent · choose 를 직접 부른다(Mock DOM). [생애] 시드를 정해 끝까지 돌린 Mock DOM 생애.
 // 사용: node tests/jb1_test.js — 실패 1건 이상이면 종료 코드 1.
 'use strict';
@@ -17,7 +17,7 @@ const ok = (T, id) => T.G(`match(${EV(id)}.cond, ${EV(id)})`);
 const orario = "S.location = { ...S.location, regionId: 'orario' };";
 
 test('JB1-0 [정적] 관문 · 블록', () => {
-  check('JB1-0a 디스크 관문 줄 = 꺼짐(1회)', LINE === 'const JB1_GATES = { again: false, wait: false };' && JS.split('const JB1_GATES = ').length === 2, LINE);
+  check('JB1-0a 디스크 관문 줄 = 둘 다 켬(1회, 2026-12-30 활성화)', LINE === 'const JB1_GATES = { again: true, wait: true };' && JS.split('const JB1_GATES = ').length === 2, LINE);
   check('JB1-0b 블록에 Math.random · S 대입 없음', !/Math\.random/.test(CODE) && !/\bS(\.[\w$]+)*\s*(=(?!=|>)|\+=|-=|\+\+|--)/.test(CODE));
 });
 test('JB1-1 [합성 · 끔] 지금 동작 그대로', () => {

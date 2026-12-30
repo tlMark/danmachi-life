@@ -411,7 +411,9 @@ test('T-series', () => {
   { const src = fs.readFileSync(path.join(HERE, 'script.js'), 'utf8'), ev = fs.readFileSync(path.join(HERE, 'events.js'), 'utf8');
     // 2b-a: sealByGodReturn·completeConversion 은 applyGodReturn 안에서만 1회씩 호출(Q2 승인). leaveFamilia 는 여전히 미연결.
     const body = (src.match(/function applyGodReturn\([\s\S]*?\n}\n/) || [''])[0];
-    const outside = src.replace(body, '');
+    const ac = require('./lib_pt3e_approved.js').pt3eBlock(HERE), acN = f => (ac.match(new RegExp('\\b' + f + '\\(', 'g')) || []).length;   // 2026-12-24 PT3-E 학구 진로(관문 꺼짐, SHA 확인한 블록): 졸업 = leaveFamilia, 스카우트 = completeConversion 을 각 1곳에서 쓴다(의도적 시험 변경)
+    check('2-i PT3-E 블록의 전이 함수 호출 = leaveFamilia 1 · completeConversion 1 · sealByGodReturn 0', acN('leaveFamilia') === 1 && acN('completeConversion') === 1 && acN('sealByGodReturn') === 0);
+    const outside = src.replace(body, '').replace(ac, '');
     const callers = ['leaveFamilia', 'sealByGodReturn', 'completeConversion'].filter(f => (outside.match(new RegExp('\\b' + f + '\\(', 'g')) || []).length > 1 || ev.includes(f));
     const inside = ['sealByGodReturn', 'completeConversion'].every(f => (body.match(new RegExp('\\b' + f + '\\(', 'g')) || []).length === 1);
     check('2-i 전이 함수: applyGodReturn 밖 게임 흐름 호출 0, 안에서 각 1회(2b-a)', callers.length === 0 && inside && body.length > 0, { callers, inside }); }
@@ -452,7 +454,8 @@ test('§8 완전성', () => {
   // B2 4개 활성화(루카 결정 카드 2026-12-08 "4개 활성화·기준선·병합 진행", ChatGPT QA1c 1차 통과 뒤) 의도적 시험 변경: 사건 86 → 89(b2_market · b2_school · b2_treatment, EVENT_AREA 도 applyB2Gates 가 등록)
   // B2F 가족 3개 활성화(루카 사전 승인 2026-12-09, ChatGPT B2F QA2 1차 통과 뒤) 의도적 시험 변경: 사건 89 → 91(b2_borrow · b2_hidden_legacy, EVENT_AREA 는 applyB2FGates · applyB2FLegacy 가 등록)
   // 2026-12-11 W3 · B4 · A2 활성화(루카 카드 "둘 다 켜고 기준선 한 번 갱신", ChatGPT W3/B4 r3 · B2M 1차 통과 뒤) 의도적 시험 변경: 사건 92 → 105(w3_ 6 · b4_ 7)
-  check('§8 EVENT_AREA 112개 전수(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 · B2H 활성화 1건 · W3/B4 활성화 13건 · #18 활성화 6건 · W15 활성화 1건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 112, T.G('EVENTS').length);   /* 2026-12-18 W15 활성화 의도적 시험 변경: 111 → 112(w15_irregular) */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 105 → 111 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 91 → 92
+  // 2026-12-25 PT3-E 활성화(루카 결정 카드 '권장값 그대로 켜기', ChatGPT PT3-E 1차 통과 뒤) 의도적 시험 변경: 사건 113 → 119(학구 사건 6개, applyPT3EGates 가 등록)
+  check('§8 EVENT_AREA 119개 전수(P-8 2건 · N4-4c 1건 · P3/N1 활성화 2건 · B2 활성화 3건 · B2F 활성화 2건 · B2H 활성화 1건 · W3/B4 활성화 13건 · #18 활성화 6건 · W15 활성화 1건 · PT3-H 활성화 1건 · PT3-E 활성화 6건 포함)', T.G('EVENTS').every(e => T.G('EVENT_AREA')[e.id]) && T.G('EVENTS').length === 119, T.G('EVENTS').length);   /* 2026-12-23 PT3-H 활성화 의도적 시험 변경: 112 → 113(pt3h_upper_irregular). 2026-12-18 W15 활성화 의도적 시험 변경: 111 → 112(w15_irregular) */   /* 2026-12-14 #18 활성화(루카 카드 "켜고 기준선 갱신") 의도적 시험 변경: 105 → 111 */   // 2026-12-10 B2H 활성화(루카 승인 2026-12-10 "승인합니다", ChatGPT B2H QA2 1차 통과 뒤) 의도적 시험 변경: 91 → 92
 });
 
 // ───────── §3f R1~R7 (r1 'roll' ↔ 2-i 'rebind') ─────────

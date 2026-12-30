@@ -319,7 +319,7 @@ test('CY-L2 [실제 진행 · 변이 사본] conversion_1y_late 가 하네스(te
 });
 
 test('CY-S [정적] 개종 경로 호출자 목록 고정(설계 r3 §9) — 새 호출자가 생기면 실패', () => {
-  const src = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+  const src = require('./lib_pt3e_approved.js').pt3eBlank(ROOT, fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8'));   // 2026-12-24 PT3-E 학구 진로(관문 꺼짐): SHA 확인한 블록은 빈 줄로 바꿔 세고, 블록 안의 호출은 pt3e_test PT3E-8 이 본다(의도적 시험 변경)
   // 최상위(들여쓰기 0) 함수 · 상수 선언을 소유자로 본다. 각 줄의 '  //' 뒤 주석은 뺀다.
   const lines = src.split('\n').map(l => l.replace(/\s\/\/.*$/, '').replace(/^\/\/.*$/, ''));
   const owner = name => { const re = new RegExp('\\b' + name + '\\('), res = []; let cur = null;
