@@ -8,7 +8,7 @@ const path = require('path'), fs = require('fs'), os = require('os');
 const { pathToFileURL } = require('url');
 const root = path.resolve(process.env.F1_GAME_ROOT || path.join(__dirname, '..'));
 const LOAD = process.env.BROWSER_LOAD === 'inline' ? 'inline' : 'file', SHOT = process.env.JB1_SHOT || '';
-const POS = [2, 5, 8];   // 이 규칙으로 다시 고르기 사건이 실제로 나오는 시드(탐색: JB1_SCAN=1-25, 2026-12-24)
+const POS = [2, 65, 103];   // 이 규칙으로 다시 고르기 사건이 실제로 나오는 시드. 2026-12-30 main 37d82fc 합친 판 의도적 시험 변경: 5 · 8 → 65 · 103(탐색 JB1_SCAN=1-110, logs/jb1/final/seed_search. 이전 2 · 5 · 8 은 2026-12-24 판)
 const KNOCK = ['모험자 파밀리아에 들어간다', '파밀리아의 문을 두드리고 다닌다', '끈질기게 문을 두드린다'];
 function copy(on) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), on ? 'jb1on-' : 'jb1off-'));

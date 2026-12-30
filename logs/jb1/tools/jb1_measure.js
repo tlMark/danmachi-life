@@ -7,8 +7,8 @@ const { createRng } = require(path.join(root, 'tests/lib/rng_core.js')), { makeD
 const rng = createRng(seed), math = Object.create(Math); Object.defineProperty(math, 'random', { value: rng });
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 let game = ['data.js', 'events.js', 'core/aging.js', 'core/growth.js', 'core/relations.js', 'core/items.js', 'core/recruit.js', 'core/lineage.js', 'script.js'].map(rd).join('\n;\n');
-const G = 'const JB1_GATES = { again: false, wait: false };';
-if (game.split(G).length !== 2) throw new Error('JB1_GATES 줄이 정확히 1회가 아님');
+const G = (game.match(/const JB1_GATES = \{[^}]*\};/g) || []).join('|');   // 2026-12-30 활성화 뒤에도 쓰도록 현재 줄을 찾는다
+if (!G || game.split(G).length !== 2) throw new Error('JB1_GATES 줄이 정확히 1회가 아님');
 game = game.replace(G, `const JB1_GATES = { again: ${again}, wait: ${wait} };`);
 const sb = { console, Math: math, document: makeDocument(), window: { scrollTo() {} }, setTimeout(f) { if (typeof f === 'function') f(); return 0; }, clearTimeout() {}, Number, String, Boolean, Array, Object, Set, Map, Date, JSON, Intl, __out: null };
 const drv = rd('tests/lib/driver_core.js');
@@ -26,6 +26,7 @@ const run = `
     while (!S.cause && a++ < 3000) {
       const us = ($('choices').kids || []).filter(b => typeof b.onclick === 'function');
       const cur = S.currentEventId;
+      if (${process.env.JB1_FOCUS === 'work'} && S.job === 'child' && S.age >= 12) { b2FocusUi = 'work'; b2FocusAge = S.age; }   // 유년기 '일' 초점을 늘 고른 합성 정책(FX2 와 겹치는 효과 확인용)
       if (cur && !S.pendingFollowup) (ev[cur] ||= []).push(S.age);
       const pk = driverChoose(us, S.pendingFollowup); if (!pk.button) throw new Error(pk.message || 'stall');
       if (${process.env.JB1_POLICY === 'adv'} && !S.pendingFollowup && WANT[cur]) { const w = us.find(b => b.textContent === WANT[cur]); if (w) pk.button = w; else if (cur === 'jb1_work_again' && S.age <= 35) pk.button = us.find(b => b.textContent === '아직은 지금처럼 지낸다') || pk.button; }

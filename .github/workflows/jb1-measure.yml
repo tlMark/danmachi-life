@@ -1,4 +1,4 @@
-# JB1(직업 고를 기회 다시 주기, 관문 꺼짐) 48k 끔 · 켬 비교. 게임 코드를 바꾸지 않는다(켬은 측정 사본). .github/jb1-measure.trigger 가 바뀐 push 에서만 돈다.
+# JB1(직업 고를 기회 다시 주기, 2026-12-30 활성화) 48k 끔 · 켬 비교. 게임 코드를 바꾸지 않는다(끔은 측정 사본). .github/jb1-measure.trigger 가 바뀐 push 에서만 돈다.
 name: jb1-measure
 on:
   workflow_dispatch:
@@ -21,7 +21,8 @@ jobs:
       - run: |
           set -eu
           D="$RUNNER_TEMP/copy"; mkdir -p "$D"; git archive HEAD | tar x -C "$D"; M='${{ matrix.mode }}'
-          if [ '${{ matrix.variant }}' = on ]; then sed -i 's/const JB1_GATES = { again: false, wait: false };/const JB1_GATES = { again: true, wait: true };/' "$D/script.js"; grep -q 'const JB1_GATES = { again: true, wait: true };' "$D/script.js"; fi
+          # 2026-12-30 활성화 뒤: 디스크 = 켬이라 끈 쪽이 측정 사본
+          if [ '${{ matrix.variant }}' = off ]; then sed -i 's/const JB1_GATES = { again: true, wait: true };/const JB1_GATES = { again: false, wait: false };/' "$D/script.js"; grep -q 'const JB1_GATES = { again: false, wait: false };' "$D/script.js"; else grep -q 'const JB1_GATES = { again: true, wait: true };' "$D/script.js"; fi
           grep -n 'const JB1_GATES' "$D/script.js"
           MAX_PARALLEL=4 SIM_LIFE_DUMP_EXTRA=1 node tests/ci/run48k_part.js "$D" "$PWD/out" "$M/20261104,$M/777,$M/314159,$M/8675309"
           for f in out/tr_*.log; do echo "== $f"; grep -E '^(completed|runtimeExceptions|guardTrips|allInvariantsPassed|invariantFailures|lifeDigest|exit)' "$f" | cut -c1-200; done

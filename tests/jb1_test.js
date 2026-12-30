@@ -108,4 +108,18 @@ test('JB1-6 [생애] 끝까지 — 켠 사본에서 직업 없는 인물이 일�
   check('JB1-6a 다시 고르기 사건이 실제로 나오고 일을 얻음', shown > 0 && got > 0, { lives, shown, got }); check('JB1-6b 직업이 있는데 나오거나, 직업 없이 career_pivot 이 나오거나, 멈춘 생애 0', bad === 0, bad);
   check('JB1-6c 동기화 불변식 기록 0', T.G('syncInvariantLog.length') === 0, T.G('JSON.stringify(syncInvariantLog.slice(0, 3))'));
 });
+// 2026-12-30 합친 판: 나중에 main 에 들어온 학구(PT3-E) · 올해의 초점(FX2)과 만나는 곳
+for (const o of ['accepted', 'rejected']) test(`JB1-9 [합성] 학구를 도중에 떠나 유년기로 돌아온 인물 — 입단 재도전 ${o}`, () => {
+  const T = makeCtx({ seed: 7 });
+  T.G(at(12) + orario); const r = T.G(`(() => { const e = ${NEW}, set = a => { S.age = S.chronologicalAge = S.phase = S.physicalAge = a; }; const enroll = pt3eEnroll(); set(17); const student = match(e.cond, e); apply({ dropFamilia: true }); set(18); const back = { job: S.job, falna: deriveFalnaState() }, m = match(e.cond, e); showEvent(e);
+    const n = syncInvariantLog.length; GameCore.Recruit = { ...GameCore.Recruit, evaluateApplication: () => ({ p: 0.5, roll: 0.5, outcome: '${o}' }) }; choose(e.choices.find(c => c.fx.recruit));
+    return { enroll, student, back, m, job: S.job, fam: S.familia && S.familia.kind !== 'academy' ? S.familia.id : null, falna: deriveFalnaState(), log: syncInvariantLog.length - n }; })()`);
+  check('JB1-9a 학생에게는 나오지 않고, 도중에 떠나면(팔나 unbound) 나옴', r.enroll === true && r.student === false && r.back.job === 'child' && r.back.falna === 'unbound' && r.m === true, r);
+  check(`JB1-9b ${o}: ${o === 'accepted' ? '새 소속 · 팔나 active' : '소속 없음 · 팔나 unbound 그대로'} · 불변식 기록 0`, r.log === 0 && (o === 'accepted' ? !!r.fam && r.falna === 'active' : !r.fam && r.falna === 'unbound' && r.job === 'child'), r);
+});
+test('JB1-10 [합성] 올해의 초점과 겹침', () => {
+  const T = makeCtx({}), w = f => { T.G(at(20) + `b2FocusUi = '${f}'; b2FocusAge = S.age;`); return T.G(`b2FocusWeight(${NEW})`); }, base = w('auto');
+  check("JB1-10a 유년기 '일' 초점이면 다시 고르기 비중 1.5배(career_choice 와 같은 배율 · 한 번만)", Math.abs(w('work') / base - 1.5) < 1e-9 && T.G(`b2FocusWeight(${EV('career_choice')})`) / base === 1.5, [base, w('work')]);
+  check("JB1-10b '휴식' 초점은 그대로(쉬는 사건도 위험 사건도 아님)", w('rest') === base, w('rest'));
+});
 R.finish('jb1');
